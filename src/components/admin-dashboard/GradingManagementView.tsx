@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import { useGradingData } from "../../hooks/useGradingData";
 import { useTheme } from "../../context/ThemeContext";
+import { isSameStudentName } from "../../utils/studentMatching";
+import { removeAttendanceForStudent } from "../../utils/attendanceManager";
 import type {
   GradingPeriod,
   GradingStudent,
@@ -545,7 +547,8 @@ const StudentModal: React.FC<{
   onClose: () => void;
   onImportExcel?: () => void;
   onDownloadTemplate?: () => void;
-}> = ({ student, mode, onSave, onClose, onImportExcel, onDownloadTemplate }) => {
+  existingStudents?: GradingStudent[];
+}> = ({ student, mode, onSave, onClose, onImportExcel, onDownloadTemplate, existingStudents = [] }) => {
   const [form, setForm] = useState<GradingStudent>(
     student || {
       id: generateId(),
@@ -554,6 +557,130 @@ const StudentModal: React.FC<{
       fullName: "",
     }
   );
+
+  const [nameSuggestion, setNameSuggestion] = useState<{ fullName: string; studentId: string } | null>(null);
+  const [detectedStudent, setDetectedStudent] = useState<{ fullName: string; studentId: string } | null>(null);
+  const [alreadyInSheetNotice, setAlreadyInSheetNotice] = useState<string | null>(null);
+
+  // Load all known students across grading records and attendance records
+  const allKnownStudents = useMemo(() => {
+    const map = new Map<string, { fullName: string; studentId: string }>();
+    try {
+      const raw = typeof window !== "undefined" ? localStorage.getItem("mathworkspace_grading_data") : null;
+      if (raw) {
+        const records = JSON.parse(raw);
+        if (Array.isArray(records)) {
+          records.forEach((r: any) => {
+            if (Array.isArray(r.students)) {
+              r.students.forEach((s: any) => {
+                if (s.fullName) {
+                  const k = s.fullName.trim().toLowerCase();
+                  if (!map.has(k)) {
+                    map.set(k, {
+                      fullName: s.fullName.trim(),
+                      studentId: s.studentId || s.id_number || "",
+                    });
+                  }
+                }
+              });
+            }
+          });
+        }
+      }
+      const rawAtt = typeof window !== "undefined" ? localStorage.getItem("mathworkspace_attendance_records_v1") : null;
+      if (rawAtt) {
+        const atts = JSON.parse(rawAtt);
+        if (Array.isArray(atts)) {
+          atts.forEach((a: any) => {
+            if (a.studentName) {
+              const k = a.studentName.trim().toLowerCase();
+              if (!map.has(k)) {
+                map.set(k, {
+                  fullName: a.studentName.trim(),
+                  studentId: a.studentId || "",
+                });
+              }
+            }
+          });
+        }
+      }
+    } catch {}
+    return Array.from(map.values());
+  }, []);
+
+  const handleFullNameChange = (val: string) => {
+    setForm((prev) => ({ ...prev, fullName: val }));
+    const clean = val.trim();
+
+    if (clean.length < 2) {
+      setNameSuggestion(null);
+      setDetectedStudent(null);
+      setAlreadyInSheetNotice(null);
+      return;
+    }
+
+    // 1. Check if already in current sheet
+    const inCurrentSheet = existingStudents.find(
+      (s) => s.id !== form.id && isSameStudentName(s.fullName, clean)
+    );
+    if (inCurrentSheet) {
+      setAlreadyInSheetNotice(
+        `Already enrolled in this sheet: ${inCurrentSheet.fullName} (ID: ${inCurrentSheet.studentId || "Assigned"})`
+      );
+    } else {
+      setAlreadyInSheetNotice(null);
+    }
+
+    // 2. Check if matches any student in the system
+    const matchedExact = allKnownStudents.find((s) => isSameStudentName(s.fullName, clean));
+    if (matchedExact) {
+      setDetectedStudent(matchedExact);
+      setNameSuggestion(null);
+      // Auto-fill studentId if not manually typed
+      if (matchedExact.studentId && (!form.studentId || form.studentId.startsWith("2026-") || form.studentId === "2026-0000")) {
+        setForm((prev) => ({ ...prev, studentId: matchedExact.studentId }));
+      }
+      return;
+    } else {
+      setDetectedStudent(null);
+    }
+
+    // 3. Find single suggestion for partial typing (no dropdown, no full list)
+    const cleanLower = clean.toLowerCase();
+    const partial = allKnownStudents.find((s) => {
+      const sLower = s.fullName.toLowerCase();
+      if (sLower.startsWith(cleanLower)) return true;
+      const tokens = cleanLower.split(/\s+/).filter(Boolean);
+      return tokens.every((tok) => sLower.includes(tok));
+    });
+
+    if (partial && partial.fullName.toLowerCase() !== cleanLower) {
+      setNameSuggestion(partial);
+    } else {
+      setNameSuggestion(null);
+    }
+  };
+
+  const handleApplySuggestion = (s: { fullName: string; studentId: string }) => {
+    setForm((prev) => ({
+      ...prev,
+      fullName: s.fullName,
+      studentId: s.studentId || prev.studentId,
+    }));
+    setNameSuggestion(null);
+    setDetectedStudent(s);
+
+    const inCurrentSheet = existingStudents.find(
+      (st) => st.id !== form.id && isSameStudentName(st.fullName, s.fullName)
+    );
+    if (inCurrentSheet) {
+      setAlreadyInSheetNotice(
+        `Already enrolled in this sheet: ${inCurrentSheet.fullName} (ID: ${inCurrentSheet.studentId || "Assigned"})`
+      );
+    } else {
+      setAlreadyInSheetNotice(null);
+    }
+  };
 
   return (
     <motion.div
@@ -615,11 +742,73 @@ const StudentModal: React.FC<{
             </label>
             <input
               type="text"
+              autoComplete="off"
               value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              onChange={(e) => handleFullNameChange(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.key === "Tab" || e.key === "Enter") && nameSuggestion) {
+                  e.preventDefault();
+                  handleApplySuggestion(nameSuggestion);
+                }
+              }}
               className="w-full h-10 px-3 rounded-xl border border-gray-200 dark:border-slate-700 text-sm font-medium text-gray-800 dark:text-slate-100 bg-white dark:bg-[#0F172A] focus:ring-2 focus:ring-[#166534]/30 outline-none"
               placeholder="e.g. Doe, John Michael"
             />
+
+            {/* If student is detected as already in system */}
+            {detectedStudent && !alreadyInSheetNotice && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-1.5 p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2"
+              >
+                <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="text-[11px] leading-tight">
+                  Student detected in system: <strong>{detectedStudent.fullName}</strong>
+                  {detectedStudent.studentId ? ` • ID: ${detectedStudent.studentId} (Auto-filled)` : ""}
+                </span>
+              </motion.div>
+            )}
+
+            {/* If student already enrolled in current subject */}
+            {alreadyInSheetNotice && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-1.5 p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="text-[11px] leading-tight">{alreadyInSheetNotice}</span>
+              </motion.div>
+            )}
+
+            {/* Single Non-Dropdown Suggestion Chip when typing (NO dropdown list) */}
+            {nameSuggestion && !detectedStudent && !alreadyInSheetNotice && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                onClick={() => handleApplySuggestion(nameSuggestion)}
+                className="mt-1.5 w-full text-left px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 border border-emerald-300 dark:border-emerald-700/60 text-emerald-900 dark:text-emerald-100 text-xs font-medium flex items-center justify-between gap-2 transition cursor-pointer group shadow-xs"
+              >
+                <span className="flex items-center gap-1.5 truncate">
+                  <span className="text-[9px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-200/60 dark:bg-emerald-800/60 px-1.5 py-0.5 rounded">
+                    Suggest
+                  </span>
+                  <span className="font-semibold text-gray-900 dark:text-white truncate">
+                    {nameSuggestion.fullName}
+                  </span>
+                  {nameSuggestion.studentId && (
+                    <span className="text-[11px] text-gray-500 dark:text-slate-400 font-mono">
+                      ({nameSuggestion.studentId})
+                    </span>
+                  )}
+                </span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-normal shrink-0">
+                  Click or Tab to fill ↵
+                </span>
+              </motion.button>
+            )}
           </div>
         </div>
 
@@ -894,6 +1083,7 @@ export const GradingManagementView: React.FC = () => {
   const [publishConfirm, setPublishConfirm] = useState<boolean | null>(null);
   const [publishModalAlert, setPublishModalAlert] = useState<{ title: string; message: string; type: "published" | "unpublished" } | null>(null);
   const [selectedPublishTerms, setSelectedPublishTerms] = useState<GradingPeriod[]>(["prelim"]);
+  const [publishCumulativeGrade, setPublishCumulativeGrade] = useState<boolean>(false);
   const [importToast, setImportToast] = useState<{
     type: "success" | "warning" | "error";
     message: string;
@@ -1120,6 +1310,17 @@ export const GradingManagementView: React.FC = () => {
   const handleDeleteStudent = useCallback(
     (studentId: string) => {
       if (!activeSubjectId) return;
+      // Find the student before deleting to cascade attendance removal
+      const activeRec = records.find((r: any) => r?.subject?.id === activeSubjectId);
+      const student = activeRec?.students?.find((s: any) => s.id === studentId);
+      if (student) {
+        removeAttendanceForStudent({
+          studentKey: (student as any).userId || student.id,
+          studentId: student.studentId,
+          studentName: student.fullName,
+          id: student.id,
+        });
+      }
       updateRecord(activeSubjectId, (rec) => {
         const newStudents = rec.students.filter((s) => s.id !== studentId);
         // Also clean up scores
@@ -1132,8 +1333,12 @@ export const GradingManagementView: React.FC = () => {
         }
         return { ...rec, students: newStudents, periods: newPeriods };
       });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("storage"));
+        window.dispatchEvent(new CustomEvent("grading_data_updated"));
+      }
     },
-    [activeSubjectId, updateRecord]
+    [activeSubjectId, updateRecord, records]
   );
 
   const handleScoreChange = useCallback(
@@ -1659,10 +1864,12 @@ export const GradingManagementView: React.FC = () => {
                     ? activeRecord.subject.publishedTerms
                     : [selectedTab !== "overall" && selectedTab !== "cumulative" ? selectedTab : "prelim"];
                   setSelectedPublishTerms(existingTerms);
+                  setPublishCumulativeGrade(Boolean(activeRecord.subject.publishedCumulative));
                   setPublishConfirm(true);
                 } else {
                   // Direct prompt to unpublish or modify
                   setSelectedPublishTerms(activeRecord.subject.publishedTerms || ["prelim"]);
+                  setPublishCumulativeGrade(Boolean(activeRecord.subject.publishedCumulative));
                   setPublishConfirm(false);
                 }
               }}
@@ -1683,8 +1890,8 @@ export const GradingManagementView: React.FC = () => {
                   <span>
                     Grades Published
                     {activeRecord.subject.publishedTerms && activeRecord.subject.publishedTerms.length > 0 && activeRecord.subject.publishedTerms.length < 4
-                      ? ` (${activeRecord.subject.publishedTerms.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(", ")})`
-                      : ""}
+                      ? ` (${activeRecord.subject.publishedTerms.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(", ")}${activeRecord.subject.publishedCumulative ? " + Cumul" : ""})`
+                      : activeRecord.subject.publishedCumulative ? " (All + Cumul)" : ""}
                   </span>
                 </>
               ) : (
@@ -1866,6 +2073,26 @@ export const GradingManagementView: React.FC = () => {
                 </div>
               </div>
 
+              {/* Cumulative Grade Progression Toggle */}
+              <div className="bg-gray-50 dark:bg-slate-800/50 rounded-xl p-3 border border-gray-200/80 dark:border-slate-700 mb-4">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={publishCumulativeGrade}
+                    onChange={(e) => setPublishCumulativeGrade(e.target.checked)}
+                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600 mt-0.5"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-gray-900 dark:text-slate-100 block">
+                      Allow SERMS Cumulative Grade Progression
+                    </span>
+                    <span className="text-[11px] text-gray-500 dark:text-slate-400 leading-normal block mt-0.5">
+                      Show the cumulative progression breakdown and running/official final grade in the student portal. If unchecked, students will not see the cumulative progression.
+                    </span>
+                  </div>
+                </label>
+              </div>
+
               {selectedPublishTerms.length === 0 ? (
                 <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mb-4 flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-lg border border-amber-200 dark:border-amber-800">
                   <EyeOff className="w-3.5 h-3.5 shrink-0" />
@@ -1875,6 +2102,7 @@ export const GradingManagementView: React.FC = () => {
                 <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mb-4 flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/40 p-2 rounded-lg border border-emerald-200 dark:border-emerald-800">
                   <Eye className="w-3.5 h-3.5 shrink-0" />
                   Students will only see: {selectedPublishTerms.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(", ")}
+                  {publishCumulativeGrade ? " + Cumulative Progression" : ""}
                 </p>
               )}
 
@@ -1891,7 +2119,7 @@ export const GradingManagementView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      togglePublishGrades(activeRecord.subject.id, []);
+                      togglePublishGrades(activeRecord.subject.id, [], false);
                       setPublishConfirm(null);
                       setPublishModalAlert({
                         title: "Grades Hidden",
@@ -1909,12 +2137,12 @@ export const GradingManagementView: React.FC = () => {
                   type="button"
                   onClick={() => {
                     const willPublish = selectedPublishTerms.length > 0;
-                    togglePublishGrades(activeRecord.subject.id, selectedPublishTerms);
+                    togglePublishGrades(activeRecord.subject.id, selectedPublishTerms, publishCumulativeGrade);
                     setPublishConfirm(null);
                     if (willPublish) {
                       setPublishModalAlert({
                         title: "Grades Published!",
-                        message: `Grades for ${selectedPublishTerms.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(", ")} published to student profiles!`,
+                        message: `Grades for ${selectedPublishTerms.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(", ")}${publishCumulativeGrade ? " with Cumulative Progression" : ""} published to student profiles!`,
                         type: "published",
                       });
                     } else {
@@ -1973,8 +2201,15 @@ export const GradingManagementView: React.FC = () => {
                 </button>
                 <button
                   onClick={() => {
-                    deleteSubject(deleteConfirm);
+                    const toDelete = deleteConfirm;
                     setDeleteConfirm(null);
+                    if (toDelete) {
+                      deleteSubject(toDelete);
+                      setImportToast({
+                        type: "warning",
+                        message: "Subject successfully deleted.",
+                      });
+                    }
                   }}
                   className="flex-1 h-9 rounded-xl bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition cursor-pointer"
                 >
@@ -2057,10 +2292,10 @@ export const GradingManagementView: React.FC = () => {
                   Cancel
                 </button>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     const count = records.length;
-                    deleteAllSubjects();
                     setDeleteAllConfirm(false);
+                    await deleteAllSubjects();
                     setImportToast({
                       type: "warning",
                       message: `Successfully deleted all ${count} subjects.`,
@@ -3736,9 +3971,7 @@ export const GradingManagementView: React.FC = () => {
                       const rawScore = periodData
                         ? getScore(periodData.scores, student.id, q.id)
                         : null;
-                      // Show 0 instead of blank when quiz has maxScore > 0
-                      const displayScore =
-                        rawScore === null && q.maxScore > 0 ? 0 : rawScore;
+                      const displayScore = rawScore;
                       return (
                         <td
                           key={q.id}
@@ -4033,6 +4266,7 @@ export const GradingManagementView: React.FC = () => {
             mode={studentModal.mode}
             onSave={handleSaveStudent}
             onClose={() => setStudentModal(null)}
+            existingStudents={students}
             onImportExcel={studentModal.mode === "add" ? handleImportStudents : undefined}
             onDownloadTemplate={studentModal.mode === "add" ? () => {
               exportStudentTemplateExcel(

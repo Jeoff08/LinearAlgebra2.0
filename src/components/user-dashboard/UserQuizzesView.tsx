@@ -20,7 +20,6 @@ import type {
 } from "../../types/dashboard";
 import {
   getQuizLockStatus,
-  requestQuizUnlock,
 } from "../../utils/quizLockManager";
 import { isSubjectMatch } from "../../utils/studentMatching";
 
@@ -372,29 +371,26 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
                   </span>
 
                   {lockStatus.isLocked ? (
-                    lockStatus.unlockRequested ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-xl shadow-xs">
-                        <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-                        <span>Pending Unlock</span>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => {
-                          requestQuizUnlock(
-                            quiz.id,
-                            studentKey,
-                            studentName,
-                            quiz.title
-                          );
-                          setRefreshLockKey((k) => k + 1);
-                        }}
-                        className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
-                        title="Click to request administrator unlock"
-                      >
-                        <Lock className="w-3.5 h-3.5" />
-                        <span>Request Unlock</span>
-                      </button>
-                    )
+                    (() => {
+                      const past = myAttempts.find((a) => a.quizId === quiz.id);
+                      if (past) {
+                        return (
+                          <button
+                            onClick={() => onReviewAttempt(past)}
+                            className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View Result</span>
+                          </button>
+                        );
+                      }
+                      return (
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 text-xs font-bold rounded-xl shadow-xs">
+                          <Lock className="w-3.5 h-3.5 text-red-600" />
+                          <span>Locked</span>
+                        </div>
+                      );
+                    })()
                   ) : quiz.attemptsCount > 0 ? (
                     <button
                       onClick={() => {

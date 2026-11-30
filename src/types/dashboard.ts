@@ -140,6 +140,7 @@ export interface StudentItem {
   lastActive: string;
   joinedDate: string;
   password?: string;
+  hasAccount?: boolean;
 }
 
 export interface ActivityItem {
@@ -186,7 +187,7 @@ export interface CalculatorCardMeta {
 export interface UnifiedTopicItem {
   id: string;
   title: string;
-  category: "linear-algebra" | "calculus-1" | "calculus-2";
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "custom" | string;
   categoryLabel: string;
   chapter: string;
   chapterNumber?: number;
@@ -194,6 +195,9 @@ export interface UnifiedTopicItem {
   details: string;
   examples: string[];
   image?: string;
+  isCustom?: boolean;
+  sourceFile?: string;
+  uploadedAt?: string;
 }
 
 export function createEmptyQuestions(

@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { supabase } from "../lib/supabase";
 import { isSameStudentName } from "../utils/studentMatching";
+import { deduplicateAndReconcileRecords } from "../types/grading";
+import { getStudentEnrolledSubject, getSubjectDisplayName } from "../utils/attendanceManager";
 import quizLoaderLogo from "../assets/Logo(2).png";
 import {
   generateQuizQuestions,
@@ -24,6 +26,7 @@ import { TOPICS as LINEAR_ALGEBRA_TOPICS_RAW } from "../data/topics/index";
 import { ALL_CALCULUS_TOPICS } from "../data/calculus-topics";
 import { ALL_CALCULUS_2_TOPICS } from "../data/calculus-2-topics";
 import { extractFirstImage } from "../components/TopicContentRenderer";
+import { getCustomTopics } from "../utils/customTopicsManager";
 
 // Unified Types
 import type {
@@ -55,7 +58,7 @@ import { CalculatorsView } from "../components/dashboard/CalculatorsView";
 import { TopicsView } from "../components/dashboard/TopicsView";
 import { GradingManagementView } from "../components/admin-dashboard/GradingManagementView";
 import { AdminAttendanceView } from "../components/admin-dashboard/AdminAttendanceView";
-// useGradingData is only used inside GradingManagementView — NOT here
+// useGradingData is only used inside GradingManagementView - NOT here
 
 function createEmptyQuestions(
   count: number,
@@ -353,9 +356,13 @@ export default function AdminDashboardPage() {
     | "grading"
   >("dashboard");
 
-  // Lightweight read-only subject list from localStorage (no heavy hook here)
+  // Live students list
+  const [students, setStudents] = useState<StudentItem[]>([]);
+
+  // Lightweight read-only subject list from localStorage + cloud (keeps in sync with Grading Sheet)
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
   const [selectedGradingPeriod, setSelectedGradingPeriod] = useState<"prelim" | "midterm" | "semi-final" | "final">("prelim");
+  const [subjectListVersion, setSubjectListVersion] = useState<number>(0);
 
   const availableSubjects = useMemo(() => {
     try {
@@ -365,34 +372,64 @@ export default function AdminDashboardPage() {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) records = parsed;
       }
-      if (records.length === 0) {
-        records = [
-          { subject: { id: "math-101", subjectCode: "MATH 101", offerNumber: "80062", subjectName: "Calculus with Analytic Geometry" } },
-          { subject: { id: "math-102", subjectCode: "MATH 102", offerNumber: "80063", subjectName: "Integral Calculus" } },
-          { subject: { id: "math-103", subjectCode: "MATH 103", offerNumber: "80064", subjectName: "Linear Algebra" } },
-        ];
-      } else {
-        if (!records.some((r) => r.subject?.subjectCode?.toLowerCase().includes("102"))) {
-          records.push({
-            subject: { id: "math-102", subjectCode: "MATH 102", offerNumber: "80063", subjectName: "Integral Calculus" }
+
+      const result: Array<{
+        id: string;
+        subjectCode: string;
+        offerNumber: string;
+        subjectName: string;
+        studentCount?: number;
+      }> = [];
+      const seenKeys = new Set<string>();
+
+      // Collect exclusively from active mathworkspace_grading_data (deduplicating identical subjectCode + offerNumber)
+      records.forEach((r: any) => {
+        const sub = r?.subject;
+        const subCode = (sub?.subjectCode || "").trim().toUpperCase();
+        if (!subCode) return;
+        const offer = (sub?.offerNumber || "").trim();
+        const key = offer ? `${subCode}_${offer}` : subCode;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          result.push({
+            id: sub?.id || `sub-${subCode.replace(/\s+/g, "-").toLowerCase()}${offer ? `-${offer}` : ""}`,
+            subjectCode: subCode,
+            offerNumber: offer,
+            subjectName: sub?.subjectName || getSubjectDisplayName(subCode),
+            studentCount: Array.isArray(r?.students) ? r.students.length : 0,
           });
         }
-        if (!records.some((r) => r.subject?.subjectCode?.toLowerCase().includes("103"))) {
-          records.push({
-            subject: { id: "math-103", subjectCode: "MATH 103", offerNumber: "80064", subjectName: "Linear Algebra" }
-          });
-        }
-      }
-      return records.map((r: any) => ({
-        id: r.subject?.id || "",
-        subjectCode: r.subject?.subjectCode || "",
-        offerNumber: r.subject?.offerNumber || "",
-        subjectName: r.subject?.subjectName || "",
-      })).filter((s: any) => s.id);
+      });
+
+      // Sort: MATH 101 first, then MATH 102, MATH 103, then alphabetical
+      result.sort((a, b) => {
+        const aCode = a.subjectCode.toUpperCase();
+        const bCode = b.subjectCode.toUpperCase();
+        if (aCode.includes("101") && !bCode.includes("101")) return -1;
+        if (!aCode.includes("101") && bCode.includes("101")) return 1;
+        if (aCode.includes("102") && !bCode.includes("102")) return -1;
+        if (!aCode.includes("102") && bCode.includes("102")) return 1;
+        if (aCode.includes("103") && !bCode.includes("103")) return -1;
+        if (!aCode.includes("103") && bCode.includes("103")) return 1;
+        return aCode.localeCompare(bCode, undefined, { numeric: true, sensitivity: "base" });
+      });
+
+      return result;
     } catch {
       return [];
     }
-  }, []);
+  }, [subjectListVersion]);
+
+  // Keep selectedSubjectId aligned with availableSubjects
+  useEffect(() => {
+    if (availableSubjects.length > 0) {
+      if (!selectedSubjectId || !availableSubjects.some((s) => s.id === selectedSubjectId)) {
+        // Prefer MATH 101 by default if present
+        const math101 = availableSubjects.find((s) => (s.subjectCode || "").toUpperCase().includes("101"));
+        setSelectedSubjectId(math101 ? math101.id : availableSubjects[0].id);
+      }
+    }
+  }, [availableSubjects, selectedSubjectId]);
 
   // Student Overview States (Learner View Mode)
   const [isStudentViewMode, setIsStudentViewMode] = useState(false);
@@ -421,7 +458,7 @@ export default function AdminDashboardPage() {
     "linear-algebra" | "calculus-1" | "calculus-2"
   >("linear-algebra");
   const [topicCategoryFilter, setTopicCategoryFilter] = useState<
-    "all" | "linear-algebra" | "calculus-1" | "calculus-2"
+    "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "custom" | string
   >("linear-algebra");
   const [selectedChapterFilter, setSelectedChapterFilter] =
     useState<string>("all");
@@ -457,9 +494,15 @@ export default function AdminDashboardPage() {
     }
   });
 
-  // Auto-switch quiz generator category when admin selects a target subject
+  // Track previous subject ID to avoid repeatedly resetting topic selections on re-render
+  const lastHandledSubjectIdRef = useRef<string>("");
+
+  // Auto-switch quiz generator category ONLY when admin actually switches to a different target subject
   useEffect(() => {
     if (!selectedSubjectId) return;
+    if (lastHandledSubjectIdRef.current === selectedSubjectId) return;
+    lastHandledSubjectIdRef.current = selectedSubjectId;
+
     const selectedSub = availableSubjects.find((s) => s.id === selectedSubjectId);
     if (!selectedSub) return;
     const code = (selectedSub.subjectCode || "").toUpperCase();
@@ -530,7 +573,6 @@ export default function AdminDashboardPage() {
 
   // Sample or Supabase live data
   const [quizzes, setQuizzes] = useState<QuizItem[]>([]);
-  const [students, setStudents] = useState<StudentItem[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [studentSubmissions, setStudentSubmissions] = useState<
     StudentSubmissionItem[]
@@ -885,8 +927,21 @@ export default function AdminDashboardPage() {
       });
     }
 
+    // 4. Custom & PDF-Imported Topics
+    const customList = getCustomTopics();
+    if (Array.isArray(customList) && customList.length > 0) {
+      customList.forEach((t) => {
+        if (t && t.title) {
+          list.push({
+            ...t,
+            isCustom: true,
+          });
+        }
+      });
+    }
+
     return list;
-  }, []);
+  }, [topicCategoryFilter]);
 
   // Filtered topics list by category & search
   const filteredTopics = useMemo(() => {
@@ -987,7 +1042,7 @@ export default function AdminDashboardPage() {
       let quizzesData: any = null;
       let qError: any = null;
 
-      const resWithReview = await supabase
+      const resWithPeriod = await supabase
         .from("quizzes")
         .select(`
           id,
@@ -997,6 +1052,8 @@ export default function AdminDashboardPage() {
           points_per_item,
           allow_review,
           subject_id,
+          period,
+          quiz_number,
           quiz_questions (
             id,
             question_index,
@@ -1010,9 +1067,9 @@ export default function AdminDashboardPage() {
         `)
         .order("created_at", { ascending: false });
 
-      if (resWithReview.error) {
-        // Fallback if subject_id or allow_review column not yet migrated in Supabase
-        const fallbackRes = await supabase
+      if (resWithPeriod.error) {
+        // Fallback if period or quiz_number columns not yet migrated in Supabase
+        const resWithReview = await supabase
           .from("quizzes")
           .select(`
             id,
@@ -1020,6 +1077,8 @@ export default function AdminDashboardPage() {
             topic,
             created_at,
             points_per_item,
+            allow_review,
+            subject_id,
             quiz_questions (
               id,
               question_index,
@@ -1032,10 +1091,35 @@ export default function AdminDashboardPage() {
             )
           `)
           .order("created_at", { ascending: false });
-        quizzesData = fallbackRes.data;
-        qError = fallbackRes.error;
+
+        if (resWithReview.error) {
+          const fallbackRes = await supabase
+            .from("quizzes")
+            .select(`
+              id,
+              title,
+              topic,
+              created_at,
+              points_per_item,
+              quiz_questions (
+                id,
+                question_index,
+                prompt,
+                option_a,
+                option_b,
+                option_c,
+                option_d,
+                correct_answer
+              )
+            `)
+            .order("created_at", { ascending: false });
+          quizzesData = fallbackRes.data;
+          qError = fallbackRes.error;
+        } else {
+          quizzesData = resWithReview.data;
+        }
       } else {
-        quizzesData = resWithReview.data;
+        quizzesData = resWithPeriod.data;
       }
 
       if (qError) {
@@ -1153,6 +1237,9 @@ export default function AdminDashboardPage() {
 
           const assignedSubject = q.subject_id || localStorage.getItem(`quiz_subject_${q.id}`) || undefined;
           const assignedPeriod = (q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim") as "prelim" | "midterm" | "semi-final" | "final";
+          const assignedQuizNumber = typeof q.quiz_number === "number" && q.quiz_number > 0
+            ? q.quiz_number
+            : undefined;
 
           return {
             id: q.id,
@@ -1160,6 +1247,7 @@ export default function AdminDashboardPage() {
             topic: q.topic,
             subject: assignedSubject,
             period: assignedPeriod,
+            quizNumber: assignedQuizNumber,
             questionsCount: qDrafts.length,
             questions: qDrafts,
             attempts: attemptsCount,
@@ -1209,30 +1297,58 @@ export default function AdminDashboardPage() {
           return new Date(rawA).getTime() - new Date(rawB).getTime();
         });
 
+        const getPreExistingQuizCount = (subCodeOrId: string, pKey: string): number => {
+          try {
+            const rawG = localStorage.getItem("mathworkspace_grading_data");
+            if (!rawG) return 0;
+            const gRecords = JSON.parse(rawG);
+            if (!Array.isArray(gRecords)) return 0;
+            const subDigits = subCodeOrId.match(/\d+/)?.[0];
+            const target = gRecords.find((r: any) => {
+              const code = (r.subject?.subjectCode || "").toUpperCase();
+              const id = (r.subject?.id || "").toUpperCase();
+              return (subDigits && (code.includes(subDigits) || id.includes(subDigits))) || code === subCodeOrId.toUpperCase();
+            });
+            if (!target?.periods?.[pKey]?.quizActivities) return 0;
+            const period = target.periods[pKey];
+            let filledCount = 0;
+            for (let i = 0; i < 2; i++) {
+              const act = period.quizActivities[i];
+              const hasScores = act && Array.isArray(period.scores) && period.scores.some(
+                (s: any) => s.activityId === act.id && s.score !== null && s.score !== undefined
+              );
+              if (hasScores || (act && act.maxScore > 0)) {
+                filledCount = i + 1;
+              }
+            }
+            return filledCount;
+          } catch {
+            return 0;
+          }
+        };
+
         // Assign quiz numbers per subject AND per period (e.g. MATH 101 Midterm starts at Quiz 1)
         const subjectPeriodCounters: Record<string, number> = {};
         const quizNumberMap: Record<string, { quizNumber: number; subjectCode: string }> = {};
 
         sortedByDate.forEach((quiz) => {
-          const subjectCode = resolveSubjectCode(quiz);
-          if (subjectCode) {
-            const period = quiz.period || "prelim";
-            const key = `${subjectCode.toUpperCase()}__${period}`;
-            if (!subjectPeriodCounters[key]) subjectPeriodCounters[key] = 0;
-            subjectPeriodCounters[key] += 1;
-            quizNumberMap[quiz.id] = { quizNumber: subjectPeriodCounters[key], subjectCode: subjectCode.toUpperCase() };
-            // Store in localStorage for grading slot resolution
-            localStorage.setItem(`quiz_number_${quiz.id}`, String(subjectPeriodCounters[key]));
+          const subjectCode = resolveSubjectCode(quiz) || "MATH 101";
+          const period = quiz.period || "prelim";
+          const key = `${subjectCode.toUpperCase()}__${period}`;
+          if (subjectPeriodCounters[key] === undefined) {
+            subjectPeriodCounters[key] = getPreExistingQuizCount(subjectCode, period);
           }
+          subjectPeriodCounters[key] += 1;
+          const assignedNum = subjectPeriodCounters[key];
+          quizNumberMap[quiz.id] = { quizNumber: assignedNum, subjectCode: subjectCode.toUpperCase() };
+          // Store in localStorage for grading slot resolution
+          localStorage.setItem(`quiz_number_${quiz.id}`, String(assignedNum));
         });
 
         // Apply quizNumber back to the formatted array
         const numberedFormatted = formatted.map((quiz) => {
           const mapping = quizNumberMap[quiz.id];
-          if (mapping) {
-            return { ...quiz, quizNumber: mapping.quizNumber };
-          }
-          return quiz;
+          return { ...quiz, quizNumber: quiz.quizNumber || mapping?.quizNumber || 1 };
         });
 
         setQuizzes(numberedFormatted);
@@ -1294,6 +1410,7 @@ export default function AdminDashboardPage() {
                 })
               : "Recent",
             password: prof.plain_password || pwStore[(prof.email || "").toLowerCase().trim()] || "",
+            hasAccount: true,
           };
         });
       }
@@ -1327,6 +1444,7 @@ export default function AdminDashboardPage() {
                       averageScore: 0,
                       lastActive: "Recent",
                       joinedDate: "Recent",
+                      hasAccount: Boolean(st.userId || st.hasAccount),
                     });
                   }
                 });
@@ -1350,113 +1468,157 @@ export default function AdminDashboardPage() {
         // Sync registered student IDs and enrollments with local grading records
         try {
           const rawGrading = localStorage.getItem("mathworkspace_grading_data");
+          let gradingRecords: any[] = [];
           if (rawGrading) {
-            const gradingRecords = JSON.parse(rawGrading);
-            let updatedAny = false;
-            if (Array.isArray(gradingRecords)) {
-              gradingRecords.forEach((rec: any) => {
-                if (!Array.isArray(rec.students)) rec.students = [];
-                const subCode = (rec.subject?.subjectCode || "").toLowerCase().trim();
-                const subDigits = subCode.match(/\d+/)?.[0];
+            try {
+              const parsed = JSON.parse(rawGrading);
+              if (Array.isArray(parsed)) gradingRecords = parsed;
+            } catch {}
+          }
 
-                nonAdmins.forEach((p: any) => {
-                  const pSub = ((p as any).subject_code || "").toLowerCase().trim();
-                  const pOffer = ((p as any).offer_number || "").toLowerCase().trim();
+          let updatedAny = false;
 
-                  let belongs = false;
-                  if (subDigits && pSub.includes(subDigits)) belongs = true;
-                  else if (pSub && pSub === subCode) belongs = true;
-                  else if (pOffer && pOffer === (rec.subject?.offerNumber || "").toLowerCase().trim()) belongs = true;
+          if (Array.isArray(gradingRecords) && gradingRecords.length > 0) {
+            gradingRecords.forEach((rec: any) => {
+              if (!Array.isArray(rec.students)) rec.students = [];
+              const subCode = (rec.subject?.subjectCode || "").toLowerCase().trim();
+              const recOffer = (rec.subject?.offerNumber || "").toLowerCase().trim();
+              const subDigits = subCode.match(/\d+/)?.[0];
 
-                  if (belongs) {
-                    const profIdNumber = ((p as any).student_id || (p as any).id_number || '').toUpperCase().trim();
-                    const profName = p.name || "Student";
-                    const existing = rec.students.find(
+              nonAdmins.forEach((p: any) => {
+                const pSub = ((p as any).subject_code || (p as any).enrolled_subject || "").toLowerCase().trim();
+                const pOffer = ((p as any).offer_number || "").toLowerCase().trim();
+                const profIdNumber = ((p as any).student_id || (p as any).id_number || '').toUpperCase().trim();
+                const profName = p.name || "Student";
+
+                const existing = rec.students.find(
+                  (st: any) =>
+                    st.id === p.id ||
+                    st.userId === p.id ||
+                    (profIdNumber && !profIdNumber.startsWith("2026-") && st.studentId && st.studentId.toUpperCase() === profIdNumber) ||
+                    isSameStudentName(st.fullName, profName)
+                );
+
+                let belongs = false;
+                if (existing) {
+                  belongs = true;
+                } else if (pSub && subCode && (pSub === subCode || pSub.replace(/\s+/g, "") === subCode.replace(/\s+/g, ""))) {
+                  if (pOffer && recOffer) {
+                    belongs = pOffer === recOffer;
+                  } else {
+                    belongs = true;
+                  }
+                } else if (pOffer && recOffer && pOffer === recOffer) {
+                  belongs = true;
+                } else if (subDigits && subDigits.length >= 3 && pSub.includes(subDigits)) {
+                  if (pOffer && recOffer) {
+                    belongs = pOffer === recOffer;
+                  } else {
+                    belongs = true;
+                  }
+                }
+
+                // Protect against cross-contamination: do not push a student into this subject if they are already enrolled in another subject
+                const inAnotherSubject = gradingRecords.some(
+                  (other: any) =>
+                    other.subject?.id !== rec.subject?.id &&
+                    (other.subject?.subjectCode || "").toUpperCase() !== (rec.subject?.subjectCode || "").toUpperCase() &&
+                    Array.isArray(other.students) &&
+                    other.students.some(
                       (st: any) =>
                         st.id === p.id ||
                         st.userId === p.id ||
                         (profIdNumber && !profIdNumber.startsWith("2026-") && st.studentId && st.studentId.toUpperCase() === profIdNumber) ||
                         isSameStudentName(st.fullName, profName)
-                    );
-                    if (existing) {
-                      // Preserve existing studentId from Excel if profIdNumber is empty or a fallback
-                      if (profIdNumber && (!existing.studentId || existing.studentId.startsWith("2026-") || existing.studentId === "2026-0000")) {
-                        existing.studentId = profIdNumber;
-                        updatedAny = true;
-                      }
-                      if (!existing.userId) {
-                        existing.userId = p.id;
-                        updatedAny = true;
-                      }
-                      if (!existing.fullName) {
-                        existing.fullName = profName;
-                        updatedAny = true;
-                      }
-                    } else {
-                      rec.students.push({
-                        id: p.id,
-                        userId: p.id,
-                        studentNumber: String(rec.students.length + 1),
-                        studentId: profIdNumber || `2026-${p.id.slice(0, 5)}`,
-                        fullName: profName,
-                      });
+                    )
+                );
+
+                if (belongs && (!inAnotherSubject || existing)) {
+                  if (existing) {
+                    // Preserve existing studentId from Excel if profIdNumber is empty or a fallback
+                    if (profIdNumber && (!existing.studentId || existing.studentId.startsWith("2026-") || existing.studentId === "2026-0000")) {
+                      existing.studentId = profIdNumber;
                       updatedAny = true;
                     }
+                    if (!existing.userId) {
+                      existing.userId = p.id;
+                      updatedAny = true;
+                    }
+                    if (!existing.fullName) {
+                      existing.fullName = profName;
+                      updatedAny = true;
+                    }
+                  } else {
+                    rec.students.push({
+                      id: p.id,
+                      userId: p.id,
+                      studentNumber: String(rec.students.length + 1),
+                      studentId: profIdNumber || `2026-${p.id.slice(0, 5)}`,
+                      fullName: profName,
+                    });
+                    updatedAny = true;
                   }
-                });
+                }
+              });
 
-                // Reconcile any quizzes accidentally placed in Quiz 10 instead of the incremental slot (e.g. Quiz 4)
-                (Object.keys(rec.periods || {}) as ("prelim" | "midterm" | "semi-final" | "final")[]).forEach((pKey) => {
-                  const periodData = rec.periods?.[pKey];
-                  if (periodData && Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
-                    const qActs = periodData.quizActivities;
-                    if (qActs.length === 10) {
-                      const lastAct = qActs[9]; // Quiz 10
-                      const lastHasScore = periodData.scores.some((s: any) => s.activityId === lastAct.id && s.score !== null);
-                      if (lastAct && (lastAct.maxScore > 0 || lastHasScore)) {
-                        const firstEmptyIdx = qActs.findIndex((act: any, idx: number) => {
-                          if (idx >= 9) return false;
-                          const hasScore = periodData.scores.some((s: any) => s.activityId === act.id && s.score !== null);
-                          return act.maxScore === 0 && !hasScore;
+              // Reconcile any quizzes accidentally placed in Quiz 10 instead of the incremental slot (e.g. Quiz 4)
+              (Object.keys(rec.periods || {}) as ("prelim" | "midterm" | "semi-final" | "final")[]).forEach((pKey) => {
+                const periodData = rec.periods?.[pKey];
+                if (periodData && Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
+                  const qActs = periodData.quizActivities;
+                  if (qActs.length === 10) {
+                    const lastAct = qActs[9]; // Quiz 10
+                    const lastHasScore = periodData.scores.some((s: any) => s.activityId === lastAct.id && s.score !== null);
+                    if (lastAct && (lastAct.maxScore > 0 || lastHasScore)) {
+                      const firstEmptyIdx = qActs.findIndex((act: any, idx: number) => {
+                        if (idx >= 9) return false;
+                        const hasScore = periodData.scores.some((s: any) => s.activityId === act.id && s.score !== null);
+                        return act.maxScore === 0 && !hasScore;
+                      });
+
+                      if (firstEmptyIdx >= 0) {
+                        const targetAct = qActs[firstEmptyIdx];
+                        targetAct.maxScore = lastAct.maxScore;
+                        lastAct.maxScore = 0;
+
+                        periodData.scores.forEach((s: any) => {
+                          if (s.activityId === lastAct.id) {
+                            s.activityId = targetAct.id;
+                          }
                         });
 
-                        if (firstEmptyIdx >= 0) {
-                          const targetAct = qActs[firstEmptyIdx];
-                          targetAct.maxScore = lastAct.maxScore;
-                          lastAct.maxScore = 0;
-
-                          periodData.scores.forEach((s: any) => {
-                            if (s.activityId === lastAct.id) {
-                              s.activityId = targetAct.id;
-                            }
-                          });
-
-                          updatedAny = true;
-                        }
+                        updatedAny = true;
                       }
                     }
-
-                    // Auto-fix: ensure any quiz with a student score (even if score is 0) has a non-zero maxScore
-                    if (Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
-                      periodData.quizActivities.forEach((q: any) => {
-                        const activityScores = periodData.scores.filter((s: any) => s.activityId === q.id && s.score !== null);
-                        const hasAnyScoreEntry = activityScores.length > 0;
-                        const maxStudentScore = Math.max(
-                          0,
-                          ...activityScores.map((s: any) => Number(s.score || 0))
-                        );
-                        if (hasAnyScoreEntry && (q.maxScore === 0 || q.maxScore < maxStudentScore)) {
-                          q.maxScore = Math.max(maxStudentScore, 10);
-                          updatedAny = true;
-                        }
-                      });
-                    }
                   }
-                });
+
+                  // Auto-fix: ensure any quiz with a student score (even if score is 0) has a non-zero maxScore
+                  if (Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
+                    periodData.quizActivities.forEach((q: any) => {
+                      const activityScores = periodData.scores.filter((s: any) => s.activityId === q.id && s.score !== null);
+                      const hasAnyScoreEntry = activityScores.length > 0;
+                      const maxStudentScore = Math.max(
+                        0,
+                        ...activityScores.map((s: any) => Number(s.score || 0))
+                      );
+                      if (hasAnyScoreEntry && (q.maxScore === 0 || q.maxScore < maxStudentScore)) {
+                        q.maxScore = Math.max(maxStudentScore, 10);
+                        updatedAny = true;
+                      }
+                    });
+                  }
+                }
               });
-              if (updatedAny) {
-                localStorage.setItem("mathworkspace_grading_data", JSON.stringify(gradingRecords));
-                window.dispatchEvent(new Event("storage"));
+            });
+
+            // Deduplicate and prune duplicate subject records from localStorage & Supabase
+            const { records: cleanRecords, duplicateIds } = deduplicateAndReconcileRecords(gradingRecords);
+            if (updatedAny || duplicateIds.length > 0 || cleanRecords.length !== gradingRecords.length) {
+              localStorage.setItem("mathworkspace_grading_data", JSON.stringify(cleanRecords));
+              setSubjectListVersion((v) => v + 1);
+              window.dispatchEvent(new Event("storage"));
+              if (duplicateIds.length > 0 && supabase) {
+                supabase.from("grading_records").delete().in("id", duplicateIds).then(() => {});
               }
             }
           }
@@ -1564,6 +1726,47 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchQuizzesAndStats();
+
+    // Also fetch cloud grading records on mount to sync subjects in fresh/incognito/brave sessions
+    if (supabase) {
+      (async () => {
+        try {
+          const { data, error } = await supabase
+            .from("grading_records")
+            .select("id, data, grades_published");
+          if (!error && data && data.length > 0) {
+            const cloudSubjects = data
+              .filter((d: any) => d.id !== "attendance_records_global")
+              .map((d: any) => (typeof d.data === "string" ? JSON.parse(d.data) : d.data))
+              .filter((r: any) => Boolean(r?.subject?.id));
+            if (cloudSubjects.length > 0) {
+              const localRaw = localStorage.getItem("mathworkspace_grading_data");
+              if (!localRaw) {
+                const { records: cleanCloud, duplicateIds } = deduplicateAndReconcileRecords(cloudSubjects);
+                localStorage.setItem("mathworkspace_grading_data", JSON.stringify(cleanCloud));
+                setSubjectListVersion((v) => v + 1);
+                window.dispatchEvent(new Event("storage"));
+                window.dispatchEvent(new CustomEvent("grading_data_updated"));
+                if (duplicateIds.length > 0 && supabase) {
+                  supabase.from("grading_records").delete().in("id", duplicateIds).then(() => {});
+                }
+              }
+            }
+          }
+        } catch {}
+      })();
+    }
+
+    const handleGradingUpdate = () => {
+      setSubjectListVersion((v) => v + 1);
+      fetchQuizzesAndStats();
+    };
+    window.addEventListener("grading_data_updated", handleGradingUpdate);
+    window.addEventListener("storage", handleGradingUpdate);
+    return () => {
+      window.removeEventListener("grading_data_updated", handleGradingUpdate);
+      window.removeEventListener("storage", handleGradingUpdate);
+    };
   }, []);
 
   const handleNavClick = (navKey: typeof activeNav) => {
@@ -1610,7 +1813,7 @@ export default function AdminDashboardPage() {
     return allCombinedTopics.filter((t) => {
       const matchCat =
         generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
-          ? (t.category === "calculus-1" || t.category === "calculus-2")
+          ? (t.category === "calculus-1" || t.category === "calculus-2" || t.category === "calculus")
           : t.category === generatorCategory;
       if (!matchCat) return false;
       if (!generatorTopicSearch.trim()) return true;
@@ -1635,7 +1838,7 @@ export default function AdminDashboardPage() {
     const currentCatTopics = allCombinedTopics
       .filter((t) =>
         generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
-          ? (t.category === "calculus-1" || t.category === "calculus-2")
+          ? (t.category === "calculus-1" || t.category === "calculus-2" || t.category === "calculus")
           : t.category === generatorCategory
       )
       .map((t) => t.id);
@@ -1654,7 +1857,7 @@ export default function AdminDashboardPage() {
       try {
         const topicsInCat = allCombinedTopics.filter((t) =>
           generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
-            ? (t.category === "calculus-1" || t.category === "calculus-2")
+            ? (t.category === "calculus-1" || t.category === "calculus-2" || t.category === "calculus")
             : t.category === generatorCategory
         );
         let chosenTopics =
@@ -1876,35 +2079,96 @@ export default function AdminDashboardPage() {
           ? `${newQuizTopic} [${selectedSub.subjectCode}]`
           : newQuizTopic;
 
-        // Attempt insert with subject_id (if table column exists) or fallback
+        const currentPeriodKey = selectedGradingPeriod || "prelim";
+        const currentSubjectCode = selectedSub ? selectedSub.subjectCode.toUpperCase() : "MATH 101";
+
+        // Count existing quizzes for this subject & period to determine next continuous quiz number
+        const existingForSubjectAndPeriod = quizzes.filter((q) => {
+          const qPeriod = q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim";
+          if (qPeriod !== currentPeriodKey) return false;
+          if (selectedSubjectId && q.subject === selectedSubjectId) return true;
+          if (selectedSub && (
+            (q.subject && q.subject.toUpperCase().includes(currentSubjectCode)) ||
+            (q.topic && q.topic.toUpperCase().includes(currentSubjectCode))
+          )) return true;
+          return false;
+        });
+
+        let targetPeriodFilledSlots = 0;
+        try {
+          const rawG = localStorage.getItem("mathworkspace_grading_data");
+          if (rawG) {
+            const gRecords = JSON.parse(rawG);
+            const gTarget = gRecords.find((r: any) =>
+              r.subject?.id === selectedSubjectId ||
+              (selectedSub && r.subject?.subjectCode?.toUpperCase() === currentSubjectCode)
+            );
+            if (gTarget?.periods?.[currentPeriodKey]?.quizActivities) {
+              gTarget.periods[currentPeriodKey].quizActivities.forEach((act: any, idx: number) => {
+                const hasScore = gTarget.periods[currentPeriodKey].scores?.some((s: any) => s.activityId === act.id && s.score !== null);
+                if (act.maxScore > 0 || hasScore) {
+                  targetPeriodFilledSlots = Math.max(targetPeriodFilledSlots, idx + 1);
+                }
+              });
+            }
+          }
+        } catch {}
+
+        const maxExistingNum = Math.max(0, ...existingForSubjectAndPeriod.map((q) => q.quizNumber || 0));
+        const continuousQuizNumber = Math.min(10, Math.max(maxExistingNum, targetPeriodFilledSlots) + 1);
+
+        // Attempt insert with subject_id, period, and quiz_number (if columns exist) or fallback
         const baseQuizPayload: any = {
           title: newQuizTitle.trim(),
           topic: resolvedTopic,
           created_by: user?.id || null,
           points_per_item: typeof generatorPointsPerItem === "number" && generatorPointsPerItem > 0 ? generatorPointsPerItem : 1,
+          period: currentPeriodKey,
+          quiz_number: continuousQuizNumber,
         };
 
         let quizData: any = null;
         let quizError: any = null;
 
         if (selectedSubjectId) {
-          const resWithSubject = await supabase
+          const resWithFull = await supabase
             .from("quizzes")
             .insert([{ ...baseQuizPayload, subject_id: selectedSubjectId }])
             .select("id")
             .single();
 
-          if (resWithSubject.error) {
-            // If subject_id column doesn't exist yet in Supabase, fallback to inserting without it
-            const fallbackRes = await supabase
+          if (resWithFull.error) {
+            // Fallback without period/quiz_number if columns not yet migrated
+            const fallbackWithSubject = await supabase
               .from("quizzes")
-              .insert([baseQuizPayload])
+              .insert([{
+                title: newQuizTitle.trim(),
+                topic: resolvedTopic,
+                created_by: user?.id || null,
+                points_per_item: baseQuizPayload.points_per_item,
+                subject_id: selectedSubjectId,
+              }])
               .select("id")
               .single();
-            quizData = fallbackRes.data;
-            quizError = fallbackRes.error;
+
+            if (fallbackWithSubject.error) {
+              const basicFallback = await supabase
+                .from("quizzes")
+                .insert([{
+                  title: newQuizTitle.trim(),
+                  topic: resolvedTopic,
+                  created_by: user?.id || null,
+                  points_per_item: baseQuizPayload.points_per_item,
+                }])
+                .select("id")
+                .single();
+              quizData = basicFallback.data;
+              quizError = basicFallback.error;
+            } else {
+              quizData = fallbackWithSubject.data;
+            }
           } else {
-            quizData = resWithSubject.data;
+            quizData = resWithFull.data;
           }
         } else {
           const res = await supabase
@@ -1912,22 +2176,37 @@ export default function AdminDashboardPage() {
             .insert([baseQuizPayload])
             .select("id")
             .single();
-          quizData = res.data;
-          quizError = res.error;
+          if (res.error) {
+            const fallbackRes = await supabase
+              .from("quizzes")
+              .insert([{
+                title: newQuizTitle.trim(),
+                topic: resolvedTopic,
+                created_by: user?.id || null,
+                points_per_item: baseQuizPayload.points_per_item,
+              }])
+              .select("id")
+              .single();
+            quizData = fallbackRes.data;
+            quizError = fallbackRes.error;
+          } else {
+            quizData = res.data;
+          }
         }
 
         if (quizError || !quizData) {
           throw quizError || new Error("Failed to insert quiz into database");
         }
 
-        // Also save subject mapping locally so it works even if DB column hasn't migrated yet
+        // Also save continuous numbering & subject locally
+        localStorage.setItem(`quiz_period_${quizData.id}`, currentPeriodKey);
+        localStorage.setItem(`quiz_number_${quizData.id}`, String(continuousQuizNumber));
         if (selectedSubjectId) {
           localStorage.setItem(`quiz_subject_${quizData.id}`, selectedSubjectId);
           if (selectedSub) {
             localStorage.setItem(`quiz_subject_code_${quizData.id}`, selectedSub.subjectCode);
           }
         }
-        localStorage.setItem(`quiz_period_${quizData.id}`, selectedGradingPeriod);
 
         localStorage.setItem(`quiz_chosen_topics_${quizData.id}`, JSON.stringify(chosenTopicsToStore));
         localStorage.setItem(`quiz_category_${quizData.id}`, generatorCategory);
@@ -1977,7 +2256,7 @@ export default function AdminDashboardPage() {
           const rawGrading = localStorage.getItem("mathworkspace_grading_data");
           if (rawGrading) {
             const records = JSON.parse(rawGrading);
-            const periodKey = selectedGradingPeriod || "prelim";
+            const periodKey = currentPeriodKey;
             const targetRec = records.find((r: any) => {
               if (selectedSub) {
                 return (
@@ -1991,16 +2270,28 @@ export default function AdminDashboardPage() {
             if (targetRec && targetRec.periods?.[periodKey]) {
               const targetPeriod = targetRec.periods[periodKey];
               const totalQuizPoints = validDrafts.length * (typeof generatorPointsPerItem === "number" && generatorPointsPerItem > 0 ? generatorPointsPerItem : 1);
-              // Find the next available quiz slot for this period (starts at Quiz 1)
-              let slotIdx = targetPeriod.quizActivities.findIndex((act: any) => act.maxScore === 0);
-              if (slotIdx === -1 || slotIdx >= 10) slotIdx = 0;
+              const slotIdx = continuousQuizNumber - 1;
 
-              if (targetPeriod.quizActivities[slotIdx]) {
+              if (targetPeriod.quizActivities && targetPeriod.quizActivities[slotIdx]) {
                 targetPeriod.quizActivities[slotIdx].maxScore = totalQuizPoints;
-                localStorage.setItem(`quiz_number_${quizData.id}`, String(slotIdx + 1));
+                localStorage.setItem(`quiz_number_${quizData.id}`, String(continuousQuizNumber));
                 localStorage.setItem("mathworkspace_grading_data", JSON.stringify(records));
                 window.dispatchEvent(new Event("storage"));
                 window.dispatchEvent(new CustomEvent("mathworkspace-quiz-submitted"));
+                window.dispatchEvent(new CustomEvent("grading_data_updated", { detail: { records } }));
+
+                // Sync to Supabase grading_records table immediately
+                if (supabase) {
+                  await supabase.from("grading_records").upsert({
+                    id: targetRec.subject.id,
+                    subject_id: targetRec.subject.id,
+                    subject_code: targetRec.subject.subjectCode || "",
+                    offer_number: targetRec.subject.offerNumber || "",
+                    grades_published: Boolean(targetRec.subject.gradesPublished),
+                    data: targetRec,
+                    updated_at: new Date().toISOString(),
+                  }, { onConflict: "id" });
+                }
               }
             }
           }
@@ -2370,6 +2661,125 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Delete student account handler
+  const handleDeleteStudentAccount = async (student: StudentItem) => {
+    try {
+      // 1. Delete student from Supabase database (both via RPC and direct table deletes)
+      if (supabase) {
+        // Try calling the comprehensive RPC function first
+        try {
+          await supabase.rpc("delete_student_account", { target_user_id: student.id });
+        } catch (rpcErr) {
+          console.warn("RPC delete_student_account not found or failed, falling back to direct deletes:", rpcErr);
+        }
+
+        // Direct table deletes to guarantee records are wiped
+        await supabase.from("quiz_attempts").delete().eq("user_id", student.id);
+        await supabase.from("grading_students").delete().eq("user_id", student.id);
+        await supabase.from("notes").delete().eq("user_id", student.id);
+        await supabase.from("documents").delete().eq("user_id", student.id);
+        await supabase.from("profiles").delete().eq("id", student.id);
+      }
+
+      // 2. Cascade delete student attendance
+      try {
+        const rawAtt = localStorage.getItem("mathworkspace_attendance_records_v1");
+        if (rawAtt) {
+          const records = JSON.parse(rawAtt);
+          if (Array.isArray(records)) {
+            const sKey = (student.id || "").toLowerCase().trim();
+            const sId = (student.studentId || "").toLowerCase().trim();
+            const sName = (student.name || "").toLowerCase().trim();
+            const sEmail = (student.email || "").toLowerCase().trim();
+            const remaining = records.filter((r: any) => {
+              const rKey = (r.studentKey || "").toLowerCase().trim();
+              const rId = (r.studentId || "").toLowerCase().trim();
+              const rName = (r.studentName || "").toLowerCase().trim();
+              if (sKey && rKey === sKey) return false;
+              if (sId && (rId === sId || rKey === sId)) return false;
+              if (sEmail && (rKey === sEmail || rId === sEmail)) return false;
+              if (sName && (rName === sName || rKey === sName)) return false;
+              return true;
+            });
+            localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(remaining));
+            window.dispatchEvent(new CustomEvent("attendance_updated", { detail: { records: remaining } }));
+            window.dispatchEvent(new Event("storage"));
+            if (supabase) {
+              const activeClient = supabase;
+              activeClient
+                .from("grading_records")
+                .upsert({
+                  id: "attendance_records_global",
+                  subject_id: "attendance_records_global",
+                  data: { records: remaining, updatedAt: new Date().toISOString() },
+                  updated_at: new Date().toISOString(),
+                })
+                .then(() => {});
+            }
+          }
+        }
+      } catch (attErr) {
+        console.warn("Could not remove attendance for deleted student:", attErr);
+      }
+
+      // 3. Remove student from grading sheet local storage & sync to Supabase
+      try {
+        const raw = localStorage.getItem("mathworkspace_grading_data");
+        if (raw) {
+          const gradingRecords = JSON.parse(raw);
+          if (Array.isArray(gradingRecords)) {
+            let updatedGrading = false;
+            const updated = gradingRecords.map((rec: any) => {
+              if (Array.isArray(rec.students)) {
+                const filtered = rec.students.filter(
+                  (s: any) =>
+                    s.id !== student.id &&
+                    s.userId !== student.id &&
+                    (s.studentId ? s.studentId.toLowerCase() !== (student.studentId || "").toLowerCase() : true) &&
+                    (s.fullName && student.name ? s.fullName.toLowerCase().trim() !== student.name.toLowerCase().trim() : true)
+                );
+                if (filtered.length !== rec.students.length) {
+                  updatedGrading = true;
+                  return { ...rec, students: filtered };
+                }
+              }
+              return rec;
+            });
+            if (updatedGrading) {
+              localStorage.setItem("mathworkspace_grading_data", JSON.stringify(updated));
+              window.dispatchEvent(new CustomEvent("grading_data_updated"));
+              window.dispatchEvent(new Event("storage"));
+
+              // Sync updated records to Supabase grading_records
+              if (supabase) {
+                const activeClient = supabase;
+                const rows = updated.map((rec: any) => ({
+                  id: rec.subject.id,
+                  subject_id: rec.subject.id,
+                  subject_code: rec.subject.subjectCode || "",
+                  offer_number: rec.subject.offerNumber || "",
+                  grades_published: Boolean(rec.subject.gradesPublished),
+                  data: rec,
+                  updated_at: new Date().toISOString(),
+                }));
+                activeClient.from("grading_records").upsert(rows, { onConflict: "id" }).then(() => {});
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not remove student from grading records:", err);
+      }
+
+      // 4. Update student list state in UI
+      setStudents((prev) => prev.filter((s) => s.id !== student.id));
+      await fetchQuizzesAndStats();
+    } catch (err: any) {
+      console.error("Error deleting student account:", err);
+      alert(`Failed to delete student account: ${err?.message || "Unknown error"}`);
+    }
+  };
+
   // Realtime dynamic greeting for student overview
   const studentOverviewGreeting = useMemo(() => {
     const hour = new Date().getHours();
@@ -2442,7 +2852,7 @@ export default function AdminDashboardPage() {
         />
 
         {/* Scrollable Main Content Container */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
           <AnimatePresence mode="wait">
             {/* VIEW: STUDENT OVERVIEW (LEARNER VIEW MODE) */}
             {activeNav === "student-overview" && (
@@ -2514,6 +2924,7 @@ export default function AdminDashboardPage() {
                   setTopicSearchQuery={setTopicSearchQuery}
                   isTopicCalculatorOpen={isTopicCalculatorOpen}
                   setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+                  isAdmin={true}
                 />
               </div>
             )}
@@ -2641,6 +3052,7 @@ export default function AdminDashboardPage() {
                 filteredStudents={filteredStudents}
                 onlineStudentKeys={onlineStudentKeys}
                 handleOpenMoveBlockModal={handleOpenMoveBlockModal}
+                handleDeleteStudent={handleDeleteStudentAccount}
               />
             )}
 

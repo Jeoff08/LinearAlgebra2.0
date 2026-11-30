@@ -181,22 +181,31 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         if (!supabase) return;
         const { data, error } = await supabase
           .from("grading_records")
-          .select("payload")
+          .select("id, data, grades_published, updated_at")
           .order("updated_at", { ascending: false });
         if (!error && data && data.length > 0) {
           const records: SubjectGradingRecord[] = data
+            .filter((row: any) => row.id !== "attendance_records_global" && row.data?.subject)
             .map((row: any) => {
-              try {
-                return typeof row.payload === "string"
-                  ? JSON.parse(row.payload)
-                  : row.payload;
-              } catch {
-                return null;
+              const rec = (typeof row.data === "string" ? JSON.parse(row.data) : row.data) as SubjectGradingRecord;
+              if (rec?.subject) {
+                rec.subject.gradesPublished = Boolean(row.grades_published ?? rec.subject.gradesPublished);
               }
+              return rec;
             })
             .filter(Boolean);
           if (records.length > 0) {
             setCloudSubjects(records);
+            try {
+              localStorage.setItem("mathworkspace_grading_data", JSON.stringify(records));
+            } catch {}
+          }
+
+          const attRow = data.find((row: any) => row.id === "attendance_records_global");
+          if (attRow?.data?.records) {
+            try {
+              localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(attRow.data.records));
+            } catch {}
           }
         }
       } catch {
@@ -246,6 +255,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         const publishedTermsList = rec.subject?.publishedTerms && rec.subject.publishedTerms.length > 0
           ? rec.subject.publishedTerms
           : ["prelim", "midterm", "semi-final", "final"];
+        const allowCumulative = Boolean(rec.subject?.publishedCumulative);
 
         const periodBreakdowns = GRADING_PERIODS.map(({ key, label }) => {
           // If this term is not selected by admin to be published, do not show it to the student
@@ -256,19 +266,29 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           const periodData = rec.periods[key];
           if (!periodData) return { key, label, hasData: false, computation: null };
 
-          const computation = computeStudentGrade(periodData, student.id);
+          const altIds = [
+            student.id,
+            (student as any).userId,
+            student.studentId,
+            currentUserId,
+            currentStudentId,
+          ].filter(Boolean) as string[];
+
+          const computation = computeStudentGrade(periodData, student.id, altIds);
 
           // Check if this period actually has score data entered for this student
           const studentScores = periodData.scores.filter(
-            (sc) => sc.studentId === student.id
+            (sc) => sc.studentId && altIds.map(x => x.toLowerCase()).includes(sc.studentId.trim().toLowerCase())
           );
           const hasScoreValues = studentScores.some(
             (sc) => sc.score !== null && sc.score !== undefined
           );
-          const hasQuizOverride =
-            periodData.totalQuizOverrides?.[student.id] !== undefined;
-          const hasPartOverride =
-            periodData.totalParticipationOverrides?.[student.id] !== undefined;
+          const hasQuizOverride = altIds.some(
+            (id) => periodData.totalQuizOverrides?.[id] !== undefined
+          );
+          const hasPartOverride = altIds.some(
+            (id) => periodData.totalParticipationOverrides?.[id] !== undefined
+          );
           const hasRecordedData = hasScoreValues || hasQuizOverride || hasPartOverride;
 
           return {
@@ -313,6 +333,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         // FINAL GRADE = FINAL
 
         const getSermsRawForPeriod = (periodKey: GradingPeriod): number | null => {
+          // If this term is not selected by admin to be published, do not include its raw grade
+          if (!publishedTermsList.includes(periodKey)) return null;
+
           const periodData = rec.periods[periodKey];
           if (!periodData) return null;
           const comp = computeStudentGrade(periodData, student.id);
@@ -330,15 +353,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         const sermsPrelim = getSermsRawForPeriod("prelim");
         const sermsQg2 = getSermsRawForPeriod("midterm");
         const sermsQg3 = getSermsRawForPeriod("semi-final");
-        const sermsQg4 = getSermsRawForPeriod("final") ?? 5.0;
+        const sermsQg4 = publishedTermsList.includes("final") ? getSermsRawForPeriod("final") : null;
 
-        const sermsCumulative = computeCumulativeGrades(sermsPrelim, sermsQg2, sermsQg3, sermsQg4);
+        const sermsCumulative = allowCumulative
+          ? computeCumulativeGrades(sermsPrelim, sermsQg2, sermsQg3, sermsQg4)
+          : null;
 
         // Use SERMS cumulative as the official final grade when available
         const sermsGpaEquivalent: number | null =
-          sermsCumulative.finalGrade !== null
+          sermsCumulative && sermsCumulative.finalGrade !== null
             ? sermsCumulative.finalGrade
-            : sermsCumulative.runningGrade !== null
+            : sermsCumulative && sermsCumulative.runningGrade !== null
             ? sermsCumulative.runningGrade
             : null;
 
@@ -349,6 +374,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           finalGradeAverage,
           gpaEquivalent,
           isFullyCompleted,
+          allowCumulative,
+          publishedTerms: publishedTermsList,
           sermsCumulative,
           sermsGpaEquivalent,
         };
@@ -529,18 +556,19 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-4xl mx-auto w-full">
+    <div className="flex flex-col gap-6 w-full max-w-full lg:max-w-7xl mx-auto">
       {/* Profile Form Card */}
-      <div className="bg-white dark:bg-[#161F30] border border-[#ECEFF3] dark:border-slate-700 rounded-[26px] p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+      <div className="bg-white dark:bg-[#161F30] border border-[#ECEFF3] dark:border-slate-700 rounded-[26px] p-4 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
         <form onSubmit={handleSaveProfile} className="flex flex-col gap-6">
-          {/* Photo Upload Section */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-6 border-b border-gray-100 dark:border-slate-700/60">
-            <div className="relative">
+          {/* Top Section: Avatar on Left, Controls + Name & Email on Right (matching Image 2) */}
+          <div className="flex flex-col lg:flex-row items-center lg:items-start gap-5 lg:gap-7 pb-6 border-b border-gray-100 dark:border-slate-700/60">
+            {/* Left: Profile Image */}
+            <div className="shrink-0 relative">
               <button
                 type="button"
                 onClick={() => profileAvatarUrl && setShowPhotoPreviewModal(true)}
                 disabled={!profileAvatarUrl}
-                className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-gray-200 dark:border-slate-700 shadow-sm bg-gray-50 dark:bg-slate-800 flex items-center justify-center ${
+                className={`w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-2 border-gray-200 dark:border-slate-700 shadow-sm bg-gray-50 dark:bg-slate-800 flex items-center justify-center ${
                   profileAvatarUrl
                     ? "cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#166534]/50"
                     : "cursor-default"
@@ -559,7 +587,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-[#166534] text-white font-extrabold text-3xl flex items-center justify-center">
+                  <div className="w-full h-full bg-[#166534] text-white font-extrabold text-3xl sm:text-4xl flex items-center justify-center">
                     {userInitial}
                   </div>
                 )}
@@ -573,100 +601,100 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
               />
             </div>
 
-            <div className="flex flex-col items-center sm:items-start gap-2 flex-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-[#1F242D] dark:text-slate-100">
-                Profile Photo
-              </h3>
-              <p className="text-xs text-[#8C93A0] dark:text-slate-400 max-w-sm">
-                Upload a clear avatar photo (PNG, JPG, or WEBP, max 2MB). It
-                will appear across the dashboard and in the Admin student list.
-              </p>
+            {/* Right: Profile Photo Controls + Name & Email Inputs (Image 2 Red Box) */}
+            <div className="flex-1 min-w-0 w-full flex flex-col gap-3.5 sm:gap-4">
+              {/* Profile Photo Controls */}
+              <div className="flex flex-col items-center lg:items-start gap-1.5 sm:gap-2 text-center lg:text-left">
+                <h3 className="text-sm sm:text-base font-bold text-[#1F242D] dark:text-slate-100">
+                  Profile Photo
+                </h3>
 
-              <div className="flex items-center gap-2 mt-2">
-                <label
-                  htmlFor="avatar-upload-input"
-                  className="px-4 py-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-800 dark:text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>
-                    {isUploadingPhoto ? "Processing..." : "Upload Photo"}
-                  </span>
-                </label>
-
-                {profileAvatarUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setProfileAvatarUrl("")}
-                    className="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition cursor-pointer"
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-0.5 sm:mt-1">
+                  <label
+                    htmlFor="avatar-upload-input"
+                    className="px-3.5 sm:px-4 py-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-800 dark:text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5"
                   >
-                    Remove
-                  </button>
-                )}
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>
+                      {isUploadingPhoto ? "Processing..." : "Upload Photo"}
+                    </span>
+                  </label>
+
+                  {profileAvatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setProfileAvatarUrl("")}
+                      className="px-2.5 sm:px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Feedback Messages */}
-          {profileSaveSuccessMsg && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2"
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>{profileSaveSuccessMsg}</span>
-            </motion.div>
-          )}
+              {/* Feedback Messages */}
+              {profileSaveSuccessMsg && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>{profileSaveSuccessMsg}</span>
+                </motion.div>
+              )}
 
-          {profileSaveErrorMsg && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center gap-2"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{profileSaveErrorMsg}</span>
-            </motion.div>
-          )}
+              {profileSaveErrorMsg && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{profileSaveErrorMsg}</span>
+                </motion.div>
+              )}
 
-          {/* Name and Email Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
-                Full Name
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={profileNameInput}
-                  onChange={(e) => setProfileNameInput(e.target.value)}
-                  placeholder="Your full name"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E2E6] dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-[#1F242D] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]/30 focus:border-[#166534] transition"
-                />
+              {/* Name and Email Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mt-0.5 sm:mt-1">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={profileNameInput}
+                      onChange={(e) => setProfileNameInput(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full pl-10 pr-4 py-2 sm:py-2.5 rounded-xl border border-[#E0E2E6] dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-semibold text-[#1F242D] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]/30 focus:border-[#166534] transition"
+                    />
+                  </div>
+                  <span className="text-[10px] sm:text-[11px] text-gray-400 dark:text-slate-500">
+                    This name will be displayed in your greetings and the Admin
+                    student directory.
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
+                    Email Address (Gmail)
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      disabled
+                      value={user?.email || ""}
+                      className="w-full pl-10 pr-4 py-2 sm:py-2.5 rounded-xl border border-[#E0E2E6] dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 text-xs sm:text-sm font-semibold text-gray-500 dark:text-slate-400 cursor-not-allowed"
+                    />
+                  </div>
+                  <span className="text-[10px] sm:text-[11px] text-gray-400 dark:text-slate-500">
+                    Your registered login email address.
+                  </span>
+                </div>
               </div>
-              <span className="text-[11px] text-gray-400 dark:text-slate-500">
-                This name will be displayed in your greetings and the Admin
-                student directory.
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400">
-                Email Address (Gmail)
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  disabled
-                  value={user?.email || ""}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E2E6] dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 text-sm font-semibold text-gray-500 dark:text-slate-400 cursor-not-allowed"
-                />
-              </div>
-              <span className="text-[11px] text-gray-400 dark:text-slate-500">
-                Your registered login email address.
-              </span>
             </div>
           </div>
 
@@ -762,16 +790,16 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
       {/* Academic Grades Card — Only shows published subjects with graded periods */}
       {(studentGradesBySubject as any[]).length > 0 && (
-        <div className="bg-white dark:bg-[#161F30] border border-[#ECEFF3] dark:border-slate-700 rounded-[26px] p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-              <GraduationCap className="w-5 h-5" />
+        <div className="bg-white dark:bg-[#161F30] border border-[#ECEFF3] dark:border-slate-700 rounded-2xl sm:rounded-[26px] p-4 sm:p-6 lg:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-[#166534] dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-[#1F242D] dark:text-slate-100 tracking-tight">
+              <h3 className="text-sm sm:text-base font-black text-[#1F242D] dark:text-slate-100 tracking-tight">
                 Academic Grades
               </h3>
-              <p className="text-[11px] text-gray-400 dark:text-slate-500">
+              <p className="text-[10px] sm:text-[11px] text-gray-400 dark:text-slate-500">
                 Your published grade breakdowns per term
               </p>
             </div>
@@ -780,7 +808,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
           {(studentGradesBySubject as any[]).map((entry: any, idx: number) => (
             <div key={entry.subject.id || idx} className="mb-6 last:mb-0">
               {/* Subject Header */}
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
+              <div className="flex items-center gap-2 mb-2.5 sm:mb-3 flex-wrap">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-wide bg-[#166534] text-white">
                   {entry.subject.subjectCode}
                 </span>
@@ -794,8 +822,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 </span>
               </div>
 
-              {/* Period Grades Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Period Grades Grid — compact & aligned horizontally on mobile */}
+              <div className="grid grid-flow-col auto-cols-[minmax(90px,1fr)] overflow-x-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pb-1 sm:pb-0">
                 {entry.gradedPeriods.map((period: any) => {
                   if (!period.computation) return null;
                   const comp = period.computation;
@@ -808,23 +836,23 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                       key={period.key}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="rounded-2xl border border-gray-100 dark:border-slate-700 bg-[#F9FAFB] dark:bg-slate-800/40 p-4 flex flex-col gap-2"
+                      className="rounded-xl sm:rounded-2xl border border-gray-100 dark:border-slate-700 bg-[#F9FAFB] dark:bg-slate-800/40 p-2.5 sm:p-4 flex flex-col justify-between gap-1 sm:gap-2 shadow-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 truncate">
                           {period.label}
                         </span>
-                        <Award className={`w-4 h-4 ${remarks.isPassing ? "text-emerald-500" : "text-gray-300 dark:text-slate-600"}`} />
+                        <Award className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${remarks.isPassing ? "text-emerald-500" : "text-gray-300 dark:text-slate-600"}`} />
                       </div>
 
-                      <div className="flex items-end gap-1.5">
-                        <span className={`text-2xl font-black leading-none ${remarks.color}`}>
+                      <div className="flex items-end gap-1 my-0.5 sm:my-1">
+                        <span className={`text-base sm:text-2xl font-black leading-none ${remarks.color}`}>
                           {equivStr}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between mt-1">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      <div className="flex items-center justify-between">
+                        <span className={`text-[8.5px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full truncate ${
                           remarks.isPassing
                             ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"
                             : equiv !== null && equiv !== undefined
@@ -839,72 +867,73 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 })}
               </div>
 
-              {/* SERMS Cumulative Grade Progression */}
-              {entry.sermsCumulative && (entry.sermsCumulative.prelim !== null || entry.sermsCumulative.midterm !== null) && (
-                <div className="mt-3 p-3.5 rounded-2xl bg-gray-50/80 dark:bg-slate-800/40 border border-gray-200/80 dark:border-slate-700/70">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              {/* SERMS Cumulative Grade Progression — only shown if explicitly allowed by Admin */}
+              {entry.allowCumulative && entry.sermsCumulative && (entry.sermsCumulative.prelim !== null || entry.sermsCumulative.midterm !== null) && (
+                <div className="mt-2.5 sm:mt-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gray-50/80 dark:bg-slate-800/40 border border-gray-200/80 dark:border-slate-700/70">
+                  <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       SERMS Cumulative Grade Progression
                     </span>
-                    {entry.sermsCumulative.finalGrade !== null ? (
-                      <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {entry.publishedTerms.includes("final") && entry.sermsCumulative.finalGrade !== null ? (
+                      <span className="text-[9px] sm:text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
                         Official Final Grade: {formatSermsValue(entry.sermsCumulative.finalGrade)}
                       </span>
                     ) : entry.sermsCumulative.runningGrade !== null ? (
-                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                      <span className="text-[9px] sm:text-[10px] font-bold text-amber-600 dark:text-amber-400">
                         Running Cumulative: {formatSermsValue(entry.sermsCumulative.runningGrade)}
                       </span>
                     ) : null}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
+                  <div className="grid grid-flow-col auto-cols-[minmax(72px,1fr)] overflow-x-auto lg:grid-flow-row lg:grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs pb-1 lg:pb-0">
                     {/* Prelim Raw */}
-                    <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase block">PRELIM (Raw)</span>
-                      <span className="text-sm font-black text-gray-800 dark:text-slate-100">
-                        {formatSermsValue(entry.sermsCumulative.prelim)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                      <span className="text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase block truncate">PRELIM (Raw)</span>
+                      <span className="text-xs sm:text-sm font-black text-gray-800 dark:text-slate-100">
+                        {entry.publishedTerms.includes("prelim") ? formatSermsValue(entry.sermsCumulative.prelim) : "—"}
                       </span>
                     </div>
                     {/* QG2 Raw */}
-                    <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase block">QG2 (Raw)</span>
-                      <span className="text-sm font-black text-gray-800 dark:text-slate-100">
-                        {formatSermsValue(entry.sermsCumulative.qg2)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                      <span className="text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase block truncate">QG2 (Raw)</span>
+                      <span className="text-xs sm:text-sm font-black text-gray-800 dark:text-slate-100">
+                        {entry.publishedTerms.includes("midterm") ? formatSermsValue(entry.sermsCumulative.qg2) : "—"}
                       </span>
                     </div>
                     {/* Midterm Cumulative */}
-                    <div className="p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
-                      <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase block">MIDTERM</span>
-                      <span className="text-sm font-black text-emerald-800 dark:text-emerald-300">
-                        {formatSermsValue(entry.sermsCumulative.midterm)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
+                      <span className="text-[8px] sm:text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase block truncate">MIDTERM</span>
+                      <span className="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">
+                        {entry.publishedTerms.includes("midterm") ? formatSermsValue(entry.sermsCumulative.midterm) : "—"}
                       </span>
                     </div>
                     {/* QG3 Raw */}
-                    <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase block">QG3 (Raw)</span>
-                      <span className="text-sm font-black text-gray-800 dark:text-slate-100">
-                        {formatSermsValue(entry.sermsCumulative.qg3)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                      <span className="text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase block truncate">QG3 (Raw)</span>
+                      <span className="text-xs sm:text-sm font-black text-gray-800 dark:text-slate-100">
+                        {entry.publishedTerms.includes("semi-final") ? formatSermsValue(entry.sermsCumulative.qg3) : "—"}
                       </span>
                     </div>
                     {/* Semi-Final Cumulative */}
-                    <div className="p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
-                      <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase block">SEMI-FINAL</span>
-                      <span className="text-sm font-black text-emerald-800 dark:text-emerald-300">
-                        {formatSermsValue(entry.sermsCumulative.semiFinal)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
+                      <span className="text-[8px] sm:text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase block truncate">SEMI-FINAL</span>
+                      <span className="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">
+                        {entry.publishedTerms.includes("semi-final") ? formatSermsValue(entry.sermsCumulative.semiFinal) : "—"}
                       </span>
                     </div>
                     {/* QG4 Raw */}
-                    <div className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase block">QG4 (Raw)</span>
-                      <span className="text-sm font-black text-gray-800 dark:text-slate-100">
-                        {formatSermsValue(entry.sermsCumulative.qg4)}
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                      <span className="text-[8px] sm:text-[9px] font-bold text-gray-400 uppercase block truncate">QG4 (Raw)</span>
+                      <span className="text-xs sm:text-sm font-black text-gray-800 dark:text-slate-100">
+                        {entry.publishedTerms.includes("final") ? formatSermsValue(entry.sermsCumulative.qg4) : "—"}
                       </span>
                     </div>
                     {/* Final Grade (rounded to 1 decimal) */}
-                    <div className="p-2 rounded-xl bg-emerald-600 text-white col-span-2 sm:col-span-1 shadow-xs">
-                      <span className="text-[9px] font-extrabold text-emerald-200 uppercase block">FINAL GRADE</span>
-                      <span className="text-sm font-black text-white">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-600 text-white col-span-2 sm:col-span-1 shadow-xs">
+                      <span className="text-[8px] sm:text-[9px] font-extrabold text-emerald-200 uppercase block truncate">FINAL GRADE</span>
+                      <span className="text-xs sm:text-sm font-black text-white">
                         {(() => {
-                          const raw = entry.sermsCumulative.finalGrade ?? entry.sermsCumulative.runningGrade;
+                          if (!entry.publishedTerms.includes("final")) return "—";
+                          const raw = entry.sermsCumulative.finalGrade;
                           if (raw === null || raw === undefined || !Number.isFinite(raw)) return "—";
                           return (Math.round(raw * 10) / 10).toFixed(1);
                         })()}
@@ -919,22 +948,22 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-3.5 p-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-gradient-to-r from-emerald-50/90 via-[#166534]/5 to-transparent dark:from-emerald-950/40 dark:via-emerald-900/20 dark:to-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  className="mt-3 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-gradient-to-r from-emerald-50/90 via-[#166534]/5 to-transparent dark:from-emerald-950/40 dark:via-emerald-900/20 dark:to-transparent flex flex-row items-center justify-between gap-2 sm:gap-3 shadow-xs"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#166534] text-white flex items-center justify-center font-black shadow-sm shrink-0">
-                      <Sparkles className="w-5 h-5 text-emerald-300" />
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#166534] text-white flex items-center justify-center font-black shadow-sm shrink-0">
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-black uppercase tracking-wider text-[#166534] dark:text-emerald-400">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#166534] dark:text-emerald-400 truncate">
                           {entry.isFullyCompleted ? "Final Grade & GPA" : "Current Subject GPA"}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300">
-                          {entry.gradedPeriods.length} of {GRADING_PERIODS.length} terms computed
+                        <span className="text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 shrink-0">
+                          {entry.gradedPeriods.length} of {GRADING_PERIODS.length} terms
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
+                      <p className="hidden sm:block text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
                         {entry.isFullyCompleted
                           ? "Official final semestral grade computed across Prelim, Midterm, Semi-Final, and Final terms."
                           : "Running weighted GPA computed across currently published terms."}
@@ -942,17 +971,17 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 sm:gap-4 self-end sm:self-center shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                     <div className="text-right">
-                      <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider block">
+                      <span className="text-[8.5px] sm:text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider block">
                         Final GPA
                       </span>
-                      <span className={`text-2xl font-black leading-none ${getGradeRemarks(entry.gpaEquivalent).color}`}>
+                      <span className={`text-base sm:text-2xl font-black leading-none ${getGradeRemarks(entry.gpaEquivalent).color}`}>
                         {formatGradeEquivalent(entry.gpaEquivalent)}
                       </span>
                     </div>
 
-                    <span className={`text-[11px] font-black px-2.5 py-1 rounded-xl shadow-xs ${
+                    <span className={`text-[9px] sm:text-[11px] font-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl shadow-xs ${
                       getGradeRemarks(entry.gpaEquivalent).isPassing
                         ? "bg-emerald-600 text-white"
                         : "bg-rose-600 text-white"

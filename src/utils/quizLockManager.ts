@@ -88,8 +88,8 @@ export function recordQuizWarning(
   if (!quizId || !studentKey) return { warningCount: 0, isLocked: false };
 
   const currentStatus = getQuizLockStatus(quizId, studentKey);
-  const newCount = Math.min(3, currentStatus.warningCount + 1);
-  const isLocked = newCount >= 3;
+  const newCount = Math.min(2, currentStatus.warningCount + 1);
+  const isLocked = newCount >= 2;
 
   const updated: QuizLockStatus = {
     ...currentStatus,
@@ -111,6 +111,46 @@ export function recordQuizWarning(
   }
 
   return { warningCount: newCount, isLocked };
+}
+
+const STORAGE_FORFEITED_PREFIX = "quiz_forfeited_questions_";
+
+export function getForfeitedQuestions(quizId: string, studentKey: string): number[] {
+  if (!quizId || !studentKey) return [];
+  try {
+    const raw = localStorage.getItem(`${STORAGE_FORFEITED_PREFIX}${quizId}_${studentKey}`);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addForfeitedQuestion(
+  quizId: string,
+  studentKey: string,
+  questionIndex: number
+): number[] {
+  if (!quizId || !studentKey) return [];
+  try {
+    const existing = getForfeitedQuestions(quizId, studentKey);
+    if (!existing.includes(questionIndex)) {
+      existing.push(questionIndex);
+      localStorage.setItem(
+        `${STORAGE_FORFEITED_PREFIX}${quizId}_${studentKey}`,
+        JSON.stringify(existing)
+      );
+    }
+    return existing;
+  } catch {
+    return [questionIndex];
+  }
+}
+
+export function clearForfeitedQuestions(quizId: string, studentKey: string): void {
+  if (!quizId || !studentKey) return;
+  try {
+    localStorage.removeItem(`${STORAGE_FORFEITED_PREFIX}${quizId}_${studentKey}`);
+  } catch {}
 }
 
 export function requestQuizUnlock(

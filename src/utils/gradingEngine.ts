@@ -26,10 +26,16 @@ const WEIGHTS = { quiz: 0.25, participation: 0.15, exam: 0.60 };
 export function getScore(
   scores: StudentScore[],
   studentId: string,
-  activityId: string
+  activityId: string,
+  altIds?: string[]
 ): number | null {
+  const ids = [studentId, ...(altIds || [])]
+    .map((id) => (id || "").trim().toLowerCase())
+    .filter(Boolean);
   const found = scores.find(
-    (s) => s.studentId === studentId && s.activityId === activityId
+    (s) =>
+      ids.includes((s.studentId || "").trim().toLowerCase()) &&
+      s.activityId === activityId
   );
   return found?.score ?? null;
 }
@@ -65,7 +71,8 @@ export function setScore(
 export function calculateTotal(
   scores: StudentScore[],
   studentId: string,
-  activities: GradingActivity[]
+  activities: GradingActivity[],
+  altIds?: string[]
 ): { total: number; max: number; allFilled: boolean } {
   let total = 0;
   let max = 0;
@@ -73,7 +80,7 @@ export function calculateTotal(
 
   for (const act of activities) {
     max += act.maxScore;
-    const score = getScore(scores, studentId, act.id);
+    const score = getScore(scores, studentId, act.id, altIds);
     if (score === null) {
       allFilled = false;
     } else {
@@ -138,20 +145,21 @@ export function calculateTotalGrade(
  */
 export function computeStudentGrade(
   periodData: PeriodGradingData,
-  studentId: string
+  studentId: string,
+  altIds?: string[]
 ): StudentGradeComputation {
   const { scores, quizActivities, participationActivities, examActivity } = periodData;
 
   // Quiz totals
-  const quizResult = calculateTotal(scores, studentId, quizActivities);
+  const quizResult = calculateTotal(scores, studentId, quizActivities, altIds);
   const maxQuizScore = calculateMaxTotal(quizActivities);
 
   // Participation totals
-  const partResult = calculateTotal(scores, studentId, participationActivities);
+  const partResult = calculateTotal(scores, studentId, participationActivities, altIds);
   const maxParticipationScore = calculateMaxTotal(participationActivities);
 
   // Exam
-  const examScore = getScore(scores, studentId, examActivity.id);
+  const examScore = getScore(scores, studentId, examActivity.id, altIds);
   const maxExamScore = examActivity.maxScore;
   const examFilled = examScore !== null;
 

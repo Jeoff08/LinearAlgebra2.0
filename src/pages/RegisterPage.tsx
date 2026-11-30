@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import { supabase } from "../lib/supabase";
 import {
   UserPlus,
   Lock,
@@ -17,6 +18,7 @@ import {
   ChevronRight,
   AlertCircle,
   LayoutGrid,
+  Sparkles,
 } from "lucide-react";
 import { isSameStudentName } from "../utils/studentMatching";
 
@@ -37,6 +39,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [rosterMatchNotice, setRosterMatchNotice] = useState<string | null>(null);
+  const [studentIdAutoFilled, setStudentIdAutoFilled] = useState(false);
+  const [subjectAutoFilled, setSubjectAutoFilled] = useState(false);
+  const [offerAutoFilled, setOfferAutoFilled] = useState(false);
+  const [rosterStudentNames, setRosterStudentNames] = useState<string[]>([]);
+  const [nameSuggestion, setNameSuggestion] = useState<string | null>(null);
 
   // Live input validations
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -68,79 +75,202 @@ export default function RegisterPage() {
 
   const checkRosterMatch = (idVal: string, nameVal: string) => {
     try {
-      const raw = localStorage.getItem("mathworkspace_grading_data");
-      if (!raw) return;
-      const records = JSON.parse(raw);
-      if (!Array.isArray(records)) return;
-
       const cleanId = idVal.trim().toUpperCase();
       const cleanName = nameVal.trim();
 
-      for (const rec of records) {
-        if (Array.isArray(rec.students)) {
-          const match = rec.students.find(
-            (s: any) =>
-              (cleanId && s.studentId && s.studentId.trim().toUpperCase() === cleanId) ||
-              (cleanName && cleanName.length >= 3 && s.fullName && isSameStudentName(s.fullName, cleanName))
-          );
-          if (match) {
-            if (match.fullName && (!nameVal || isSameStudentName(match.fullName, nameVal))) {
-              setName(match.fullName);
+      if (!cleanId && cleanName.length < 3) {
+        setRosterMatchNotice(null);
+        setStudentIdAutoFilled(false);
+        setSubjectAutoFilled(false);
+        setOfferAutoFilled(false);
+        return;
+      }
+
+      // 1. Check in grading data (mathworkspace_grading_data)
+      const rawGrading = localStorage.getItem("mathworkspace_grading_data");
+      if (rawGrading) {
+        const records = JSON.parse(rawGrading);
+        if (Array.isArray(records)) {
+          for (const rec of records) {
+            if (Array.isArray(rec.students)) {
+              const match = rec.students.find(
+                (s: any) =>
+                  (cleanId && s.studentId && s.studentId.trim().toUpperCase() === cleanId) ||
+                  (cleanName && cleanName.length >= 3 && s.fullName && isSameStudentName(s.fullName, cleanName))
+              );
+              if (match) {
+                // Auto-fill Student ID from official roster if not already filled or if matched by name
+                if (match.studentId) {
+                  setStudentId(match.studentId);
+                  setStudentIdAutoFilled(true);
+                }
+                // Auto-fill Subject Code & Offer Number
+                if (rec.subject?.subjectCode) {
+                  setSubjectCode(rec.subject.subjectCode);
+                  setSubjectAutoFilled(true);
+                }
+                if (rec.subject?.offerNumber) {
+                  setOfferNumber(rec.subject.offerNumber);
+                  setOfferAutoFilled(true);
+                }
+                // Format name to official roster name
+                if (match.fullName && cleanName.length >= 3 && match.fullName.toLowerCase() !== nameVal.toLowerCase()) {
+                  setName(match.fullName);
+                }
+
+                // Explicitly DO NOT auto-fill Block, Email, Password (user fills manually)
+                const subLabel = rec.subject?.offerNumber
+                  ? `${rec.subject.subjectCode} - ${rec.subject.offerNumber}`
+                  : rec.subject?.subjectCode || "Class Roster";
+                setRosterMatchNotice(`Verified Student in Grading Roster: ${match.fullName} • ${subLabel} (ID: ${match.studentId || "Assigned"})`);
+                return;
+              }
             }
-            if (match.studentId && !idVal) {
-              setStudentId(match.studentId);
+          }
+        }
+      }
+
+      // 2. Also check in attendance records (mathworkspace_attendance_records_v1)
+      const rawAtt = localStorage.getItem("mathworkspace_attendance_records_v1");
+      if (rawAtt) {
+        const attRecords = JSON.parse(rawAtt);
+        if (Array.isArray(attRecords)) {
+          const matchAtt = attRecords.find((att: any) => {
+            const attId = (att.studentId || "").toString().trim().toUpperCase();
+            const attName = (att.studentName || "").trim();
+            const idMatches = cleanId && attId && attId === cleanId;
+            const nameMatches = cleanName.length >= 3 && attName && isSameStudentName(attName, cleanName);
+            return idMatches || nameMatches;
+          });
+
+          if (matchAtt) {
+            if (matchAtt.studentId) {
+              setStudentId(matchAtt.studentId);
+              setStudentIdAutoFilled(true);
             }
-            if (rec.subject?.subjectCode) {
-              setSubjectCode(rec.subject.subjectCode);
+            if (matchAtt.studentName && cleanName.length >= 3 && matchAtt.studentName.toLowerCase() !== nameVal.toLowerCase()) {
+              setName(matchAtt.studentName);
             }
-            if (rec.subject?.offerNumber) {
-              setOfferNumber(rec.subject.offerNumber);
+            if (matchAtt.subjectCode && matchAtt.subjectCode !== "ALL") {
+              const parts = matchAtt.subjectCode.split("-");
+              setSubjectCode(parts[0].trim());
+              setSubjectAutoFilled(true);
+              if (parts[1]) {
+                setOfferNumber(parts[1].trim());
+                setOfferAutoFilled(true);
+              }
             }
-            if (match.block && !block) {
-              setBlock(match.block);
-            }
-            const subLabel = rec.subject?.offerNumber
-              ? `${rec.subject.subjectCode} - ${rec.subject.offerNumber}`
-              : rec.subject?.subjectCode || "Class Roster";
-            setRosterMatchNotice(`Verified Class Roster Match: ${match.fullName} • ${subLabel}`);
+
+            // Explicitly DO NOT auto-fill Block, Email, Password (user fills manually)
+            setRosterMatchNotice(`Verified Student in Attendance: ${matchAtt.studentName} • ${matchAtt.subjectCode || "Enrolled"}`);
             return;
           }
         }
       }
+
       setRosterMatchNotice(null);
+      setStudentIdAutoFilled(false);
+      setSubjectAutoFilled(false);
+      setOfferAutoFilled(false);
     } catch {
       // non-blocking
     }
   };
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("mathworkspace_grading_data");
-      if (raw) {
-        const records = JSON.parse(raw);
-        if (Array.isArray(records) && records.length > 0) {
-          const list = records
-            .filter((r: any) => r.subject?.subjectCode)
-            .map((r: any) => ({
-              subjectCode: r.subject.subjectCode,
-              offerNumber: r.subject.offerNumber || "",
-              subjectName: r.subject.subjectName || "",
-            }));
-          if (list.length > 0) {
-            setAvailableSubjects(list);
-            return;
+    // Populate available subjects and student names from local storage
+    const loadLocalData = () => {
+      try {
+        const namesSet = new Set<string>();
+
+        // From grading data
+        const raw = localStorage.getItem("mathworkspace_grading_data");
+        if (raw) {
+          const records = JSON.parse(raw);
+          if (Array.isArray(records) && records.length > 0) {
+            const list = records
+              .filter((r: any) => r.subject?.subjectCode)
+              .map((r: any) => ({
+                subjectCode: r.subject.subjectCode,
+                offerNumber: r.subject.offerNumber || "",
+                subjectName: r.subject.subjectName || "",
+              }));
+            if (list.length > 0) {
+              setAvailableSubjects(list);
+            }
+
+            records.forEach((r: any) => {
+              if (Array.isArray(r.students)) {
+                r.students.forEach((st: any) => {
+                  if (st.fullName) namesSet.add(st.fullName.trim());
+                });
+              }
+            });
           }
         }
+
+        // From attendance records
+        const rawAtt = localStorage.getItem("mathworkspace_attendance_records_v1");
+        if (rawAtt) {
+          const atts = JSON.parse(rawAtt);
+          if (Array.isArray(atts)) {
+            atts.forEach((a: any) => {
+              if (a.studentName) namesSet.add(a.studentName.trim());
+            });
+          }
+        }
+
+        if (namesSet.size > 0) {
+          setRosterStudentNames(Array.from(namesSet).sort((a, b) => a.localeCompare(b)));
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
+    };
+
+    loadLocalData();
+
+    // In case user opened register in Incognito or on fresh device, fetch roster from Supabase
+    if (supabase) {
+      (async () => {
+        try {
+          const { data, error } = await supabase
+            .from("grading_records")
+            .select("id, data, grades_published");
+          if (!error && data && data.length > 0) {
+            const subjects = data
+              .filter((d: any) => d.id !== "attendance_records_global" && d.data?.subject)
+              .map((d: any) => d.data)
+              .filter(Boolean);
+
+            if (subjects.length > 0) {
+              try {
+                localStorage.setItem("mathworkspace_grading_data", JSON.stringify(subjects));
+              } catch {}
+            }
+
+            const attRow = data.find((d: any) => d.id === "attendance_records_global");
+            if (attRow?.data?.records) {
+              try {
+                localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(attRow.data.records));
+              } catch {}
+            }
+
+            loadLocalData();
+          }
+        } catch {}
+      })();
     }
-    setAvailableSubjects([
-      { subjectCode: "MATH 101", offerNumber: "80062", subjectName: "Calculus with Analytic Geometry" },
-      { subjectCode: "MATH 102", offerNumber: "80063", subjectName: "Integral Calculus" },
-      { subjectCode: "MATH 103", offerNumber: "80132", subjectName: "Linear Algebra" },
-      { subjectCode: "GEC 4", offerNumber: "50371", subjectName: "Mathematics in the Modern World" },
-    ]);
+
+    setAvailableSubjects((prev) => {
+      if (prev.length > 0) return prev;
+      return [
+        { subjectCode: "MATH 101", offerNumber: "80062", subjectName: "Calculus with Analytic Geometry" },
+        { subjectCode: "MATH 102", offerNumber: "80063", subjectName: "Integral Calculus" },
+        { subjectCode: "MATH 103", offerNumber: "80132", subjectName: "Linear Algebra" },
+        { subjectCode: "GEC 4", offerNumber: "50371", subjectName: "Mathematics in the Modern World" },
+      ];
+    });
   }, []);
 
   const handleSubjectCodeChange = (val: string) => {
@@ -151,6 +281,33 @@ export default function RegisterPage() {
     if (matched && matched.offerNumber && !offerNumber) {
       setOfferNumber(matched.offerNumber);
     }
+  };
+
+  const handleNameInputChange = (val: string) => {
+    setName(val);
+    const clean = val.trim().toLowerCase();
+    if (clean.length >= 2) {
+      const match = rosterStudentNames.find((n) => {
+        const nLower = n.toLowerCase();
+        if (nLower.startsWith(clean)) return true;
+        const tokens = clean.split(/\s+/).filter(Boolean);
+        return tokens.every((tok) => nLower.includes(tok));
+      });
+      if (match && match.toLowerCase() !== clean) {
+        setNameSuggestion(match);
+      } else {
+        setNameSuggestion(null);
+      }
+    } else {
+      setNameSuggestion(null);
+    }
+    checkRosterMatch(studentId, val);
+  };
+
+  const handleApplyNameSuggestion = (suggested: string) => {
+    setName(suggested);
+    setNameSuggestion(null);
+    checkRosterMatch(studentId, suggested);
   };
 
   useEffect(() => {
@@ -182,7 +339,16 @@ export default function RegisterPage() {
       if (raw) {
         const records = JSON.parse(raw);
         if (Array.isArray(records)) {
-          for (const rec of records) {
+          const userSubCode = (finalSubjectCode || "").toUpperCase().trim();
+          const sortedRecords = [...records].sort((a, b) => {
+            const aCode = (a.subject?.subjectCode || "").toUpperCase();
+            const bCode = (b.subject?.subjectCode || "").toUpperCase();
+            if (userSubCode && aCode === userSubCode) return -1;
+            if (userSubCode && bCode === userSubCode) return 1;
+            return 0;
+          });
+
+          for (const rec of sortedRecords) {
             if (Array.isArray(rec.students)) {
               const matched = rec.students.find(
                 (st: any) =>
@@ -194,9 +360,9 @@ export default function RegisterPage() {
                 if (matched.studentId && !matched.studentId.startsWith("2026-") && matched.studentId !== "2026-0000") {
                   finalStudentId = matched.studentId.trim();
                 }
-                if (rec.subject?.subjectCode) finalSubjectCode = rec.subject.subjectCode.trim();
-                if (rec.subject?.offerNumber) finalOfferNumber = rec.subject.offerNumber.trim();
-                if (matched.block && !finalBlock) finalBlock = matched.block.trim();
+                if (!finalSubjectCode && rec.subject?.subjectCode) finalSubjectCode = rec.subject.subjectCode.trim();
+                if (!finalOfferNumber && rec.subject?.offerNumber) finalOfferNumber = rec.subject.offerNumber.trim();
+                // User's manual block entry is strictly preserved (do not overwrite)
                 break;
               }
             }
@@ -285,9 +451,11 @@ export default function RegisterPage() {
         <form onSubmit={onSubmit} className="space-y-3">
           {/* Full Name */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-              <User className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Full Name</span>
+            <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+              <span className="flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Full Name</span>
+              </span>
             </label>
             <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/80 pointer-events-none z-10 flex items-center">
@@ -296,12 +464,15 @@ export default function RegisterPage() {
               <input
                 type="text"
                 required
-                autoComplete="name"
-                placeholder="Full Name"
+                autoComplete="off"
+                placeholder="Full Name (e.g. Last, First M.)"
                 value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  checkRosterMatch(studentId, e.target.value);
+                onChange={(e) => handleNameInputChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.key === "Tab" || e.key === "Enter") && nameSuggestion) {
+                    e.preventDefault();
+                    handleApplyNameSuggestion(nameSuggestion);
+                  }
                 }}
                 className="auth-input has-left-icon has-right-icon w-full bg-transparent py-2.5 text-xs sm:text-sm font-normal text-white placeholder-zinc-500 outline-none rounded-full border-0 !bg-transparent"
               />
@@ -311,14 +482,44 @@ export default function RegisterPage() {
                 </div>
               )}
             </div>
+
+            {/* Single Non-Dropdown Suggestion Chip when typing */}
+            {nameSuggestion && !rosterMatchNotice && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                onClick={() => handleApplyNameSuggestion(nameSuggestion)}
+                className="mt-1.5 w-full text-left px-3 py-1.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/90 border border-emerald-500/40 text-emerald-200 text-xs font-medium flex items-center justify-between gap-2 transition cursor-pointer group shadow-sm"
+              >
+                <span className="flex items-center gap-1.5 truncate">
+                  <span className="text-[9px] uppercase tracking-wider font-bold text-emerald-400 bg-emerald-500/20 px-1.5 py-0.5 rounded">
+                    Suggest
+                  </span>
+                  <span className="font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
+                    {nameSuggestion}
+                  </span>
+                </span>
+                <span className="text-[10px] text-emerald-400/80 shrink-0 font-normal">
+                  Click or Tab to fill ↵
+                </span>
+              </motion.button>
+            )}
           </div>
 
           {/* Student ID & Block (2-Columns on tablets and desktop) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-                <Hash className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Student ID</span>
+              <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+                <span className="flex items-center gap-1.5">
+                  <Hash className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Student ID</span>
+                </span>
+                {studentIdAutoFilled && (
+                  <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                    Auto-filled
+                  </span>
+                )}
               </label>
               <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/80 pointer-events-none z-10 flex items-center">
@@ -344,14 +545,19 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-                <LayoutGrid className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Block <span className="text-emerald-300/50 font-normal lowercase">(optional)</span></span>
+              <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+                <span className="flex items-center gap-1.5">
+                  <LayoutGrid className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Block</span>
+                </span>
+                <span className="text-[10px] font-normal text-amber-300/80">
+                  (enter manually)
+                </span>
               </label>
               <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
                 <input
                   type="text"
-                  placeholder="Block (optional)"
+                  placeholder="e.g. Block 1 (manual)"
                   value={block}
                   onChange={(e) => setBlock(e.target.value)}
                   className="auth-input w-full bg-transparent py-2.5 px-4 text-xs sm:text-sm font-normal text-white placeholder-zinc-500 outline-none rounded-full border-0 !bg-transparent"
@@ -363,9 +569,16 @@ export default function RegisterPage() {
           {/* Subject Code & Offer Number (2-Columns) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Subject Code</span>
+              <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+                <span className="flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Subject Code</span>
+                </span>
+                {subjectAutoFilled && (
+                  <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                    Auto-filled
+                  </span>
+                )}
               </label>
               <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
                 <input
@@ -387,9 +600,16 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-                <Hash className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Offer Number</span>
+              <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+                <span className="flex items-center gap-1.5">
+                  <Hash className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Offer Number</span>
+                </span>
+                {offerAutoFilled && (
+                  <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                    Auto-filled
+                  </span>
+                )}
               </label>
               <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
                 <input
@@ -415,9 +635,14 @@ export default function RegisterPage() {
 
           {/* Email Address */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-              <Mail className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Email Address</span>
+            <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+              <span className="flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Email Address</span>
+              </span>
+              <span className="text-[10px] font-normal text-amber-300/80">
+                (enter manually)
+              </span>
             </label>
             <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/80 pointer-events-none z-10 flex items-center">
@@ -427,7 +652,7 @@ export default function RegisterPage() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="Email Address"
+                placeholder="Email Address (enter manually)"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="auth-input has-left-icon has-right-icon w-full bg-transparent py-2.5 text-xs sm:text-sm font-normal text-white placeholder-zinc-500 outline-none rounded-full border-0 !bg-transparent"
@@ -442,9 +667,14 @@ export default function RegisterPage() {
 
           {/* Password with Strength Meter */}
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
-              <Lock className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Password</span>
+            <label className="flex items-center justify-between text-xs font-semibold text-emerald-100/80 mb-1.5 text-left">
+              <span className="flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Password</span>
+              </span>
+              <span className="text-[10px] font-normal text-amber-300/80">
+                (enter manually)
+              </span>
             </label>
             <div className="relative flex items-center rounded-full border border-white/15 bg-black/40 backdrop-blur-md focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/25 transition-all overflow-hidden">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/80 pointer-events-none z-10 flex items-center">
@@ -454,7 +684,7 @@ export default function RegisterPage() {
                 type={showPassword ? "text" : "password"}
                 required
                 autoComplete="new-password"
-                placeholder="Password"
+                placeholder="Password (enter manually)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="auth-input has-left-icon has-right-icon w-full bg-transparent py-2.5 text-xs sm:text-sm font-normal text-white placeholder-zinc-500 outline-none rounded-full border-0 !bg-transparent"

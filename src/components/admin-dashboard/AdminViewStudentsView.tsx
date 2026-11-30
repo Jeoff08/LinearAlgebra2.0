@@ -13,6 +13,7 @@ import {
   X,
   ShieldCheck,
   AlertCircle,
+  Trash2,
 } from "lucide-react";
 import type { StudentItem } from "../../types/dashboard";
 import { useAuth } from "../../context/AuthContext";
@@ -31,6 +32,7 @@ interface AdminViewStudentsViewProps {
   filteredStudents: StudentItem[];
   onlineStudentKeys: Set<string>;
   handleOpenMoveBlockModal: (st: StudentItem) => void;
+  handleDeleteStudent?: (st: StudentItem) => Promise<void> | void;
 }
 
 export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
@@ -46,6 +48,7 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
   filteredStudents,
   onlineStudentKeys,
   handleOpenMoveBlockModal,
+  handleDeleteStudent,
 }) => {
   const { user } = useAuth();
   const [revealedPasswords, setRevealedPasswords] = useState<Set<string>>(new Set());
@@ -54,6 +57,8 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
   const [showAdminPasswordInput, setShowAdminPasswordInput] = useState(false);
   const [adminAuthError, setAdminAuthError] = useState("");
   const [isVerifyingAdmin, setIsVerifyingAdmin] = useState(false);
+  const [studentToDelete, setStudentToDelete] = useState<StudentItem | null>(null);
+  const [isDeletingStudent, setIsDeletingStudent] = useState(false);
 
   const handleTogglePasswordClick = (st: StudentItem) => {
     if (revealedPasswords.has(st.id)) {
@@ -260,9 +265,7 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
                   <th className="pb-3 px-6 text-center w-28">Block</th>
                   <th className="pb-3 px-6 text-center">Joined Date</th>
                   <th className="pb-3 px-6 text-right">Last Active</th>
-                  {isBlockCustomizationMode && (
-                    <th className="pb-3 px-4 text-center">Action</th>
-                  )}
+                  <th className="pb-3 px-4 text-center">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F4F6] dark:divide-slate-700/60">
@@ -384,19 +387,35 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
                       <td className="py-3.5 px-6 text-xs text-[#6B7280] dark:text-slate-400 text-right">
                         {st.lastActive}
                       </td>
-                      {isBlockCustomizationMode && (
-                        <td className="py-3.5 px-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenMoveBlockModal(st)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#166534] bg-[#166534]/10 hover:bg-[#166534] hover:text-white border border-[#166534]/20 transition cursor-pointer"
-                            title="Move student to another block"
-                          >
-                            <ArrowRightLeft className="w-3 h-3" />
-                            <span>Move Block</span>
-                          </button>
-                        </td>
-                      )}
+                      <td className="py-3.5 px-3 text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          {isBlockCustomizationMode && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenMoveBlockModal(st)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#166534] bg-[#166534]/10 hover:bg-[#166534] hover:text-white border border-[#166534]/20 transition cursor-pointer"
+                              title="Move student to another block"
+                            >
+                              <ArrowRightLeft className="w-3 h-3" />
+                              <span>Move</span>
+                            </button>
+                          )}
+                          {st.hasAccount && handleDeleteStudent && (
+                            <button
+                              type="button"
+                              onClick={() => setStudentToDelete(st)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white border border-rose-200 dark:border-rose-800 transition cursor-pointer"
+                              title="Delete this student account"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
+                            </button>
+                          )}
+                          {!st.hasAccount && !isBlockCustomizationMode && (
+                            <span className="text-[11px] text-gray-400 italic">No Account</span>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -534,6 +553,100 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
                   </button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Student Confirmation Modal */}
+      <AnimatePresence>
+        {studentToDelete && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.18 }}
+              className="w-full max-w-md bg-white dark:bg-[#1E293B] rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#EAEBED] dark:border-slate-700 flex flex-col"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-rose-600/20">
+                    <Trash2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#111827] dark:text-white">
+                      Delete Student Account
+                    </h3>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">
+                      Permanent deletion confirmation
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStudentToDelete(null)}
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 rounded-2xl flex flex-col gap-2">
+                <p className="text-xs font-semibold text-rose-800 dark:text-rose-300">
+                  Are you sure you want to permanently delete the account of:
+                </p>
+                <div className="bg-white dark:bg-slate-800/80 p-3 rounded-xl border border-rose-200 dark:border-rose-800/60">
+                  <p className="text-sm font-bold text-[#111827] dark:text-white">{studentToDelete.name}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{studentToDelete.email}</p>
+                  {studentToDelete.studentId && (
+                    <p className="text-[11px] font-mono text-blue-600 dark:text-blue-400 mt-1">ID: {studentToDelete.studentId}</p>
+                  )}
+                </div>
+                <p className="text-[11px] text-rose-700 dark:text-rose-400 mt-1">
+                  ⚠️ This action will permanently remove the student's account, test submissions, attendance logs, and grading sheet records.
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={isDeletingStudent}
+                  onClick={() => setStudentToDelete(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingStudent}
+                  onClick={async () => {
+                    if (!handleDeleteStudent || !studentToDelete) return;
+                    setIsDeletingStudent(true);
+                    try {
+                      await handleDeleteStudent(studentToDelete);
+                      setStudentToDelete(null);
+                    } catch (err) {
+                      console.error("Failed to delete student:", err);
+                    } finally {
+                      setIsDeletingStudent(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] transition shadow-sm shadow-rose-600/20 cursor-pointer disabled:opacity-50"
+                >
+                  {isDeletingStudent ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Deleting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Confirm Delete</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

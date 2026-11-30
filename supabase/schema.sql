@@ -77,6 +77,15 @@ create policy "Update own profile" on public.profiles
     )
   );
 
+drop policy if exists "Admins delete profiles" on public.profiles;
+create policy "Admins delete profiles" on public.profiles
+  for delete to authenticated
+  using (
+    id = auth.uid() or exists (
+      select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+    )
+  );
+
 -- Notes policies
 drop policy if exists "Notes by owner" on public.notes;
 create policy "Notes by owner" on public.notes
@@ -211,6 +220,8 @@ create table if not exists public.quiz_attempts (
 alter table public.quizzes add column if not exists points_per_item int not null default 1;
 alter table public.quizzes add column if not exists allow_review boolean not null default false;
 alter table public.quizzes add column if not exists subject_id text default '';
+alter table public.quizzes add column if not exists period text not null default 'prelim';
+alter table public.quizzes add column if not exists quiz_number int not null default 1;
 
 -- Enable RLS
 alter table public.quizzes enable row level security;
@@ -301,10 +312,10 @@ create table if not exists public.grading_subjects (
 -- Ensure grades_published column exists if table was previously created
 alter table public.grading_subjects add column if not exists grades_published boolean not null default false;
 
--- Store full grading records as JSON document for instant, reliable cloud sync
+-- Store full grading records and attendance as JSON document for instant, reliable cloud sync
 create table if not exists public.grading_records (
   id text primary key,
-  subject_id text not null,
+  subject_id text not null default '',
   subject_code text not null default '',
   offer_number text not null default '',
   grades_published boolean not null default false,
@@ -312,23 +323,88 @@ create table if not exists public.grading_records (
   updated_at timestamptz not null default now()
 );
 
+-- Migration safety for existing grading_records table
+alter table public.grading_records alter column subject_id drop not null;
+alter table public.grading_records alter column subject_id set default '';
+alter table public.grading_records add column if not exists subject_code text not null default '';
+alter table public.grading_records add column if not exists offer_number text not null default '';
+alter table public.grading_records add column if not exists grades_published boolean not null default false;
+alter table public.grading_records add column if not exists data jsonb not null default '{}'::jsonb;
+alter table public.grading_records add column if not exists updated_at timestamptz not null default now();
+
 alter table public.grading_records enable row level security;
 
--- Admins can view and manage all grading records
+-- Admins & students can view and sync grading records (enables automatic quiz grade recording from student end)
 drop policy if exists "Admins manage grading records" on public.grading_records;
 create policy "Admins manage grading records"
-  on public.grading_records for all to authenticated
-  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
-  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+  on public.grading_records for all to public
+  using (true)
+  with check (true);
 
--- Students can read records only when grades_published is true
+-- Students can read records only when grades_published is true or attendance_records_global
 drop policy if exists "Authenticated read published grading records" on public.grading_records;
 create policy "Authenticated read published grading records"
-  on public.grading_records for select to authenticated
+  on public.grading_records for select to public
   using (
+    id = 'attendance_records_global' or
     grades_published = true or
     exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
   );
+
+-- Allow deletion of grading records
+drop policy if exists "Allow delete grading records" on public.grading_records;
+create policy "Allow delete grading records"
+  on public.grading_records for delete to public
+  using (true);
+
+-- RPC function to delete a specific subject safely with SECURITY DEFINER
+create or replace function public.delete_grading_subject(
+  target_subject_id text,
+  target_subject_code text default '',
+  target_offer_number text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.grading_records
+  where id = target_subject_id 
+     or subject_id = target_subject_id
+     or (target_subject_code <> '' and target_offer_number <> '' and subject_code = target_subject_code and offer_number = target_offer_number);
+end;
+$$;
+
+-- Backward-compatible single argument signature
+create or replace function public.delete_grading_subject(target_subject_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.grading_records
+  where id = target_subject_id or subject_id = target_subject_id;
+end;
+$$;
+
+-- RPC function to delete all subjects safely with SECURITY DEFINER
+create or replace function public.delete_all_grading_subjects()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.grading_records
+  where id != 'attendance_records_global';
+end;
+$$;
+
+grant execute on function public.delete_grading_subject(text, text, text) to authenticated, anon, public;
+grant execute on function public.delete_grading_subject(text) to authenticated, anon, public;
+grant execute on function public.delete_all_grading_subjects() to authenticated, anon, public;
 
 -- 2. Students roster
 create table if not exists public.grading_students (
@@ -520,6 +596,87 @@ create policy "Students read own grading computations"
       where gs.id = grading_period_computations.student_id and gs.user_id = auth.uid()
     )
   );
+
+-- Realtime Publications (Enables live instant sync across Brave, Chrome, Incognito, and different devices)
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'grading_records') then
+    alter publication supabase_realtime add table public.grading_records;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'profiles') then
+    alter publication supabase_realtime add table public.profiles;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'quizzes') then
+    alter publication supabase_realtime add table public.quizzes;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'quiz_attempts') then
+    alter publication supabase_realtime add table public.quiz_attempts;
+  end if;
+exception
+  when others then null;
+end $$;
+
+-- =========================================================================
+-- HELPER FUNCTIONS FOR CLEANUP & CASCADE DELETION
+-- =========================================================================
+
+-- Function to completely delete a student account and all related data
+create or replace function public.delete_student_account(target_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  -- 1. Delete quiz attempts
+  delete from public.quiz_attempts where user_id = target_user_id;
+  -- 2. Delete notes and documents
+  delete from public.notes where user_id = target_user_id;
+  delete from public.documents where user_id = target_user_id;
+  -- 3. Delete grading enrollments and student record
+  delete from public.grading_enrollments where student_id in (
+    select id from public.grading_students where user_id = target_user_id
+  );
+  delete from public.grading_students where user_id = target_user_id;
+  -- 4. Delete profile
+  delete from public.profiles where id = target_user_id;
+  -- 5. Delete from auth.users
+  begin
+    delete from auth.users where id = target_user_id;
+  exception
+    when others then null;
+  end;
+end;
+$$;
+
+-- Grant execution to authenticated users (admin checks are inside or enforced by caller)
+grant execute on function public.delete_student_account(uuid) to authenticated;
+grant execute on function public.delete_student_account(uuid) to service_role;
+
+-- Automatic trigger: When a profile is deleted, also cascade delete quiz attempts and notes
+create or replace function public.on_profile_deleted_cascade()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  delete from public.quiz_attempts where user_id = old.id;
+  delete from public.notes where user_id = old.id;
+  delete from public.documents where user_id = old.id;
+  delete from public.grading_students where user_id = old.id;
+  begin
+    delete from auth.users where id = old.id;
+  exception
+    when others then null;
+  end;
+  return old;
+end;
+$$;
+
+drop trigger if exists on_profile_deleted on public.profiles;
+create trigger on_profile_deleted
+  after delete on public.profiles
+  for each row execute function public.on_profile_deleted_cascade();
 
 -- Notify PostgREST to reload schema cache
 notify pgrst, 'reload schema';

@@ -3,7 +3,9 @@
 // Real-time synchronization via localStorage + CustomEvents
 // =====================================================================
 
-import { isSameStudentName } from "./studentMatching";
+import { isSameStudentName, isSubjectMatch } from "./studentMatching";
+import { getStudentIdentifier } from "./quizLockManager";
+import { supabase } from "../lib/supabase";
 
 export type AttendanceStatus = "present" | "late" | "absent" | "excused";
 
@@ -18,6 +20,134 @@ export interface AttendanceRecord {
   markedAt: string;        // ISO timestamp or HH:mm:ss
   markedBy: "student" | "admin";
   notes?: string;
+}
+
+export interface StudentAttendanceIdentifiers {
+  studentKey: string;
+  studentId: string;
+  studentName: string;
+  email: string;
+  extraKeys: string[];
+}
+
+/**
+ * Resolves all possible identifier representations for a student user:
+ * auth UUID, student_id, id_number, email, display name, and any matched
+ * grading sheet record IDs (e.g. st-0, 2023-00076) from local grading data.
+ */
+export function getAllStudentIdentifiers(user: any): StudentAttendanceIdentifiers {
+  const studentKey = getStudentIdentifier(user);
+  const studentName = (user?.name || user?.fullName || user?.studentName || "").toString().trim();
+  const studentId = (user?.student_id || user?.id_number || user?.studentId || "").toString().trim();
+  const email = (user?.email || "").toString().trim();
+  const extraKeys: string[] = [];
+
+  if (user?.id) extraKeys.push(String(user.id));
+  if (studentId) extraKeys.push(studentId);
+  if (studentKey) extraKeys.push(studentKey);
+  if (email) extraKeys.push(email);
+
+  // Look up student in local grading data for official sheet ID and aliases
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem("mathworkspace_grading_data") : null;
+    if (raw) {
+      const records = JSON.parse(raw);
+      if (Array.isArray(records)) {
+        for (const rec of records) {
+          const matched = rec.students?.find((st: any) => {
+            const stId = (st.studentId || st.id_number || "").toString().trim().toUpperCase();
+            const uId = studentId.toUpperCase();
+            if (uId && stId && stId === uId) return true;
+            if (user?.id && (st.id === user.id || st.userId === user.id)) return true;
+            if (studentName && isSameStudentName(st.fullName, studentName)) return true;
+            return false;
+          });
+          if (matched) {
+            if (matched.id) extraKeys.push(String(matched.id));
+            if (matched.studentId) extraKeys.push(String(matched.studentId));
+            if (matched.fullName) extraKeys.push(String(matched.fullName));
+          }
+        }
+      }
+    }
+  } catch {}
+
+  return {
+    studentKey,
+    studentId,
+    studentName: studentName || user?.email || "Student",
+    email,
+    extraKeys,
+  };
+}
+
+/**
+ * Intelligent matcher that determines if an AttendanceRecord belongs to a student.
+ * Checks key, student ID, email, exact name, fuzzy token name, and aliases,
+ * plus subject compatibility via isSubjectMatch.
+ */
+export function matchesStudentAttendance(
+  record: AttendanceRecord,
+  identifiers: {
+    studentKey?: string;
+    studentId?: string;
+    studentName?: string;
+    email?: string;
+    extraKeys?: string[];
+  },
+  subjectCode?: string
+): boolean {
+  if (!record) return false;
+
+  const rKey = (record.studentKey || "").trim().toLowerCase();
+  const rId = (record.studentId || "").trim().toLowerCase();
+  const rName = (record.studentName || "").trim().toLowerCase();
+
+  const targetKey = (identifiers.studentKey || "").trim().toLowerCase();
+  const targetId = (identifiers.studentId || "").trim().toLowerCase();
+  const targetName = (identifiers.studentName || "").trim().toLowerCase();
+  const targetEmail = (identifiers.email || "").trim().toLowerCase();
+
+  let matchStudent = false;
+
+  // 1. Direct studentKey match (either side)
+  if (targetKey && (rKey === targetKey || rId === targetKey)) {
+    matchStudent = true;
+  }
+  // 2. Student ID match (e.g. "2023-00076")
+  if (!matchStudent && targetId && (rId === targetId || rKey === targetId)) {
+    matchStudent = true;
+  }
+  // 3. Email match
+  if (!matchStudent && targetEmail && (rKey === targetEmail || rId === targetEmail)) {
+    matchStudent = true;
+  }
+  // 4. Exact or lower-cased name string match
+  if (!matchStudent && targetName && (rName === targetName || rKey === targetName)) {
+    matchStudent = true;
+  }
+  // 5. Intelligent student name match (handles "Last, First Middle" vs "First Middle Last")
+  if (!matchStudent && (targetName || identifiers.studentName) && record.studentName) {
+    if (isSameStudentName(record.studentName, identifiers.studentName || targetName)) {
+      matchStudent = true;
+    }
+  }
+  // 6. Extra keys match (e.g., student IDs or internal IDs found from grading records)
+  if (!matchStudent && identifiers.extraKeys && identifiers.extraKeys.length > 0) {
+    const normExtras = identifiers.extraKeys.map((k) => (k || "").trim().toLowerCase()).filter(Boolean);
+    if (normExtras.includes(rKey) || (rId && normExtras.includes(rId)) || (rName && normExtras.includes(rName))) {
+      matchStudent = true;
+    }
+  }
+
+  if (!matchStudent) return false;
+
+  // Subject matching: if subjectCode is provided and record has subjectCode
+  if (subjectCode && subjectCode !== "ALL" && record.subjectCode && record.subjectCode !== "ALL") {
+    return isSubjectMatch(record.subjectCode, subjectCode);
+  }
+
+  return true;
 }
 
 const STORAGE_ATTENDANCE_KEY = "mathworkspace_attendance_records_v1";
@@ -363,7 +493,102 @@ export function getAllAttendanceRecords(): AttendanceRecord[] {
 }
 
 /**
- * Save attendance records and broadcast event
+ * Sync attendance records to Supabase cloud storage (grading_records table)
+ * Enables cross-browser, incognito, and multi-device persistence
+ */
+export async function syncAttendanceToCloud(records?: AttendanceRecord[]): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const list = records || getAllAttendanceRecords();
+    const config = getAttendanceConfig();
+    const { error } = await supabase.from("grading_records").upsert(
+      {
+        id: "attendance_records_global",
+        subject_id: "attendance_records_global",
+        subject_code: "ALL",
+        offer_number: "ALL",
+        grades_published: true,
+        data: {
+          records: list,
+          config: config,
+          last_synced_at: new Date().toISOString(),
+        },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
+    if (error) {
+      console.warn("Could not sync attendance to Supabase:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("Could not sync attendance to Supabase:", err);
+    return false;
+  }
+}
+
+/**
+ * Fetch latest attendance records from Supabase cloud storage
+ */
+export async function fetchAttendanceFromCloud(): Promise<AttendanceRecord[] | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from("grading_records")
+      .select("data")
+      .eq("id", "attendance_records_global")
+      .maybeSingle();
+
+    if (error || !data || !data.data) return null;
+
+    const rowData = typeof data.data === "string" ? JSON.parse(data.data) : data.data;
+    if (rowData && Array.isArray(rowData.records)) {
+      const cloudRecords = rowData.records as AttendanceRecord[];
+      const localRecords = getAllAttendanceRecords();
+      const map = new Map<string, AttendanceRecord>();
+      for (const r of cloudRecords) {
+        if (r && r.id) map.set(r.id, r);
+      }
+      for (const r of localRecords) {
+        if (r && r.id && !map.has(r.id)) {
+          map.set(r.id, r);
+        }
+      }
+      const merged = Array.from(map.values());
+      try {
+        localStorage.setItem(STORAGE_ATTENDANCE_KEY, JSON.stringify(merged));
+        if (rowData.config) {
+          localStorage.setItem(STORAGE_ATTENDANCE_CONFIG_KEY, JSON.stringify(rowData.config));
+        }
+      } catch {}
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("attendance_updated", {
+            detail: { records: merged, timestamp: Date.now() },
+          })
+        );
+        if (rowData.config) {
+          window.dispatchEvent(
+            new CustomEvent("attendance_config_updated", {
+              detail: { config: rowData.config, timestamp: Date.now() },
+            })
+          );
+        }
+        window.dispatchEvent(new Event("storage"));
+      }
+
+      return merged;
+    }
+  } catch (err) {
+    console.warn("Could not fetch attendance from Supabase:", err);
+  }
+  return null;
+}
+
+/**
+ * Save attendance records and broadcast event locally and to cloud
  */
 function saveAttendanceRecords(records: AttendanceRecord[]): void {
   try {
@@ -378,6 +603,9 @@ function saveAttendanceRecords(records: AttendanceRecord[]): void {
   } catch (err) {
     console.error("Error saving attendance records:", err);
   }
+
+  // Asynchronously sync to Supabase cloud
+  syncAttendanceToCloud(records);
 }
 
 /**
@@ -394,18 +622,30 @@ export function getAttendanceForDate(date: string = getTodayDateString()): Atten
 export function getStudentAttendanceForDate(
   studentKey: string,
   date: string = getTodayDateString(),
-  subjectCode?: string
+  subjectCode?: string,
+  studentName?: string,
+  studentId?: string,
+  extraKeys?: string[]
 ): AttendanceRecord | undefined {
-  if (!studentKey) return undefined;
-  const sKeyNorm = studentKey.trim().toLowerCase();
+  if (!studentKey && !studentName && !studentId && (!extraKeys || extraKeys.length === 0)) {
+    return undefined;
+  }
   const records = getAttendanceForDate(date);
+  const found = records.find((r) => {
+    return matchesStudentAttendance(
+      r,
+      { studentKey, studentId, studentName, extraKeys },
+      subjectCode
+    );
+  });
+  if (found) return found;
+
+  // Fallback: match student regardless of subject variations
   return records.find((r) => {
-    const matchStudent = r.studentKey.trim().toLowerCase() === sKeyNorm;
-    if (!matchStudent) return false;
-    if (subjectCode && r.subjectCode && r.subjectCode !== "ALL" && subjectCode !== "ALL") {
-      return r.subjectCode.trim().toLowerCase() === subjectCode.trim().toLowerCase();
-    }
-    return true;
+    return matchesStudentAttendance(
+      r,
+      { studentKey, studentId, studentName, extraKeys }
+    );
   });
 }
 
@@ -438,16 +678,18 @@ export function markStudentSelfAttendance(params: {
   }
 
   const all = getAllAttendanceRecords();
-  const sKeyNorm = params.studentKey.trim().toLowerCase();
 
   const existingIndex = all.findIndex((r) => {
-    const matchStudent = r.studentKey.trim().toLowerCase() === sKeyNorm;
-    if (!matchStudent) return false;
     if (r.date !== date) return false;
-    if (params.subjectCode && r.subjectCode && r.subjectCode !== "ALL" && params.subjectCode !== "ALL") {
-      return r.subjectCode.trim().toLowerCase() === params.subjectCode.trim().toLowerCase();
-    }
-    return true;
+    return matchesStudentAttendance(
+      r,
+      {
+        studentKey: params.studentKey,
+        studentId: params.studentId,
+        studentName: params.studentName,
+      },
+      params.subjectCode
+    );
   });
 
   const now = new Date();
@@ -504,16 +746,18 @@ export function adminUpdateAttendance(params: {
   notes?: string;
 }): AttendanceRecord {
   const all = getAllAttendanceRecords();
-  const sKeyNorm = params.studentKey.trim().toLowerCase();
 
   const existingIndex = all.findIndex((r) => {
-    const matchStudent = r.studentKey.trim().toLowerCase() === sKeyNorm;
-    if (!matchStudent) return false;
     if (r.date !== params.date) return false;
-    if (params.subjectCode && r.subjectCode && r.subjectCode !== "ALL" && params.subjectCode !== "ALL") {
-      return r.subjectCode.trim().toLowerCase() === params.subjectCode.trim().toLowerCase();
-    }
-    return true;
+    return matchesStudentAttendance(
+      r,
+      {
+        studentKey: params.studentKey,
+        studentId: params.studentId,
+        studentName: params.studentName,
+      },
+      params.subjectCode
+    );
   });
 
   const now = new Date();
@@ -566,15 +810,17 @@ export function adminBulkMarkAttendance(
   });
 
   students.forEach((st) => {
-    const sKeyNorm = st.studentKey.trim().toLowerCase();
     const existingIndex = all.findIndex((r) => {
-      const matchStudent = r.studentKey.trim().toLowerCase() === sKeyNorm;
-      if (!matchStudent) return false;
       if (r.date !== date) return false;
-      if (subjectCode !== "ALL" && r.subjectCode && r.subjectCode !== "ALL") {
-        return r.subjectCode.trim().toLowerCase() === subjectCode.trim().toLowerCase();
-      }
-      return true;
+      return matchesStudentAttendance(
+        r,
+        {
+          studentKey: st.studentKey,
+          studentId: st.studentId,
+          studentName: st.studentName,
+        },
+        subjectCode
+      );
     });
 
     const record: AttendanceRecord = {
@@ -606,4 +852,136 @@ export function removeAttendanceRecord(id: string): void {
   const all = getAllAttendanceRecords();
   const filtered = all.filter((r) => r.id !== id);
   saveAttendanceRecords(filtered);
+}
+
+/**
+ * Remove all attendance records associated with a subject and/or its enrolled students
+ */
+export function removeAttendanceForSubject(
+  subjectCode: string,
+  offerNumber?: string,
+  students?: Array<{ studentKey?: string; studentId?: string; studentName?: string; id?: string }>
+): AttendanceRecord[] {
+  const all = getAllAttendanceRecords();
+  const subNorm = (subjectCode || "").trim().toUpperCase();
+  const offerNorm = (offerNumber || "").trim().toUpperCase();
+  const fullSub = offerNorm ? `${subNorm} - ${offerNorm}` : subNorm;
+
+  const studentKeys = new Set<string>();
+  const studentNames = new Set<string>();
+  const studentIds = new Set<string>();
+
+  if (Array.isArray(students)) {
+    students.forEach((st) => {
+      if (st.studentKey) studentKeys.add(st.studentKey.toLowerCase().trim());
+      if (st.id) studentKeys.add(st.id.toLowerCase().trim());
+      if (st.studentId) studentIds.add(st.studentId.toLowerCase().trim());
+      if (st.studentName) studentNames.add(st.studentName.toLowerCase().trim());
+    });
+  }
+
+  const remaining = all.filter((r) => {
+    // 1. Direct subject match (e.g. "MATH 101", "MATH 103 - 80132")
+    const rSub = (r.subjectCode || "").trim().toUpperCase();
+    if (rSub && rSub !== "ALL") {
+      if (isSubjectMatch(rSub, subNorm) || isSubjectMatch(rSub, fullSub)) return false;
+      if (offerNorm && rSub.includes(offerNorm)) return false;
+    }
+
+    // 2. If the record had no subject or was ambiguous, check if it belongs to one of this subject's students
+    if (!rSub || rSub === "ALL") {
+      const rKey = (r.studentKey || "").toLowerCase().trim();
+      const rId = (r.studentId || "").toLowerCase().trim();
+      const rName = (r.studentName || "").toLowerCase().trim();
+
+      if (rKey && studentKeys.has(rKey)) return false;
+      if (rId && studentIds.has(rId)) return false;
+      if (rName && studentNames.has(rName)) return false;
+      if (r.studentName && Array.from(studentNames).some((nm) => isSameStudentName(r.studentName, nm))) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  saveAttendanceRecords(remaining);
+
+  // Clean up attendance configuration and schedules for the deleted subject
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem(STORAGE_ATTENDANCE_CONFIG_KEY) : null;
+    if (raw) {
+      const config = JSON.parse(raw);
+      let changed = false;
+      const keysToClean = [subNorm, fullSub];
+      if (subNorm.includes(" ")) {
+        keysToClean.push(subNorm.replace(/\s+/g, ""));
+      }
+      keysToClean.forEach((k) => {
+        if (config.subjectOverrides && k in config.subjectOverrides) {
+          delete config.subjectOverrides[k];
+          changed = true;
+        }
+        if (config.subjectSchedules && k in config.subjectSchedules) {
+          delete config.subjectSchedules[k];
+          changed = true;
+        }
+        if (config.dateOverrides && k in config.dateOverrides) {
+          delete config.dateOverrides[k];
+          changed = true;
+        }
+      });
+      if (changed && typeof window !== "undefined") {
+        localStorage.setItem(STORAGE_ATTENDANCE_CONFIG_KEY, JSON.stringify(config));
+      }
+    }
+  } catch (cfgErr) {
+    console.warn("Could not clean up attendance config for subject:", cfgErr);
+  }
+
+  return remaining;
+}
+
+/**
+ * Remove all attendance records for a specific student across all dates
+ */
+export function removeAttendanceForStudent(identifiers: {
+  studentKey?: string;
+  studentId?: string;
+  studentName?: string;
+  email?: string;
+  id?: string;
+}): AttendanceRecord[] {
+  const all = getAllAttendanceRecords();
+  const targetKey = (identifiers.studentKey || identifiers.id || "").toLowerCase().trim();
+  const targetId = (identifiers.studentId || "").toLowerCase().trim();
+  const targetName = (identifiers.studentName || "").trim();
+  const targetEmail = (identifiers.email || "").toLowerCase().trim();
+
+  const remaining = all.filter((r) => {
+    return !matchesStudentAttendance(r, {
+      studentKey: targetKey,
+      studentId: targetId,
+      studentName: targetName,
+      email: targetEmail,
+    });
+  });
+
+  saveAttendanceRecords(remaining);
+  return remaining;
+}
+
+/**
+ * Clear all attendance records globally
+ */
+export function clearAllAttendanceRecords(): void {
+  saveAttendanceRecords([]);
+  try {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(STORAGE_ATTENDANCE_CONFIG_KEY);
+      localStorage.removeItem(STORAGE_ATTENDANCE_KEY);
+    }
+  } catch (err) {
+    console.warn("Could not clear attendance storage:", err);
+  }
 }

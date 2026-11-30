@@ -4,9 +4,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { SubjectGradingRecord, GradingPeriod, GradingStudent } from "../types/grading";
-import { createDefaultSubjectRecord, createQuizActivity } from "../types/grading";
+import { createDefaultSubjectRecord, createQuizActivity, deduplicateAndReconcileRecords } from "../types/grading";
 import { setScore } from "../utils/gradingEngine";
 import { supabase } from "../lib/supabase";
+import { removeAttendanceForSubject, clearAllAttendanceRecords } from "../utils/attendanceManager";
+import { isSameStudentName } from "../utils/studentMatching";
 
 const STORAGE_KEY = "mathworkspace_grading_data";
 
@@ -19,6 +21,7 @@ function reconcileStudentSubjects(records: SubjectGradingRecord[]): boolean {
   // Reconcile any quizzes accidentally placed in Quiz 10 instead of the incremental slot (e.g. Quiz 4)
   // across all periods (prelim, midterm, semi-final, final)
   records.forEach((record) => {
+    if (!record || !record.subject || !record.periods) return;
     (Object.keys(record.periods || {}) as GradingPeriod[]).forEach((pKey) => {
       const periodData = record.periods?.[pKey];
       if (periodData && Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
@@ -56,6 +59,7 @@ function reconcileStudentSubjects(records: SubjectGradingRecord[]): boolean {
 
   // Ensure any activity with student scores (even if score is 0) has a non-zero maxScore
   records.forEach((record) => {
+    if (!record || !record.subject || !record.periods) return;
     (Object.keys(record.periods || {}) as GradingPeriod[]).forEach((pKey) => {
       const periodData = record.periods?.[pKey];
       if (periodData && Array.isArray(periodData.quizActivities) && Array.isArray(periodData.scores)) {
@@ -75,42 +79,103 @@ function reconcileStudentSubjects(records: SubjectGradingRecord[]): boolean {
     });
   });
 
+  // Remove cross-contaminated ghost students (e.g. students from MATH 101 who were cloned into GEC 4 with 0 scores)
+  const math101 = records.find((r) => (r.subject?.subjectCode || "").toUpperCase().includes("MATH 101"));
+  if (math101 && Array.isArray(math101.students)) {
+    const math101StudentIds = new Set(
+      math101.students
+        .map((s) => s.studentId?.toUpperCase().trim())
+        .filter(Boolean)
+    );
+    const math101Names = new Set(
+      math101.students
+        .map((s) => s.fullName?.toLowerCase().trim())
+        .filter(Boolean)
+    );
+
+    records.forEach((record) => {
+      const code = (record.subject?.subjectCode || "").toUpperCase();
+      if (code.includes("MATH 101")) return; // Don't clean from MATH 101 itself
+
+      if (Array.isArray(record.students)) {
+        const origCount = record.students.length;
+        record.students = record.students.filter((st) => {
+          const stId = (st.studentId || "").toUpperCase().trim();
+          const stName = (st.fullName || "").toLowerCase().trim();
+          const isMath101Student =
+            (stId && math101StudentIds.has(stId)) ||
+            (stName && math101Names.has(stName));
+
+          if (!isMath101Student) return true;
+
+          // Check if this student has any real scores in this other subject
+          let hasScoresInOther = false;
+          (Object.keys(record.periods || {}) as GradingPeriod[]).forEach((pKey) => {
+            const p = record.periods?.[pKey];
+            if (p && Array.isArray(p.scores)) {
+              if (p.scores.some((s) => s.studentId === st.id && s.score !== null && s.score > 0)) {
+                hasScoresInOther = true;
+              }
+            }
+          });
+
+          // If they have no real scores here, remove them from this non-MATH-101 subject
+          return hasScoresInOther;
+        });
+
+        if (record.students.length !== origCount) {
+          record.students.forEach((s, idx) => {
+            s.studentNumber = String(idx + 1);
+          });
+          modified = true;
+        }
+      }
+    });
+  }
+
   return modified;
 }
 
 function loadFromStorage(): SubjectGradingRecord[] {
+  const fallback = [
+    createDefaultSubjectRecord("MATH 101", "Calculus with Analytic Geometry", "80062"),
+    createDefaultSubjectRecord("MATH 102", "Integral Calculus", "80063"),
+    createDefaultSubjectRecord("MATH 103", "Linear Algebra", "80064"),
+  ];
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const initial = [
-        createDefaultSubjectRecord("MATH 101", "Calculus with Analytic Geometry", "80062"),
-        createDefaultSubjectRecord("MATH 102", "Integral Calculus", "80063"),
-        createDefaultSubjectRecord("MATH 103", "Linear Algebra", "80064"),
-      ];
-      saveToStorage(initial);
-      return initial;
+    // If key has never been set, initialize with fallback defaults
+    if (raw === null) {
+      saveToStorage(fallback);
+      return fallback;
     }
-    const parsed = JSON.parse(raw) as SubjectGradingRecord[];
-    if (parsed.length === 0) {
-      const initial = [
-        createDefaultSubjectRecord("MATH 101", "Calculus with Analytic Geometry", "80062"),
-        createDefaultSubjectRecord("MATH 102", "Integral Calculus", "80063"),
-        createDefaultSubjectRecord("MATH 103", "Linear Algebra", "80064"),
-      ];
-      saveToStorage(initial);
-      return initial;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
     }
-    // Reconcile activities in parsed records
-    reconcileStudentSubjects(parsed);
-    saveToStorage(parsed);
-    return parsed;
+
+    // Strictly validate that each item has a subject and subject.id
+    const valid = parsed.filter(
+      (r: any) => Boolean(r && r.subject && typeof r.subject.id === "string")
+    ) as SubjectGradingRecord[];
+
+    // If records were intentionally deleted, keep them empty instead of resurrecting fallback
+    if (valid.length === 0) {
+      return [];
+    }
+
+    // Deduplicate records by subjectCode + offerNumber so duplicates like MATH 103 - 80132 are never duplicated
+    const { records: deduplicated } = deduplicateAndReconcileRecords(valid);
+
+    // Reconcile activities in valid records
+    reconcileStudentSubjects(deduplicated);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(deduplicated));
+    } catch {}
+    return deduplicated;
   } catch {
-    const initial = [
-      createDefaultSubjectRecord("MATH 101", "Calculus with Analytic Geometry", "80062"),
-      createDefaultSubjectRecord("MATH 102", "Integral Calculus", "80063"),
-      createDefaultSubjectRecord("MATH 103", "Linear Algebra", "80064"),
-    ];
-    return initial;
+    return [];
   }
 }
 
@@ -119,11 +184,12 @@ function loadFromStorage(): SubjectGradingRecord[] {
  */
 function saveToStorage(records: SubjectGradingRecord[]): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    const valid = records.filter((r) => Boolean(r?.subject?.id));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("grading_data_updated", {
-          detail: { records, timestamp: Date.now() },
+          detail: { records: valid, timestamp: Date.now() },
         })
       );
     }
@@ -139,17 +205,40 @@ export function useGradingData() {
   const [records, setRecords] = useState<SubjectGradingRecord[]>(() =>
     loadFromStorage()
   );
-  const [activeSubjectId, setActiveSubjectId] = useState<string | null>(() => {
+  const [activeSubjectId, setActiveSubjectIdState] = useState<string | null>(() => {
+    const saved = typeof window !== "undefined" ? localStorage.getItem("mathworkspace_active_subject_id") : null;
     const loaded = loadFromStorage();
-    return loaded.length > 0 ? loaded[0].subject.id : null;
+    if (saved && loaded.some((r) => r.subject?.id === saved)) {
+      return saved;
+    }
+    return loaded.length > 0 && loaded[0]?.subject?.id ? loaded[0].subject.id : null;
   });
   const [activePeriod, setActivePeriod] = useState<GradingPeriod>("prelim");
 
+  const setActiveSubjectId = useCallback((id: string | null) => {
+    setActiveSubjectIdState(id);
+    if (id && typeof window !== "undefined") {
+      try {
+        localStorage.setItem("mathworkspace_active_subject_id", id);
+      } catch {}
+    }
+  }, []);
+
   // Keep activeSubjectId valid if records change
   useEffect(() => {
-    if (records.length > 0) {
-      if (!activeSubjectId || !records.some((r) => r.subject.id === activeSubjectId)) {
-        setActiveSubjectId(records[0].subject.id);
+    const valid = records.filter((r) => Boolean(r?.subject?.id));
+    if (valid.length > 0) {
+      if (!activeSubjectId || !valid.some((r) => r.subject.id === activeSubjectId)) {
+        const saved = typeof window !== "undefined" ? localStorage.getItem("mathworkspace_active_subject_id") : null;
+        if (saved && valid.some((r) => r.subject.id === saved)) {
+          setActiveSubjectIdState(saved);
+        } else {
+          setActiveSubjectIdState(valid[0].subject.id);
+        }
+      }
+    } else {
+      if (activeSubjectId !== null) {
+        setActiveSubjectIdState(null);
       }
     }
   }, [records, activeSubjectId]);
@@ -159,28 +248,46 @@ export function useGradingData() {
     saveToStorage(records);
 
     // Sync records to Supabase grading_records table
-    if (supabase && records.length > 0) {
+    if (supabase) {
       const activeClient = supabase;
-      const syncToSupabase = async () => {
-        try {
-          const rows = records.map((rec) => ({
-            id: rec.subject.id,
-            subject_id: rec.subject.id,
-            subject_code: rec.subject.subjectCode,
-            offer_number: rec.subject.offerNumber,
-            grades_published: Boolean(rec.subject.gradesPublished),
-            data: rec,
-            updated_at: new Date().toISOString(),
-          }));
+      if (records.length === 0) {
+        // When records are intentionally deleted (empty), clear Supabase grading records table
+        const cleanupSupabase = async () => {
+          try {
+            await activeClient.rpc("delete_all_grading_subjects");
+          } catch {}
+          try {
+            await activeClient.from("grading_records").delete().neq("id", "attendance_records_global");
+          } catch {}
+        };
+        const timer = setTimeout(cleanupSupabase, 300);
+        return () => clearTimeout(timer);
+      } else {
+        const syncToSupabase = async () => {
+          try {
+            const rows = records
+              .filter((rec) => Boolean(rec?.subject?.id))
+              .map((rec) => ({
+                id: rec.subject.id,
+                subject_id: rec.subject.id,
+                subject_code: rec.subject.subjectCode || "",
+                offer_number: rec.subject.offerNumber || "",
+                grades_published: Boolean(rec.subject.gradesPublished),
+                data: rec,
+                updated_at: new Date().toISOString(),
+              }));
 
-          await activeClient.from("grading_records").upsert(rows);
-        } catch (err) {
-          console.warn("Could not sync grading records to Supabase:", err);
-        }
-      };
+            if (rows.length > 0) {
+              await activeClient.from("grading_records").upsert(rows, { onConflict: "id" });
+            }
+          } catch (err) {
+            console.warn("Could not sync grading records to Supabase:", err);
+          }
+        };
 
-      const timer = setTimeout(syncToSupabase, 800);
-      return () => clearTimeout(timer);
+        const timer = setTimeout(syncToSupabase, 800);
+        return () => clearTimeout(timer);
+      }
     }
   }, [records]);
 
@@ -192,13 +299,40 @@ export function useGradingData() {
 
     async function loadFromSupabase() {
       try {
+        // If local storage was intentionally cleared (user deleted all subjects),
+        // do not resurrect old cloud records
+        const localRaw = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
+        if (localRaw === "[]") {
+          return;
+        }
+
         const { data, error } = await activeClient
           .from("grading_records")
-          .select("id, subject_id, grades_published, data, updated_at");
+          .select("id, grades_published, data, updated_at");
 
         if (error || !data || data.length === 0 || isCancelled) return;
 
+        // Sync attendance records if returned in global records
+        const attRow = data.find((row: any) => row.id === "attendance_records_global");
+        if (attRow?.data?.records) {
+          const recs = attRow.data.records;
+          try {
+            localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(recs));
+            if (attRow.data.config) {
+              localStorage.setItem("mathworkspace_attendance_config_v1", JSON.stringify(attRow.data.config));
+            }
+          } catch {}
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new Event("storage"));
+            window.dispatchEvent(new CustomEvent("attendance_updated", { detail: { records: recs } }));
+            if (attRow.data.config) {
+              window.dispatchEvent(new CustomEvent("attendance_config_updated", { detail: { config: attRow.data.config } }));
+            }
+          }
+        }
+
         const cloudRecords: SubjectGradingRecord[] = data
+          .filter((row: any) => row.id !== "attendance_records_global" && row.data?.subject?.id)
           .map((row: any) => {
             const rec = row.data as SubjectGradingRecord;
             if (rec?.subject) {
@@ -209,13 +343,19 @@ export function useGradingData() {
             }
             return rec;
           })
-          .filter(Boolean);
+          .filter((r): r is SubjectGradingRecord => Boolean(r?.subject?.id));
 
         if (cloudRecords.length > 0) {
-          reconcileStudentSubjects(cloudRecords);
+          const { records: dedupedCloud, duplicateIds } = deduplicateAndReconcileRecords(cloudRecords);
+          if (duplicateIds.length > 0 && activeClient) {
+            activeClient.from("grading_records").delete().in("id", duplicateIds).then(() => {});
+          }
+
+          reconcileStudentSubjects(dedupedCloud);
           setRecords((prev) => {
-            const merged = cloudRecords.map((cloudRec) => {
-              const localRec = prev.find((p) => p.subject.id === cloudRec.subject.id);
+            const merged = dedupedCloud.map((cloudRec) => {
+              if (!cloudRec?.subject?.id) return cloudRec;
+              const localRec = prev.find((p) => p?.subject?.id === cloudRec.subject.id);
               if (!localRec) return cloudRec;
 
               const mergedPeriods = { ...cloudRec.periods };
@@ -252,9 +392,26 @@ export function useGradingData() {
               };
             });
 
-            reconcileStudentSubjects(merged);
-            saveToStorage(merged);
-            return merged;
+            // ALSO preserve local records that are not yet in cloud (e.g. MATH 101 or newly added local subjects)
+            prev.forEach((localRec) => {
+              if (!localRec?.subject) return;
+              const lCode = (localRec.subject.subjectCode || "").trim().toUpperCase();
+              const lOffer = (localRec.subject.offerNumber || "").trim().toUpperCase();
+              const lKey = lOffer ? `${lCode}_${lOffer}` : lCode;
+              const inCloud = merged.some((m) => {
+                const mCode = (m.subject?.subjectCode || "").trim().toUpperCase();
+                const mOffer = (m.subject?.offerNumber || "").trim().toUpperCase();
+                return (mOffer ? `${mCode}_${mOffer}` : mCode) === lKey;
+              });
+              if (!inCloud) {
+                merged.push(localRec);
+              }
+            });
+
+            const { records: finalRecords } = deduplicateAndReconcileRecords(merged);
+            reconcileStudentSubjects(finalRecords);
+            saveToStorage(finalRecords);
+            return finalRecords;
           });
         }
       } catch (err) {
@@ -270,17 +427,27 @@ export function useGradingData() {
 
   // Listen for cross-tab storage and local quiz submission events
   useEffect(() => {
-    const handleStorageChange = (e: StorageEvent | CustomEvent) => {
-      // Avoid reacting to own storage writes within the same window to prevent re-render loops or twitching
-      if (e instanceof StorageEvent && e.key && e.key !== STORAGE_KEY) return;
-      const loaded = loadFromStorage();
-      setRecords(loaded);
+    const handleStorageChange = (e: Event) => {
+      // Only react to real StorageEvent from OTHER browser windows/tabs
+      if (e instanceof StorageEvent) {
+        if (e.key && e.key !== STORAGE_KEY) return;
+        const loaded = loadFromStorage();
+        setRecords(loaded);
+      }
     };
-    window.addEventListener("storage", handleStorageChange as EventListener);
-    window.addEventListener("mathworkspace-quiz-submitted", handleStorageChange as EventListener);
+    const handleGradingUpdated = (e: any) => {
+      if (e.detail && Array.isArray(e.detail.records)) {
+        setRecords(e.detail.records);
+      } else {
+        const loaded = loadFromStorage();
+        setRecords(loaded);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("grading_data_updated", handleGradingUpdated);
     return () => {
-      window.removeEventListener("storage", handleStorageChange as EventListener);
-      window.removeEventListener("mathworkspace-quiz-submitted", handleStorageChange as EventListener);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("grading_data_updated", handleGradingUpdated);
     };
   }, []);
 
@@ -305,41 +472,11 @@ export function useGradingData() {
             let updatedStudents = false;
             let currentScores = [...rec.periods.prelim.scores];
             const subCode = (rec.subject.subjectCode || "").toLowerCase().trim();
+            const recOffer = (rec.subject.offerNumber || "").toLowerCase().trim();
             const subDigits = subCode.match(/\d+/)?.[0];
 
-            // 1. Remove students who belong to a different subject (e.g. Jeoff Montebon should NOT be in MATH 101)
-            let filteredStudents = rec.students.filter((st) => {
-              const nameLower = (st.fullName || "").toLowerCase();
-              if (subDigits === "101") {
-                if (nameLower.includes("jeoff") || nameLower.includes("montebon")) return false;
-              }
-              const matchedP = profiles.find(
-                (p: any) =>
-                  p.id === st.id ||
-                  (st.studentId && (p.student_id === st.studentId || p.id_number === st.studentId)) ||
-                  st.fullName.toLowerCase().trim() === (p.name || "").toLowerCase().trim()
-              );
-              if (matchedP) {
-                const pSub = (matchedP.subject_code || "").toLowerCase().trim();
-                const pDigits = pSub.match(/\d+/)?.[0];
-                if (pDigits && subDigits && pDigits !== subDigits) {
-                  return false;
-                }
-              }
-              return true;
-            });
-
-            if (filteredStudents.length !== rec.students.length) {
-              const keptIds = new Set(filteredStudents.map((st) => st.id));
-              currentScores = currentScores.filter((s) => keptIds.has(s.studentId));
-              filteredStudents.forEach((st, idx) => {
-                st.studentNumber = String(idx + 1);
-              });
-              updatedStudents = true;
-              hasUpdates = true;
-            }
-
-            const newStudents = [...filteredStudents];
+            // Existing students enrolled in rec.students are preserved
+            const newStudents = [...rec.students];
 
             profiles.forEach((p: any) => {
               if (p.role === "admin" || p.email?.toLowerCase().trim() === "admin@gmail.com") return;
@@ -347,35 +484,59 @@ export function useGradingData() {
               const pOffer = (p.offer_number || "").toLowerCase().trim();
               const pName = (p.name || "").toLowerCase();
 
+              const profId = (p.student_id || p.id_number || `2026-${p.id.slice(0, 5)}`).toUpperCase().trim();
+              const profName = p.name || "Student";
+              const existingIdx = newStudents.findIndex(
+                (st) =>
+                  st.id === p.id ||
+                  (profId && !profId.startsWith("2026-") && st.studentId && st.studentId.toUpperCase() === profId) ||
+                  isSameStudentName(st.fullName, profName)
+              );
+
               // Check if student profile matches this subject
               let belongs = false;
-              if (subDigits === "102" && (pName.includes("jeoff") || pName.includes("montebon"))) {
+              if (existingIdx >= 0) {
+                // Already in this sheet - lock them in!
                 belongs = true;
-              } else if (subDigits && pSub.includes(subDigits)) {
+              } else if (pSub && subCode && (pSub === subCode || pSub.replace(/\s+/g, "") === subCode.replace(/\s+/g, ""))) {
+                if (pOffer && recOffer) {
+                  belongs = pOffer === recOffer;
+                } else {
+                  belongs = true;
+                }
+              } else if (pOffer && recOffer && pOffer === recOffer) {
                 belongs = true;
-              } else if (pSub && pSub === subCode) {
-                belongs = true;
-              } else if (pOffer && pOffer === rec.subject.offerNumber.toLowerCase().trim()) {
-                belongs = true;
+              } else if (subDigits && subDigits.length >= 3 && pSub.includes(subDigits)) {
+                // e.g. "101", "102", "103" with offer match
+                if (pOffer && recOffer) {
+                  belongs = pOffer === recOffer;
+                } else {
+                  belongs = true;
+                }
               }
 
               if (belongs) {
-                const profId = (p.student_id || p.id_number || `2026-${p.id.slice(0, 5)}`).toUpperCase().trim();
-                const profName = p.name || "Student";
-                const existingIdx = newStudents.findIndex(
-                  (st) =>
-                    st.id === p.id ||
-                    st.studentId === profId ||
-                    st.fullName.toLowerCase().trim() === profName.toLowerCase().trim()
-                );
-
                 if (existingIdx >= 0) {
-                  if (newStudents[existingIdx].studentId !== profId || newStudents[existingIdx].fullName !== profName) {
-                    newStudents[existingIdx] = {
-                      ...newStudents[existingIdx],
-                      studentId: profId,
-                      fullName: profName,
-                    };
+                  if (newStudents[existingIdx].id !== p.id && p.id && p.id.length > 10) {
+                    newStudents[existingIdx].id = p.id;
+                    updatedStudents = true;
+                    hasUpdates = true;
+                  }
+                  if (
+                    profId &&
+                    (!newStudents[existingIdx].studentId ||
+                      newStudents[existingIdx].studentId.startsWith("2026-") ||
+                      newStudents[existingIdx].studentId === "2026-0000")
+                  ) {
+                    newStudents[existingIdx].studentId = profId;
+                    updatedStudents = true;
+                    hasUpdates = true;
+                  }
+                  if (
+                    profName &&
+                    (!newStudents[existingIdx].fullName || newStudents[existingIdx].fullName === "Student")
+                  ) {
+                    newStudents[existingIdx].fullName = profName;
                     updatedStudents = true;
                     hasUpdates = true;
                   }
@@ -433,7 +594,7 @@ export function useGradingData() {
         let quizzesData: any[] = [];
         const resWithSubject = await activeClient
           .from("quizzes")
-          .select("id, title, topic, created_at, points_per_item, subject_id, quiz_questions(id)")
+          .select("id, title, topic, created_at, points_per_item, subject_id, period, quiz_number, quiz_questions(id)")
           .order("created_at", { ascending: true });
 
         if (resWithSubject.error) {
@@ -502,8 +663,14 @@ export function useGradingData() {
 
             // Filter quizzes relevant to this subject record
             const isQuizForThisSubject = (q: any) => {
+              if (q.subject_id && (q.subject_id === rec.subject.id || q.subject_id.toLowerCase() === rec.subject.subjectCode.toLowerCase())) {
+                return true;
+              }
+
               const assigned = (
                 quizSubjectMap.get(q.id) ||
+                q.subject_id ||
+                localStorage.getItem(`quiz_subject_${q.id}`) ||
                 localStorage.getItem(`quiz_subject_code_${q.id}`) ||
                 ""
               ).toLowerCase().trim();
@@ -512,31 +679,34 @@ export function useGradingData() {
               const title = (q.title || "").toLowerCase();
               const topic = (q.topic || "").toLowerCase();
 
-              // Check if quiz topic/title mentions another subject's digits
-              const matchesOtherSubject = prevRecords.some((other) => {
-                if (other.subject.id === rec.subject.id) return false;
-                const otherDigits = other.subject.subjectCode.match(/\d+/)?.[0];
-                if (!otherDigits) return false;
-                const otherPat = new RegExp(`\\b${otherDigits}\\b|math\\s*${otherDigits}|\\[math\\s*${otherDigits}\\]`, "i");
-                return otherPat.test(title) || otherPat.test(topic) || assigned.includes(otherDigits);
-              });
-
-              if (matchesOtherSubject) return false;
-
               // Explicit assigned check
               if (assigned) {
                 if (
                   assigned === rec.subject.id.toLowerCase() ||
                   assigned === fullOffer ||
                   assigned === subCode ||
-                  (subDigits && assigned.includes(subDigits))
+                  assigned.replace(/\s+/g, "") === subCode.replace(/\s+/g, "")
                 ) {
+                  return true;
+                }
+                if (subDigits && subDigits.length >= 3 && assigned.includes(subDigits)) {
                   return true;
                 }
               }
 
-              // Check if code digits match (e.g. 102 in MATH 102)
-              if (subDigits) {
+              // Check if quiz topic/title mentions another subject's digits
+              const matchesOtherSubject = prevRecords.some((other) => {
+                if (other.subject.id === rec.subject.id) return false;
+                const otherDigits = other.subject.subjectCode.match(/\d+/)?.[0];
+                if (!otherDigits || otherDigits.length < 3) return false;
+                const otherPat = new RegExp(`\\b${otherDigits}\\b|math\\s*${otherDigits}|\\[math\\s*${otherDigits}\\]`, "i");
+                return otherPat.test(title) || otherPat.test(topic) || (assigned && assigned.includes(otherDigits));
+              });
+
+              if (matchesOtherSubject) return false;
+
+              // Check if code digits match (e.g. 102 in MATH 102, only 3+ digits)
+              if (subDigits && subDigits.length >= 3) {
                 const pat = new RegExp(`\\b${subDigits}\\b|math\\s*${subDigits}|\\[math\\s*${subDigits}\\]`, "i");
                 if (pat.test(title) || pat.test(topic)) {
                   return true;
@@ -559,96 +729,10 @@ export function useGradingData() {
 
             const subjectQuizzes = quizzesData.filter(isQuizForThisSubject);
 
-            // Ensure quizActivities has exactly 10 slots for each period
-            (Object.keys(updatedPeriods) as GradingPeriod[]).forEach((pKey) => {
-              const currentPeriod = updatedPeriods[pKey];
-              let qActs = currentPeriod.quizActivities;
-              if (!Array.isArray(qActs) || qActs.length === 0) {
-                qActs = Array.from({ length: 10 }, (_, i) => createQuizActivity(i, 0));
-                recordModified = true;
-              } else if (qActs.length < 10) {
-                while (qActs.length < 10) {
-                  qActs.push(createQuizActivity(qActs.length, 0));
-                }
-                recordModified = true;
-              } else if (qActs.length > 10) {
-                qActs = qActs.slice(0, 10);
-                recordModified = true;
-              }
-
-              // Pre-populate maxScore for any published quizzes in this period, even before any student attempts it!
-              const quizzesForThisPeriod = subjectQuizzes.filter((q: any) => {
-                const rawP = q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim";
-                const qPeriodKey: GradingPeriod =
-                  rawP === "midterm" || rawP === "semi-final" || rawP === "final" ? rawP : "prelim";
-                return qPeriodKey === pKey;
-              });
-
-              quizzesForThisPeriod.forEach((q: any, periodIdx: number) => {
-                let slotIdx = periodIdx;
-                const storedQuizNumber = localStorage.getItem(`quiz_number_${q.id}`);
-                if (storedQuizNumber) {
-                  const parsedNum = parseInt(storedQuizNumber, 10);
-                  if (parsedNum >= 1 && parsedNum <= 10) slotIdx = parsedNum - 1;
-                } else if (q.quizNumber && q.quizNumber >= 1 && q.quizNumber <= 10) {
-                  slotIdx = q.quizNumber - 1;
-                } else {
-                  const numMatch = (q.title || "").match(/quiz\s*(\d+)/i);
-                  if (numMatch && numMatch[1]) {
-                    const pNum = parseInt(numMatch[1], 10);
-                    if (pNum >= 1 && pNum <= 10) slotIdx = pNum - 1;
-                  }
-                }
-                if (slotIdx >= 10) slotIdx = 9;
-
-                const qCount = Array.isArray(q.quiz_questions) ? q.quiz_questions.length : (q.questionsCount || 0);
-                const ppi = Number(q.points_per_item || 1);
-                const quizMax = qCount > 0 ? qCount * ppi : 10;
-
-                if (qActs[slotIdx] && (qActs[slotIdx].maxScore < quizMax || qActs[slotIdx].maxScore === 0)) {
-                  qActs = qActs.map((act, i) => (i === slotIdx ? { ...act, maxScore: quizMax } : act));
-                  recordModified = true;
-                  hasAnyUpdates = true;
-                }
-              });
-
-              currentPeriod.quizActivities = qActs;
-            });
-
-            // Clean up: Remove any students from rec.students who belong to another subject
-            const countBefore = updatedStudents.length;
-            updatedStudents = updatedStudents.filter((st) => {
-              const nameLower = (st.fullName || "").toLowerCase();
-              if (subDigits === "101") {
-                if (nameLower.includes("jeoff") || nameLower.includes("montebon")) return false;
-              }
-              const matchedP = profilesData.find(
-                (p: any) =>
-                  p.id === st.id ||
-                  (st.studentId && (p.student_id === st.studentId || p.id_number === st.studentId)) ||
-                  st.fullName.toLowerCase().trim() === (p.name || "").toLowerCase().trim()
-              );
-              if (matchedP && matchedP.subject_code) {
-                const pDigits = (matchedP.subject_code || "").match(/\d+/)?.[0];
-                if (pDigits && subDigits && pDigits !== subDigits) {
-                  return false;
-                }
-              }
-              return true;
-            });
-
-            if (updatedStudents.length !== countBefore) {
-              const keptIds = new Set(updatedStudents.map((s) => s.id));
-              (Object.keys(updatedPeriods) as GradingPeriod[]).forEach((pKey) => {
-                updatedPeriods[pKey].scores = updatedPeriods[pKey].scores.filter((s) => keptIds.has(s.studentId));
-              });
-              updatedStudents.forEach((st, i) => { st.studentNumber = String(i + 1); });
-              recordModified = true;
-              hasAnyUpdates = true;
-            }
-
-            // Group attempts by student to ensure each unique quiz maps to exactly one column
+            // Group attempts by student
             const studentAttemptsMap = new Map<string, any[]>();
+            const cleanId = (s: string) => (s || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+
             attemptsData.forEach((att: any) => {
               const parentQuiz = subjectQuizzes.find((q: any) => q.id === att.quiz_id);
               if (!parentQuiz) return;
@@ -661,181 +745,197 @@ export function useGradingData() {
               } catch {}
 
               const studentName =
-                matchedProf?.name ||
                 parsedAnswers?.student_name ||
+                matchedProf?.name ||
                 `Student ${att.user_id.slice(0, 6)}`;
               const studentIdNum =
+                parsedAnswers?.student_id ||
                 matchedProf?.student_id ||
                 matchedProf?.id_number ||
                 `2026-${att.user_id.slice(0, 5).toUpperCase()}`;
-
-              const nameLower = studentName.toLowerCase();
-              const pSub = (matchedProf?.subject_code || "").toLowerCase().trim();
-              const pDigits = pSub.match(/\d+/)?.[0];
-
-              // Verify student actually belongs to this subject
-              if (subDigits === "101") {
-                if (nameLower.includes("jeoff") || nameLower.includes("montebon") || pDigits === "102") {
-                  return; // SKIP! This student belongs to MATH 102!
-                }
-              }
-              if (subDigits && pDigits && pDigits !== subDigits) {
-                return; // SKIP! Student belongs to a different subject!
-              }
 
               const list = studentAttemptsMap.get(att.user_id) || [];
               list.push({ att, parentQuiz, studentName, studentIdNum });
               studentAttemptsMap.set(att.user_id, list);
             });
 
+            // Ensure any student who attempted a quiz is enrolled in the subject roster
             studentAttemptsMap.forEach((studentQuizItems, userId) => {
               const firstItem = studentQuizItems[0];
-              // Find or add student to this subject's student roster
+              const firstClean = cleanId(firstItem.studentIdNum);
+
               let studentIdx = updatedStudents.findIndex(
                 (st) =>
                   st.id === userId ||
-                  st.studentId === firstItem.studentIdNum ||
+                  (st.studentId && firstClean && cleanId(st.studentId) === firstClean) ||
+                  isSameStudentName(st.fullName, firstItem.studentName) ||
                   st.fullName.toLowerCase().trim() === firstItem.studentName.toLowerCase().trim()
               );
 
               if (studentIdx === -1) {
-                const newStudent: GradingStudent = {
-                  id: userId,
-                  studentNumber: String(updatedStudents.length + 1),
-                  studentId: firstItem.studentIdNum,
-                  fullName: firstItem.studentName,
-                };
-                updatedStudents.push(newStudent);
-                studentIdx = updatedStudents.length - 1;
+                // Only enroll student if the parent quiz explicitly belongs to this subject
+                // AND student is not already enrolled in another subject with different subjectCode
+                const isEnrolledInDifferentSubject = prevRecords.some(
+                  (otherRec) =>
+                    otherRec.subject.id !== rec.subject.id &&
+                    (otherRec.subject.subjectCode || "").toUpperCase() !== (rec.subject.subjectCode || "").toUpperCase() &&
+                    Array.isArray(otherRec.students) &&
+                    otherRec.students.some(
+                      (st) =>
+                        st.id === userId ||
+                        (st.studentId && firstClean && cleanId(st.studentId) === firstClean) ||
+                        isSameStudentName(st.fullName, firstItem.studentName)
+                    )
+                );
+
+                if (!isEnrolledInDifferentSubject) {
+                  const newStudent: GradingStudent = {
+                    id: userId,
+                    studentNumber: String(updatedStudents.length + 1),
+                    studentId: firstItem.studentIdNum,
+                    fullName: firstItem.studentName,
+                  };
+                  updatedStudents.push(newStudent);
+                  recordModified = true;
+                  hasAnyUpdates = true;
+                }
+              } else {
+                if (updatedStudents[studentIdx].id !== userId && userId && userId.length > 10) {
+                  if (updatedStudents[studentIdx].id.startsWith("st-") || updatedStudents[studentIdx].id.includes("stu_")) {
+                    updatedStudents[studentIdx].id = userId;
+                    recordModified = true;
+                    hasAnyUpdates = true;
+                  }
+                }
+              }
+            });
+
+            // Process each period's quiz activities and scores deterministically
+            (Object.keys(updatedPeriods) as GradingPeriod[]).forEach((pKey) => {
+              const currentPeriod = { ...updatedPeriods[pKey] };
+              let qActs = Array.isArray(currentPeriod.quizActivities) ? [...currentPeriod.quizActivities] : [];
+              while (qActs.length < 10) {
+                qActs.push(createQuizActivity(qActs.length, 0));
                 recordModified = true;
-                hasAnyUpdates = true;
+              }
+              if (qActs.length > 10) {
+                qActs = qActs.slice(0, 10);
+                recordModified = true;
               }
 
-              const currentStudent = updatedStudents[studentIdx];
-
-              // Sort items chronologically
-              studentQuizItems.sort((a, b) => new Date(a.att.submitted_at || 0).getTime() - new Date(b.att.submitted_at || 0).getTime());
-
-              // Find unique quizzes attempted by this student
-              const uniqueQuizzes: any[] = [];
-              studentQuizItems.forEach((item) => {
-                if (!uniqueQuizzes.some((uq) => uq.id === item.parentQuiz.id)) {
-                  uniqueQuizzes.push(item.parentQuiz);
+              // 1. Detect pre-existing Excel quizzes in this sheet (e.g. Quiz 1 and Quiz 2 already filled from Excel)
+              let preExistingCount = 0;
+              for (let i = 0; i < 2; i++) {
+                const act = qActs[i];
+                const hasScores = act && Array.isArray(currentPeriod.scores) && currentPeriod.scores.some(
+                  (s: any) => s.activityId === act.id && s.score !== null && s.score !== undefined
+                );
+                if (hasScores || (act && act.maxScore > 0)) {
+                  preExistingCount = i + 1;
                 }
+              }
+
+              // 2. Filter quizzes published for this period and sort chronologically
+              const quizzesForThisPeriod = subjectQuizzes.filter((q: any) => {
+                const rawP = String(q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim").toLowerCase().trim();
+                const qPeriodKey: GradingPeriod =
+                  rawP === "midterm" || rawP === "semi-final" || rawP === "semifinal" || rawP === "final"
+                    ? (rawP.replace("semifinal", "semi-final") as GradingPeriod)
+                    : "prelim";
+                return qPeriodKey === pKey;
               });
+              quizzesForThisPeriod.sort(
+                (a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
+              );
 
-              // Group unique quizzes by their grading period so numbering/slots (Quiz 1, Quiz 2) are independent per period!
-              const quizzesByPeriod: Record<GradingPeriod, any[]> = {
-                prelim: [],
-                midterm: [],
-                "semi-final": [],
-                final: [],
-              };
+              // 3. Map each published quiz to a FIXED, constant column slot (starting at preExistingCount)
+              const quizSlotMap = new Map<string, number>();
+              const allowedOnlineSlots = new Set<number>();
 
-              uniqueQuizzes.forEach((uQuiz) => {
-                const rawQuizPeriod = String(uQuiz.period || localStorage.getItem(`quiz_period_${uQuiz.id}`) || "prelim").toLowerCase().trim();
-                let quizPeriodKey: GradingPeriod = "prelim";
-                if (rawQuizPeriod === "midterm") {
-                  quizPeriodKey = "midterm";
-                } else if (
-                  rawQuizPeriod === "semi-final" ||
-                  rawQuizPeriod === "semifinal" ||
-                  rawQuizPeriod === "semi_final" ||
-                  rawQuizPeriod === "semi final"
-                ) {
-                  quizPeriodKey = "semi-final";
-                } else if (rawQuizPeriod === "final" || rawQuizPeriod === "finals") {
-                  quizPeriodKey = "final";
-                }
-                quizzesByPeriod[quizPeriodKey].push(uQuiz);
-              });
-
-              // Process each period's quizzes independently
-              (Object.keys(quizzesByPeriod) as GradingPeriod[]).forEach((pKey) => {
-                const periodQuizzes = quizzesByPeriod[pKey];
-                const targetPeriod = updatedPeriods[pKey];
-                let periodQuizActivities = [...targetPeriod.quizActivities];
-                let periodScores = [...targetPeriod.scores];
-
-                periodQuizzes.forEach((uQuiz, periodIdx) => {
-                  let slotIdx = periodIdx; // Starts at 0 (Quiz 1) for this period!
-
-                  // 1. Check if an explicit quizNumber exists in quiz item or localStorage
-                  const storedQuizNumber = localStorage.getItem(`quiz_number_${uQuiz.id}`);
-                  if (storedQuizNumber) {
-                    const parsedNum = parseInt(storedQuizNumber, 10);
-                    if (parsedNum >= 1 && parsedNum <= 10) slotIdx = parsedNum - 1;
-                  } else if (uQuiz.quizNumber && uQuiz.quizNumber >= 1 && uQuiz.quizNumber <= 10) {
-                    slotIdx = uQuiz.quizNumber - 1;
-                  } else {
-                    // 2. Fallback to title matching
-                    const numMatch = (uQuiz.title || "").match(/quiz\s*(\d+)/i);
-                    if (numMatch && numMatch[1]) {
-                      const pNum = parseInt(numMatch[1], 10);
-                      if (pNum >= 1 && pNum <= 10) slotIdx = pNum - 1;
-                    }
+              quizzesForThisPeriod.forEach((q: any, qIdx: number) => {
+                let slot = preExistingCount + qIdx;
+                if (typeof q.quiz_number === "number" && q.quiz_number >= preExistingCount + 1 && q.quiz_number <= 10) {
+                  slot = q.quiz_number - 1;
+                } else {
+                  const storedQuizNum = localStorage.getItem(`quiz_number_${q.id}`);
+                  if (storedQuizNum) {
+                    const p = parseInt(storedQuizNum, 10);
+                    if (p >= preExistingCount + 1 && p <= 10) slot = p - 1;
                   }
-                  if (slotIdx >= 10) slotIdx = 9;
+                }
+                if (slot >= 10) slot = 9;
 
-                  const attemptsForQuiz = studentQuizItems.filter((i) => i.parentQuiz.id === uQuiz.id);
-                  const bestScore = Math.max(...attemptsForQuiz.map((i) => Number(i.att.score ?? 0)));
-                  // Find total points/questions: total_questions in attempt represents the quiz total points
-                  const attemptTotal = Number(attemptsForQuiz[0]?.att?.total_questions ?? 0);
-                  const quizQuestionsCount = Array.isArray(uQuiz.quiz_questions) ? uQuiz.quiz_questions.length : (uQuiz.questionsCount || 0);
-                  const ppi = Number(uQuiz.points_per_item || 1);
-                  const calculatedMaxFromQuestions = quizQuestionsCount > 0 ? quizQuestionsCount * ppi : 0;
-                  const possibleMax = attemptTotal > 0 ? attemptTotal : (calculatedMaxFromQuestions > 0 ? calculatedMaxFromQuestions : 10);
+                quizSlotMap.set(q.id, slot);
+                allowedOnlineSlots.add(slot);
+                try {
+                  localStorage.setItem(`quiz_number_${q.id}`, String(slot + 1));
+                } catch {}
 
-                  const targetActivity = periodQuizActivities[slotIdx];
-                  if (targetActivity) {
-                    if (targetActivity.maxScore < possibleMax || targetActivity.maxScore === 0) {
-                      periodQuizActivities = periodQuizActivities.map((act, i) =>
-                        i === slotIdx ? { ...act, maxScore: possibleMax } : act
-                      );
-                      targetPeriod.quizActivities = periodQuizActivities;
-                      recordModified = true;
-                      hasAnyUpdates = true;
-                    }
+                const qCount = Array.isArray(q.quiz_questions) ? q.quiz_questions.length : (q.questionsCount || 0);
+                const ppi = Number(q.points_per_item || 1);
+                const quizMax = qCount > 0 ? qCount * ppi : 10;
 
-                    const existingScoreEntry = periodScores.find(
-                      (s) => s.studentId === currentStudent.id && s.activityId === targetActivity.id
-                    );
-                    if (!existingScoreEntry || existingScoreEntry.score === null || existingScoreEntry.score !== bestScore) {
-                      targetPeriod.scores = setScore(periodScores, currentStudent.id, targetActivity.id, bestScore);
-                      recordModified = true;
-                      hasAnyUpdates = true;
-                    }
+                if (qActs[slot] && qActs[slot].maxScore !== quizMax) {
+                  qActs = qActs.map((act, i) => (i === slot ? { ...act, maxScore: quizMax } : act));
+                  recordModified = true;
+                  hasAnyUpdates = true;
+                }
+              });
+
+              // 4. CRITICAL HEALING: Reset any online slot that has NO published quiz!
+              // (e.g. if only 1 quiz exists, slot 2 is Quiz 3, and slots 3..9 must have maxScore = 0 and no scores)
+              let currentScores = Array.isArray(currentPeriod.scores) ? [...currentPeriod.scores] : [];
+              for (let i = preExistingCount; i < 10; i++) {
+                if (!allowedOnlineSlots.has(i)) {
+                  const act = qActs[i];
+                  if (act && act.maxScore > 0) {
+                    qActs = qActs.map((a, idx) => (idx === i ? { ...a, maxScore: 0 } : a));
+                    currentScores = currentScores.filter((s: any) => s.activityId !== act.id);
+                    recordModified = true;
+                    hasAnyUpdates = true;
+                  }
+                }
+              }
+
+              // 5. Apply student scores for the quizzes in this period to their EXACT target column
+              studentAttemptsMap.forEach((studentQuizItems, userId) => {
+                const firstItem = studentQuizItems[0];
+                const firstClean = cleanId(firstItem.studentIdNum);
+                const currentStudent = updatedStudents.find(
+                  (st) =>
+                    st.id === userId ||
+                    (st.studentId && firstClean && cleanId(st.studentId) === firstClean) ||
+                    isSameStudentName(st.fullName, firstItem.studentName) ||
+                    st.fullName.toLowerCase().trim() === firstItem.studentName.toLowerCase().trim()
+                );
+                if (!currentStudent) return;
+
+                quizzesForThisPeriod.forEach((q: any) => {
+                  const slot = quizSlotMap.get(q.id);
+                  if (slot === undefined || !qActs[slot]) return;
+
+                  const attemptsForQuiz = studentQuizItems.filter((item) => item.parentQuiz.id === q.id);
+                  if (attemptsForQuiz.length === 0) return;
+
+                  const bestScore = Math.max(...attemptsForQuiz.map((item) => Number(item.att.score ?? 0)));
+                  const targetAct = qActs[slot];
+
+                  const existingScoreEntry = currentScores.find(
+                    (s: any) => s.studentId === currentStudent.id && s.activityId === targetAct.id
+                  );
+
+                  if (!existingScoreEntry || existingScoreEntry.score === null || existingScoreEntry.score !== bestScore) {
+                    currentScores = setScore(currentScores, currentStudent.id, targetAct.id, bestScore);
+                    recordModified = true;
+                    hasAnyUpdates = true;
                   }
                 });
               });
 
-              // Also ensure periods with ZERO quizzes have all quiz slots zeroed and no ghost scores for this student
-              (Object.keys(quizzesByPeriod) as GradingPeriod[]).forEach((pKey) => {
-                if (quizzesByPeriod[pKey].length === 0) {
-                  const targetPeriod = updatedPeriods[pKey];
-                  targetPeriod.quizActivities.forEach((act) => {
-                    if (act.maxScore > 0) {
-                      act.maxScore = 0;
-                      recordModified = true;
-                      hasAnyUpdates = true;
-                    }
-                    const hasScore = targetPeriod.scores.some((s) => s.studentId === currentStudent.id && s.activityId === act.id);
-                    if (hasScore) {
-                      targetPeriod.scores = targetPeriod.scores.filter(
-                        (s) => !(s.studentId === currentStudent.id && s.activityId === act.id)
-                      );
-                      recordModified = true;
-                      hasAnyUpdates = true;
-                    }
-                  });
-                }
-              });
+              currentPeriod.quizActivities = qActs;
+              currentPeriod.scores = currentScores;
+              updatedPeriods[pKey] = currentPeriod;
             });
-
-            // Clean up unused slots when no quiz attempts exist for MATH 101 or MATH 102
-            if (subjectQuizzes.length === 0) {
-              // No quizzes for this subject, don't force max score
-            }
 
             if (!recordModified) return rec;
 
@@ -846,7 +946,11 @@ export function useGradingData() {
             };
           });
 
-          return hasAnyUpdates ? updatedRecords : prevRecords;
+          if (hasAnyUpdates) {
+            saveToStorage(updatedRecords);
+            return updatedRecords;
+          }
+          return prevRecords;
         });
       } catch (syncErr) {
         console.warn("Could not sync quiz attempts to grading sheet:", syncErr);
@@ -855,10 +959,103 @@ export function useGradingData() {
 
     syncQuizAttemptsToGrading();
 
+    // Direct helper to apply an incoming submission immediately to records in memory
+    const applySubmissionToRecords = (payload: any) => {
+      if (!payload || payload.score === undefined) return;
+      setRecords((prev) => {
+        const cleanId = (s: string) => (s || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+        let targetRecIdx = prev.findIndex((r) =>
+          (payload.subjectId && r.subject.id === payload.subjectId) ||
+          (payload.subjectId && r.subject.subjectCode && payload.subjectId.toLowerCase().includes(r.subject.subjectCode.toLowerCase()))
+        );
+        if (targetRecIdx === -1 && prev.length > 0) {
+          targetRecIdx = 0;
+        }
+        if (targetRecIdx === -1) return prev;
+
+        const rec = prev[targetRecIdx];
+        const pKey: GradingPeriod = payload.period || "prelim";
+        const targetPeriod = rec.periods[pKey];
+        if (!targetPeriod) return prev;
+
+        let updatedStudents = [...rec.students];
+        let student = updatedStudents.find(
+          (st) =>
+            (payload.userId && st.id === payload.userId) ||
+            (payload.studentId && cleanId(st.studentId) === cleanId(payload.studentId)) ||
+            isSameStudentName(st.fullName, payload.studentName)
+        );
+
+        if (!student) {
+          student = {
+            id: payload.userId || Date.now().toString(),
+            studentNumber: String(updatedStudents.length + 1),
+            studentId: payload.studentId || "",
+            fullName: payload.studentName || "Student",
+          };
+          updatedStudents.push(student);
+        }
+
+        let qActs = [...targetPeriod.quizActivities];
+        while (qActs.length < 10) {
+          qActs.push(createQuizActivity(qActs.length, 0));
+        }
+
+        // Count pre-existing Excel quizzes in this sheet (e.g. Quiz 1 and Quiz 2)
+        let preExistingExcelCount = 0;
+        for (let i = 0; i < 2; i++) {
+          const act = qActs[i];
+          const hasScores = act && Array.isArray(targetPeriod.scores) && targetPeriod.scores.some(
+            (s: any) => s.activityId === act.id && s.score !== null && s.score !== undefined
+          );
+          if (hasScores || (act && act.maxScore > 0)) {
+            preExistingExcelCount = i + 1;
+          }
+        }
+
+        let slotIdx = Math.max(0, Math.min(9, (payload.quizNumber || 1) - 1));
+        if (slotIdx < preExistingExcelCount) {
+          slotIdx = preExistingExcelCount;
+        }
+
+        const targetAct = qActs[slotIdx];
+        if (targetAct) {
+          if (targetAct.maxScore < (payload.totalQuestions || 10) || targetAct.maxScore === 0) {
+            qActs[slotIdx] = {
+              ...targetAct,
+              maxScore: Math.max(targetAct.maxScore, payload.totalQuestions || 10),
+            };
+          }
+        }
+
+        const updatedScores = setScore(targetPeriod.scores, student.id, qActs[slotIdx].id, payload.score);
+
+        const nextRec: SubjectGradingRecord = {
+          ...rec,
+          students: updatedStudents,
+          periods: {
+            ...rec.periods,
+            [pKey]: {
+              ...targetPeriod,
+              quizActivities: qActs,
+              scores: updatedScores,
+            },
+          },
+        };
+
+        const nextRecords = prev.map((r, i) => (i === targetRecIdx ? nextRec : r));
+        saveToStorage(nextRecords);
+        return nextRecords;
+      });
+    };
+
     // Listen on multiple channels for realtime synchronization
     const subBroadcast = activeClient
       .channel("quiz-submissions-broadcast")
-      .on("broadcast", { event: "new-quiz-submission" }, () => {
+      .on("broadcast", { event: "new-quiz-submission" }, (msg: any) => {
+        if (msg?.payload) {
+          applySubmissionToRecords(msg.payload);
+        }
         syncQuizAttemptsToGrading();
       })
       .subscribe();
@@ -881,7 +1078,44 @@ export function useGradingData() {
       )
       .subscribe();
 
-    const handleLocalSubmission = () => {
+    const subGradingRecords = activeClient
+      .channel("grading-records-cloud-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "grading_records" },
+        (payload: any) => {
+          if (payload?.eventType === "DELETE") {
+            const deletedId = payload?.old?.id;
+            if (deletedId) {
+              setRecords((prev) => {
+                const next = prev.filter((r) => r?.subject?.id !== deletedId);
+                saveToStorage(next);
+                return next;
+              });
+            }
+            return;
+          }
+          if (payload?.new?.data && payload.new.id !== "attendance_records_global") {
+            const updatedRec = payload.new.data as SubjectGradingRecord;
+            if (updatedRec?.subject?.id) {
+              setRecords((prev) => {
+                const idx = prev.findIndex((r) => r.subject?.id === updatedRec.subject.id);
+                if (idx === -1) return prev;
+                const next = [...prev];
+                next[idx] = updatedRec;
+                saveToStorage(next);
+                return next;
+              });
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    const handleLocalSubmission = (e: any) => {
+      if (e?.detail) {
+        applySubmissionToRecords(e.detail);
+      }
       syncQuizAttemptsToGrading();
     };
     window.addEventListener("mathworkspace-quiz-submitted", handleLocalSubmission);
@@ -890,15 +1124,16 @@ export function useGradingData() {
       isCancelled = true;
       subBroadcast.unsubscribe();
       subDbChanges.unsubscribe();
+      subGradingRecords.unsubscribe();
       window.removeEventListener("mathworkspace-quiz-submitted", handleLocalSubmission);
     };
   }, []);
 
-  // Get the active subject record
-  const activeRecord = records.find((r) => r.subject.id === activeSubjectId) ?? null;
+  // Get the active subject record safely
+  const activeRecord = records.find((r) => r?.subject?.id === activeSubjectId) ?? null;
 
-  // Get active period data
-  const activePeriodData = activeRecord?.periods[activePeriod] ?? null;
+  // Get active period data safely
+  const activePeriodData = activeRecord?.periods ? activeRecord.periods[activePeriod] ?? null : null;
 
   // ========== Subject CRUD ==========
 
@@ -914,7 +1149,7 @@ export function useGradingData() {
     (subjectId: string, updates: Partial<SubjectGradingRecord["subject"]>) => {
       setRecords((prev) =>
         prev.map((r) =>
-          r.subject.id === subjectId
+          r?.subject?.id === subjectId
             ? {
                 ...r,
                 subject: {
@@ -932,15 +1167,81 @@ export function useGradingData() {
 
   const deleteSubject = useCallback(
     (subjectId: string) => {
-      setRecords((prev) => {
-        const filtered = prev.filter((r) => r.subject.id !== subjectId);
-        if (activeSubjectId === subjectId) {
-          setActiveSubjectId(filtered.length > 0 ? filtered[0].subject.id : null);
+      // 1. Locate subject record to cascade attendance and cloud delete
+      const targetRec = records.find((r) => r?.subject?.id === subjectId);
+      const subCode = targetRec?.subject?.subjectCode || "";
+      const offerNum = targetRec?.subject?.offerNumber || "";
+
+      if (targetRec) {
+        const students = (targetRec.students || []).map((s: any) => ({
+          studentKey: s.userId || s.id,
+          studentId: s.studentId,
+          studentName: s.fullName,
+          id: s.id,
+        }));
+        removeAttendanceForSubject(subCode, offerNum, students);
+
+        // Delete from Supabase cloud (both RPC and direct delete)
+        if (supabase) {
+          const client = supabase;
+          (async () => {
+            try {
+              await client.rpc("delete_grading_subject", {
+                target_subject_id: subjectId,
+                target_subject_code: subCode,
+                target_offer_number: offerNum,
+              });
+            } catch {
+              try {
+                await client.rpc("delete_grading_subject", { target_subject_id: subjectId });
+              } catch {}
+            }
+            try {
+              await client.from("grading_records").delete().eq("id", subjectId);
+            } catch {}
+            try {
+              await client.from("grading_records").delete().eq("subject_id", subjectId);
+            } catch {}
+            if (subCode && offerNum) {
+              try {
+                await client
+                  .from("grading_records")
+                  .delete()
+                  .eq("subject_code", subCode)
+                  .eq("offer_number", offerNum);
+              } catch {}
+            }
+          })();
         }
-        return filtered;
-      });
+      }
+
+      const filtered = records.filter(
+        (r) =>
+          r?.subject?.id !== subjectId &&
+          !(
+            subCode &&
+            offerNum &&
+            r?.subject?.subjectCode?.trim().toUpperCase() === subCode.trim().toUpperCase() &&
+            r?.subject?.offerNumber?.trim().toUpperCase() === offerNum.trim().toUpperCase()
+          )
+      );
+
+      // 2. Synchronously write to localStorage FIRST
+      saveToStorage(filtered);
+
+      // 3. Update React state immediately
+      setRecords(filtered);
+      if (activeSubjectId === subjectId) {
+        setActiveSubjectId(filtered.length > 0 && filtered[0]?.subject?.id ? filtered[0].subject.id : null);
+      }
+
+      // 4. Dispatch custom event with the new data
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("grading_data_updated", { detail: { records: filtered } }));
+        window.dispatchEvent(new CustomEvent("attendance_updated"));
+      }
     },
-    [activeSubjectId]
+    [records, activeSubjectId]
   );
 
   // ========== Generic record updater ==========
@@ -948,7 +1249,7 @@ export function useGradingData() {
   const updateRecord = useCallback(
     (subjectId: string, updater: (record: SubjectGradingRecord) => SubjectGradingRecord) => {
       setRecords((prev) =>
-        prev.map((r) => (r.subject.id === subjectId ? updater(r) : r))
+        prev.map((r) => (r?.subject?.id === subjectId ? updater(r) : r))
       );
     },
     []
@@ -956,12 +1257,13 @@ export function useGradingData() {
 
   // ========== Import ==========
   const importRecord = useCallback((record: SubjectGradingRecord) => {
+    if (!record?.subject?.id) return;
     setRecords((prev) => {
       // Check if subject already exists (by subjectCode + offerNumber)
       const existingIdx = prev.findIndex(
         (r) =>
-          r.subject.subjectCode === record.subject.subjectCode &&
-          r.subject.offerNumber === record.subject.offerNumber
+          r?.subject?.subjectCode === record.subject.subjectCode &&
+          r?.subject?.offerNumber === record.subject.offerNumber
       );
       if (existingIdx >= 0) {
         // Merge/replace
@@ -975,10 +1277,10 @@ export function useGradingData() {
   }, []);
 
   const togglePublishGrades = useCallback(
-    (subjectId: string, terms?: GradingPeriod[]) => {
+    (subjectId: string, terms?: GradingPeriod[], publishCumulative?: boolean) => {
       setRecords((prev) =>
         prev.map((r) => {
-          if (r.subject.id !== subjectId) return r;
+          if (r?.subject?.id !== subjectId) return r;
           
           let nextState: boolean;
           let nextTerms: GradingPeriod[];
@@ -997,10 +1299,16 @@ export function useGradingData() {
               : [];
           }
 
+          const nextCumulative =
+            publishCumulative !== undefined
+              ? publishCumulative
+              : Boolean(r.subject.publishedCumulative);
+
           const updatedSubject = {
             ...r.subject,
             gradesPublished: nextState,
             publishedTerms: nextTerms,
+            publishedCumulative: nextState ? nextCumulative : false,
             updatedAt: new Date().toISOString(),
           };
           const updatedRec = { ...r, subject: updatedSubject };
@@ -1074,7 +1382,7 @@ export function useGradingData() {
     ) => {
       setRecords((prev) =>
         prev.map((r) => {
-          if (r.subject.id !== activeSubjectId) return r;
+          if (r?.subject?.id !== activeSubjectId) return r;
           const currentSerms = { ...(r.sermsRawGrades || {}) };
           const studentEntry = { ...(currentSerms[studentId] || {}) };
           if (value === null || isNaN(value)) {
@@ -1097,10 +1405,49 @@ export function useGradingData() {
     [activeSubjectId]
   );
 
-  const deleteAllSubjects = useCallback(() => {
+  const deleteAllSubjects = useCallback(async () => {
+    // 1. Cascade delete all attendance records
+    clearAllAttendanceRecords();
+
+    // 2. Synchronously write empty array to localStorage FIRST
+    saveToStorage([]);
+    try {
+      localStorage.setItem(STORAGE_KEY, "[]");
+    } catch {}
+
+    // 3. Update React state immediately
     setRecords([]);
     setActiveSubjectId(null);
-  }, []);
+
+    // 4. Delete all grading_records from Supabase (both RPC and direct delete)
+    if (supabase) {
+      const activeClient = supabase;
+      try {
+        await activeClient.rpc("delete_all_grading_subjects");
+      } catch (err) {
+        console.warn("RPC delete_all_grading_subjects error:", err);
+      }
+      try {
+        await activeClient.from("grading_records").delete().neq("id", "attendance_records_global");
+      } catch (err) {
+        console.warn("Direct delete grading_records error:", err);
+      }
+      // Also delete each record individually by ID as safety fallback
+      for (const r of records) {
+        if (r?.subject?.id) {
+          try {
+            await activeClient.from("grading_records").delete().eq("id", r.subject.id);
+          } catch {}
+        }
+      }
+    }
+
+    // 5. Dispatch custom events
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("grading_data_updated", { detail: { records: [] } }));
+      window.dispatchEvent(new CustomEvent("attendance_updated"));
+    }
+  }, [records]);
 
   return {
     records,

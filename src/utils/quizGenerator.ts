@@ -28,7 +28,7 @@ export interface GeneratedQuestion {
 export interface TopicInput {
   id: string;
   title: string;
-  category: "linear-algebra" | "calculus-1" | "calculus-2";
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "custom" | string;
   categoryLabel?: string;
   chapter?: string;
   summary?: string;

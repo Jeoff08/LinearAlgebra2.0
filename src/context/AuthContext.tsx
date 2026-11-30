@@ -11,7 +11,7 @@ import { api } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import type { PublicUser } from '../types/models'
 import { createDefaultSubjectRecord } from '../types/grading'
-import { isSameStudentName } from '../utils/studentMatching'
+import { isSameStudentName, connectStudentAccountToSystem } from '../utils/studentMatching'
 
 type AuthContextValue = {
   user: PublicUser | null
@@ -43,7 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async () => {
     try {
       const profile = await api.me()
-      if (profile) setUser(profile)
+      if (profile) {
+        const connected = connectStudentAccountToSystem(profile)
+        setUser(connected)
+      }
     } catch (err) {
       console.error('Failed to refresh user profile:', err)
     }
@@ -55,18 +58,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setToken(session?.access_token ?? null)
-      void (async () => {
-        if (!session?.user) {
-          setUser(null)
-          setLoading(false)
-          return
-        }
-        const profile = await api.me(session.access_token)
-        setUser(profile)
+    const processSession = async (session: any) => {
+      if (!session?.user) {
+        setUser(null)
+        setToken(null)
         setLoading(false)
-      })()
+        return
+      }
+
+      setToken(session.access_token ?? null)
+      try {
+        const profile = await api.me(session.access_token)
+        if (profile) {
+          const connected = connectStudentAccountToSystem(profile)
+          setUser(connected)
+        } else {
+          // Fallback to session user metadata so student is never kicked out by a network blip
+          const meta = session.user.user_metadata || {}
+          const userEmail = session.user.email ?? ''
+          const isAdmin = userEmail.toLowerCase().trim() === 'admin@gmail.com'
+          const fallbackUser = {
+            id: session.user.id,
+            email: userEmail,
+            name: (meta.name as string) || (meta.fullName as string) || 'Student',
+            student_id: (meta.student_id as string) || (meta.id_number as string) || '',
+            id_number: (meta.id_number as string) || (meta.student_id as string) || '',
+            block: (meta.block as string) || '',
+            subject_code: (meta.subject_code as string) || '',
+            offer_number: (meta.offer_number as string) || '',
+            role: (isAdmin ? 'admin' : (meta.role as 'admin' | 'user') || 'user') as 'admin' | 'user',
+            created_at: session.user.created_at,
+          }
+          setUser(connectStudentAccountToSystem(fallbackUser))
+        }
+      } catch (err) {
+        console.error('Error processing session:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    // 1. Explicitly check session on mount (vital for Brave & Incognito where onAuthStateChange may not fire immediately)
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      void processSession(session)
+    }).catch(() => {
+      setLoading(false)
+    })
+
+    // 2. Listen to subsequent auth state changes
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      void processSession(session)
     })
 
     // Listen to profile updates (e.g. block change by admin) in realtime
@@ -104,7 +145,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await api.login({ email, password })
     if (!result.ok) return result.error
     setToken(result.token)
-    setUser(result.user)
+    const connected = connectStudentAccountToSystem(result.user)
+    setUser(connected)
     return null
   }, [])
 
@@ -129,7 +171,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       if (!result.ok) return result.error
       setToken(result.token)
-      setUser(result.user)
+      const initialConnected = connectStudentAccountToSystem(result.user)
+      setUser(initialConnected)
+      let currentUserToConnect = initialConnected || result.user
 
       // Auto-enroll student into the grading sheet for that subject
       try {
@@ -150,21 +194,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ''
         ).toUpperCase()
 
-        // 1. First, check if the student is already enrolled in ANY existing subject record (from Excel upload)
-        let target = records.find((r: any) => {
-          if (Array.isArray(r.students)) {
-            return r.students.some((s: any) =>
-              (inputStudentId && s.studentId && s.studentId.toUpperCase() === inputStudentId) ||
-              isSameStudentName(s.fullName, studentName)
-            )
-          }
-          return false
-        })
+        const inputCode = (subjectCode || '').toLowerCase().trim()
+        const inputOffer = (offerNumber || '').toLowerCase().trim()
 
-        // 2. If not found by student roster, locate or create by subject code or offer number
+        // 1. If subjectCode was explicitly provided, search by subjectCode + offerNumber first
+        let target = inputCode
+          ? records.find((r: any) => {
+              const subCode = (r.subject?.subjectCode || '').toLowerCase().trim()
+              const subOffer = (r.subject?.offerNumber || '').toLowerCase().trim()
+              if (subCode === inputCode || subCode.replace(/\s+/g, '') === inputCode.replace(/\s+/g, '')) {
+                if (inputOffer && subOffer) return inputOffer === subOffer;
+                return true;
+              }
+              return false;
+            })
+          : undefined;
+
+        // 2. Next, check if the student is already enrolled in an existing subject record (from Excel upload)
         if (!target) {
-          const inputCode = (subjectCode || '').toLowerCase().trim()
-          const inputOffer = (offerNumber || '').toLowerCase().trim()
+          target = records.find((r: any) => {
+            if (Array.isArray(r.students)) {
+              return r.students.some((s: any) =>
+                (inputStudentId && s.studentId && s.studentId.toUpperCase() === inputStudentId) ||
+                isSameStudentName(s.fullName, studentName)
+              )
+            }
+            return false
+          })
+        }
+
+        // 3. If not found by student roster, locate or create by subject code or offer number
+        if (!target) {
           const is102 = inputCode.includes('102') || inputOffer.includes('102')
 
           target = records.find((r: any) => {
@@ -176,7 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (inputCode && subCode === inputCode) return true
             if (inputOffer && subOffer === inputOffer) return true
             const subDigits = subCode.match(/\d+/)?.[0]
-            if (subDigits && inputCode.includes(subDigits)) return true
+            if (subDigits && subDigits.length >= 3 && inputCode.includes(subDigits)) return true
             return false
           })
 
@@ -186,13 +246,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             records.push(target)
           }
 
-          // If not 102 and no matching record, create subject or use first
+          // If no matching record, create subject with given code
           if (!target) {
             if (subjectCode && subjectCode.trim()) {
               target = createDefaultSubjectRecord(subjectCode.trim(), 'Mathematics', offerNumber?.trim() || '')
               records.push(target)
             } else {
-              target = records[0]
+              target = records.find((r: any) => (r.subject?.subjectCode || '').toUpperCase().includes('MATH 101')) || records[0]
             }
           }
         }
@@ -242,6 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               subject_code: target.subject?.subjectCode || result.user.subject_code,
               offer_number: target.subject?.offerNumber || result.user.offer_number,
             }
+            currentUserToConnect = updatedUser
             setUser(updatedUser)
 
             // Migrate scores if oldId was a temporary Excel ID
@@ -280,10 +341,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           )
           window.dispatchEvent(new Event('storage'))
           window.dispatchEvent(new CustomEvent('mathworkspace-quiz-submitted'))
+
+          // Sync linked target subject to Supabase cloud storage
+          if (supabase && target) {
+            const rowId = target.subject?.offerNumber
+              ? `${target.subject.subjectCode || "SUB"}_${target.subject.offerNumber}`
+              : target.id || target.subject?.subjectCode || "global_grades"
+            supabase
+              .from('grading_records')
+              .upsert(
+                {
+                  id: rowId,
+                  subject_id: target.subject?.id || rowId,
+                  subject_code: target.subject?.subjectCode || '',
+                  offer_number: target.subject?.offerNumber || '',
+                  data: target,
+                  grades_published: Boolean(target.subject?.gradesPublished),
+                  updated_at: new Date().toISOString(),
+                },
+                { onConflict: 'id' }
+              )
+              .then(() => {})
+          }
         }
       } catch (e) {
         console.error('Error syncing student with grading data:', e)
       }
+
+      const finalConnected = connectStudentAccountToSystem(currentUserToConnect)
+      setUser(finalConnected)
 
       return null
     },

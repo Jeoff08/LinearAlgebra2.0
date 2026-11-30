@@ -32,9 +32,11 @@ import { UserDashboardSidebar } from "../components/user-dashboard/UserDashboard
 import { UserDashboardHeader } from "../components/user-dashboard/UserDashboardHeader";
 import {
   getQuizLockStatus,
-  requestQuizUnlock,
+  getForfeitedQuestions,
+  clearForfeitedQuestions,
 } from "../utils/quizLockManager";
-import { isSameStudentName, isSubjectMatch } from "../utils/studentMatching";
+import { isSameStudentName, isSubjectMatch, connectStudentAccountToSystem } from "../utils/studentMatching";
+import { fetchAttendanceFromCloud } from "../utils/attendanceManager";
 
 /**
  * Resolves the designated academic subject (MATH 101, MATH 102, or MATH 103)
@@ -161,7 +163,7 @@ export default function UserDashboardPage() {
 
   // Topics Filter Category & Active State
   const [topicCategoryFilter, setTopicCategoryFilter] = useState<
-    "all" | "linear-algebra" | "calculus-1" | "calculus-2"
+    "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "custom" | string
   >("linear-algebra");
   const [activeTopic, setActiveTopic] = useState<UnifiedTopicItem | null>(null);
   const [topicSearchQuery, setTopicSearchQuery] = useState("");
@@ -220,7 +222,7 @@ export default function UserDashboardPage() {
       let quizzesData: any = null;
       let qError: any = null;
 
-      const resWithReview = await supabase
+      const resWithPeriod = await supabase
         .from("quizzes")
         .select(`
           id,
@@ -230,6 +232,8 @@ export default function UserDashboardPage() {
           points_per_item,
           allow_review,
           subject_id,
+          period,
+          quiz_number,
           quiz_questions (
             id,
             question_index,
@@ -243,9 +247,9 @@ export default function UserDashboardPage() {
         `)
         .order("created_at", { ascending: false });
 
-      if (resWithReview.error) {
-        // Fallback in case subject_id or allow_review is not yet migrated in Supabase
-        const fallbackRes = await supabase
+      if (resWithPeriod.error) {
+        // Fallback in case period or quiz_number is not yet migrated in Supabase
+        const resWithReview = await supabase
           .from("quizzes")
           .select(`
             id,
@@ -253,6 +257,8 @@ export default function UserDashboardPage() {
             topic,
             created_at,
             points_per_item,
+            allow_review,
+            subject_id,
             quiz_questions (
               id,
               question_index,
@@ -265,10 +271,35 @@ export default function UserDashboardPage() {
             )
           `)
           .order("created_at", { ascending: false });
-        quizzesData = fallbackRes.data;
-        qError = fallbackRes.error;
+
+        if (resWithReview.error) {
+          const fallbackRes = await supabase
+            .from("quizzes")
+            .select(`
+              id,
+              title,
+              topic,
+              created_at,
+              points_per_item,
+              quiz_questions (
+                id,
+                question_index,
+                prompt,
+                option_a,
+                option_b,
+                option_c,
+                option_d,
+                correct_answer
+              )
+            `)
+            .order("created_at", { ascending: false });
+          quizzesData = fallbackRes.data;
+          qError = fallbackRes.error;
+        } else {
+          quizzesData = resWithReview.data;
+        }
       } else {
-        quizzesData = resWithReview.data;
+        quizzesData = resWithPeriod.data;
       }
 
       if (qError) {
@@ -425,6 +456,12 @@ export default function UserDashboardPage() {
             const designatedSubject = resolveQuizDesignatedSubject(q);
             const quizPeriod = (q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim") as "prelim" | "midterm" | "semi-final" | "final";
 
+            const storedQuizNum = localStorage.getItem(`quiz_number_${q.id}`);
+            const parsedQuizNum = storedQuizNum ? parseInt(storedQuizNum, 10) : undefined;
+            const explicitQuizNum = typeof q.quiz_number === "number" && q.quiz_number > 0
+              ? q.quiz_number
+              : (parsedQuizNum && parsedQuizNum > 0 ? parsedQuizNum : undefined);
+
             return {
               id: q.id,
               title: q.title,
@@ -445,11 +482,68 @@ export default function UserDashboardPage() {
               assignedSubject,
               designatedSubject,
               period: quizPeriod,
+              quizNumber: explicitQuizNum,
+              _rawCreatedAt: q.created_at,
             };
           }
         );
 
-        setAvailableQuizzes(formattedQuizzes);
+        // Compute stable continuous quiz numbers per subject and period
+        const sortedByDate = [...formattedQuizzes].sort((a: any, b: any) => {
+          return new Date(a._rawCreatedAt || 0).getTime() - new Date(b._rawCreatedAt || 0).getTime();
+        });
+
+        // Helper: Check grading sheet for existing quiz activities with scores (e.g. Quiz 1 and Quiz 2 already filled from Excel)
+        const getPreExistingQuizCount = (subKey: string, pKey: string): number => {
+          try {
+            const rawG = localStorage.getItem("mathworkspace_grading_data");
+            if (!rawG) return 0;
+            const gRecords = JSON.parse(rawG);
+            if (!Array.isArray(gRecords)) return 0;
+            const subDigits = subKey.match(/\d+/)?.[0];
+            const target = gRecords.find((r: any) => {
+              const code = (r.subject?.subjectCode || "").toUpperCase();
+              const id = (r.subject?.id || "").toUpperCase();
+              return (subDigits && (code.includes(subDigits) || id.includes(subDigits))) || code === subKey;
+            });
+            if (!target?.periods?.[pKey]?.quizActivities) return 0;
+            const period = target.periods[pKey];
+            let filledCount = 0;
+            period.quizActivities.forEach((act: any, idx: number) => {
+              const hasScores = Array.isArray(period.scores) && period.scores.some(
+                (s: any) => s.activityId === act.id && s.score !== null && s.score !== undefined
+              );
+              if (hasScores || (act.maxScore > 0 && idx < 2)) {
+                filledCount = Math.max(filledCount, idx + 1);
+              }
+            });
+            return filledCount;
+          } catch {
+            return 0;
+          }
+        };
+
+        const subjectPeriodCounters: Record<string, number> = {};
+        const quizNumberMap: Record<string, number> = {};
+
+        sortedByDate.forEach((quiz) => {
+          const subKey = (quiz.designatedSubject || quiz.assignedSubject || "MATH 101").toUpperCase();
+          const periodKey = quiz.period || "prelim";
+          const compoundKey = `${subKey}__${periodKey}`;
+          if (subjectPeriodCounters[compoundKey] === undefined) {
+            subjectPeriodCounters[compoundKey] = getPreExistingQuizCount(subKey, periodKey);
+          }
+          subjectPeriodCounters[compoundKey] += 1;
+          const assignedNum = quiz.quizNumber || subjectPeriodCounters[compoundKey];
+          quizNumberMap[quiz.id] = assignedNum;
+        });
+
+        const numberedQuizzes = formattedQuizzes.map((quiz) => ({
+          ...quiz,
+          quizNumber: quiz.quizNumber || quizNumberMap[quiz.id] || 1,
+        }));
+
+        setAvailableQuizzes(numberedQuizzes);
       }
     } catch (err) {
       console.error("Failed to load student quiz catalog:", err);
@@ -460,6 +554,61 @@ export default function UserDashboardPage() {
 
   useEffect(() => {
     fetchStudentQuizData();
+
+    // Fetch cloud attendance & grading records to populate state in new/incognito sessions
+    if (supabase) {
+      fetchAttendanceFromCloud();
+
+      (async () => {
+        try {
+          const { data, error } = await supabase
+            .from("grading_records")
+            .select("id, data, grades_published");
+          if (!error && data && data.length > 0) {
+            // 1. Sync subjects grading data
+            const subjects = data
+              .filter((d: any) => d.id !== "attendance_records_global")
+              .map((d: any) => {
+                const rec = typeof d.data === "string" ? JSON.parse(d.data) : d.data;
+                if (rec?.subject) {
+                  rec.subject.gradesPublished = Boolean(d.grades_published ?? rec.subject.gradesPublished);
+                }
+                return rec;
+              })
+              .filter((r: any) => Boolean(r?.subject?.id));
+
+            if (subjects.length > 0) {
+              try {
+                localStorage.setItem("mathworkspace_grading_data", JSON.stringify(subjects));
+                window.dispatchEvent(new Event("storage"));
+                window.dispatchEvent(new CustomEvent("grading_data_updated"));
+              } catch {}
+            }
+
+            // 2. Sync attendance data if present in response
+            const attRow = data.find((d: any) => d.id === "attendance_records_global");
+            if (attRow) {
+              const attData = typeof attRow.data === "string" ? JSON.parse(attRow.data) : attRow.data;
+              if (Array.isArray(attData?.records)) {
+                try {
+                  localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(attData.records));
+                  if (attData.config) {
+                    localStorage.setItem("mathworkspace_attendance_config_v1", JSON.stringify(attData.config));
+                  }
+                  window.dispatchEvent(new Event("storage"));
+                  window.dispatchEvent(new CustomEvent("attendance_updated", { detail: { records: attData.records } }));
+                } catch {}
+              }
+            }
+
+            // 3. Connect student account with the freshly synced records
+            if (user) {
+              connectStudentAccountToSystem(user);
+            }
+          }
+        } catch {}
+      })();
+    }
   }, [user?.id]);
 
   // Real-time listener for Admin toggling quiz review permissions
@@ -590,22 +739,12 @@ export default function UserDashboardPage() {
 
     const lockStatus = getQuizLockStatus(quiz.id, studentKey);
     if (lockStatus.isLocked) {
-      if (!lockStatus.unlockRequested) {
-        const doRequest = window.confirm(
-          `This quiz is locked due to exceeding tab-switching warnings (3/3 warnings).\n\nWould you like to send an unlock request to your instructor/admin now?`
-        );
-        if (doRequest) {
-          requestQuizUnlock(
-            quiz.id,
-            studentKey,
-            user?.name || user?.email || "Student",
-            quiz.title
-          );
-          alert("Unlock request has been sent to your instructor/admin!");
-        }
+      const past = myAttempts.find((att) => att.quizId === quiz.id);
+      if (past) {
+        setReviewingAttempt(past);
       } else {
         alert(
-          "This quiz is locked. Your unlock request has already been submitted and is currently pending admin approval."
+          "This quiz was locked and submitted due to tab-switching violations. Retakes are not permitted."
         );
       }
       return;
@@ -689,7 +828,7 @@ export default function UserDashboardPage() {
     }));
   };
 
-  const handleSubmitQuiz = async () => {
+  const handleSubmitQuiz = async (options?: { forceSubmit?: boolean; violationReason?: string }) => {
     if (!activeTakingQuiz) return;
 
     const questions = activeTakingQuiz.questions;
@@ -697,7 +836,7 @@ export default function UserDashboardPage() {
       (k) => (selectedAnswers[k] || "").trim() !== ""
     ).length;
 
-    if (answeredCount < questions.length) {
+    if (!options?.forceSubmit && answeredCount < questions.length) {
       const confirmSubmit = window.confirm(
         `You have answered ${answeredCount} of ${questions.length} questions. Do you want to submit your answers now?`
       );
@@ -706,13 +845,28 @@ export default function UserDashboardPage() {
 
     setIsSubmittingQuiz(true);
     try {
+      const studentKey =
+        user?.student_id ||
+        user?.id_number ||
+        user?.id ||
+        user?.email ||
+        user?.name ||
+        "student";
+
+      const forfeitedList = getForfeitedQuestions(activeTakingQuiz.id, studentKey);
+      const forfeitedSet = new Set(forfeitedList);
+
       let calculatedScore = 0;
-      const detailedAnswers: QuizAnswerRecord[] = questions.map((q) => {
-        const studentChoice = (selectedAnswers[q.id] || "").trim();
+      const detailedAnswers: QuizAnswerRecord[] = questions.map((q, qIdx) => {
+        const isForfeited = forfeitedSet.has(qIdx);
+        let studentChoice = (selectedAnswers[q.id] || "").trim();
         const qType = q.questionType || "multiple_choice";
         let isRight = false;
 
-        if (qType === "multiple_choice") {
+        if (isForfeited) {
+          studentChoice = "[FORFEITED - VIOLATION]";
+          isRight = false;
+        } else if (qType === "multiple_choice") {
           isRight =
             studentChoice.toUpperCase() === q.correctAnswer.toUpperCase();
         } else if (qType === "identification" || qType === "problem_solving") {
@@ -759,7 +913,9 @@ export default function UserDashboardPage() {
           correct: correctDisplay,
           correctAnswerText: q.correctAnswerText || q.optionA,
           isCorrect: isRight,
-          explanation: q.explanation || q.optionB,
+          explanation: isForfeited
+            ? "Question forfeited (0 pts) due to tab-switch violation."
+            : q.explanation || q.optionB,
           options: {
             A: q.optionA,
             B: q.optionB,
@@ -785,8 +941,15 @@ export default function UserDashboardPage() {
       const submissionPayload = {
         student_name: studentName,
         student_email: studentEmail,
+        student_id: user?.student_id || user?.id_number || "",
+        subject_id: activeTakingQuiz.subjectId || "",
+        period: activeTakingQuiz.period || "prelim",
+        quiz_number: activeTakingQuiz.quizNumber || 1,
         answers: detailedAnswers,
+        violation_reason: options?.violationReason || undefined,
       };
+
+      clearForfeitedQuestions(activeTakingQuiz.id, studentKey);
 
       let attemptId = Date.now().toString();
 
@@ -834,7 +997,13 @@ export default function UserDashboardPage() {
                   payload: {
                     id: attemptId,
                     studentName: studentName,
+                    studentId: user?.student_id || user?.id_number || "",
+                    userId: user?.id,
+                    quizId: activeTakingQuiz.id,
                     quizTitle: activeTakingQuiz.title,
+                    quizNumber: activeTakingQuiz.quizNumber || 1,
+                    period: activeTakingQuiz.period || "prelim",
+                    subjectId: activeTakingQuiz.subjectId || "",
                     score: totalEarnedPoints,
                     totalQuestions: totalPossiblePoints,
                     submittedAt: new Date().toISOString(),
@@ -909,25 +1078,58 @@ export default function UserDashboardPage() {
           const userSubCode = (user?.subject_code || "").toLowerCase().trim();
           if (userSubCode.includes("103")) isFor103 = true;
           else if (userSubCode.includes("102")) isFor102 = true;
-          else isFor101 = true;
+          else if (userSubCode.includes("101")) isFor101 = true;
         }
 
-        let targetRec = gradingRecords.find((r: any) => {
-          const subCode = (r.subject?.subjectCode || "").toLowerCase().trim();
-          const subOffer = (r.subject?.offerNumber || "").toLowerCase().trim();
-          const subId = (r.subject?.id || "").toLowerCase().trim();
+        const studentIdClean = (user?.student_id || user?.id_number || "").toUpperCase().trim();
+        const studentNameClean = (user?.name || "").trim();
 
-          if (isFor103 && (subCode.includes("103") || subId.includes("103"))) {
-            return true;
+        // 1. Locate student's current officially enrolled subject record
+        const enrolledRec = gradingRecords.find((r: any) =>
+          Array.isArray(r.students) &&
+          r.students.some((st: any) =>
+            st.id === user?.id ||
+            (studentIdClean && st.studentId && st.studentId.toUpperCase().trim() === studentIdClean) ||
+            isSameStudentName(st.fullName, studentNameClean)
+          )
+        );
+
+        let targetRec = activeTakingQuiz.subjectId
+          ? gradingRecords.find((r: any) => r.subject?.id === activeTakingQuiz.subjectId)
+          : undefined;
+
+        if (!targetRec) {
+          targetRec = gradingRecords.find((r: any) => {
+            const subCode = (r.subject?.subjectCode || "").toLowerCase().trim();
+            const subOffer = (r.subject?.offerNumber || "").toLowerCase().trim();
+            const subId = (r.subject?.id || "").toLowerCase().trim();
+
+            if (isFor103 && (subCode.includes("103") || subId.includes("103"))) {
+              return true;
+            }
+            if (isFor102 && (subCode.includes("102") || subId.includes("102"))) {
+              return true;
+            }
+            if (isFor101 && (subCode.includes("101") || subId.includes("101"))) {
+              return true;
+            }
+            return false;
+          });
+        }
+
+        // If targetRec matches enrolledRec's subject code, prioritize enrolledRec
+        if (enrolledRec && targetRec) {
+          const enrolledCode = (enrolledRec.subject?.subjectCode || "").toUpperCase().trim();
+          const targetCode = (targetRec.subject?.subjectCode || "").toUpperCase().trim();
+          if (enrolledCode === targetCode) {
+            targetRec = enrolledRec;
           }
-          if (isFor102 && (subCode.includes("102") || subId.includes("102"))) {
-            return true;
-          }
-          if (isFor101 && (subCode.includes("101") || subId.includes("101"))) {
-            return true;
-          }
-          return false;
-        });
+        }
+
+        // If not found, fall back to student's enrolled subject record
+        if (!targetRec && enrolledRec) {
+          targetRec = enrolledRec;
+        }
 
         // If target is MATH 103 and doesn't exist yet, create it
         if (!targetRec && isFor103) {
@@ -1019,9 +1221,9 @@ export default function UserDashboardPage() {
           targetRec = new102;
         }
 
-        // Fallback to first record if not matched
+        // Final fallback: prefer MATH 101 record, or enrolledRec, before blindly taking first
         if (!targetRec) {
-          targetRec = gradingRecords[0];
+          targetRec = enrolledRec || gradingRecords.find((r: any) => (r.subject?.subjectCode || "").toUpperCase().includes("MATH 101")) || gradingRecords[0];
         }
 
         if (targetRec) {
@@ -1032,11 +1234,15 @@ export default function UserDashboardPage() {
             `2026-${(user?.id || Date.now().toString()).slice(0, 5)}`
           ).toUpperCase();
 
+          const cleanId = (s: string) => (s || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+          const cleanResolvedId = cleanId(resolvedStudentId);
+
           let studentObj = targetRec.students.find(
             (s: any) =>
               s.id === user?.id ||
-              s.studentId === resolvedStudentId ||
-              s.fullName.toLowerCase() === studentName.toLowerCase()
+              (cleanResolvedId && s.studentId && cleanId(s.studentId) === cleanResolvedId) ||
+              isSameStudentName(s.fullName, studentName) ||
+              s.fullName.toLowerCase().trim() === studentName.toLowerCase().trim()
           );
 
           if (!studentObj) {
@@ -1047,6 +1253,8 @@ export default function UserDashboardPage() {
               fullName: studentName,
             };
             targetRec.students.push(studentObj);
+          } else if (user?.id && (!studentObj.id || studentObj.id.startsWith("st-") || studentObj.id.includes("stu_"))) {
+            studentObj.id = user.id;
           }
 
           // 2. Resolve target grading period (prelim, midterm, semi-final, final)
@@ -1086,37 +1294,39 @@ export default function UserDashboardPage() {
             qAct.label = `Quiz ${idx + 1}`;
           });
 
-          // 3. Slot determination:
-          // A single quiz must ALWAYS map to its corresponding quiz slot.
-          // - If title explicitly says "Quiz N" (e.g. Quiz 1, Quiz 2), use slot N - 1.
-          // - Otherwise, match its position among quizzes for this subject (1st quiz = Quiz 1, 2nd quiz = Quiz 2).
-          // - Retaking Quiz 1 will update Quiz 1 and will NEVER duplicate into Quiz 2!
+          // 3. Continuous Quiz Slot Resolution & Overwrite Protection:
+          // Rule: If Quiz 1 and Quiz 2 already have scores in the grading sheet,
+          // DO NOT put the score into Quiz 1 or Quiz 2!
+          // Put the score into the NEXT slot that does not have anything at all (e.g. Quiz 3).
+
+          const assignedSlotKey = `quiz_assigned_slot_${targetRec.subject.id}_${quizPeriodKey}_${activeTakingQuiz.id}`;
           let quizSlotIdx = -1;
 
-          // Check if this student already has a dedicated slot for this quiz ID
-          const slotStorageKey = `quiz_slot_${studentObj.id}_${activeTakingQuiz.id}`;
-          const rememberedSlot = localStorage.getItem(slotStorageKey);
-          if (rememberedSlot !== null) {
-            const parsed = parseInt(rememberedSlot, 10);
-            if (!isNaN(parsed) && parsed >= 0 && parsed < targetPeriod.quizActivities.length) {
-              quizSlotIdx = parsed;
+          // 1. Check if this specific quiz was already assigned a slot for this subject/period
+          const rememberedAssignedSlot = localStorage.getItem(assignedSlotKey);
+          if (rememberedAssignedSlot !== null) {
+            const p = parseInt(rememberedAssignedSlot, 10);
+            if (!isNaN(p) && p >= 0 && p < targetPeriod.quizActivities.length) {
+              quizSlotIdx = p;
             }
           }
 
-          // Check if explicit quiz_number exists in localStorage or activeTakingQuiz
+          // 2. Check explicit quizNumber from quiz item or localStorage
           if (quizSlotIdx === -1) {
-            const storedQuizNum = localStorage.getItem(`quiz_number_${activeTakingQuiz.id}`);
-            if (storedQuizNum) {
-              const pNum = parseInt(storedQuizNum, 10);
-              if (pNum >= 1 && pNum <= 10) {
-                quizSlotIdx = pNum - 1;
-              }
-            } else if (activeTakingQuiz.quizNumber && activeTakingQuiz.quizNumber >= 1 && activeTakingQuiz.quizNumber <= 10) {
+            if (activeTakingQuiz.quizNumber && activeTakingQuiz.quizNumber >= 1 && activeTakingQuiz.quizNumber <= 10) {
               quizSlotIdx = activeTakingQuiz.quizNumber - 1;
+            } else {
+              const storedQuizNum = localStorage.getItem(`quiz_number_${activeTakingQuiz.id}`);
+              if (storedQuizNum) {
+                const pNum = parseInt(storedQuizNum, 10);
+                if (pNum >= 1 && pNum <= 10) {
+                  quizSlotIdx = pNum - 1;
+                }
+              }
             }
           }
 
-          // If title explicitly says "Quiz N" (e.g. Quiz 3), use that slot (if not already taken by another quiz)
+          // 3. If title explicitly says "Quiz N" (e.g. Quiz 3), use that slot
           if (quizSlotIdx === -1) {
             const numMatch = (activeTakingQuiz.title || "").match(/quiz\s*(\d+)/i);
             if (numMatch && numMatch[1]) {
@@ -1127,34 +1337,27 @@ export default function UserDashboardPage() {
             }
           }
 
-          // If no explicit number in title, find its index among the subject's quizzes for THIS period
-          if (quizSlotIdx === -1 && Array.isArray(availableQuizzes)) {
-            const subjQuizzes = availableQuizzes.filter((q) => {
-              const qPeriod = q.period || localStorage.getItem(`quiz_period_${q.id}`) || "prelim";
-              if (qPeriod !== quizPeriodKey) return false;
-
-              const qSub = (q.assignedSubject || q.subjectId || localStorage.getItem(`quiz_subject_code_${q.id}`) || "").toLowerCase();
-              const qTopic = (q.topic || "").toLowerCase();
-              const qTitle = (q.title || "").toLowerCase();
-              if (isFor102) {
-                return qSub.includes("102") || qTopic.includes("102") || qTitle.includes("102") || qTopic.includes("calculus-2") || qTopic.includes("integral");
-              }
-              return qSub.includes("101") || qTopic.includes("101") || qTitle.includes("101") || qTopic.includes("calculus-1") || qTopic.includes("differential") || (!qSub && !qTopic.includes("102"));
-            });
-            const qPos = subjQuizzes.findIndex((q) => q.id === activeTakingQuiz.id);
-            if (qPos >= 0 && qPos < 10) {
-              quizSlotIdx = qPos;
+          // Count pre-existing Excel quizzes in this sheet (e.g. Quiz 1 and Quiz 2)
+          let preExistingExcelCount = 0;
+          for (let i = 0; i < 2; i++) {
+            const act = targetPeriod.quizActivities[i];
+            const hasScores = act && Array.isArray(targetPeriod.scores) && targetPeriod.scores.some(
+              (s: any) => s.activityId === act.id && s.score !== null && s.score !== undefined
+            );
+            if (hasScores || (act && act.maxScore > 0)) {
+              preExistingExcelCount = i + 1;
             }
           }
 
-          // Default fallback: Always Quiz 1 (index 0)
-          if (quizSlotIdx === -1) {
-            quizSlotIdx = 0;
+          if (quizSlotIdx < preExistingExcelCount) {
+            quizSlotIdx = preExistingExcelCount;
           }
+          if (quizSlotIdx >= 10) quizSlotIdx = 9;
 
-          // Remember this slot for this quiz so retakes update the same slot
+          // Remember this slot for this quiz so all students map to the exact same quiz column
           try {
-            localStorage.setItem(slotStorageKey, String(quizSlotIdx));
+            localStorage.setItem(assignedSlotKey, String(quizSlotIdx));
+            localStorage.setItem(`quiz_number_${activeTakingQuiz.id}`, String(quizSlotIdx + 1));
           } catch {}
 
           const targetActivity = targetPeriod.quizActivities[quizSlotIdx];
@@ -1203,7 +1406,39 @@ export default function UserDashboardPage() {
           }
 
           localStorage.setItem("mathworkspace_grading_data", JSON.stringify(gradingRecords));
-          window.dispatchEvent(new CustomEvent("mathworkspace-quiz-submitted"));
+          window.dispatchEvent(new CustomEvent("mathworkspace-quiz-submitted", {
+            detail: {
+              attemptId,
+              studentName,
+              studentId: user?.student_id || user?.id_number || "",
+              userId: user?.id,
+              quizId: activeTakingQuiz.id,
+              quizTitle: activeTakingQuiz.title,
+              quizNumber: activeTakingQuiz.quizNumber || 1,
+              period: activeTakingQuiz.period || "prelim",
+              subjectId: targetRec.subject.id,
+              score: totalEarnedPoints,
+              totalQuestions: totalPossiblePoints,
+            }
+          }));
+          window.dispatchEvent(new CustomEvent("grading_data_updated", { detail: { records: gradingRecords } }));
+          window.dispatchEvent(new Event("storage"));
+
+          if (supabase && targetRec) {
+            try {
+              await supabase.from("grading_records").upsert({
+                id: targetRec.subject.id,
+                subject_id: targetRec.subject.id,
+                subject_code: targetRec.subject.subjectCode || "",
+                offer_number: targetRec.subject.offerNumber || "",
+                grades_published: Boolean(targetRec.subject.gradesPublished),
+                data: targetRec,
+                updated_at: new Date().toISOString(),
+              }, { onConflict: "id" });
+            } catch (cloudGradingErr) {
+              console.warn("Could not sync student quiz score to Supabase grading_records:", cloudGradingErr);
+            }
+          }
         }
       } catch (gradingSyncErr) {
         console.warn("Could not sync attempt to local grading sheet:", gradingSyncErr);
@@ -1449,7 +1684,7 @@ export default function UserDashboardPage() {
         />
 
         {/* Scrollable Main Content Container */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-7 flex flex-col gap-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-7 flex flex-col gap-6">
           {/* VIEW A: DASHBOARD OVERVIEW */}
           {activeNav === "dashboard" && (
             <UserOverviewView
@@ -1499,6 +1734,7 @@ export default function UserDashboardPage() {
               setTopicSearchQuery={setTopicSearchQuery}
               isTopicCalculatorOpen={isTopicCalculatorOpen}
               setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+              isAdmin={false}
             />
           )}
 

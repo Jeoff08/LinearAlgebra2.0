@@ -41,6 +41,7 @@ import {
 } from "../Calculus_One_Calculator/CalculatorData";
 import CalculusCalculator from "../Calculus_One_Calculator/Calculator";
 import { getLinearAlgebraDefinitionForTopic } from "../components/linearAlgebraCalculators";
+import { getCustomTopics } from "../utils/customTopicsManager";
 
 // Import all calculators (Linear Algebra)
 import SystemOfEquations from "../calculators/SystemOfEquations";
@@ -226,7 +227,29 @@ function getRecommendedCalculatorId(topicId: string, _category?: string): string
 export default function TopicPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const topic = TOPICS.find((t) => t.id === id);
+
+  const allAvailableTopics = useMemo(() => {
+    try {
+      const custom = getCustomTopics().map((t) => ({
+        id: t.id,
+        title: t.title,
+        summary: t.summary || "",
+        details: t.details || "",
+        image: t.image || undefined,
+        examples: t.examples || [],
+        category: (t.category as any) || "calculus",
+        categoryLabel: t.categoryLabel || "Mathematics",
+        subCategory: `chapter-${t.chapterNumber || 1}`,
+        subCategoryLabel: t.chapter || `Chapter ${t.chapterNumber || 1}`,
+        chapterNumber: t.chapterNumber || 1,
+      }));
+      return [...TOPICS, ...custom];
+    } catch {
+      return TOPICS;
+    }
+  }, []);
+
+  const topic = allAvailableTopics.find((t) => t.id === id) || TOPICS.find((t) => t.id === id);
 
   const [activeTab, setActiveTab] = useState<"toc" | "overview" | "problems" | "summary">("toc");
   const [expandedSectionIndex, setExpandedSectionIndex] = useState<number | null>(0);
@@ -241,8 +264,14 @@ export default function TopicPage() {
   const [isAutoplay, setIsAutoplay] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const currentTopicIndex = useMemo(() => TOPICS.findIndex((t) => t.id === id), [id]);
-  const nextTopic = currentTopicIndex < TOPICS.length - 1 ? TOPICS[currentTopicIndex + 1] : null;
+  const currentTopicIndex = useMemo(
+    () => allAvailableTopics.findIndex((t) => t.id === id),
+    [allAvailableTopics, id]
+  );
+  const nextTopic =
+    currentTopicIndex >= 0 && currentTopicIndex < allAvailableTopics.length - 1
+      ? allAvailableTopics[currentTopicIndex + 1]
+      : null;
 
   // Whenever topic changes, ensure the window resets to top
   useEffect(() => {
@@ -898,8 +927,8 @@ export default function TopicPage() {
                       </button>
                     </div>
 
-                    <div className="p-0 text-sm sm:text-base font-mono text-gray-200 leading-relaxed whitespace-pre-wrap">
-                      {currentSlide.content}
+                    <div className="p-0 text-sm sm:text-base text-gray-200 leading-relaxed">
+                      <TopicContentRenderer content={currentSlide.content} isDark={true} />
                     </div>
 
                     {/* Bottom Prompt to continue */}
@@ -1186,7 +1215,12 @@ export default function TopicPage() {
                     {isExpanded && (
                       <div className="border-t border-[#BBF7D0] dark:border-slate-700/80 p-5 sm:p-6 bg-[#FFFDFE] dark:bg-[#161F30] space-y-4">
                         <div className="prose dark:prose-invert max-w-none min-w-0 text-sm text-[#374151] dark:text-slate-300 leading-relaxed text-justify [overflow-wrap:anywhere]">
-                          <TopicContentRenderer content={lesson.content || topic.details} />
+                          <TopicContentRenderer
+                            content={lesson.content || topic.details}
+                            image={topic.image}
+                            title={topic.title}
+                            category={topic.categoryLabel}
+                          />
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F3F4F6] dark:border-slate-700/60">
                           <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-slate-400">
@@ -1231,7 +1265,12 @@ export default function TopicPage() {
               <h2 className="text-xl font-bold text-[#111827] dark:text-white">Topic Overview &amp; Learning Objectives</h2>
               <p className="text-sm sm:text-base text-[#4B5563] dark:text-slate-300 leading-relaxed">{topic.summary}</p>
               <div className="min-w-0 text-sm text-[#4B5563] dark:text-slate-300 leading-relaxed text-justify [overflow-wrap:anywhere] pt-2">
-                <TopicContentRenderer content={overviewDetails} />
+                <TopicContentRenderer
+                  content={overviewDetails}
+                  image={topic.image}
+                  title={topic.title}
+                  category={topic.categoryLabel}
+                />
               </div>
             </div>
             <div className="rounded-2xl border border-[#bbf7d0] dark:border-emerald-800/40 bg-[#fbf3f5] dark:bg-[#161F30] p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1363,8 +1402,8 @@ export default function TopicPage() {
                         </div>
                       </div>
 
-                      <div className="text-xs sm:text-sm text-[#374151] dark:text-slate-300 font-mono leading-relaxed bg-[#F9FAFB] dark:bg-slate-800/60 p-3.5 rounded-xl border border-[#E5E7EB] dark:border-slate-700 whitespace-pre-wrap break-words">
-                        {exampleText}
+                      <div className="text-xs sm:text-sm text-[#374151] dark:text-slate-300 leading-relaxed bg-[#F9FAFB] dark:bg-slate-800/60 p-3.5 rounded-xl border border-[#E5E7EB] dark:border-slate-700 break-words">
+                        <TopicContentRenderer content={exampleText} />
                       </div>
                     </div>
                   );

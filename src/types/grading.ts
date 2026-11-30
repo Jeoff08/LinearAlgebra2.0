@@ -26,6 +26,7 @@ export interface GradingSubject {
   updatedAt: string;
   gradesPublished?: boolean;
   publishedTerms?: GradingPeriod[];
+  publishedCumulative?: boolean;
 }
 
 /** A student enrolled in a subject */
@@ -219,3 +220,64 @@ export function createDefaultSubjectRecord(
     periods,
   };
 }
+
+/**
+ * Deduplicate subject grading records by normalized subjectCode + offerNumber.
+ * Merges students from duplicates into the primary record and identifies redundant IDs for removal.
+ */
+export function deduplicateAndReconcileRecords(records: SubjectGradingRecord[]): {
+  records: SubjectGradingRecord[];
+  duplicateIds: string[];
+} {
+  const uniqueList: SubjectGradingRecord[] = [];
+  const seenMap = new Map<string, SubjectGradingRecord>();
+  const duplicateIds: string[] = [];
+
+  for (const rec of records) {
+    if (!rec || !rec.subject) continue;
+    const subCode = (rec.subject.subjectCode || "").trim().toUpperCase();
+    if (!subCode) continue;
+    const offer = (rec.subject.offerNumber || "").trim().toUpperCase();
+    const key = offer ? `${subCode}_${offer}` : subCode;
+
+    if (!seenMap.has(key)) {
+      seenMap.set(key, rec);
+      uniqueList.push(rec);
+    } else {
+      const existing = seenMap.get(key)!;
+      // Merge students from duplicate into existing if not already present
+      if (Array.isArray(rec.students)) {
+        if (!Array.isArray(existing.students)) existing.students = [];
+        rec.students.forEach((st) => {
+          const already = existing.students.some(
+            (e) =>
+              (st.id && e.id === st.id) ||
+              (st.studentId && e.studentId && e.studentId.toUpperCase() === st.studentId.toUpperCase()) ||
+              (st.fullName && e.fullName && e.fullName.trim().toLowerCase() === st.fullName.trim().toLowerCase())
+          );
+          if (!already) {
+            existing.students.push(st);
+          }
+        });
+      }
+
+      // Preserve scores if duplicate had scores and existing did not
+      const recHasScores = Object.values(rec.periods || {}).some(
+        (p) => Array.isArray(p.scores) && p.scores.some((s) => s.score !== null)
+      );
+      const existingHasScores = Object.values(existing.periods || {}).some(
+        (p) => Array.isArray(p.scores) && p.scores.some((s) => s.score !== null)
+      );
+      if (recHasScores && !existingHasScores) {
+        existing.periods = rec.periods;
+      }
+
+      if (rec.subject.id && rec.subject.id !== existing.subject.id) {
+        duplicateIds.push(rec.subject.id);
+      }
+    }
+  }
+
+  return { records: uniqueList, duplicateIds };
+}
+

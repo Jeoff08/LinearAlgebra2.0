@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -17,7 +17,8 @@ import type { StudentAvailableQuiz } from "../../types/dashboard";
 import {
   getQuizLockStatus,
   recordQuizWarning,
-  requestQuizUnlock,
+  getForfeitedQuestions,
+  addForfeitedQuestion,
 } from "../../utils/quizLockManager";
 
 interface UserQuizTakingViewProps {
@@ -29,7 +30,7 @@ interface UserQuizTakingViewProps {
   quizTimerSeconds: number;
   isSubmittingQuiz: boolean;
   onExitQuiz: () => void;
-  onSubmitQuiz: () => void;
+  onSubmitQuiz: (options?: { forceSubmit?: boolean; violationReason?: string }) => void | Promise<void>;
   formatSeconds: (sec: number) => string;
   studentKey?: string;
   studentName?: string;
@@ -65,14 +66,16 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
   const [isLocked, setIsLocked] = useState<boolean>(
     initialLockStatus.isLocked || false
   );
-  const [unlockRequested, setUnlockRequested] = useState<boolean>(
-    initialLockStatus.unlockRequested || false
-  );
+  const [forfeitedIndices, setForfeitedIndices] = useState<Set<number>>(() => {
+    return new Set(getForfeitedQuestions(activeTakingQuiz.id, studentKey));
+  });
+  const [violationModal, setViolationModal] = useState<{
+    isOpen: boolean;
+    forfeitedQuestionNum: number;
+    nextQuestionNum?: number;
+  } | null>(null);
+  const [isAutoSubmittingViolation, setIsAutoSubmittingViolation] = useState<boolean>(false);
 
-  // Toast state
-  const [showToast, setShowToast] = useState<boolean>(false);
-  const [toastKey, setToastKey] = useState<number>(0);
-  const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastViolationTimeRef = useRef<number>(0);
 
   // Check initial locked state
@@ -82,9 +85,22 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
     }
   }, [initialLockStatus.isLocked, activeTakingQuiz.id, onQuizLocked]);
 
-  // Tab switch violation trigger
+  // Ensure current question is never a forfeited question
+  useEffect(() => {
+    if (forfeitedIndices.has(currentQuestionIndex)) {
+      let nextIdx = currentQuestionIndex + 1;
+      while (nextIdx < activeTakingQuiz.questions.length && forfeitedIndices.has(nextIdx)) {
+        nextIdx++;
+      }
+      if (nextIdx < activeTakingQuiz.questions.length) {
+        setCurrentQuestionIndex(nextIdx);
+      }
+    }
+  }, [currentQuestionIndex, forfeitedIndices, activeTakingQuiz.questions.length]);
+
+  // Tab switch violation trigger (1 Warning Rule)
   const handleTabSwitchViolation = () => {
-    if (isLocked) return;
+    if (isLocked || isSubmittingQuiz || isAutoSubmittingViolation) return;
 
     const now = Date.now();
     // Guard against double events (e.g. blur + visibilitychange firing concurrently within 1200ms)
@@ -93,38 +109,88 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
     }
     lastViolationTimeRef.current = now;
 
-    const result = recordQuizWarning(
-      activeTakingQuiz.id,
-      studentKey,
-      activeTakingQuiz.title,
-      studentName
-    );
+    if (warningCount === 0) {
+      // ===== VIOLATION 1: 1 WARNING ONLY =====
+      // 1. Forfeit current question (0 score)
+      const currentQ = activeTakingQuiz.questions[currentQuestionIndex];
+      const forfeitedNum = currentQuestionIndex + 1;
+      const isLastQuestion = currentQuestionIndex >= activeTakingQuiz.questions.length - 1;
 
-    setWarningCount(result.warningCount);
+      // Add to persistent forfeited list
+      const updatedList = addForfeitedQuestion(activeTakingQuiz.id, studentKey, currentQuestionIndex);
+      setForfeitedIndices(new Set(updatedList));
 
-    // Show warning toast with animated 5s countdown
-    setShowToast(true);
-    setToastKey((k) => k + 1);
+      // Clear student's answer for this question so 0 pts are given
+      if (currentQ?.id) {
+        onSelectAnswer(currentQ.id, "");
+      }
 
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = setTimeout(() => {
-      setShowToast(false);
-    }, 5000);
+      // Record 1 warning in lock manager
+      recordQuizWarning(
+        activeTakingQuiz.id,
+        studentKey,
+        activeTakingQuiz.title,
+        studentName
+      );
+      setWarningCount(1);
 
-    // If reached 3 warnings, lock quiz immediately
-    if (result.isLocked) {
+      if (isLastQuestion) {
+        // If on the last question, auto-submit with current score immediately
+        setIsAutoSubmittingViolation(true);
+        setIsLocked(true);
+        onSubmitQuiz({
+          forceSubmit: true,
+          violationReason: "Final question forfeited due to tab-switch violation.",
+        });
+        return;
+      }
+
+      // Find next question index
+      let nextIdx = currentQuestionIndex + 1;
+      while (nextIdx < activeTakingQuiz.questions.length && updatedList.includes(nextIdx)) {
+        nextIdx++;
+      }
+
+      // Move to next question automatically
+      if (nextIdx < activeTakingQuiz.questions.length) {
+        setCurrentQuestionIndex(nextIdx);
+      }
+
+      // Open Warning Modal
+      setViolationModal({
+        isOpen: true,
+        forfeitedQuestionNum: forfeitedNum,
+        nextQuestionNum: nextIdx < activeTakingQuiz.questions.length ? nextIdx + 1 : undefined,
+      });
+    } else {
+      // ===== VIOLATION 2: ALT-TAB OR CTRL-TAB AGAIN =====
+      // "if they alt tab again or ctrl tab it will make that, that will be their score they cannot retake it"
+      setWarningCount(2);
       setIsLocked(true);
+      setIsAutoSubmittingViolation(true);
+
+      recordQuizWarning(
+        activeTakingQuiz.id,
+        studentKey,
+        activeTakingQuiz.title,
+        studentName
+      );
+
       if (onQuizLocked) {
         onQuizLocked(activeTakingQuiz.id);
       }
+
+      // Automatically submit the quiz with their current score!
+      onSubmitQuiz({
+        forceSubmit: true,
+        violationReason: "Quiz auto-submitted due to second tab-switch violation (Alt-Tab / Ctrl-Tab).",
+      });
     }
   };
 
   // Listen for tab switching, window blurring, and alt-tab / ctrl-tab shortcuts
   useEffect(() => {
-    if (isLocked) return;
+    if (isLocked || isAutoSubmittingViolation) return;
 
     const handleVisibilityChange = () => {
       if (document.hidden || document.visibilityState === "hidden") {
@@ -151,205 +217,122 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("blur", handleWindowBlur);
       window.removeEventListener("keydown", handleKeyDown);
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
     };
-  }, [isLocked, activeTakingQuiz.id, studentKey, studentName]);
+  }, [isLocked, isAutoSubmittingViolation, warningCount, currentQuestionIndex, activeTakingQuiz.id, studentKey, studentName]);
 
-  const handleRequestUnlock = () => {
-    requestQuizUnlock(
-      activeTakingQuiz.id,
-      studentKey,
-      studentName,
-      activeTakingQuiz.title
-    );
-    setUnlockRequested(true);
-    if (onReturnToQuizzes) {
-      onReturnToQuizzes();
-    } else {
-      onExitQuiz();
+  const hasPreviousUnforfeitedQuestion = useMemo(() => {
+    for (let i = currentQuestionIndex - 1; i >= 0; i--) {
+      if (!forfeitedIndices.has(i)) return true;
     }
-  };
+    return false;
+  }, [currentQuestionIndex, forfeitedIndices]);
 
   return (
     <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-6 pb-24 relative">
       {/* ======================================================== */}
-      {/* TOP-RIGHT WARNING TOAST WITH 5-SECOND ANIMATED COUNTDOWN */}
+      {/* 1ST VIOLATION MODAL (1 WARNING ONLY + QUESTION FORFEITED) */}
       {/* ======================================================== */}
       <AnimatePresence>
-        {showToast && (
+        {violationModal && violationModal.isOpen && (
           <motion.div
-            key={toastKey}
-            initial={{ opacity: 0, y: -20, scale: 0.9, x: 20 }}
-            animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
-            exit={{ opacity: 0, y: -15, scale: 0.95, x: 20 }}
-            transition={{ type: "spring", stiffness: 450, damping: 30 }}
-            className="fixed top-6 right-6 z-[99999] w-[90vw] max-w-md bg-white dark:bg-[#161F30] border-2 border-rose-500/80 dark:border-rose-500 rounded-2xl shadow-2xl shadow-rose-900/30 overflow-hidden backdrop-blur-xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
           >
-            {/* Top color bar */}
-            <div className="h-1.5 bg-gradient-to-r from-amber-500 via-rose-500 to-red-600" />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              className="w-full max-w-lg bg-white dark:bg-[#161F30] border-2 border-amber-500 rounded-3xl p-6 sm:p-8 shadow-2xl text-center flex flex-col items-center space-y-4"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/70 border-2 border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-lg shadow-amber-600/20">
+                <AlertTriangle className="w-8 h-8 animate-bounce" />
+              </div>
 
-            <div className="p-4 sm:p-5">
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 flex items-center justify-center shrink-0 text-rose-600 dark:text-rose-400">
-                  {warningCount >= 3 ? (
-                    <Lock className="w-5 h-5 animate-pulse text-red-600" />
-                  ) : (
-                    <AlertTriangle className="w-5 h-5 animate-bounce text-amber-600 dark:text-amber-400" />
-                  )}
+              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                First & Only Warning (1 of 1)
+              </span>
+
+              <h2 className="text-2xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
+                Tab Switch Detected!
+              </h2>
+
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed max-w-md">
+                You navigated away from this quiz window (Alt-Tab, Ctrl-Tab, or application switch).
+              </p>
+
+              <div className="w-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 text-left text-xs text-amber-900 dark:text-amber-200 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300">
+                  <Lock className="w-4 h-4 text-amber-600" />
+                  <span>Question {violationModal.forfeitedQuestionNum} Forfeited & Locked</span>
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                      Academic Integrity Alert
-                    </span>
-                    <span
-                      className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
-                        warningCount >= 3
-                          ? "bg-red-600 text-white"
-                          : warningCount === 2
-                          ? "bg-amber-500 text-white"
-                          : "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700"
-                      }`}
-                    >
-                      Warning {warningCount} of 3
-                    </span>
-                  </div>
-
-                  <h3 className="text-sm font-black text-gray-900 dark:text-gray-100 mt-0.5">
-                    {warningCount >= 3
-                      ? "Quiz Automatically Locked!"
-                      : "Alt-Tab / Tab Switch Detected!"}
-                  </h3>
-
-                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
-                    {warningCount === 1 && (
-                      <>
-                        Switching tabs or windows is strictly prohibited during
-                        the quiz. You have{" "}
-                        <strong className="text-rose-600 dark:text-rose-400">
-                          2 warnings remaining
-                        </strong>{" "}
-                        before this quiz is automatically locked.
-                      </>
-                    )}
-                    {warningCount === 2 && (
-                      <>
-                        <strong className="text-rose-600 dark:text-rose-400">
-                          Final Warning!
-                        </strong>{" "}
-                        Switching tabs again will immediately and permanently
-                        lock this quiz.
-                      </>
-                    )}
-                    {warningCount >= 3 && (
-                      <>
-                        Maximum warnings exceeded (3/3). This quiz has been{" "}
-                        <strong className="text-red-600">locked</strong>. You
-                        cannot continue without admin authorization.
-                      </>
-                    )}
+                <p className="leading-relaxed">
+                  <strong>Question {violationModal.forfeitedQuestionNum}</strong> has been marked as <strong>forfeited (0 points)</strong>. You <strong>cannot go back</strong> to that question number.
+                </p>
+                {violationModal.nextQuestionNum && (
+                  <p className="text-emerald-700 dark:text-emerald-400 font-bold">
+                    You have been moved to Question {violationModal.nextQuestionNum} to continue your quiz.
                   </p>
+                )}
+                <div className="pt-2 border-t border-amber-200 dark:border-amber-900/60 text-red-600 dark:text-red-400 font-black">
+                  ⚠️ STRICT NOTICE: If you Alt-Tab, Ctrl-Tab, or leave this window again, this quiz will be immediately terminated and auto-submitted with your current score. Retakes are NOT permitted!
                 </div>
               </div>
 
-              {/* Animated 5-second countdown progress bar */}
-              <div className="mt-4 pt-2 border-t border-gray-100 dark:border-gray-800/80">
-                <div className="flex items-center justify-between text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1">
-                  <span>Auto-dismissing warning</span>
-                  <span>5s</span>
-                </div>
-                <div className="w-full bg-gray-100 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                  <motion.div
-                    key={`bar-${toastKey}`}
-                    initial={{ width: "100%" }}
-                    animate={{ width: "0%" }}
-                    transition={{ duration: 5, ease: "linear" }}
-                    className="h-full bg-gradient-to-r from-amber-500 via-rose-500 to-red-600 rounded-full"
-                  />
-                </div>
-              </div>
-            </div>
+              <button
+                type="button"
+                onClick={() => setViolationModal(null)}
+                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#15803d] via-[#166534] to-[#14532d] hover:opacity-95 text-white text-xs font-black shadow-lg shadow-[#166534]/25 transition cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+              >
+                <span>I Understand, Proceed to Question {violationModal.nextQuestionNum || currentQuestionIndex + 1}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* ======================================================== */}
-      {/* QUIZ LOCKED MODAL OVERLAY (TRIGGERED AFTER 3 WARNINGS)   */}
+      {/* 2ND VIOLATION OVERLAY (AUTO-SUBMISSION & FINAL SCORE)    */}
       {/* ======================================================== */}
-      {isLocked && (
+      {(isAutoSubmittingViolation || isLocked) && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="fixed inset-0 z-[9999] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
         >
           <motion.div
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="w-full max-w-lg bg-white dark:bg-[#161F30] border-2 border-red-500/80 rounded-3xl p-6 sm:p-8 shadow-2xl text-center flex flex-col items-center"
+            className="w-full max-w-lg bg-white dark:bg-[#161F30] border-2 border-red-500 rounded-3xl p-6 sm:p-8 shadow-2xl text-center flex flex-col items-center space-y-4"
           >
-            <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/70 border-2 border-red-300 dark:border-red-800 flex items-center justify-center text-red-600 dark:text-red-400 mb-4 shadow-lg shadow-red-600/20">
-              <Lock className="w-8 h-8 animate-pulse" />
+            <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/70 border-2 border-red-300 dark:border-red-800 flex items-center justify-center text-red-600 dark:text-red-400 shadow-lg shadow-red-600/20">
+              <ShieldAlert className="w-8 h-8 animate-pulse" />
             </div>
 
-            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-800">
-              Violations: 3 / 3 Warnings Exceeded
+            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400 border border-red-300 dark:border-red-800">
+              Quiz Terminated • 2nd Violation Detected
             </span>
 
-            <h2 className="text-2xl font-black text-gray-900 dark:text-gray-100 mt-3 tracking-tight">
-              Quiz Automatically Locked
+            <h2 className="text-2xl font-black text-gray-900 dark:text-gray-100 tracking-tight">
+              Quiz Automatically Submitted
             </h2>
 
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-2 max-w-md leading-relaxed">
-              You navigated away from this quiz window (Alt-Tab, Ctrl-Tab, or
-              switching applications) 3 times. As mandated by anti-cheat
-              policy, this quiz session has been terminated and locked.
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed max-w-md">
+              A second tab switch violation (Alt-Tab, Ctrl-Tab, or window navigation) was detected. In accordance with academic integrity regulations, your quiz session has ended.
             </p>
 
-            <div className="w-full bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-2xl p-4 my-5 text-left">
-              <div className="flex items-center gap-2 text-xs font-bold text-red-800 dark:text-red-300">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-red-600" />
-                <span>Lockout Enforcement Policy</span>
-              </div>
-              <p className="text-[11px] text-red-700 dark:text-red-400/90 mt-1 leading-normal">
-                You cannot retake or submit answers for this quiz unless an
-                instructor or administrator reviews and unlocks your session.
-              </p>
+            <div className="w-full bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-2xl p-4 text-xs text-red-700 dark:text-red-300 font-semibold text-center">
+              Your earned score up to this point has been recorded as your final score. You cannot retake this quiz.
             </div>
 
-            {unlockRequested ? (
-              <div className="w-full py-3 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 mb-4">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Unlock Request Sent! Pending Admin Review</span>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleRequestUnlock}
-                className="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-xs font-black shadow-lg shadow-red-700/30 transition flex items-center justify-center gap-2 cursor-pointer mb-3 active:scale-98"
-              >
-                <Send className="w-4 h-4" />
-                <span>Request Admin to Unlock</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (onReturnToQuizzes) {
-                  onReturnToQuizzes();
-                } else {
-                  onExitQuiz();
-                }
-              }}
-              className="w-full py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer flex items-center justify-center gap-2"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Quizzes</span>
-            </button>
+            <div className="flex items-center justify-center gap-2 py-2 text-xs font-bold text-gray-500 dark:text-gray-400">
+              <Loader2 className="w-4 h-4 animate-spin text-red-600" />
+              <span>Finalizing and submitting your score...</span>
+            </div>
           </motion.div>
         </motion.div>
       )}
@@ -385,7 +368,7 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
             {warningCount > 0 && (
               <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 px-3 py-1 rounded-full animate-pulse">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-                <span>Warnings: {warningCount}/3</span>
+                <span>Violation Warning: 1 / 1 (Final Chance)</span>
               </span>
             )}
             {activeTakingQuiz.designatedSubject && (
@@ -439,6 +422,7 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
         {/* Question Numbers Strip */}
         <div className="flex items-center gap-2 overflow-x-auto pt-4 pb-1 scrollbar-thin">
           {activeTakingQuiz.questions.map((q, idx) => {
+            const isForfeited = forfeitedIndices.has(idx);
             const isAnswered = Boolean(
               selectedAnswers[q.id] && selectedAnswers[q.id].trim() !== ""
             );
@@ -446,16 +430,30 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
             return (
               <button
                 key={q.id || idx}
-                onClick={() => setCurrentQuestionIndex(idx)}
-                className={`w-9 h-9 shrink-0 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center cursor-pointer ${
-                  isCurrent
-                    ? "bg-[#166534] text-white shadow-md shadow-[#166534]/25 scale-105"
+                disabled={isForfeited}
+                onClick={() => {
+                  if (!isForfeited) setCurrentQuestionIndex(idx);
+                }}
+                className={`w-9 h-9 shrink-0 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center ${
+                  isForfeited
+                    ? "bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-800 cursor-not-allowed opacity-80"
+                    : isCurrent
+                    ? "bg-[#166534] text-white shadow-md shadow-[#166534]/25 scale-105 cursor-pointer"
                     : isAnswered
-                    ? "bg-green-100 dark:bg-[#166534]/30 text-green-800 dark:text-[#4ADE80] border border-green-300 dark:border-[#166534]/50"
-                    : "bg-gray-100 dark:bg-[#1E2D45] text-gray-600 dark:text-[#94A3B8] hover:bg-gray-200 dark:hover:bg-[#263347]"
+                    ? "bg-green-100 dark:bg-[#166534]/30 text-green-800 dark:text-[#4ADE80] border border-green-300 dark:border-[#166534]/50 cursor-pointer"
+                    : "bg-gray-100 dark:bg-[#1E2D45] text-gray-600 dark:text-[#94A3B8] hover:bg-gray-200 dark:hover:bg-[#263347] cursor-pointer"
                 }`}
+                title={
+                  isForfeited
+                    ? `Question ${idx + 1} forfeited (Locked)`
+                    : `Question ${idx + 1}`
+                }
               >
-                {idx + 1}
+                {isForfeited ? (
+                  <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                ) : (
+                  idx + 1
+                )}
               </button>
             );
           })}
@@ -559,10 +557,14 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
           <div className="flex items-center justify-between pt-6 border-t border-gray-100 dark:border-[#1E2D45] gap-3">
             <button
               type="button"
-              disabled={currentQuestionIndex === 0}
-              onClick={() =>
-                setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))
-              }
+              disabled={!hasPreviousUnforfeitedQuestion}
+              onClick={() => {
+                let prevIdx = currentQuestionIndex - 1;
+                while (prevIdx >= 0 && forfeitedIndices.has(prevIdx)) {
+                  prevIdx--;
+                }
+                if (prevIdx >= 0) setCurrentQuestionIndex(prevIdx);
+              }}
               className="px-5 py-2.5 rounded-xl border border-gray-200 dark:border-[#263347] text-xs font-bold text-gray-700 dark:text-[#CBD5E1] hover:bg-gray-50 dark:hover:bg-[#1E2D45] disabled:opacity-30 disabled:cursor-not-allowed transition flex items-center gap-2 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -574,11 +576,18 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 type="button"
-                onClick={() =>
-                  setCurrentQuestionIndex((prev) =>
-                    Math.min(activeTakingQuiz.questions.length - 1, prev + 1)
-                  )
-                }
+                onClick={() => {
+                  let nextIdx = currentQuestionIndex + 1;
+                  while (
+                    nextIdx < activeTakingQuiz.questions.length &&
+                    forfeitedIndices.has(nextIdx)
+                  ) {
+                    nextIdx++;
+                  }
+                  if (nextIdx < activeTakingQuiz.questions.length) {
+                    setCurrentQuestionIndex(nextIdx);
+                  }
+                }}
                 className="px-6 py-2.5 bg-gradient-to-r from-[#15803d] via-[#166534] to-[#14532d] hover:opacity-95 text-white text-xs font-bold rounded-xl shadow-md shadow-[#166534]/20 transition flex items-center gap-2 cursor-pointer"
               >
                 <span>Next Question</span>
@@ -590,7 +599,7 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 disabled={isSubmittingQuiz}
-                onClick={onSubmitQuiz}
+                onClick={() => onSubmitQuiz()}
                 className="px-7 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 disabled:opacity-60 text-white text-xs font-black rounded-xl shadow-lg shadow-emerald-700/25 transition flex items-center gap-2.5 cursor-pointer"
               >
                 {isSubmittingQuiz ? (

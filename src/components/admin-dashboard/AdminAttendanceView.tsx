@@ -43,8 +43,12 @@ import {
   ALL_WEEK_DAYS,
   isDateScheduledForSubject,
   setDateSessionOverride,
+  matchesStudentAttendance,
+  fetchAttendanceFromCloud,
+  syncAttendanceToCloud,
 } from "../../utils/attendanceManager";
 import { isSameStudentName } from "../../utils/studentMatching";
+import { supabase } from "../../lib/supabase";
 
 interface AdminAttendanceViewProps {
   students: StudentItem[];
@@ -56,7 +60,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
   availableSubjects = [],
 }) => {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString());
-  const [selectedSubject, setSelectedSubject] = useState<string>("MATH 101");
+  const [selectedSubject, setSelectedSubject] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
@@ -127,6 +131,18 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
   useEffect(() => {
     loadRecords();
 
+    // Fetch cloud records and upload existing local records to Supabase if cloud is empty
+    fetchAttendanceFromCloud().then((cloudRecs) => {
+      if (cloudRecs && cloudRecs.length > 0) {
+        setAttendanceRecords(cloudRecs);
+      } else {
+        const local = getAllAttendanceRecords();
+        if (local && local.length > 0) {
+          syncAttendanceToCloud(local);
+        }
+      }
+    });
+
     const handleUpdate = () => {
       loadRecords();
     };
@@ -153,20 +169,68 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
       }
     };
 
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!e.key || e.key === "mathworkspace_attendance_records_v1") {
+        handleUpdate();
+      }
+      if (!e.key || e.key === "mathworkspace_attendance_config_v1") {
+        handleConfigUpdate();
+      }
+      if (!e.key || e.key === "mathworkspace_grading_data") {
+        handleGradingUpdate();
+      }
+    };
+
     window.addEventListener("attendance_updated", handleUpdate);
     window.addEventListener("student_marked_present", handleStudentPresent);
     window.addEventListener("attendance_config_updated", handleConfigUpdate);
     window.addEventListener("grading_data_updated", handleGradingUpdate);
-    window.addEventListener("storage", handleConfigUpdate);
-    window.addEventListener("storage", handleGradingUpdate);
+    window.addEventListener("storage", handleStorageChange);
+
+    // Subscribe to realtime attendance updates from Supabase (detects self-attendance from Incognito, Brave, or other devices)
+    let realtimeChannel: any = null;
+    if (supabase) {
+      realtimeChannel = supabase
+        .channel("admin:attendance_records_global")
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "grading_records",
+            filter: "id=eq.attendance_records_global",
+          },
+          (payload: any) => {
+            if (payload?.new?.data?.records) {
+              const recs = payload.new.data.records as AttendanceRecord[];
+              try {
+                localStorage.setItem("mathworkspace_attendance_records_v1", JSON.stringify(recs));
+                if (payload.new.data.config) {
+                  localStorage.setItem("mathworkspace_attendance_config_v1", JSON.stringify(payload.new.data.config));
+                }
+              } catch {}
+              setAttendanceRecords(recs);
+
+              // Check if any student just checked in
+              const latestRec = recs[0];
+              if (latestRec && latestRec.markedBy === "student") {
+                showToast(`🔔 ${latestRec.studentName} marked Attendance (${latestRec.status.toUpperCase()}) for ${latestRec.subjectCode || "class"}!`);
+              }
+            }
+          }
+        )
+        .subscribe();
+    }
 
     return () => {
       window.removeEventListener("attendance_updated", handleUpdate);
       window.removeEventListener("student_marked_present", handleStudentPresent);
       window.removeEventListener("attendance_config_updated", handleConfigUpdate);
       window.removeEventListener("grading_data_updated", handleGradingUpdate);
-      window.removeEventListener("storage", handleConfigUpdate);
-      window.removeEventListener("storage", handleGradingUpdate);
+      window.removeEventListener("storage", handleStorageChange);
+      if (realtimeChannel) {
+        realtimeChannel.unsubscribe();
+      }
     };
   }, [selectedSubject]);
 
@@ -365,7 +429,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
     return cells;
   }, [viewYear, viewMonth, selectedDate, attendanceRecords, scheduleDays, selectedSubject]);
 
-  // All enrolled subjects dynamically derived from imported Excel grading records + student rosters
+  // All enrolled subjects dynamically derived exclusively from imported Excel grading records
   const subjectOptions = useMemo(() => {
     const list: {
       code: string;
@@ -376,7 +440,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
     }[] = [];
     const seenCodes = new Set<string>();
 
-    // 1. Collect all subjects directly from imported grading records (e.g. GEC 4 - 50371, MATH 101 - 80062, MATH 103 - 80132, etc.)
+    // Collect all subjects directly from active grading records (e.g. GEC 4 - 50371, MATH 101 - 80062, MATH 103 - 80132, etc.)
     if (Array.isArray(gradingRecords) && gradingRecords.length > 0) {
       gradingRecords.forEach((rec: any) => {
         const subCode = (rec.subject?.subjectCode || "").trim().toUpperCase();
@@ -398,52 +462,6 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
       });
     }
 
-    // 2. Collect any remaining enrolled subjects directly from enrolled students
-    students.forEach((st) => {
-      const code = getStudentEnrolledSubject(st);
-      if (code && code !== "ALL" && code !== "UNASSIGNED" && !seenCodes.has(code)) {
-        seenCodes.add(code);
-        const count = students.filter((s) => getStudentEnrolledSubject(s) === code).length;
-        list.push({
-          code,
-          name: getSubjectDisplayName(code),
-          studentCount: count,
-          subjectCode: code.split("-")[0].trim(),
-        });
-      }
-    });
-
-    // 3. Fallback if roster & grading are empty
-    if (list.length === 0) {
-      if (availableSubjects && availableSubjects.length > 0) {
-        availableSubjects.forEach((s: any) => {
-          const code = (s.subjectCode || s.subject?.subjectCode || "").trim().toUpperCase();
-          const offer = (s.offerNumber || s.subject?.offerNumber || "").trim();
-          const fullCode = offer ? `${code} - ${offer}` : code;
-          if (fullCode && !seenCodes.has(fullCode)) {
-            seenCodes.add(fullCode);
-            list.push({
-              code: fullCode,
-              name: s.subjectName || s.subject?.subjectName || getSubjectDisplayName(code),
-              studentCount: 0,
-              subjectCode: code,
-              offerNumber: offer || undefined,
-            });
-          }
-        });
-      }
-      if (list.length === 0) {
-        ["MATH 101", "MATH 102", "MATH 103"].forEach((c) => {
-          list.push({
-            code: c,
-            name: getSubjectDisplayName(c),
-            studentCount: 0,
-            subjectCode: c,
-          });
-        });
-      }
-    }
-
     // Sort with MATH 101 first, followed naturally by other subjects
     list.sort((a, b) => {
       if (a.code.startsWith("MATH 101") && !b.code.startsWith("MATH 101")) return -1;
@@ -452,9 +470,9 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
     });
 
     return list;
-  }, [gradingRecords, students, availableSubjects]);
+  }, [gradingRecords]);
 
-  // Ensure selectedSubject is always a valid enrolled subject, prioritizing MATH 101
+  // Ensure selectedSubject is always a valid enrolled subject, prioritizing MATH 101, or empty when no subjects exist
   useEffect(() => {
     if (subjectOptions.length > 0) {
       if (!selectedSubject || selectedSubject === "ALL" || !subjectOptions.some((s) => s.code === selectedSubject)) {
@@ -466,11 +484,16 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
           setSelectedSubject(subjectOptions[0].code);
         }
       }
+    } else {
+      setSelectedSubject("");
     }
   }, [subjectOptions, selectedSubject]);
 
   // Combine student list with today's attendance records and resolve enrolled subjects
   const studentAttendanceList = useMemo(() => {
+    if (!selectedSubject || subjectOptions.length === 0) {
+      return [];
+    }
     const dateRecords = attendanceRecords.filter((r) => r.date === selectedDate);
 
     // 1. Locate matching grading record for selectedSubject (handles "MATH 101 - 80062", "GEC 4 - 50371", etc.)
@@ -584,41 +607,19 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
       }
     });
 
-    // 3. Fallback: if no students found anywhere for selectedSubject, and gradingRecords is empty
-    if (enrolledStudents.length === 0 && gradingRecords.length === 0) {
-      students.forEach((st) => {
-        enrolledStudents.push({
-          student: st,
-          enrolledSubject: selectedSubject,
-        });
-      });
-    }
-
-    // 4. Map each student to their attendance record for selectedDate
+    // 3. Map each student to their attendance record for selectedDate
     return enrolledStudents.map(({ student, enrolledSubject }) => {
-      const sKeyNorm = (student.id || student.studentId || student.name).trim().toLowerCase();
-      const sIdNorm = (student.studentId || "").trim().toLowerCase();
-      const sNameNorm = student.name.trim().toLowerCase();
-
       const rec = dateRecords.find((r) => {
-        const rKeyNorm = (r.studentKey || "").trim().toLowerCase();
-        const rIdNorm = (r.studentId || "").trim().toLowerCase();
-        const rNameNorm = (r.studentName || "").trim().toLowerCase();
-
-        const matchStudent =
-          (rKeyNorm && (rKeyNorm === sKeyNorm || rKeyNorm === sIdNorm)) ||
-          (sIdNorm && rIdNorm && rIdNorm === sIdNorm) ||
-          (rNameNorm && rNameNorm === sNameNorm);
-
-        if (!matchStudent) return false;
-
-        // Subject match: check if record matches current subject
-        if (r.subjectCode && r.subjectCode !== "ALL" && selectedSubject && selectedSubject !== "ALL") {
-          const rSubNorm = r.subjectCode.trim().toLowerCase();
-          const selSubNorm = selectedSubject.trim().toLowerCase();
-          return rSubNorm === selSubNorm || rSubNorm.includes(selSubNorm) || selSubNorm.includes(rSubNorm);
-        }
-        return true;
+        return matchesStudentAttendance(
+          r,
+          {
+            studentKey: student.id || student.studentId || student.name,
+            studentId: student.studentId,
+            studentName: student.name,
+            email: student.email,
+          },
+          selectedSubject
+        );
       });
 
       return {
@@ -631,7 +632,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
         notes: rec?.notes,
       };
     });
-  }, [students, gradingRecords, attendanceRecords, selectedDate, selectedSubject]);
+  }, [students, gradingRecords, attendanceRecords, selectedDate, selectedSubject, subjectOptions]);
 
   // Filter students strictly by selected enrolled subject
   const subjectFilteredList = studentAttendanceList;
@@ -968,7 +969,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
       </div>
 
       {/* Subject Offering Selection Tabs */}
-      {subjectOptions.length > 0 && (
+      {subjectOptions.length > 0 ? (
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
           <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 dark:text-slate-400 shrink-0 flex items-center gap-1.5 mr-1">
             <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
@@ -1000,6 +1001,11 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
               </button>
             );
           })}
+        </div>
+      ) : (
+        <div className="p-3 bg-white dark:bg-[#161F30] rounded-2xl border border-dashed border-gray-200 dark:border-slate-800 text-xs text-gray-400 dark:text-slate-500 flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-emerald-500/50" />
+          <span>No active subjects found. Add or import subjects in the <strong>Grading Sheet</strong> to manage class attendance.</span>
         </div>
       )}
 
@@ -1108,7 +1114,9 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
         <div className={mobileViewMode === "cards" ? "block sm:hidden divide-y divide-gray-100 dark:divide-slate-800/80" : "hidden"}>
           {filteredList.length === 0 ? (
             <div className="py-12 text-center text-gray-400 dark:text-slate-500 text-xs font-semibold">
-              No students match the selected date or search filter.
+              {subjectOptions.length === 0
+                ? "No active subjects found. Please add or import subjects in the Grading Sheet to begin tracking attendance."
+                : "No students match the selected date or search filter."}
             </div>
           ) : (
             filteredList.map((item, idx) => {
@@ -1263,7 +1271,9 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
               {filteredList.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400 dark:text-slate-500">
-                    No students match the selected date or search filter.
+                    {subjectOptions.length === 0
+                      ? "No active subjects found. Please add or import subjects in the Grading Sheet to begin tracking attendance."
+                      : "No students match the selected date or search filter."}
                   </td>
                 </tr>
               ) : (

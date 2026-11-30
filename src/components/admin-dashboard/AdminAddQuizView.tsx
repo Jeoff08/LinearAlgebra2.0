@@ -260,7 +260,9 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
                   {availableSubjects.map((subj) => {
                     const isSelected = selectedSubjectId === subj.id;
-                    const label = `${subj.subjectCode} - ${subj.offerNumber}`;
+                    const label = subj.offerNumber
+                      ? `${subj.subjectCode} - ${subj.offerNumber}`
+                      : subj.subjectCode;
                     return (
                       <button
                         key={subj.id}
@@ -292,7 +294,7 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                           {subj.subjectName}
                         </h4>
                         <span className="text-[10px] text-gray-500 dark:text-slate-400 mt-1">
-                          Offer No. {subj.offerNumber}
+                          {subj.offerNumber ? `Offer No. ${subj.offerNumber}` : "All Sections"}
                         </span>
                       </button>
                     );
@@ -344,72 +346,76 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                 </p>
               </div>
 
-              <div className={`grid gap-3.5 pt-1 ${
-                isCalculusSubject || isLinearAlgebraSubject
-                  ? "grid-cols-1 max-w-sm"
-                  : "grid-cols-1 sm:grid-cols-2 max-w-xl"
-              }`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 max-w-xl gap-3.5 pt-1">
                 {/* Card 1: Linear Algebra */}
-                {!isCalculusSubject && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGeneratorCategory("linear-algebra");
-                      setSelectedTopicIds([]);
-                    }}
-                    className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                      generatorCategory === "linear-algebra"
-                        ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
-                        : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-                        <Layers className="w-5 h-5" />
-                      </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGeneratorCategory("linear-algebra");
+                  }}
+                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                    generatorCategory === "linear-algebra"
+                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isLinearAlgebraSubject && (
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                          Recommended
+                        </span>
+                      )}
                       <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
                         28 Topics
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                      Linear Algebra
-                    </h4>
-                    <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
-                      Matrices, determinants, eigenvalues, vector spaces, and transformations.
-                    </p>
-                  </button>
-                )}
+                  </div>
+                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                    Linear Algebra
+                  </h4>
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                    Matrices, determinants, eigenvalues, vector spaces, and transformations.
+                  </p>
+                </button>
 
                 {/* Card 2: Calculus 1 & 2 */}
-                {!isLinearAlgebraSubject && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGeneratorCategory("calculus-1");
-                      setSelectedTopicIds([]);
-                    }}
-                    className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                      generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
-                        ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
-                        : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-                        <TrendingUp className="w-5 h-5" />
-                      </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGeneratorCategory("calculus-1");
+                  }}
+                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                    generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
+                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                      <TrendingUp className="w-5 h-5" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isCalculusSubject && (
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                          Recommended
+                        </span>
+                      )}
                       <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
                         60+ Topics
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                      Calculus 1 & 2
-                    </h4>
-                    <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
-                      Limits, derivatives, integrals, series, and analytic geometry.
-                    </p>
-                  </button>
-                )}
+                  </div>
+                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                    Calculus 1 & 2
+                  </h4>
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                    Limits, derivatives, integrals, series, and analytic geometry.
+                  </p>
+                </button>
               </div>
             </div>
 
@@ -1085,7 +1091,9 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       {availableSubjects.map((subj) => {
                         const isSelected = selectedSubjectId === subj.id;
-                        const label = `${subj.subjectCode} - ${subj.offerNumber}`;
+                        const label = subj.offerNumber
+                          ? `${subj.subjectCode} - ${subj.offerNumber}`
+                          : subj.subjectCode;
                         return (
                           <button
                             key={subj.id}

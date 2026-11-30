@@ -3,6 +3,7 @@ import { TOPICS as LINEAR_ALGEBRA_TOPICS_RAW } from "./topics/index";
 import { ALL_CALCULUS_TOPICS } from "./calculus-topics";
 import { ALL_CALCULUS_2_TOPICS } from "./calculus-2-topics";
 import { extractFirstImage } from "../components/TopicContentRenderer";
+import { getCustomTopics } from "../utils/customTopicsManager";
 
 export function buildAllCombinedTopics(): UnifiedTopicItem[] {
   const list: UnifiedTopicItem[] = [];
@@ -75,7 +76,28 @@ export function buildAllCombinedTopics(): UnifiedTopicItem[] {
     });
   }
 
+  // 4. Custom & PDF-Imported Topics (no synthetic diagram generation)
+  const customList = getCustomTopics();
+  if (Array.isArray(customList) && customList.length > 0) {
+    customList.forEach((t) => {
+      if (t && t.title) {
+        list.push({
+          ...t,
+          image: undefined,
+          isCustom: true,
+        });
+      }
+    });
+  }
+
   return list;
 }
 
 export const ALL_UNIFIED_TOPICS = buildAllCombinedTopics();
+
+/**
+ * Returns the most current unified topic list including newly imported custom topics.
+ */
+export function getLatestUnifiedTopics(): UnifiedTopicItem[] {
+  return buildAllCombinedTopics();
+}

@@ -80,7 +80,16 @@ export const api = {
         if (rawGrading) {
           const subjects = JSON.parse(rawGrading)
           if (Array.isArray(subjects)) {
-            for (const subj of subjects) {
+            const userSubCode = (input.subjectCode || "").toUpperCase().trim()
+            const sortedSubjects = [...subjects].sort((a, b) => {
+              const aCode = (a.subject?.subjectCode || "").toUpperCase()
+              const bCode = (b.subject?.subjectCode || "").toUpperCase()
+              if (userSubCode && aCode === userSubCode) return -1
+              if (userSubCode && bCode === userSubCode) return 1
+              return 0
+            })
+
+            for (const subj of sortedSubjects) {
               if (Array.isArray(subj.students)) {
                 const match = subj.students.find((s: any) =>
                   (resolvedStudentId && s.studentId && s.studentId.trim().toUpperCase() === resolvedStudentId.toUpperCase()) ||
@@ -93,10 +102,10 @@ export const api = {
                   if (match.fullName) {
                     resolvedName = match.fullName.trim() // Official Excel name in admin
                   }
-                  if (subj.subject?.subjectCode) {
+                  if (!resolvedSubjectCode && subj.subject?.subjectCode) {
                     resolvedSubjectCode = subj.subject.subjectCode.trim()
                   }
-                  if (subj.subject?.offerNumber) {
+                  if (!resolvedOfferNumber && subj.subject?.offerNumber) {
                     resolvedOfferNumber = subj.subject.offerNumber.trim()
                   }
                   if (match.block && !resolvedBlock) {
@@ -158,12 +167,12 @@ export const api = {
           {
             id: data.user.id,
             email: userEmail,
-            name: input.name.trim() || 'User',
+            name: resolvedName || input.name.trim() || 'User',
             student_id: resolvedStudentId,
             id_number: resolvedStudentId,
-            block: input.block?.trim() || '',
-            subject_code: input.subjectCode?.trim() || '',
-            offer_number: input.offerNumber?.trim() || '',
+            block: resolvedBlock || input.block?.trim() || '',
+            subject_code: resolvedSubjectCode || input.subjectCode?.trim() || '',
+            offer_number: resolvedOfferNumber || input.offerNumber?.trim() || '',
             plain_password: input.password,
           },
           { onConflict: 'id' }
@@ -174,12 +183,12 @@ export const api = {
             {
               id: data.user.id,
               email: userEmail,
-              name: input.name.trim() || 'User',
+              name: resolvedName || input.name.trim() || 'User',
               student_id: resolvedStudentId,
               id_number: resolvedStudentId,
-              block: input.block?.trim() || '',
-              subject_code: input.subjectCode?.trim() || '',
-              offer_number: input.offerNumber?.trim() || '',
+              block: resolvedBlock || input.block?.trim() || '',
+              subject_code: resolvedSubjectCode || input.subjectCode?.trim() || '',
+              offer_number: resolvedOfferNumber || input.offerNumber?.trim() || '',
             },
             { onConflict: 'id' }
           )
@@ -192,12 +201,12 @@ export const api = {
       const user: PublicUser = loaded ?? {
         id: data.user.id,
         email: userEmail,
-        name: input.name.trim() || 'User',
+        name: resolvedName || input.name.trim() || 'User',
         student_id: resolvedStudentId,
         id_number: resolvedStudentId,
-        block: input.block?.trim() || '',
-        subject_code: input.subjectCode?.trim() || '',
-        offer_number: input.offerNumber?.trim() || '',
+        block: resolvedBlock || input.block?.trim() || '',
+        subject_code: resolvedSubjectCode || input.subjectCode?.trim() || '',
+        offer_number: resolvedOfferNumber || input.offerNumber?.trim() || '',
         role: (isAdminUser ? 'admin' : 'user') as 'admin' | 'user',
         created_at: new Date().toISOString(),
       }
@@ -205,8 +214,17 @@ export const api = {
         user.student_id = resolvedStudentId
         user.id_number = resolvedStudentId
       }
-      if (!user.subject_code && input.subjectCode) {
-        user.subject_code = input.subjectCode.trim()
+      if (!user.name && resolvedName) {
+        user.name = resolvedName
+      }
+      if (!user.subject_code && (resolvedSubjectCode || input.subjectCode)) {
+        user.subject_code = resolvedSubjectCode || input.subjectCode!.trim()
+      }
+      if (!user.offer_number && (resolvedOfferNumber || input.offerNumber)) {
+        user.offer_number = resolvedOfferNumber || input.offerNumber!.trim()
+      }
+      if (!user.block && (resolvedBlock || input.block)) {
+        user.block = resolvedBlock || input.block!.trim()
       }
       if (!user.offer_number && input.offerNumber) {
         user.offer_number = input.offerNumber.trim()
@@ -267,7 +285,25 @@ export const api = {
         data: { user },
       } = await client.auth.getUser()
       if (!user) return null
-      return loadProfile(user.id)
+      const loaded = await loadProfile(user.id)
+      if (loaded) return loaded
+
+      // Fallback to user metadata if profile row isn't found
+      const userEmail = user.email ?? ''
+      const isAdminUser = userEmail.toLowerCase().trim() === 'admin@gmail.com'
+      const meta = user.user_metadata || {}
+      return {
+        id: user.id,
+        email: userEmail,
+        name: (meta.name as string) || (meta.fullName as string) || 'Student',
+        student_id: (meta.student_id as string) || (meta.id_number as string) || '',
+        id_number: (meta.id_number as string) || (meta.student_id as string) || '',
+        block: (meta.block as string) || '',
+        subject_code: (meta.subject_code as string) || '',
+        offer_number: (meta.offer_number as string) || '',
+        role: (isAdminUser ? 'admin' : (meta.role as 'admin' | 'user') || 'user') as 'admin' | 'user',
+        created_at: user.created_at,
+      }
     } catch {
       return null
     }
