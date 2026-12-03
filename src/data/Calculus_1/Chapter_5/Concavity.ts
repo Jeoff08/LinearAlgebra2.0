@@ -12,6 +12,8 @@ While the first derivative tells us whether a function is increasing or decreasi
 
 This is an important topic because concavity helps us understand the shape of a graph, locate inflection points, and apply the Second Derivative Test.
 
+"image": "src/assets_2.3/244.png"
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. WHAT IS CONCAVITY?
@@ -38,6 +40,8 @@ Concave Down:
   A common example is f(x) = -x².
   The slopes become smaller as we move from left to right.
 
+"image": "src/assets_2.3/245.png"
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 2. THE SECOND DERIVATIVE DETERMINES CONCAVITY
@@ -50,8 +54,12 @@ The most important rule is:
 Concave Up:
   If f''(x) > 0 on an interval, then f is concave up on that interval.
 
+"image": "src/assets_2.3/246.png"
+
 Concave Down:
   If f''(x) < 0 on an interval, then f is concave down on that interval.
+
+"image": "src/assets_2.3/247.png"
 
 So:
   f''(x) > 0 ⇒ Concave Up
@@ -76,12 +84,16 @@ If f''(x) > 0:
   Therefore, the graph bends upward.
   f''(x) > 0 ⇒ concave up
 
+"image": "src/assets_2.3/248.png"
+
 If f''(x) < 0:
   The slope is decreasing.
   For example: 5, 3, 1, -1, -3, -5.
   The slope is getting smaller.
   Therefore, the graph bends downward.
   f''(x) < 0 ⇒ concave down
+
+"image": "src/assets_2.3/249.png"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -107,6 +119,8 @@ Therefore:
 
 This makes sense because the graph is shaped like a cup.
 
+"image": "src/assets_2.3/250.png"
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 5. EXAMPLE: f(x) = -x²
@@ -127,6 +141,8 @@ Since -2 < 0, the function is:
   concave down on (-∞, ∞)
 
 The graph bends downward.
+
+"image": "src/assets_2.3/251.png"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -156,10 +172,7 @@ For x > 0, we have:
   6x > 0
   Therefore, the function is concave up.
 
-So:
-  Concave down on (-∞, 0)
-and:
-  Concave up on (0, ∞)
+"image": "src/assets_2.3/252.png"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -169,6 +182,8 @@ and:
 An inflection point is a point on the graph where the concavity changes that is, where the function switches from concave up to concave down, or vice versa. At such a point, the second derivative is either zero or undefined, but more importantly, the sign of f'' changes on either side. For f(x) = x³, f''(x) = 6x changes sign at x = 0, so (0,0) is an inflection point. Inflection points are significant because they represent a change in the curvature of the function. They often correspond to points where the rate of change of the slope is zero, which can indicate a transition in the behavior of the function. Identifying inflection points is crucial for accurate curve sketching and for understanding the overall shape of a function. However, remember that not every point where f''(x) = 0 is an inflection point; the sign must actually change.
 
 When the concavity of a function changes, we have an inflection point.
+
+"image": "src/assets_2.3/253.png"
 
 For f(x) = x³, we found:
   f''(x) = 6x
@@ -337,6 +352,8 @@ While:
   f'(x) > 0, f''(x) < 0
   means increasing and concave down.
 
+"image": "src/assets_2.3/254.png"
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 12. FOUR IMPORTANT COMBINATIONS
@@ -346,12 +363,7 @@ The combination of the signs of the first and second derivatives gives a complet
 
 There are four common situations.
 
-  f'(x)   f''(x)        Behavior
-  ───────────────────────────────────────────────
-  +        +         Increasing, concave up
-  +        -         Increasing, concave down
-  -        +         Decreasing, concave up
-  -        -         Decreasing, concave down
+"image": "src/assets_2.3/255.png"
 
 Understanding these four combinations is extremely useful when sketching graphs.
 
@@ -376,6 +388,8 @@ Second Derivative Test:
   If f'(c) = 0 and f''(c) > 0, then Relative Minimum.
   If f'(c) = 0 and f''(c) < 0, then Relative Maximum.
   If f''(c) = 0, the test is inconclusive.
+
+"image": "src/assets_2.3/256.png"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

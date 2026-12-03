@@ -2,6 +2,7 @@ import type { UnifiedTopicItem } from "../types/dashboard";
 import { TOPICS as LINEAR_ALGEBRA_TOPICS_RAW } from "./topics/index";
 import { ALL_CALCULUS_TOPICS } from "./calculus-topics";
 import { ALL_CALCULUS_2_TOPICS } from "./calculus-2-topics";
+import { ALL_GEC_4_TOPICS } from "./gec4-topics";
 import { extractFirstImage } from "../components/TopicContentRenderer";
 import { getCustomTopics } from "../utils/customTopicsManager";
 
@@ -76,7 +77,30 @@ export function buildAllCombinedTopics(): UnifiedTopicItem[] {
     });
   }
 
-  // 4. Custom & PDF-Imported Topics (no synthetic diagram generation)
+  // 4. GEC 4 (Mathematics in the Modern World)
+  if (Array.isArray(ALL_GEC_4_TOPICS)) {
+    ALL_GEC_4_TOPICS.forEach((t) => {
+      if (t && t.title) {
+        list.push({
+          id: t.id,
+          title: t.title,
+          category: "gec-4",
+          categoryLabel: "GEC 4",
+          chapter: t.subCategoryLabel || `Chapter ${t.chapterNumber}`,
+          chapterNumber: t.chapterNumber,
+          summary:
+            t.summary ||
+            "Mathematical concepts, reasoning, and real-world applications.",
+          details:
+            t.details || "Clear definitions, formulas, and worked examples.",
+          examples: Array.isArray(t.examples) ? t.examples : [],
+          image: (t as any).image || extractFirstImage(t.details) || undefined,
+        });
+      }
+    });
+  }
+
+  // 5. Custom & PDF-Imported Topics (no synthetic diagram generation)
   const customList = getCustomTopics();
   if (Array.isArray(customList) && customList.length > 0) {
     customList.forEach((t) => {

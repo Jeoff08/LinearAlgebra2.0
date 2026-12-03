@@ -27,6 +27,8 @@ The central idea is:
 In economics, this often becomes:
   Marginal quantity = rate of change of a quantity
 
+"image": "src/assets_2.3/241.png"
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. WHY DERIVATIVES ARE IMPORTANT IN ECONOMICS
@@ -576,15 +578,7 @@ It measures the percentage change in quantity relative to the percentage change 
 
 The interpretation of elasticity depends on its magnitude. If the absolute value of elasticity is greater than 1, demand is elastic: consumers are sensitive to price changes, and a small price change leads to a relatively large change in quantity demanded. If the absolute value is less than 1, demand is inelastic: quantity changes less than proportionally to price changes. Unit elasticity (equal to 1) means that a percentage change in price is matched by an equal percentage change in quantity in the opposite direction, leaving total revenue unchanged. These classifications help firms set prices: for elastic demand, lowering price can increase revenue, while for inelastic demand, raising price can increase revenue. The exact calculation of elasticity using derivatives provides a precise tool for pricing decisions. It is a core concept in microeconomics.
 
-Generally:
-  Elastic Demand: E > 1
-    Quantity is relatively responsive to price changes.
-
-  Inelastic Demand: E < 1
-    Quantity is relatively less responsive to price changes.
-
-  Unit Elastic: E = 1
-    The percentage changes have equal magnitude.
+"image": "src/assets_2.3/242.png"
 
 The exact sign convention can vary depending on how elasticity is defined, but demand elasticity is often negative because price and quantity demanded typically move in opposite directions.
 
@@ -597,12 +591,7 @@ The term "marginal" in economics means the additional amount associated with a s
 
 A useful way to remember economic derivatives is:
 
-  Original Function   Derivative         Economic Meaning
-  ───────────────────────────────────────────────────────────
-  C(x)                C'(x)              Marginal Cost
-  R(x)                R'(x)              Marginal Revenue
-  P(x)                P'(x)              Marginal Profit
-  AC(x)               AC'(x)             Change in Average Cost
+"image": "src/assets_2.3/243.png"
 
 The word marginal usually means:
   the additional amount associated with a small increase in quantity.
