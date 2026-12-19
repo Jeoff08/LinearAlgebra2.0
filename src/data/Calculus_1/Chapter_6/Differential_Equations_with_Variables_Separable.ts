@@ -1,679 +1,793 @@
-// filename: differential-equations-with-variables-separable.ts
+// filename: differential-equations-with-variables-separable-calculus.ts
 
 const topic = {
-  id: "differential-equations-with-variables-separable",
-  title: "Differential Equations with Variables Separable",
+  id: "differential-equations-with-variables-separable-calculus",
+  title: "Differential Equations with Variables Separable A Calculus Perspective",
   summary:
-    "A technique for solving first-order differential equations by rearranging variables so all y-terms are on one side and all x-terms are on the other, then integrating both sides.",
+    "A separable first-order differential equation dy/dx = g(x)h(y) is solved by isolating the variables dy/h(y) = g(x) dx and integrating both sides. In calculus, separation of variables is the bridge from antidifferentiation to differential equations: the method is justified by the chain rule, the constant of integration produces a one-parameter family of solutions, equilibrium solutions lost in the division must be checked separately, initial conditions select the particular solution, implicit solutions are often unavoidable when logarithms appear, and the method gives the standard models of exponential growth/decay, the logistic equation, Newton's law of cooling, and simple mixing problems.",
   details: `
-A separable differential equation is a differential equation in which we can rearrange the variables so that all expressions involving y are on one side and all expressions involving x are on the other side.
+A separable differential equation is a first-order differential equation that can be written as
 
-This is one of the most important techniques for solving first-order differential equations.
+  dy/dx = g(x) · h(y),
 
-The basic idea is:
-  dy/dx = g(x)h(y)
+where the right-hand side is a product of a function of x alone and a function of y alone. The method of separation of variables rearranges the equation into
 
-We rearrange it so that:
   (1/h(y)) dy = g(x) dx
 
-and then integrate both sides.
+and integrates both sides:
+
+  ∫ (1/h(y)) dy = ∫ g(x) dx.
+
+The result is a one-parameter family of solutions (the general solution). An initial condition y(x₀) = y₀ selects the particular solution. In calculus, this method is not a trick it is a direct consequence of the chain rule, the differential notation, and the Fundamental Theorem of Calculus. This expanded treatment develops the justification, the workflow, the treatment of equilibrium solutions, the implicit/explicit distinction, the standard models (exponential growth and decay, logistic, Newton's law of cooling, mixing), and the common errors.
+
+  • Standard form:   dy/dx = g(x)h(y)
+  • Separated form:  (1/h(y)) dy = g(x) dx
+  • General solution: ∫ (1/h(y)) dy = ∫ g(x) dx + C
+  • Particular solution: determined by y(x₀) = y₀
+  • Lost solutions:  any y with h(y) = 0 (equilibrium solutions) must be checked.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHAT IS A DIFFERENTIAL EQUATION?
+1. WHAT A SEPARABLE EQUATION IS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A differential equation is an equation that relates an unknown function to its derivatives. It is a fundamental tool in mathematics, science, and engineering because it describes how quantities change over time or space. For example, the equation dy/dx = 3x² tells us that the rate of change of y with respect to x is equal to 3x². Solving a differential equation means finding the unknown function that satisfies this relationship. In many cases, the solution involves antidifferentiation, as we can integrate both sides to recover the original function. Differential equations are used to model population growth, motion, heat transfer, chemical reactions, and countless other real-world phenomena. Understanding the structure of a differential equation is the first step toward solving it.
+A first-order differential equation dy/dx = F(x, y) is separable when F can be factored as a product of a function of x alone and a function of y alone:
 
-Before discussing separation of variables, we need to understand what a differential equation is.
+  F(x, y) = g(x) · h(y).
 
-A differential equation is an equation involving an unknown function and one or more of its derivatives.
+Equivalently, the equation is separable when the right-hand side can be written without mixing x and y inside any single factor. Examples of separable forms:
 
-For example:
-  dy/dx = 3x²
+  dy/dx = xy               (g(x) = x, h(y) = y)
+  dy/dx = x²y³             (g(x) = x², h(y) = y³)
+  dy/dx = (x² + 1)/(y + 1) (g(x) = x² + 1, h(y) = 1/(y + 1))
+  dy/dx = e^x · y          (g(x) = e^x, h(y) = y)
+  dy/dx = sin(x) · (1 + y²) (g(x) = sin x, h(y) = 1 + y²)
+  dy/dx = y(1 - y)         (g(x) = 1, h(y) = y(1 - y))
 
-Here, y is the unknown function, and dy/dx is its derivative.
+Examples of non-separable forms:
 
-To solve it, we antidifferentiate:
-  dy = 3x² dx
+  dy/dx = x + y             (cannot be factored into g(x)h(y))
+  dy/dx = sin(x + y)        (the argument mixes x and y)
+  dy/dx = x + y²            (not a product of separate functions)
+  dy/dx = x² + xy + y²      (mixes x and y in the cross term)
 
-and therefore:
-  y = x³ + C
-
-So differential equations are closely connected to differentiation and antidifferentiation.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. WHAT DOES "SEPARABLE" MEAN?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The term "separable" refers to the ability to rearrange a differential equation so that all terms containing the dependent variable (y) are on one side and all terms containing the independent variable (x) are on the other. This is possible when the equation can be written in the form dy/dx = g(x)h(y), where g depends only on x and h depends only on y. The key step is to separate the variables by dividing both sides by h(y) and multiplying by dx, yielding (1/h(y)) dy = g(x) dx. Once separated, each side can be integrated independently. This technique works because the differential equation is structured so that the x and y dependencies can be isolated, allowing us to use the fundamental theorem of calculus to find the solution.
-
-The word separable means that we can separate the variables.
-
-Suppose we have:
-  dy/dx = xy
-
-There are two variables:
-  • x
-  • y
-
-We want all y's on one side and all x's on the other.
-
-Divide both sides by y:
-  (1/y)(dy/dx) = x
-
-Then multiply by dx:
-  (1/y) dy = x dx
-
-Now the variables are separated:
-  (1/y) dy = x dx
-
-We can integrate both sides.
+The recognition step is the first calculus skill: inspect the right-hand side and ask whether it can be written as g(x)·h(y). This is exactly the structure that permits the subsequent rearrangement.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. GENERAL FORM OF A SEPARABLE DIFFERENTIAL EQUATION
+2. WHY THE METHOD WORKS CHAIN RULE AND DIFFERENTIALS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The general form of a first-order separable differential equation is dy/dx = g(x)h(y), where g is a function of x only and h is a function of y only. This product structure is what allows separation. Many common differential equations, such as those describing exponential growth, radioactive decay, and simple population models, fit this form. To solve, we rewrite the equation as (1/h(y)) dy = g(x) dx, which separates the variables. Then we integrate both sides with respect to their respective variables. The integration yields an implicit or explicit relation between x and y, which is the general solution. This method is one of the first techniques taught for solving differential equations because it is straightforward and widely applicable.
+The justification of separation of variables rests on the chain rule. Suppose y is a solution of
 
-A common form is:
+  dy/dx = g(x)h(y).
+
+Let H(y) be an antiderivative of 1/h(y):
+
+  H'(y) = 1/h(y).
+
+Consider the composite function H(y(x)). By the chain rule,
+
+  d/dx [ H(y(x)) ] = H'(y(x)) · y'(x) = (1/h(y)) · y'.
+
+Since y'(x) = g(x)h(y(x)), this becomes
+
+  d/dx [ H(y(x)) ] = (1/h(y)) · g(x)h(y) = g(x).
+
+Integrating both sides with respect to x:
+
+  H(y(x)) = ∫ g(x) dx + C.
+
+So the process "separate and integrate" is precisely the chain rule applied to the antiderivative H(y). The left side of the separated equation is H(y), the right side is the antiderivative of g.
+
+In differential notation, the same reasoning is expressed as:
+
   dy/dx = g(x)h(y)
+  ⇒ (1/h(y)) dy = g(x) dx
+  ⇒ ∫ (1/h(y)) dy = ∫ g(x) dx.
 
-We separate the variables:
-  (1/h(y)) dy = g(x) dx
-
-Then integrate:
-  ∫ (1/h(y)) dy = ∫ g(x) dx
-
-After integrating, we solve for y, if possible.
+The differential notation is a shorthand for the chain-rule argument. It is not a manipulation of "infinitesimals" in a loose sense it is a notation for the composition H(y(x)) and its derivative. This is why separation of variables is rigorous: it is the chain rule, run backwards.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. THE BASIC STEPS
+3. THE WORKFLOW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Solving a separable differential equation involves a clear sequence of steps. First, identify the variables and rewrite the equation in the form dy/dx = g(x)h(y). Then, separate the variables by moving all y terms (including dy) to one side and all x terms (including dx) to the other side. Next, integrate both sides of the resulting equation. This integration introduces an arbitrary constant of integration. After integrating, solve for y explicitly if possible; otherwise, leave the solution in implicit form. If an initial condition is provided, substitute it to determine the constant. Finally, verify the solution by differentiating it and checking that it satisfies the original differential equation. This step‑by‑step approach ensures accuracy and completeness.
+The complete procedure:
 
-When solving a separable differential equation, follow these steps:
+  Step 1 Write the equation in the form dy/dx = g(x)h(y).
+            Identify the g(x) and h(y) factors.
 
-Step 1: Identify the variables
-  Determine which terms involve x and which involve y.
+  Step 2 Identify any values y = y₀ for which h(y₀) = 0.
+            These are the equilibrium (constant) solutions. They are not
+            obtained by the integration step and must be recorded separately.
 
-Step 2: Separate the variables
-  Move all y-terms and dy to one side.
-  Move all x-terms and dx to the other side.
+  Step 3 Separate: (1/h(y)) dy = g(x) dx.
+            Move all y-terms (including dy) to one side, all x-terms
+            (including dx) to the other.
 
-Step 3: Integrate both sides
-  Apply integration rules.
+  Step 4 Integrate both sides: ∫ (1/h(y)) dy = ∫ g(x) dx.
+            Add one arbitrary constant of integration C.
 
-Step 4: Add the constant
-  Usually, after integrating: +C.
-  You can use one arbitrary constant.
+  Step 5 Solve for y explicitly, if possible. Otherwise leave the solution
+            in implicit form F(x, y) = C.
 
-Step 5: Solve for y
-  If possible, isolate y.
+  Step 6 Apply the initial condition y(x₀) = y₀, if given, to determine C
+            and obtain the particular solution.
 
-Step 6: Apply the initial condition
-  If a condition such as y(0) = 2 is provided, use it to determine C.
+  Step 7 Verify by differentiating the solution and substituting into the
+            original equation. Also check that any equilibrium solutions
+            are consistent with the initial condition.
+
+This is the standard procedure. The two non-obvious steps are Step 2 (equilibrium solutions) and Step 5 (explicit vs implicit).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. EXAMPLE 1: BASIC SEPARABLE EQUATION
+4. EQUILIBRIUM SOLUTIONS WHAT DIVISION LOSES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's work through a simple example to illustrate the method. Consider the equation dy/dx = xy. This is separable because the right-hand side is the product of x and y. We divide both sides by y to get (1/y) dy/dx = x, then multiply by dx to obtain (1/y) dy = x dx. Now the variables are separated. Integrating both sides gives ln|y| = x²/2 + C. Exponentiating yields y = Ce^(x²/2). This is the general solution. We can verify by differentiating: dy/dx = Cx e^(x²/2) = x(Ce^(x²/2)) = xy, confirming the solution. This example illustrates the entire process in a clear and concise manner.
+When we divide by h(y) in Step 3, we are assuming h(y) ≠ 0. If h(y₀) = 0 for some constant y₀, then y = y₀ is a constant solution:
 
-Solve:
-  dy/dx = xy
+  d/dx [y₀] = 0  and  g(x)h(y₀) = g(x)·0 = 0,
 
-Step 1: Separate the variables
-  Divide by y:
-    (1/y)(dy/dx) = x
+so y = y₀ satisfies the differential equation identically. These solutions are called equilibrium solutions (or constant solutions, or steady states).
 
-  Therefore:
+  Example dy/dx = y(1 - y):
+    h(y) = y(1 - y) = 0 at y = 0 and y = 1.
+    So y = 0 and y = 1 are equilibrium solutions.
+    The integration step (dividing by y(1 - y)) produces the non-constant
+    solutions; the constants y = 0 and y = 1 must be added separately.
+
+  Example dy/dx = ky:
+    h(y) = y = 0 at y = 0.
+    So y = 0 is an equilibrium solution.
+    (In this case, the general solution y = Ce^(kx) includes y = 0 when C = 0,
+    so the equilibrium is absorbed into the family. But for nonlinear h,
+    the equilibrium solutions are often not obtainable from the integration
+    family at all for example, y = 0 and y = 1 for dy/dx = y(1 - y) are
+    not of the form Ce^x/(1 + Ce^x) for any finite C; they are the
+    limits C → 0 and C → ∞.)
+
+Whether an equilibrium solution is absorbed into the general family depends on h. For linear h(y) = y, it is absorbed (C = 0). For nonlinear h, it is generally not the equilibrium solutions are additional, separate solutions.
+
+The classification of equilibria in terms of stability:
+
+  • Stable equilibrium: solutions starting near y₀ converge to y₀ as x → ∞.
+  • Unstable equilibrium: solutions starting near y₀ move away from y₀.
+  • Semi-stable equilibrium: stable on one side, unstable on the other.
+
+For dy/dx = y(1 - y):  y = 0 is unstable;  y = 1 is stable.
+For dy/dx = -y:        y = 0 is stable.
+For dy/dx = y:         y = 0 is unstable.
+
+Equilibrium solutions matter in applications: they are the steady states of the physical, biological, or economic system modeled by the equation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. THE GENERAL SOLUTION AND THE CONSTANT OF INTEGRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The integration step produces one arbitrary constant C. This gives a one-parameter family of solutions the general solution of the first-order equation.
+
+  Example dy/dx = xy:
     (1/y) dy = x dx
-
-Step 2: Integrate
-  ∫ (1/y) dy = ∫ x dx
-
-  The left side is ln|y|.
-  The right side is x²/2.
-
-  Thus:
     ln|y| = x²/2 + C
-
-Step 3: Solve for y
-  Exponentiate both sides:
-    |y| = e^(x²/2 + C)
-
-  Using the constant property:
-    e^(x²/2 + C) = e^C · e^(x²/2)
-
-  Since e^C is just another positive constant, we can write:
     y = Ce^(x²/2)
+    The general solution is y = Ce^(x²/2), C ∈ ℝ.
+    (The absolute value is absorbed into C; C may be positive or negative,
+    but not zero y = 0 is the equilibrium solution.)
 
-  This is the general solution.
+The constant C can be any real number consistent with the domain of the solution. In applications, C is determined by the initial condition.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Example dy/dx = 3xy, y(0) = 2:
+    ln|y| = (3/2)x² + C
+    y = Ce^((3/2)x²)
+    y(0) = 2  ⇒  C = 2
+    y = 2e^((3/2)x²)
 
-6. CHECKING THE SOLUTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Verification is a critical step in solving differential equations. After obtaining a solution, we must differentiate it and substitute into the original equation to ensure it satisfies the relationship. For the solution y = Ce^(x²/2), differentiating gives dy/dx = Cx e^(x²/2). Since y = Ce^(x²/2), we have dy/dx = xy, which matches the original equation. This confirms that our solution is correct. Verification also helps catch errors in integration or algebra. It is a good habit to always check your answer, especially when first learning the method. This reinforces the connection between differentiation and integration and builds confidence in your solution.
-
-We obtained:
-  y = Ce^(x²/2)
-
-Differentiate:
-  dy/dx = Ce^(x²/2) · x
-
-Since:
-  Ce^(x²/2) = y
-
-we get:
-  dy/dx = xy
-
-This matches the original equation.
-
-Therefore, the solution is correct.
+The general solution contains the entire family; the initial condition selects the particular solution. This is the same structure as in the initial value problems for antidifferentiation the only difference is that the constant is now embedded inside an implicit or explicit equation rather than added directly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. EXAMPLE 2: A SEPARABLE EQUATION WITH AN INITIAL CONDITION
+6. IMPLICIT VS. EXPLICIT SOLUTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Often, we are given an initial condition that specifies the value of y at a particular x. This allows us to determine the constant of integration and obtain a unique solution. For example, consider dy/dx = 2xy with y(0) = 3. Separating variables gives (1/y) dy = 2x dx. Integrating yields ln|y| = x² + C, so y = Ce^(x²). Using y(0) = 3 gives 3 = C, so y = 3e^(x²). This is the particular solution that satisfies the initial condition. Initial value problems are common in applications because they describe the state of a system at a starting time, allowing us to predict future behavior. The ability to incorporate initial conditions is a key reason why separable equations are so useful.
+The integrated equation F(x, y) = C is an implicit solution if y cannot be isolated. When y can be isolated, the explicit solution y = f(x) is preferred.
 
-Solve:
-  dy/dx = 2xy
+  Implicit solution:  ln|y| = x²/2 + C,  or  y²/2 + y = x³/3 + x + C.
+  Explicit solution:  y = Ce^(x²/2),   or  y = (a function of x).
 
-given:
-  y(0) = 3
+The distinction:
 
-Separate:
-  (1/y) dy = 2x dx
+  • An implicit solution is an equation relating x and y. It defines y as a
+    function of x locally (under suitable conditions), but does not give a
+    formula for y in terms of x.
+  • An explicit solution is a formula y = f(x).
 
-Integrate:
-  ∫ (1/y) dy = ∫ 2x dx
+Which form is acceptable:
 
-Therefore:
-  ln|y| = x² + C
+  • Both are valid solutions of the differential equation.
+  • Explicit is preferred when it is obtainable.
+  • Implicit is often the only form available when the integration
+    produces a transcendental equation (involving ln, arctan, etc.).
 
-Exponentiate:
-  y = Ce^(x²)
+Example implicit solution with no explicit form:
 
-Now use the initial condition:
-  y(0) = 3
-
-Substitute:
-  3 = Ce^0
-
-Since e^0 = 1, we obtain:
-  C = 3
-
-Therefore:
-  y = 3e^(x²)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. WHY DO WE INTEGRATE BOTH SIDES?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-After separating variables, we obtain an equation of the form f(y) dy = g(x) dx. Each side is a differential expression involving only one variable. Integrating both sides is valid because the differential equation expresses the equality of two differential forms. By integrating, we find the antiderivatives, which gives us a relation between y and x. This is essentially the reverse of differentiation: if the original equation states that the derivative of y with respect to x equals a product, then integrating both sides recovers the functions whose differentials are equal. This is a direct application of the Fundamental Theorem of Calculus. Integration is the natural way to solve for the unknown function when the variables are separated.
-
-After separating variables, we obtain something like:
-  f(y) dy = g(x) dx
-
-The differential equation tells us how y changes with respect to x.
-
-Integration allows us to recover the functions:
-  ∫ f(y) dy = ∫ g(x) dx
-
-This is why antidifferentiation is directly connected to solving separable differential equations.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-9. EXAMPLE 3: POLYNOMIAL FORM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Sometimes the equation involves powers of y and x, requiring the use of the power rule for integration. Consider dy/dx = x²y³. Separating gives y⁻³ dy = x² dx. Integrating yields -y⁻²/2 = x³/3 + C. This is an implicit solution because y is not isolated. Implicit solutions are acceptable when explicit solving is difficult or impossible. They still describe the relationship between y and x. In many applications, an implicit solution is sufficient for analysis, especially if we only need to evaluate the function numerically or graphically. The power rule is a fundamental tool for integrating polynomial terms in separable equations.
-
-Solve:
   dy/dx = x²y³
+  y⁻³ dy = x² dx
+  -1/(2y²) = x³/3 + C
+  ⇒ y² = -1/(2(x³/3 + C)) = -3/(2(x³ + 3C))
+  ⇒ y = ±√(-3/(2(x³ + 3C)))
 
-Step 1: Separate
-  Divide by y³:
-    y⁻³ dy = x² dx
+  This can be solved explicitly, but the algebra is messy.
+  The implicit form -1/(2y²) = x³/3 + C is cleaner and just as valid.
 
-Step 2: Integrate
-  ∫ y⁻³ dy = ∫ x² dx
+Example implicit solution that cannot be solved explicitly:
 
-  Using the Power Rule:
-    -y⁻²/2 = x³/3 + C
+  dy/dx = sin(y) · e^x
+  dy/sin y = e^x dx
+  ∫ csc y dy = e^x + C
+  ln|csc y - cot y| = e^x + C
+  This cannot be solved for y in closed form the implicit form is the answer.
 
-  Therefore:
-    -1/(2y²) = x³/3 + C
-
-This is already an implicit solution.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. IMPLICIT VS. EXPLICIT SOLUTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A solution to a differential equation can be expressed either explicitly or implicitly. An explicit solution is one where y is isolated on one side, such as y = f(x). This is often the most convenient form for evaluating and graphing. An implicit solution is one where y and x are intertwined in an equation, like F(x, y) = C, and y cannot be easily solved for. Many separable equations yield implicit solutions, especially when integration involves logarithms, inverse trigonometric functions, or other transcendental functions. Both forms are valid and represent the same relationship. The choice between them depends on the context; sometimes implicit solutions are more natural or easier to work with. Understanding both forms is important for interpreting the results of solving differential equations.
-
-Sometimes the solution cannot easily be isolated for y.
-
-For example:
-  ln|y| = x²/2 + C
-
-is an implicit solution.
-
-If we solve for y:
-  y = Ce^(x²/2)
-
-we have an explicit solution.
-
-  Implicit form: F(x, y) = C
-  Explicit form: y = f(x)
-
-Both can represent solutions to a differential equation.
+For applications, the implicit form is often sufficient: it can be graphed (as a contour), evaluated numerically (by solving for y at given x), or analysed qualitatively (by examining where the curve is defined and where it has slope 0 or ±∞).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. EXAMPLE 4: LOGISTIC-TYPE EQUATION
+7. EXPONENTIAL GROWTH AND DECAY THE CANONICAL APPLICATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The logistic equation, dy/dx = y(1 - y), is a classic example of a separable differential equation that models population growth with a carrying capacity. It is separable because the right side is a product of a function of y. Separating gives dy/[y(1 - y)] = dx. The integral on the left requires partial fractions: 1/[y(1 - y)] = 1/y + 1/(1 - y). Integrating yields ln|y| - ln|1 - y| = x + C, which simplifies to ln|y/(1 - y)| = x + C. Exponentiating gives y/(1 - y) = Ce^x, and solving for y yields y = Ce^x/(1 + Ce^x). This solution describes sigmoidal growth, which is common in biology and ecology. This example demonstrates how separation of variables can involve more advanced integration techniques like partial fractions.
+The equation
 
-Consider:
-  dy/dx = y(1 - y)
-
-This is separable because the right side is a product of a function of y.
-
-Separate:
-  dy/[y(1 - y)] = dx
-
-At this point, the left side requires partial fractions:
-  1/[y(1 - y)] = 1/y + 1/(1 - y)
-
-Therefore:
-  ∫ (1/y + 1/(1 - y)) dy = ∫ dx
-
-Integrating:
-  ln|y| - ln|1 - y| = x + C
-
-Using logarithm properties:
-  ln|y/(1 - y)| = x + C
-
-Exponentiating gives:
-  y/(1 - y) = Ce^x
-
-Solving for y:
-  y = Ce^x(1 - y)
-  y = Ce^x - Ce^x y
-  y + Ce^x y = Ce^x
-  y(1 + Ce^x) = Ce^x
-
-Therefore:
-  y = Ce^x/(1 + Ce^x)
-
-This is a classic example of how separation of variables can lead to a more complicated integration step.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. EQUILIBRIUM SOLUTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When solving a separable differential equation by dividing by a function of y, we may inadvertently lose solutions where that function is zero. These are called equilibrium or constant solutions. For example, in dy/dx = y(1 - y), dividing by y(1 - y) assumes it is nonzero. However, y = 0 and y = 1 are also solutions because if y is constant, dy/dx = 0, and the equation holds. These constant solutions correspond to equilibrium states of the system. It is important to check for such solutions separately, especially when the initial condition falls on one of them. Failing to include equilibrium solutions can lead to an incomplete general solution. Always identify any values of y that make the coefficient of dy zero and consider them as additional solutions.
-
-There is an important detail when separating variables.
-
-Suppose:
-  dy/dx = y(1 - y)
-
-We divided by y(1 - y).
-
-But this means we potentially excluded values where:
-  y(1 - y) = 0
-
-Solve:
-  y = 0 or y = 1
-
-These are constant solutions.
-
-Indeed, if y = 0, then dy/dx = 0 and y(1 - y) = 0.
-
-Likewise, if y = 1, then dy/dx = 0.
-
-Therefore:
-  y = 0 and y = 1
-
-are equilibrium solutions.
-
-This is an important consideration whenever dividing by an expression containing y.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-13. EXAMPLE 5: GROWTH AND DECAY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-One of the most important applications of separable differential equations is modeling exponential growth and decay. The equation dP/dt = kP describes a quantity P that changes at a rate proportional to its current value. Separating variables gives (1/P) dP = k dt. Integrating yields ln|P| = kt + C, so P = Ce^(kt). If k > 0, this represents exponential growth; if k < 0, exponential decay. This model is used for population growth, radioactive decay, compound interest, and many other processes. The constant C is determined by the initial quantity, P(0) = C. This simple yet powerful model is a cornerstone of differential equations and is often the first example students encounter. Its solution relies entirely on separation of variables.
-
-A common application is exponential growth or decay.
-
-Suppose:
   dP/dt = kP
 
-Here:
-  P = population or quantity
-  t = time
-  k = constant growth/decay rate
+is separable: g(t) = k, h(P) = P. The solution:
 
-Separate:
   (1/P) dP = k dt
-
-Integrate:
-  ∫ (1/P) dP = ∫ k dt
-
-Therefore:
   ln|P| = kt + C
+  P = P₀ e^(kt),  where P₀ = e^C = P(0).
 
-Exponentiate:
-  P = Ce^(kt)
+The growth/decay rate is k:
 
-This is the basic exponential growth and decay model.
+  k > 0:  exponential growth (population, compound interest, inflation).
+  k < 0:  exponential decay (radioactivity, cooling, depreciation).
+  k = 0:  constant quantity.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Two useful quantities:
 
-14. EXAMPLE: POPULATION GROWTH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Doubling time (for growth):  t = ln(2)/k.
+  Half-life (for decay):       t = ln(2)/|k|.
 
-To see how the growth model is applied, suppose a population satisfies dP/dt = 0.02P and the initial population is 500. The general solution is P = Ce^(0.02t). Using the initial condition, P(0) = 500, we find C = 500. Thus, P(t) = 500e^(0.02t). This equation predicts that the population will grow exponentially at a rate of 2% per unit time. Such models are used in ecology, economics, and demography to forecast future populations. They also form the basis for more complex models that incorporate carrying capacity or other factors. This example illustrates how separation of variables can be applied to real‑world problems with just a few steps.
+Worked example dP/dt = 0.02P, P(0) = 500:
 
-Suppose a population satisfies:
-  dP/dt = 0.02P
+  P(t) = 500 e^(0.02t).
+  Doubling time: t = ln(2)/0.02 ≈ 34.66 time units.
 
-and initially:
-  P(0) = 500
+Worked example radioactive decay with half-life 5730 years (carbon-14):
 
-The general solution is:
-  P = Ce^(0.02t)
+  k = -ln(2)/5730 ≈ -1.2097 × 10^(-4).
+  P(t) = P₀ e^(-1.2097 × 10^(-4) t).
+  After 10,000 years: P(10000) ≈ P₀ · 0.297.
 
-Apply the initial condition:
-  500 = Ce^0
+Continuous compounding is the same equation with P = principal, k = interest rate:
 
-Therefore:
-  C = 500
+  A(t) = P e^(rt).
+  Present value: P = A e^(-rt).
 
-Thus:
-  P(t) = 500e^(0.02t)
+Newton's law of cooling is also separable:
 
-This tells us how the population changes over time according to the model.
+  dT/dt = k(T - Tₐ)   (T = object temperature, Tₐ = ambient temperature)
+  dT/(T - Tₐ) = k dt
+  ln|T - Tₐ| = kt + C
+  T(t) = Tₐ + (T₀ - Tₐ) e^(kt).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-15. EXAMPLE 6: A MORE GENERAL SEPARABLE EQUATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Sometimes the equation does not have the product form but can still be separated after rearranging. For example, dy/dx = (x² + 1)/(y + 1) is separable because we can multiply both sides by (y + 1) to get (y + 1) dy = (x² + 1) dx. Then we integrate both sides: y²/2 + y = x³/3 + x + C. This is an implicit solution. Such equations often arise from physics and engineering problems where the variables are not obviously separated. The key is to recognize that the derivative can be expressed as a ratio of functions of x and y, allowing separation. With practice, identifying separable forms becomes easier.
-
-Consider:
-  dy/dx = (x² + 1)/(y + 1)
-
-Separate:
-  Multiply both sides by y + 1:
-    (y + 1) dy = (x² + 1) dx
-
-Integrate:
-  ∫ (y + 1) dy = ∫ (x² + 1) dx
-
-Therefore:
-  y²/2 + y = x³/3 + x + C
-
-Thus:
-  y²/2 + y = x³/3 + x + C
-
-This is a valid implicit solution.
+All three applications growth/decay, compounding, cooling are the same separable equation with a shift or a scaling, and the solution is exponential in every case.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. USING AN INITIAL CONDITION
+8. THE LOGISTIC EQUATION SEPARATION WITH PARTIAL FRACTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When an initial condition is provided, we can find the particular solution by substituting the values into the general solution. For the equation y²/2 + y = x³/3 + x + C, if y(0) = 1, then plugging x = 0 and y = 1 gives 1/2 + 1 = C, so C = 3/2. The particular solution is y²/2 + y = x³/3 + x + 3/2. This shows how the constant of integration is determined. Initial conditions are essential in applications because they define the specific state of the system at the starting time. Without them, we have a family of solutions; with them, we get a unique solution that matches the observed data.
+The logistic equation
 
-Suppose the previous equation also gives:
-  y(0) = 1
+  dy/dt = ky(1 - y/M)
 
-We have:
-  y²/2 + y = x³/3 + x + C
+models growth with a carrying capacity M. It is separable: g(t) = k, h(y) = y(1 - y/M). The separation is
 
-Substitute:
-  x = 0, y = 1
+  dy/[y(1 - y/M)] = k dt.
 
-Then:
-  1²/2 + 1 = 0 + 0 + C
-  1/2 + 1 = C
+The left side requires partial fractions. Writing y(1 - y/M) = y(M - y)/M:
 
-Therefore:
-  C = 3/2
+  dy/[y(1 - y/M)] = M dy/[y(M - y)].
 
-The particular solution is:
-  y²/2 + y = x³/3 + x + 3/2
+Partial fractions:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  M/[y(M - y)] = 1/y + 1/(M - y).
 
-17. THE GENERAL SEPARATION METHOD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+So
 
-The general separation method applies to any first-order differential equation that can be written in the form dy/dx = g(x)h(y). The steps are always the same: separate the variables, integrate both sides, add the constant, solve for y if possible, apply any initial condition, and verify the solution. This method is foundational because it introduces the concept of solving differential equations by reducing them to integration problems. It also connects directly to the topic of antidifferentiation, as integration is the primary operation. Mastering separation of variables prepares you for more advanced techniques, such as integrating factors and substitution methods. It is an essential tool in the calculus toolkit.
+  ∫ [1/y + 1/(M - y)] dy = ∫ k dt
+  ln|y| - ln|M - y| = kt + C
+  ln|y/(M - y)| = kt + C
+  y/(M - y) = Ae^(kt)
+  y = AMe^(kt)/(1 + Ae^(kt))
+  y = M/(1 + Be^(-kt)),  where B = 1/A.
 
-Suppose we have:
-  dy/dx = g(x)h(y)
+This is the logistic function an S-shaped (sigmoidal) curve that starts near 0, rises, and asymptotes to M. Equilibrium solutions:
 
-Separate:
-  (1/h(y)) dy = g(x) dx
+  y = 0  (unstable equilibrium no population).
+  y = M  (stable equilibrium carrying capacity).
 
-Integrate:
-  ∫ (1/h(y)) dy = ∫ g(x) dx
+For the general case with y(0) = y₀:
 
-Then:
-  • Simplify the integrals.
-  • Add the integration constant.
-  • Solve for y, if possible.
-  • Apply any initial condition.
-  • Check the solution by differentiation.
+  B = (M - y₀)/y₀,
+  y(t) = M/[1 + ((M - y₀)/y₀) e^(-kt)].
+
+The logistic model is the standard first refinement of exponential growth: growth is rapid when the population is small, slows as the population approaches M, and stops at M. It appears in population biology, epidemiology (SIR models), and the diffusion of innovations.
+
+The separation of variables method handles it once partial fractions is available the integration step is the only place where additional technique is needed, and after that the algebra is routine.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. WHY SEPARATION OF VARIABLES WORKS
+9. MIXING PROBLEMS A STANDARD SEPARABLE MODEL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Separation of variables works because the differential equation is structured so that the x and y dependencies can be isolated. The key insight is that the derivative dy/dx is a ratio of differentials, and by rearranging the equation, we can express the relationship between the differentials as an equality of two separated forms. Once separated, each side depends on only one variable, so we can integrate independently. This is possible because the original equation is a product of functions of x and y. The method is rooted in the chain rule and the fundamental theorem of calculus. It is a testament to the power of calculus that such a wide variety of problems can be solved by this simple technique. Understanding why it works deepens your appreciation of the subject.
+A tank contains V liters of brine with Q(t) grams of salt dissolved. Solution containing c grams per liter enters at rate r_in L/min, and the well-mixed solution leaves at rate r_out L/min. The differential equation for Q is
 
-Suppose:
-  dy/dx = g(x)h(y)
+  dQ/dt = (rate in) - (rate out)
+        = c · r_in - (Q/V) · r_out.
 
-We can think of the equation as saying:
-  dy/h(y) = g(x) dx
+If r_in = r_out = r and V is constant, the equation is
 
-Now each side involves only one variable:
-  y-side = x-side
+  dQ/dt = c r - (r/V) Q = (r/V)(cV - Q),
 
-Integration then gives:
-  ∫ dy/h(y) = ∫ g(x) dx
+which is separable:
 
-The method works because the differential equation has a structure that allows the x and y dependence to be separated.
+  dQ/(cV - Q) = (r/V) dt
+  -ln|cV - Q| = (r/V)t + C
+  Q(t) = cV + (Q₀ - cV) e^(-rt/V).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The solution approaches cV as t → ∞ the steady-state salt content determined by the inflow concentration.
 
-19. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When solving separable equations, several common mistakes can occur. One is not fully separating the variables, leaving y terms on the x side. Another is forgetting the differentials dx and dy after separation, which are essential for integration. Forgetting the constant of integration is a frequent error. Some students also try to combine constants incorrectly, but any arbitrary constant can be renamed. Perhaps the most subtle mistake is dividing by a function of y without checking if that function could be zero, leading to lost equilibrium solutions. Always consider constant solutions separately. Finally, not verifying the solution by differentiation can let errors go undetected. Being aware of these pitfalls helps avoid them and leads to more accurate solutions.
-
-Mistake 1: Not separating completely
-  For dy/dx = xy, you should obtain dy/y = x dx.
-  Don't leave y on the right-hand side.
-
-Mistake 2: Forgetting dx and dy
-  After separation, write: f(y) dy = g(x) dx.
-  The differentials are important because they indicate the variables of integration.
-
-Mistake 3: Forgetting the constant
-  After integration, you need +C.
-  For example: ln|y| = x²/2 + C
-
-Mistake 4: Combining constants unnecessarily
-  If you obtain C₁ - C₂, you can simply call the result another arbitrary constant: C.
-
-Mistake 5: Dividing by a variable without checking
-  If you divide by y, you should consider whether y = 0 could be a solution.
-  For example: dy/dx = y
-  Dividing by y gives dy/y = dx.
-  But y = 0 is also a solution.
-  The general nonzero solution is y = Ceˣ, and C = 0 actually includes the zero solution in this particular case.
-  For more complicated equations, however, equilibrium solutions can be lost during division, so they should be checked separately.
+The mixing model shows that even a "word problem" reduces to a separable first-order equation, and the solution is exponential approach to a steady state. The method is identical to Newton's law of cooling a linear first-order equation with a constant forcing term, which is separable after a shift.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. CONNECTION TO ANTIDIFFERENTIATION
+10. THE ROLE OF THE INITIAL CONDITION PARTICULAR SOLUTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This topic directly builds on the concept of antidifferentiation. In fact, separation of variables is essentially a two-step application of antidifferentiation. First, we rearrange the differential equation so that each variable appears with its differential on the appropriate side. Then we integrate both sides separately, which is exactly the process of finding antiderivatives. For example, the simple equation dy/dx = 2x becomes dy = 2x dx, and then y = x² + C. In this case, the equation is already separated, and integration is straightforward. The power of the method lies in its ability to handle more complex equations where the variables are initially mixed. Thus, mastering antidifferentiation is a prerequisite for solving separable differential equations, and this topic serves as a natural bridge between integration and differential equations.
+The general solution is a one-parameter family. An initial condition y(x₀) = y₀ selects one member:
 
-This topic directly builds on what you just studied.
+  Substitute x = x₀ and y = y₀ into the general solution.
+  Solve for C.
+  Write the particular solution.
 
-You learned:
-  Antidifferentiation means reversing differentiation.
+Worked examples:
 
-For example:
-  dy/dx = 2x
-  becomes:
-    dy = 2x dx
-  and then:
-    y = ∫ 2x dx
-  so:
-    y = x² + C
+  1. dy/dx = xy, y(0) = 3:
+     y = Ce^(x²/2);  3 = C;  y = 3e^(x²/2).
 
-Separation of variables uses the same idea, but first rearranges the differential equation so that it can be integrated.
+  2. dy/dx = 2xy, y(0) = 3:
+     y = Ce^(x²);  3 = C;  y = 3e^(x²).
 
-Therefore:
-  Separation of Variables → Antidifferentiation → Solution
+  3. dy/dx = 3xy, y(0) = 2:
+     y = Ce^((3/2)x²);  2 = C;  y = 2e^((3/2)x²).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. dy/dx = (x² + 1)/(y + 1), y(0) = 1:
+     y²/2 + y = x³/3 + x + C;  1/2 + 1 = C;  C = 3/2;
+     y²/2 + y = x³/3 + x + 3/2.
 
-21. QUICK REFERENCE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. dy/dx = y(1 - y), y(0) = 1/2 (logistic, M = 1, k = 1):
+     y = 1/(1 + Be^(-x));  1/2 = 1/(1 + B);  B = 1;
+     y = 1/(1 + e^(-x)).
 
-Here is a concise summary of the entire method. For a differential equation of the form dy/dx = g(x)h(y), separate to get dy/h(y) = g(x) dx. Then integrate both sides. Add the constant of integration. Solve for y if possible. Use any initial condition to find the constant. Finally, verify by differentiation. This sequence of steps is the core of solving separable equations. Keeping this reference handy can help you work through problems efficiently and accurately. With practice, the process becomes almost automatic.
-
-For a differential equation:
-  dy/dx = g(x)h(y)
-
-use:
-
-  Separate:
-    dy/h(y) = g(x) dx
-
-  Integrate:
-    ∫ dy/h(y) = ∫ g(x) dx
-
-  Add constant:
-    +C
-
-  Solve for y:
-    If possible.
-
-  Apply initial condition:
-    For example: y(x₀) = y₀
-
-  Verify:
-    Differentiate the resulting function and substitute it back into the original differential equation.
+The initial condition is what makes the solution unique. Without it, the answer is the family; with it, the answer is one curve.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. COMPLETE EXAMPLE
+11. VERIFICATION BY DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's put it all together with a complete example that includes an initial condition. Solve dy/dx = 3xy with y(0) = 2. Separate: (1/y) dy = 3x dx. Integrate: ln|y| = (3/2)x² + C. Exponentiate: y = Ce^((3/2)x²). Apply the initial condition: y(0) = 2 gives C = 2, so y = 2e^((3/2)x²). Verify by differentiating: y' = 2e^((3/2)x²)(3x) = 3x(2e^((3/2)x²)) = 3xy. This matches the original equation. This example covers all the steps and shows how separation of variables leads to a clean solution. It also demonstrates the importance of verification. With practice, you will be able to solve such problems confidently.
+Every solution of a differential equation should be verified by substituting back. This is the analogue of the verification habit from antidifferentiation, and it catches every algebra or integration error.
 
-Solve:
-  dy/dx = 3xy
+  Example verify y = Ce^(x²/2) solves dy/dx = xy:
+    y' = Ce^(x²/2) · x = x · (Ce^(x²/2)) = xy. ✔
 
-with:
-  y(0) = 2
+  Example verify y = 2e^((3/2)x²) solves dy/dx = 3xy:
+    y' = 2e^((3/2)x²) · 3x = 3x · y = 3xy. ✔
 
-Step 1: Separate
-  (1/y) dy = 3x dx
+  Example verify the logistic y = 1/(1 + e^(-x)) solves dy/dx = y(1 - y):
+    y' = e^(-x)/(1 + e^(-x))².
+    y(1 - y) = [1/(1 + e^(-x))] · [1 - 1/(1 + e^(-x))]
+             = [1/(1 + e^(-x))] · [e^(-x)/(1 + e^(-x))]
+             = e^(-x)/(1 + e^(-x))².
+    Both sides match. ✔
 
-Step 2: Integrate
-  ∫ (1/y) dy = ∫ 3x dx
+  Example verify the implicit solution y²/2 + y = x³/3 + x + C solves
+  dy/dx = (x² + 1)/(y + 1):
+    Differentiate implicitly:
+      y·y' + y' = x² + 1
+      y'(y + 1) = x² + 1
+      y' = (x² + 1)/(y + 1). ✔
 
-Therefore:
-  ln|y| = (3/2)x² + C
-
-Step 3: Exponentiate
-  y = Ce^((3/2)x²)
-
-Step 4: Apply y(0) = 2
-  2 = Ce^0
-
-Therefore:
-  C = 2
-
-Final answer:
-  y = 2e^((3/2)x²)
-
-Step 5: Verify
-  Differentiate:
-    y' = 2e^((3/2)x²)(3x)
-
-  Therefore:
-    y' = 6x e^((3/2)x²)
-
-  Since y = 2e^((3/2)x²), we have:
-    y' = 3xy
-
-This matches the original equation.
+Verification is not optional it is the operational check that the calculus has been done correctly. Every step in the workflow (separation, integration, algebra, initial condition) can introduce an error, and differentiation of the claimed solution catches all of them.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. KEY IDEA TO REMEMBER
+12. INTERVAL OF VALIDITY WHERE THE SOLUTION LIVES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The key idea of this topic is that a differential equation is separable when we can move all y terms to one side and all x terms to the other. The standard form is dy/dx = g(x)h(y), which leads to (1/h(y)) dy = g(x) dx. Then we integrate both sides. This process converts the differential equation into an algebraic equation involving integrals, which can then be solved for y (or left implicit). Separation of variables is a fundamental technique because it applies to a wide range of problems in science and engineering, from exponential growth to logistic growth and beyond. It is the first method students learn for solving differential equations, and it forms the basis for more advanced techniques. Mastering this method is an essential step in understanding calculus and its applications.
+A solution of a differential equation is valid on an interval of x where:
 
-A separable differential equation is one where we can rearrange the equation so that the y-terms are on one side and the x-terms are on the other.
+  • The function y(x) is defined.
+  • The derivative y'(x) exists.
+  • The equation is satisfied.
 
-The standard form is:
-  dy/dx = g(x)h(y)
+The interval of validity can be restricted by:
 
-which becomes:
-  (1/h(y)) dy = g(x) dx
+  • Division by zero in the separated form (h(y) = 0 the solution may
+    cross an equilibrium or approach one asymptotically).
+  • Logarithms ln|y| requires y ≠ 0.
+  • Square roots √(f(x, y)) requires f(x, y) ≥ 0.
+  • The initial condition the solution is propagated forward and
+    backward from x₀ until it breaks down.
 
-Then integrate:
-  ∫ (1/h(y)) dy = ∫ g(x) dx
+Example dy/dx = y², y(0) = 1:
 
-In simple terms:
+  dy/y² = dx
+  -1/y = x + C
+  -1/1 = 0 + C  ⇒  C = -1
+  -1/y = x - 1
+  y = 1/(1 - x)
 
-  Separate the variables → integrate both sides → solve for y → 
-  use the initial condition if given → verify the answer.
+  The solution blows up at x = 1. The interval of validity is (-∞, 1) the
+  largest interval containing x₀ = 0 on which y is finite and differentiable.
+  Beyond x = 1, the solution does not exist as a finite function.
 
-This topic is an important bridge between antidifferentiation and differential equations, and it prepares you for more advanced topics such as growth and decay, logistic equations, applications of differential equations, and first-order differential equations.
+Example dy/dx = xy, y(0) = 1:
+
+  y = e^(x²/2).
+  This is defined for all real x, so the interval of validity is (-∞, ∞).
+
+Example dy/dx = y(1 - y), y(0) = 1/2:
+
+  y = 1/(1 + e^(-x)).
+  This is defined for all real x (the denominator is never zero), so the
+  interval of validity is (-∞, ∞).
+
+The interval of validity is a standard part of the answer to an initial value problem. It is not enough to find the formula; one must say on what interval the formula is a valid solution.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. EXTENSIONS LINEAR EQUATIONS, INTEGRATING FACTORS, EXACT EQUATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Separation of variables is the entry point to the broader theory of first-order differential equations. The next steps:
+
+  • Linear first-order equations: dy/dx + P(x)y = Q(x).
+    These are solved by the integrating factor μ(x) = e^(∫P dx). The
+    integrating factor is itself an application of the separable method:
+    dμ/dx = P(x)μ is separable.
+
+  • Exact equations: M(x, y) dx + N(x, y) dy = 0, where ∂M/∂y = ∂N/∂x.
+    These are solved by finding a potential function F(x, y) with
+    ∂F/∂x = M and ∂F/∂y = N. The method rests on antidifferentiation
+    in two variables.
+
+  • Homogeneous equations: dy/dx = F(y/x), solved by the substitution
+    v = y/x, which reduces them to separable form.
+
+  • Bernoulli equations: dy/dx + P(x)y = Q(x)y^n, solved by the substitution
+    v = y^(1 - n), which reduces them to linear form.
+
+Every one of these techniques is either a direct application of separation, or reduces to separation by a substitution. Separation of variables is the foundational technique on which the others are built.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Not separating completely.
+    For dy/dx = xy, write dy/y = x dx, not dy/dx = x·y with y left on the
+    right. The whole point is that each side must involve only one variable.
+
+  Mistake 2: Forgetting the differentials dx and dy.
+    After separation, write f(y) dy = g(x) dx. The differentials are not
+    decoration they are the integration variables.
+
+  Mistake 3: Forgetting the constant of integration.
+    ∫ (1/y) dy = ln|y| + C, not ln|y|. The constant is what makes the
+    family of solutions.
+
+  Mistake 4: Losing equilibrium solutions by division.
+    Dividing by h(y) assumes h(y) ≠ 0. If h(y₀) = 0, y = y₀ is a solution
+    that must be recorded separately. Example: dy/dx = y(1 - y) has y = 0
+    and y = 1 as additional solutions not of the form Ce^x/(1 + Ce^x).
+
+  Mistake 5: Incorrect absolute value handling.
+    ln|y| = x²/2 + C exponentiates to |y| = e^C e^(x²/2), so
+    y = ±e^C e^(x²/2) = Ce^(x²/2) (with C allowed to be any real except zero).
+    The sign of C absorbs the absolute value. Do not write y = e^(x²/2) + C
+    the constant must be multiplicative, not additive, after exponentiation.
+
+  Mistake 6: Applying the initial condition to the general solution before
+  simplifying.
+    Wait until the general solution is in its cleanest form (explicit if
+    possible) before substituting the initial values. Applying it too early
+    can lead to algebraic tangles.
+
+  Mistake 7: Not checking the initial condition against the equilibrium
+  solutions.
+    If the initial condition y(x₀) = y₀ happens to lie on an equilibrium
+    (h(y₀) = 0), the solution is the constant y = y₀, not any of the
+    non-constant family members. Check this case explicitly.
+
+  Mistake 8: Ignoring the interval of validity.
+    A solution is valid only where it is defined and differentiable. For
+    dy/dx = y², y(0) = 1, the solution y = 1/(1 - x) is valid only on
+    (-∞, 1) it blows up at x = 1. The formula alone is not the complete
+    answer.
+
+  Mistake 9: Using the wrong variable of integration.
+    After separation, ∫ (1/h(y)) dy must be integrated with respect to y,
+    and ∫ g(x) dx with respect to x. Swapping them is a sign of incomplete
+    separation.
+
+  Mistake 10: Forgetting that the constant can absorb signs and constants.
+    C, 2C, -C, e^C are all arbitrary constants. Write the final general
+    solution with a single arbitrary constant in the simplest form.
+
+  Mistake 11: Confusing the method with a general solver.
+    Separation works only for separable equations. Linear equations with
+    mixed x, y (e.g., dy/dx + y/x = sin x) are not separable they require
+    the integrating factor or another method.
+
+  Mistake 12: Failing to verify the solution.
+    Differentiate the claimed solution and substitute back. This catches
+    integration errors, algebra errors, and sign errors. It is the standard
+    check.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. FULL WORKED EXAMPLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Basic separable equation:
+
+  dy/dx = xy,  y(0) = 2.
+
+  (1/y) dy = x dx
+  ln|y| = x²/2 + C
+  y = Ce^(x²/2)
+  y(0) = 2  ⇒  C = 2
+  y = 2e^(x²/2).
+
+  Verify: y' = 2e^(x²/2)·x = x·y. ✔
+  Interval of validity: (-∞, ∞).
+  Equilibrium: y = 0 is also a solution (the constant solution with C = 0
+  in the family).
+
+Problem 2 Polynomial powers:
+
+  dy/dx = x²y³,  y(0) = 1.
+
+  y⁻³ dy = x² dx
+  -1/(2y²) = x³/3 + C
+  y(0) = 1  ⇒  -1/2 = C
+  -1/(2y²) = x³/3 - 1/2
+  1/y² = 1 - 2x³/3
+  y² = 3/(3 - 2x³)
+  y = √(3/(3 - 2x³))  (taking the positive branch because y(0) = 1 > 0).
+
+  Interval of validity: 3 - 2x³ > 0  ⇒  x < (3/2)^(1/3) ≈ 1.145.
+  Equilibrium: y = 0 is a solution of the original equation (h(0) = 0).
+
+Problem 3 Logistic equation:
+
+  dy/dx = y(1 - y),  y(0) = 1/3.
+
+  dy/[y(1 - y)] = dx
+  ∫ [1/y + 1/(1 - y)] dy = x + C
+  ln|y| - ln|1 - y| = x + C
+  ln|y/(1 - y)| = x + C
+  y/(1 - y) = Ae^x
+  y = Ae^x/(1 + Ae^x)
+  y(0) = 1/3  ⇒  1/3 = A/(1 + A)  ⇒  1 + A = 3A  ⇒  A = 1/2
+  y = (1/2)e^x / (1 + (1/2)e^x) = e^x/(2 + e^x) = 1/(1 + 2e^(-x)).
+
+  Verify: y(1 - y) = [1/(1 + 2e^(-x))]·[1 - 1/(1 + 2e^(-x))]
+         = [1/(1 + 2e^(-x))]·[2e^(-x)/(1 + 2e^(-x))]
+         = 2e^(-x)/(1 + 2e^(-x))².
+  y' = d/dx [1/(1 + 2e^(-x))] = -1/(1 + 2e^(-x))² · (-2e^(-x))
+     = 2e^(-x)/(1 + 2e^(-x))².  ✔
+  Interval of validity: (-∞, ∞).
+  Equilibria: y = 0 (unstable), y = 1 (stable).
+  Long-term behaviour: y → 1 as x → ∞.
+
+Problem 4 Implicit solution with no explicit form:
+
+  dy/dx = e^x · sin(y),  y(0) = π/2.
+
+  dy/sin y = e^x dx
+  ∫ csc y dy = e^x + C
+  ln|csc y - cot y| = e^x + C
+  At (0, π/2): csc(π/2) - cot(π/2) = 1 - 0 = 1;  ln 1 = 0;  0 = 1 + C;  C = -1.
+  ln|csc y - cot y| = e^x - 1.
+
+  This cannot be solved for y in closed form it is the implicit solution.
+  Interval of validity: where e^x - 1 is in the range of ln|csc y - cot y|,
+  i.e., where the equation has a solution y. The solution is valid on an
+  interval containing x = 0 where sin y ≠ 0.
+
+Problem 5 Interval of validity:
+
+  dy/dx = y²,  y(0) = 2.
+
+  dy/y² = dx
+  -1/y = x + C
+  -1/2 = 0 + C  ⇒  C = -1/2
+  -1/y = x - 1/2
+  y = 1/(1/2 - x) = 2/(1 - 2x).
+
+  The solution blows up at x = 1/2. Interval of validity: (-∞, 1/2).
+  Beyond x = 1/2, the solution does not exist as a finite function.
+
+Each worked example exercises every step of the workflow: identification, separation, integration, constant, initial condition, algebra, verification, and interval of validity. The differences are in the integration technique (partial fractions for the logistic, inverse trigonometric or logarithmic for sin/cos) and in the implicit/explicit outcome.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  RECOGNITION
+    A first-order equation is separable if it can be written as
+    dy/dx = g(x)·h(y). If the right side mixes x and y inside one factor,
+    it is not separable.
+
+  STANDARD FORM
+    dy/dx = g(x)h(y)
+    ⇒ (1/h(y)) dy = g(x) dx
+    ⇒ ∫ (1/h(y)) dy = ∫ g(x) dx
+    ⇒ F(y) = G(x) + C.
+
+  WORKFLOW
+    1. Write dy/dx = g(x)h(y).
+    2. Find equilibrium solutions h(y) = 0 (record them separately).
+    3. Separate: (1/h(y)) dy = g(x) dx.
+    4. Integrate both sides; add C.
+    5. Solve for y if possible, otherwise leave implicit.
+    6. Apply the initial condition to determine C.
+    7. Verify by differentiation.
+    8. State the interval of validity.
+
+  EQUILIBRIUM SOLUTIONS
+    Any y₀ with h(y₀) = 0 gives a constant solution y = y₀.
+    Check the initial condition against these if y₀ = y₀_eq, the
+    solution is the constant.
+
+  IMPLICIT VS. EXPLICIT
+    Implicit: F(x, y) = C, defined but not solved for y.
+    Explicit: y = f(x).
+    Both are valid; explicit is preferred when obtainable.
+
+  INITIAL CONDITION
+    Substitute (x₀, y₀) into the general solution, solve for C, write the
+    particular solution.
+
+  INTERVAL OF VALIDITY
+    The largest interval containing x₀ on which the solution is defined
+    and differentiable. Watch for division by zero, log of non-positive,
+    and roots of negative quantities.
+
+  STANDARD MODELS
+    Exponential growth/decay:  dP/dt = kP  ⇒  P(t) = P₀ e^(kt).
+    Continuous compounding:    dA/dt = rA  ⇒  A(t) = P e^(rt).
+    Newton's law of cooling:   dT/dt = k(T - Tₐ)
+                                       ⇒  T(t) = Tₐ + (T₀ - Tₐ)e^(kt).
+    Logistic equation:         dy/dt = ky(1 - y/M)
+                                       ⇒  y(t) = M/(1 + Be^(-kt)).
+    Mixing problem:            dQ/dt = c·r - (r/V)Q
+                                       ⇒  Q(t) = cV + (Q₀ - cV)e^(-rt/V).
+
+  JUSTIFICATION
+    Separation of variables is the chain rule applied to H(y), where
+    H'(y) = 1/h(y). The differential notation dy/h(y) = g(x) dx is
+    shorthand for d/dx[H(y(x))] = g(x).
+
+  COMMON MISTAKES
+    Forgetting equilibrium solutions; forgetting dx/dy; forgetting +C;
+    mishandling absolute values when exponentiating; applying the initial
+    condition before simplifying; ignoring the interval of validity;
+    forgetting to verify; trying to use separation on a non-separable
+    equation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Separation of variables is the first technique of differential equations.
+  It converts a differential equation into two antidifferentiations one
+  for each variable and the result is a one-parameter family of solutions.
+  An initial condition selects the particular solution.
+
+The five operational truths:
+
+  1. A separable equation has the form dy/dx = g(x)h(y).
+       The right-hand side must factor into a function of x alone and a
+       function of y alone. Recognition is the first step if it does not
+       factor, the method does not apply.
+
+  2. The method is the chain rule run backwards.
+       If H'(y) = 1/h(y), then d/dx[H(y(x))] = g(x). Integrating both sides
+       gives H(y) = ∫g(x)dx + C. The separation of differentials is a notation
+       for the composition H(y(x)) and its derivative. The method is rigorous,
+       not a trick.
+
+  3. Division by h(y) loses the equilibrium solutions.
+       If h(y₀) = 0, then y = y₀ is a constant solution a steady state.
+       It must be recorded separately. Whether the equilibrium is stable,
+       unstable, or semi-stable determines the long-term behaviour of
+       nearby solutions.
+
+  4. The constant of integration is a one-parameter family; the initial
+     condition selects the particular solution.
+       The general solution is F(y) = G(x) + C. Substituting (x₀, y₀) gives C.
+       The solution is not complete without stating its interval of validity
+       the largest interval containing x₀ where the formula is defined and
+       differentiable.
+
+  5. Separation of variables generates the standard models of applied
+     calculus growth, decay, cooling, mixing, and the logistic equation.
+       The exponential model dP/dt = kP gives P = P₀ e^(kt); Newton's law of
+       cooling dT/dt = k(T - Tₐ) gives T = Tₐ + (T₀ - Tₐ)e^(kt); the logistic
+       dy/dt = ky(1 - y/M) gives the sigmoidal solution y = M/(1 + Be^(-kt)).
+       All are derived by the same method, and all are solved by the same
+       integration-plus-initial-condition workflow.
+
+Separation of variables is the bridge from antidifferentiation to differential
+equations. Every step is a calculus step the chain rule justifies the
+separation, the antidifferentiation produces the family of solutions, the
+integration constant is the one degree of freedom, and the initial condition
+fixes it. The method is the simplest of differential equations and the
+foundation of the rest: linear equations are solved by an integrating factor
+(itself separable), exact equations by a two-variable antidifferentiation,
+and Bernoulli and homogeneous equations by a substitution that reduces them
+to separable form. Master separation of variables, and the rest of the theory
+of first-order equations follows.
   `,
   examples: [
-    "dy/dx = xy → y = Ce^(x²/2)",
-    "dy/dx = 2xy, y(0) = 3 → y = 3e^(x²)",
-    "dy/dx = x²y³ → -1/(2y²) = x³/3 + C",
-    "dy/dx = y(1-y) → y = Ce^x/(1 + Ce^x)",
-    "dP/dt = kP → P = Ce^(kt)",
-    "dy/dx = (x²+1)/(y+1) → y²/2 + y = x³/3 + x + C",
-    "dy/dx = 3xy, y(0) = 2 → y = 2e^((3/2)x²)",
+    "dy/dx = xy ⇒ dy/y = x dx ⇒ ln|y| = x²/2 + C ⇒ y = Ce^(x²/2)",
+    "dy/dx = xy, y(0) = 2 ⇒ y = 2e^(x²/2)",
+    "dy/dx = 2xy, y(0) = 3 ⇒ y = 3e^(x²)",
+    "dy/dx = 3xy, y(0) = 2 ⇒ y = 2e^((3/2)x²)",
+    "dy/dx = x²y³ ⇒ y^(-3) dy = x² dx ⇒ -1/(2y²) = x³/3 + C",
+    "dy/dx = x²y³, y(0) = 1 ⇒ 1/y² = 1 - 2x³/3 ⇒ y = √(3/(3 - 2x³)), valid for x < (3/2)^(1/3)",
+    "dy/dx = (x² + 1)/(y + 1) ⇒ (y + 1) dy = (x² + 1) dx ⇒ y²/2 + y = x³/3 + x + C",
+    "dy/dx = (x² + 1)/(y + 1), y(0) = 1 ⇒ y²/2 + y = x³/3 + x + 3/2",
+    "Logistic dy/dx = y(1 - y) ⇒ 1/[y(1 - y)] dy = dx ⇒ ln|y/(1 - y)| = x + C ⇒ y = Ce^x/(1 + Ce^x)",
+    "Logistic with y(0) = 1/3 ⇒ A = 1/2 ⇒ y = 1/(1 + 2e^(-x)); equilibria y = 0 (unstable), y = 1 (stable)",
+    "Exponential growth/decay: dP/dt = kP ⇒ P = P₀ e^(kt); doubling time ln(2)/k; half-life ln(2)/|k|",
+    "Population model: dP/dt = 0.02P, P(0) = 500 ⇒ P(t) = 500e^(0.02t)",
+    "Newton's law of cooling: dT/dt = k(T - Tₐ) ⇒ T(t) = Tₐ + (T₀ - Tₐ)e^(kt)",
+    "Continuous compounding: dA/dt = rA ⇒ A = P e^(rt); present value P = A e^(-rt)",
+    "Mixing problem: dQ/dt = cr - (r/V)Q ⇒ Q(t) = cV + (Q₀ - cV)e^(-rt/V)",
+    "Equilibrium solution lost by division: dy/dx = y(1 - y) has y = 0 and y = 1 as additional constant solutions not in Ce^x/(1 + Ce^x)",
+    "Equilibrium absorbed by family: dy/dx = y has y = 0 as the C = 0 member of y = Ce^x",
+    "Interval of validity: dy/dx = y², y(0) = 2 ⇒ y = 2/(1 - 2x), valid only for x < 1/2",
+    "Interval of validity: dy/dx = y², y(0) = 1 ⇒ y = 1/(1 - x), valid only for x < 1",
+    "Implicit solution with no explicit form: dy/dx = e^x sin(y), y(0) = π/2 ⇒ ln|csc y - cot y| = e^x - 1",
+    "Verification: y = Ce^(x²/2) ⇒ y' = Cx e^(x²/2) = x·y, matching dy/dx = xy",
+    "Verification of logistic: y = 1/(1 + e^(-x)) ⇒ y' = e^(-x)/(1+e^(-x))² = y(1 - y)",
+    "Verification of implicit solution y²/2 + y = x³/3 + x + C by implicit differentiation gives y' = (x²+1)/(y+1)",
+    "Justification by chain rule: with H'(y) = 1/h(y), d/dx[H(y(x))] = H'(y)y' = g(x); integrating gives H(y) = ∫g dx + C",
+    "Recognition: dy/dx = xy is separable; dy/dx = x + y is not; dy/dx = sin(x+y) is not; dy/dx = e^x y is separable",
+    "Common error: losing equilibrium solutions by dividing by h(y) without recording the constant solutions",
+    "Common error: forgetting the differentials dx and dy after separation",
+    "Common error: mishandling ln|y| when exponentiating the constant becomes multiplicative, not additive",
+    "Common error: applying the initial condition to the separated form instead of the integrated general solution",
+    "Common error: ignoring the interval of validity the formula alone is not the full solution",
+    "Common error: forgetting to check whether the initial condition lies on an equilibrium solution",
   ],
 };
 

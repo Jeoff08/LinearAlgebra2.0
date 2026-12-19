@@ -1,428 +1,552 @@
-// filename: number-plane-and-graphs.ts
+// filename: number-plane-and-graphs-calculus.ts
 
 const topic = {
-  id: "number-plane-and-graphs",
-  title: "The Number Plane and Graphs of Equations",
+  id: "number-plane-and-graphs-calculus",
+  title: "The Number Plane and Graphs of Equations A Calculus Perspective",
   summary:
-    "The coordinate plane (Cartesian plane) with x-axis and y-axis, ordered pairs, quadrants, plotting points, graphing linear and nonlinear equations, intercepts, and the importance of graphs in calculus.",
+    "The Cartesian plane (x-axis, y-axis, origin, quadrants, ordered pairs) as the stage on which calculus is performed: ordered pairs become (x, f(x)), quadrants encode sign information used in sign charts, graphs are the visual form of functions and relations, intercepts are solutions of f(x)=0 and f(0), slope becomes the derivative, and graph shapes (lines, parabolas, V-shapes, cubics, rationals, exponentials) each carry a characteristic calculus profile of monotonicity, concavity, asymptotes, and differentiability.",
   details: `
-The number plane, also called the coordinate plane or Cartesian plane, is a system used to locate points and represent mathematical relationships visually. It is one of the most important foundations in mathematics because it allows us to connect numbers, equations, and graphs. In simple terms, an equation can describe a relationship between variables, while a graph allows us to see that relationship visually. For example, consider the equation y = x + 2. Instead of only looking at the equation, we can choose different values of x, calculate the corresponding values of y, and plot the resulting points on the coordinate plane. When these points are connected, they form a graph. The number plane is extremely important in Algebra and Calculus because graphs help us understand the behavior of functions, increasing and decreasing values, intercepts, maximum and minimum points, slopes, curves, rates of change, limits, and derivatives.
+The number plane also called the coordinate plane or Cartesian plane is the system for locating points and representing relationships visually. In Algebra, it is introduced as a graphing tool. In Calculus, it is the *stage* on which every idea is enacted: limits are taken as points approach along the plane, derivatives are slopes of tangent lines drawn in the plane, integrals are areas of regions bounded by curves in the plane, and the behaviour of a function is read from its graph. This expanded treatment traces the coordinate plane from its algebraic definition into the calculus concepts it makes possible.
 
-"image": "src/assets/109.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHAT IS THE NUMBER PLANE?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The number plane is formed by two perpendicular number lines called the x‑axis (horizontal) and the y‑axis (vertical). These axes intersect at a point called the origin, denoted by (0, 0). The origin is the starting point used to locate every other point on the plane. The x‑axis extends to the right for positive values and to the left for negative values, while the y‑axis extends upward for positive values and downward for negative values. Every point on the plane is described by an ordered pair (x, y), where the x‑coordinate indicates horizontal movement from the origin and the y‑coordinate indicates vertical movement. This system, developed by René Descartes, revolutionised mathematics by linking algebra and geometry. It allows us to visualise equations as geometric figures and to analyse geometric problems using algebra. Understanding the structure of the coordinate plane is essential for graphing functions, solving systems of equations, and studying calculus.
-
-The number plane is formed by two perpendicular number lines.
-
-These are called the:
-  • x-axis — the horizontal axis
-  • y-axis — the vertical axis
-
-The x-axis and y-axis intersect at a point called the origin.
-
-The origin is represented by:
-  (0, 0)
-
-This point is important because it is the starting point used to locate other points on the coordinate plane.
-
-The x-Axis:
-  The x-axis is the horizontal line.
-  Values increase as we move to the right:
-    0, 1, 2, 3, 4, ...
-  Values decrease as we move to the left:
-    ..., -4, -3, -2, -1, 0
-
-The x-coordinate tells us how far to move horizontally.
-For example:
-  (4, 2)
-The first number, 4, means we move 4 units to the right from the origin.
-
-The y-Axis:
-  The y-axis is the vertical line.
-  Values increase as we move upward:
-    1, 2, 3, 4, ...
-  Values decrease as we move downward:
-    ..., -4, -3, -2, -1
-
-The y-coordinate tells us how far to move vertically.
-Using the point:
-  (4, 2)
-The second number, 2, means we move 2 units upward.
-
-Therefore, the point (4, 2) is located by:
-  • Moving 4 units to the right.
-  • Moving 2 units upward.
-
-"image": "src/assets/53.png",
+  • Axes:         x-axis (horizontal), y-axis (vertical), origin (0, 0).
+  • Ordered pair: (x, y) in calculus, (x, f(x)).
+  • Quadrants:    sign information (+, +), (-, +), (-, -), (+, -).
+  • Graph:        the set {(x, f(x))} the visual form of a function or relation.
+  • Calculus:     limits, continuity, derivatives, integrals all read from graphs.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. ORDERED PAIRS
+1. THE COORDINATE PLANE THE STAGE OF CALCULUS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A point on the coordinate plane is represented using an ordered pair (x, y). The first number is the x‑coordinate, which indicates the horizontal position relative to the origin, and the second number is the y‑coordinate, which indicates the vertical position. The order of the numbers is critical: (3, 5) and (5, 3) represent two entirely different points. The first point is located 3 units right and 5 units up, while the second is 5 units right and 3 units up. This is why they are called ordered pairs the sequence matters. When reading or writing ordered pairs, always remember that the x‑coordinate comes first, followed by the y‑coordinate. This convention is universal in mathematics, science, and engineering, ensuring clear communication of location. Mastering ordered pairs is the first step toward graphing equations and understanding functions, as every point on a graph corresponds to an ordered pair that satisfies the equation.
+The plane is formed by two perpendicular number lines:
 
-A point on the coordinate plane is represented using an ordered pair.
+  x-axis:  horizontal; positive right, negative left.
+  y-axis:  vertical;   positive up,   negative down.
+  Origin:  (0, 0) the intersection, and the reference point for every location.
 
-The general form is:
-  (x, y)
+Every point is an ordered pair (x, y). In calculus, the pair is almost always written as (x, f(x)): the input and the output of a function. This is the fundamental shift from algebra to calculus the plane is no longer just a place to plot data; it is the plane on which functions live.
 
-The first number represents the horizontal position, while the second number represents the vertical position.
+Why the plane matters in calculus:
 
-For example:
-  (3, 5)
-This means:
-  x = 3
-  y = 5
+  • Limits:        the limit lim (x→a) f(x) = L is read by watching the graph
+                    as x approaches a from left and right.
+  • Continuity:    a graph is continuous where it has no breaks, holes, or jumps.
+  • Derivatives:   f'(a) is the slope of the tangent line to the graph at x = a.
+  • Integrals:     ∫ from a to b f(x) dx is the signed area between the graph and
+                    the x-axis from x = a to x = b.
+  • Behaviour:     increasing/decreasing, concavity, extrema, asymptotes, and
+                    inflection points are all read directly from the graph.
 
-To locate the point, move 3 units to the right and then 5 units upward.
-
-The order is extremely important.
-
-For example:
-  (3, 5)
-is different from:
-  (5, 3)
-
-The first point has an x-coordinate of 3 and a y-coordinate of 5. The second point has an x-coordinate of 5 and a y-coordinate of 3.
-
-Therefore:
-  (3, 5) ≠ (5, 3)
-
-unless both coordinates are the same.
+The coordinate plane is not decoration: it is the geometric representation that makes every analytic concept visible.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. THE FOUR QUADRANTS
+2. ORDERED PAIRS AS (x, f(x)) INPUT AND OUTPUT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The x‑axis and y‑axis divide the coordinate plane into four regions called quadrants. These quadrants are numbered counterclockwise starting from the upper‑right. Quadrant I contains points with both coordinates positive (+, +). Quadrant II has negative x and positive y (-, +). Quadrant III has both coordinates negative (-, -). Quadrant IV has positive x and negative y (+, -). The axes themselves are not part of any quadrant; they are the boundaries. Knowing which quadrant a point lies in helps quickly determine the signs of its coordinates and is useful for understanding the behavior of functions and trigonometric ratios. For example, in Quadrant I, both sine and cosine are positive; in Quadrant II, sine is positive but cosine is negative. The quadrant system is a fundamental tool in coordinate geometry and is widely used in physics, engineering, and computer graphics for spatial reasoning.
+An ordered pair (x, y) has x = horizontal position and y = vertical position. The order matters: (3, 5) ≠ (5, 3).
 
-The x-axis and y-axis divide the coordinate plane into four regions called quadrants.
+In calculus, the ordered pair is the coordinate of a point on a function's graph:
 
-Quadrant I:
-  Located in the upper-right portion of the plane.
-  Both coordinates are positive:
-    (+, +)
-  Example:
-    (3, 4)
+  (x, f(x))     input x, output f(x).
 
-Quadrant II:
-  Located in the upper-left portion of the plane.
-  The x-coordinate is negative, while the y-coordinate is positive:
-    (-, +)
-  Example:
-    (-3, 4)
+  Example:  f(x) = x + 2
+    f(-2) = 0   ⇒   point (-2, 0)
+    f(0)  = 2   ⇒   point (0, 2)
+    f(2)  = 4   ⇒   point (2, 4)
 
-Quadrant III:
-  Located in the lower-left portion of the plane.
-  Both coordinates are negative:
-    (-, -)
-  Example:
-    (-3, -4)
+Every point on the graph of f satisfies y = f(x). The graph is the set of all such points:
 
-Quadrant IV:
-  Located in the lower-right portion of the plane.
-  The x-coordinate is positive, while the y-coordinate is negative:
-    (+, -)
-  Example:
-    (3, -4)
+  Graph of f  =  { (x, f(x)) | x ∈ domain of f }.
 
-A useful way to remember the quadrants is to move counterclockwise starting from the upper-right:
-  I → II → III → IV
+This set-theoretic definition is exactly what calculus manipulates. The ordered-pair view becomes:
+
+  • Evaluating f:       computing the y-coordinate for a given x.
+  • Solving f(x) = 0:   finding points where the graph meets the x-axis.
+  • Evaluating f'(a):   the slope of the tangent line at the point (a, f(a)).
+  • The vertical line test: a graph is a function iff no vertical line meets it twice.
+
+Ordered pairs are the atoms of the graph; the graph is the molecule; calculus studies the molecule's motion.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. PLOTTING POINTS ON THE NUMBER PLANE
+3. THE FOUR QUADRANTS SIGN INFORMATION FOR SIGN CHARTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To plot a point, we use its ordered pair to locate it on the coordinate plane. Start at the origin. The x‑coordinate tells you whether to move left or right: positive means right, negative means left. The y‑coordinate tells you whether to move up or down: positive means up, negative means down. For example, to plot (-2, 3), start at the origin, move 2 units to the left (because x = -2), then move 3 units up (because y = 3), and mark the point. This point lies in Quadrant II because its x‑coordinate is negative and y‑coordinate is positive. Plotting points accurately is a fundamental skill that underpins all graphing activities. It allows us to visualise data, draw graphs of equations, and understand geometric transformations. With practice, plotting points becomes intuitive and serves as the gateway to more advanced topics like functions and calculus.
+The axes divide the plane into four quadrants, numbered counterclockwise from upper-right:
 
-To plot a point, we use its ordered pair.
+  Quadrant I:    (+, +)      x > 0, y > 0
+  Quadrant II:   (-, +)      x < 0, y > 0
+  Quadrant III:  (-, -)      x < 0, y < 0
+  Quadrant IV:   (+, -)      x > 0, y < 0
 
-For example:
-  (-2, 3)
+  (Points on the axes are in no quadrant.)
 
-Step 1: Look at the x-coordinate
-  The x-coordinate is -2.
-  Move 2 units to the left.
+Calculus relevance quadrants encode signs:
 
-Step 2: Look at the y-coordinate
-  The y-coordinate is 3.
-  Move 3 units upward.
+  • A point in QI or QII has y > 0, so the graph is *above* the x-axis.
+    A point in QIII or QIV has y < 0, so the graph is *below* the x-axis.
 
-Step 3: Mark the Point
-  The point is located at (-2, 3).
+  • A point in QI or QIV has x > 0. In sign-chart analysis, this corresponds
+    to a region to the right of the y-axis.
 
-"image": "src/assets/54.png",
+  • The sign of f'(x) (positive = increasing, negative = decreasing) and the
+    sign of f''(x) (positive = concave up, negative = concave down) are quadrant
+    questions in disguise: is the slope rising into QI/II or falling into QIII/IV?
 
-Since the x-coordinate is negative and the y-coordinate is positive, the point is located in Quadrant II.
+  • Trigonometric functions on the unit circle sine, cosine, tangent have
+    signs that depend on the quadrant. The "All Students Take Calculus" mnemonic
+    is exactly a quadrant sign chart. In calculus, these sign patterns are used
+    to solve trigonometric equations and to compute derivatives of inverse
+    trigonometric functions.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Sign charts the calculus tool built on quadrants:
 
-5. WHAT IS A GRAPH?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  To solve f(x) > 0, f'(x) > 0, f''(x) > 0, or any inequality involving f,
+  mark the zeros of f on the number line and determine the sign in each
+  interval. The sign of each interval is the "quadrant" information from
+  the graph, reduced to one dimension.
 
-A graph is a visual representation of mathematical information or relationships. In algebra, graphs are often used to show the relationship between two variables, typically x and y. For example, the equation y = x states that y equals x for all values. By creating a table of values, we can generate ordered pairs such as (-2, -2), (-1, -1), (0, 0), (1, 1), and (2, 2). When these points are plotted and connected, they form a straight line. The graph provides an immediate visual understanding of the equation: instead of only seeing symbols and numbers, we can see how x and y change together. This visualisation is powerful because it reveals patterns, trends, and properties that might not be obvious from the equation alone. Graphs are indispensable in mathematics, science, and economics for communicating data and relationships clearly and intuitively.
-
-A graph is a visual representation of mathematical information or relationships.
-
-In Algebra, graphs are often used to show the relationship between two variables.
-
-For example:
-  y = x
-
-This equation says that the value of y is equal to the value of x.
-
-We can create a table of values:
-
-"image": "src/assets/55.png",
-
-The ordered pairs are:
-  (-2, -2), (-1, -1), (0, 0), (1, 1), (2, 2)
-
-When these points are plotted and connected, they form a straight line.
-
-The graph gives us a visual understanding of the equation. Instead of only seeing symbols and numbers, we can see how x and y change together.
+The quadrant system is therefore the training ground for the sign analysis that runs through all of calculus.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. GRAPHS OF EQUATIONS
+4. PLOTTING POINTS THE FIRST STEP IN GRAPHING A FUNCTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An equation can have many solutions, and each solution corresponds to an ordered pair that satisfies the equation. For example, the equation y = x + 2 has infinitely many solutions. We can choose any value for x, compute the corresponding y, and get a point. The set of all such points forms the graph of the equation. For y = x + 2, points like (-2, 0), (-1, 1), (0, 2), (1, 3), and (2, 4) all lie on the graph. When plotted and connected, they form a straight line. This is a fundamental concept: the graph of an equation is the collection of all points that satisfy that equation. Every point on the graph represents a solution, and every solution corresponds to a point on the graph. This idea bridges algebra and geometry and is the basis for solving equations graphically, analyzing functions, and understanding the behavior of mathematical models.
+To plot (-2, 3): start at the origin, move 2 left (x = -2), then 3 up (y = 3). The point lies in QII.
 
-An equation can have many solutions.
+In calculus, plotting points is the first step in building the graph of a function especially when learning to recognise the relationship between the equation and its shape.
 
-For example:
-  y = x + 2
+  Example:  plot points of f(x) = x²:
+    (-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4).
+  Connecting them reveals the parabola.
 
-We can choose values for x and calculate the corresponding values of y.
-
-"image": "src/assets/56.png",
-
-The corresponding points are:
-  (-2, 0), (-1, 1), (0, 2), (1, 3), (2, 4)
-
-When these points are plotted on the coordinate plane, they form a straight line.
-
-Every point on that line satisfies the equation:
-  y = x + 2
-
-This is an important concept:
-  The graph of an equation is the collection of all points that satisfy that equation.
+Plotting a handful of points is the geometric origin of every graph. In calculus, the plotting of *specific* points (the intercepts, the extrema, the inflection points) is the technique of curve sketching using derivatives to identify exactly *which* points matter.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. LINEAR EQUATIONS AND THEIR GRAPHS
+5. WHAT IS A GRAPH? THE SET OF ALL SOLUTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A common type of equation is the linear equation, which has the general form y = mx + b, where m is the slope and b is the y‑intercept. The slope describes how steep the line is and how y changes relative to x. It is calculated as m = (y₂ - y₁)/(x₂ - x₁), also known as "rise over run." A positive slope means the line rises from left to right, a negative slope means it falls, a slope of zero gives a horizontal line, and an undefined slope gives a vertical line. The y‑intercept b is the point where the line crosses the y‑axis (at x = 0). Linear equations are the simplest type of function and are widely used to model relationships with constant rates of change, such as distance‑time, cost‑quantity, and many physical laws. Understanding linear equations and their graphs is essential for progressing to more complex functions in calculus.
+A graph is the visual representation of all ordered pairs that satisfy an equation.
 
-The general form is:
-  y = mx + b
+  For y = x + 2, the points (-2, 0), (-1, 1), (0, 2), (1, 3), (2, 4) all satisfy
+  the equation and lie on the graph. The graph is the collection of *all* such
+  points a line.
 
-where:
-  m represents the slope
-  b represents the y-intercept
+Calculus restatement:
 
-Understanding the Slope:
-  The slope describes how steep a line is and how the line changes as x increases.
+  The graph of f is the set { (x, f(x)) | x ∈ domain of f }.
 
-The slope can be calculated using:
-  m = (y₂ - y₁)/(x₂ - x₁)
+Three consequences that matter in calculus:
 
-This is commonly described as:
-  Slope = Rise / Run
+  (i)  **The graph encodes all values of f.** Every property of f value,
+       sign, magnitude is readable from the graph.
 
-The rise represents vertical movement, while the run represents horizontal movement.
+  (ii) **The graph is the object on which limits are taken.** "As x approaches a"
+       means "as we move along the x-axis toward a," and the graph tells us what
+       f(x) does.
 
-Positive Slope:
-  If a line rises from left to right, it has a positive slope.
-  Example:
-    y = 2x + 1
-  As x increases, y also increases.
+  (iii) **The graph makes the derivative visible.** The slope of the tangent
+       line invisible in the algebra becomes a geometric fact.
 
-Negative Slope:
-  If a line falls from left to right, it has a negative slope.
-  Example:
-    y = -2x + 1
-  As x increases, y decreases.
-
-Zero Slope:
-  A horizontal line has a slope of m = 0.
-  Example:
-    y = 3
-  No matter what value x has, the y-value always remains 3.
-
-"image": "src/assets/57.png",
+  The equation and the graph are two languages for the same mathematical object.
+  Calculus speaks both, and translates between them constantly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. INTERCEPTS
+6. LINES CONSTANT RATE OF CHANGE, THE PROTOTYPE OF THE DERIVATIVE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An intercept is a point where a graph crosses one of the coordinate axes. There are two important types: the x‑intercept and the y‑intercept. The x‑intercept occurs where the graph crosses the x‑axis, which means y = 0 at that point. To find it, set y = 0 in the equation and solve for x. For example, in y = x - 3, setting y = 0 gives x = 3, so the x‑intercept is (3, 0). The y‑intercept occurs where the graph crosses the y‑axis, which means x = 0. To find it, set x = 0 and solve for y. In the same equation, x = 0 gives y = -3, so the y‑intercept is (0, -3). Intercepts are useful because they provide two easily identifiable points that can be used to sketch the graph of a line. They also give insight into the behavior of a function, such as where it starts or where it crosses important thresholds.
+A linear equation y = mx + b has:
 
-x-Intercept:
-  The x-intercept is where the graph crosses the x-axis.
-  At the x-axis, y = 0.
+  m = slope       how steep the line is; the constant rate of change.
+  b = y-intercept where the line crosses the y-axis (at x = 0).
 
-For example:
-  y = x - 3
+Slope formula:
 
-To find the x-intercept:
-  0 = x - 3
-  Therefore: x = 3
+  m = (y₂ - y₁)/(x₂ - x₁)   "rise over run."
 
-The x-intercept is:
-  (3, 0)
+Types of slope:
 
-y-Intercept:
-  The y-intercept is where the graph crosses the y-axis.
-  At the y-axis, x = 0.
+  Positive:   line rises left to right        (as x ↑, y ↑)
+  Negative:   line falls left to right        (as x ↑, y ↓)
+  Zero:       horizontal line  y = c          (constant)
+  Undefined:  vertical line    x = c          (no horizontal change)
 
-Using:
-  y = x - 3
+Calculus significance:
 
-Substitute x = 0:
-  y = -3
+  For a linear function f(x) = mx + b, the derivative is the constant slope:
 
-Therefore, the y-intercept is:
-  (0, -3)
+    f'(x) = m,   for all x.
 
-"image": "src/assets/58.png",
+  This is the simplest possible rate of change, and it is the reference against
+  which all nonlinear rates are measured. A curve's derivative at a point is
+  the slope of the tangent line there the slope of the line that best matches
+  the curve at that point.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The tangent line to a curve at x = a is:
 
-9. DIFFERENT TYPES OF GRAPHS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  y - f(a) = f'(a)(x - a).
 
-Not all equations produce straight lines. Different types of equations produce graphs with distinct shapes, each revealing different properties. Linear functions yield straight lines. Quadratic functions like y = x² produce U‑shaped parabolas, which open upward or downward depending on the coefficient. Absolute value functions like y = |x| create V‑shaped graphs. Cubic functions like y = x³ give S‑shaped curves that change direction at the origin. Rational functions like y = 1/x produce two separate branches with vertical and horizontal asymptotes. Exponential functions grow or decay rapidly. Recognising these graph shapes is crucial because it allows us to anticipate the behavior of a function from its equation. In calculus, these shapes help us understand limits, derivatives, and integrals, as each shape has characteristic features like maxima, minima, and asymptotes.
-
-Linear Function:
-  y = x + 2
-  Produces a straight line.
-
-"image": "src/assets/59.png",
-
-Quadratic Function:
-  y = x²
-  Produces a curved graph called a parabola.
-
-"image": "src/assets/60.png",
-
-Absolute Value Function:
-  y = |x|
-  Produces a V-shaped graph.
-
-"image": "src/assets/61.png",
-
-Cubic Function:
-  y = x³
-  Produces a curved graph that changes direction around the origin.
-
-"image": "src/assets/62.png",
-
-Rational Function:
-  y = 1/x
-  Produces two separate curves and has values where the function is undefined.
-
-"image": "src/assets/63.png",
-
-Each type of equation has a different graph. Learning how to recognize these graphs helps us understand the behavior of mathematical functions.
+When f is linear, the tangent line coincides with the line itself (the derivative is constant). When f is nonlinear, the tangent line is the best linear approximation at that point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. HOW TO GRAPH AN EQUATION
+7. INTERCEPTS SOLUTIONS OF f(x) = 0 AND f(0)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A common method for graphing an equation is to create a table of values. This involves choosing several input values (x), applying the equation to compute the corresponding outputs (y), and then plotting the resulting ordered pairs on the coordinate plane. For example, to graph y = x², we might choose x = -2, -1, 0, 1, 2, which give y = 4, 1, 0, 1, 4 respectively. Plotting these points and connecting them smoothly reveals the U‑shape of a parabola. This method is particularly useful for equations that are not linear, as it gives a visual sense of the curve's shape. With enough points, the graph becomes accurate and reveals important features like intercepts, turning points, and symmetry. This approach is foundational for understanding functions and is often the first step in more advanced graphing techniques, including using derivatives to find critical points.
+Intercepts are the points where a graph crosses the axes:
 
-Consider:
-  y = x²
+  x-intercept:  where y = 0.  Found by solving f(x) = 0.
+  y-intercept:  where x = 0.  Found by computing f(0).
 
-Choose several values of x.
+  Example:  f(x) = x - 3
+    x-intercept:  solve x - 3 = 0  ⇒  x = 3  ⇒  (3, 0)
+    y-intercept:  f(0) = 0 - 3 = -3  ⇒  (0, -3)
 
-"image": "src/assets/64.png",
+Calculus significance:
 
-This produces the points:
-  (-2, 4), (-1, 1), (0, 0), (1, 1), (2, 4)
+  • **Roots and sign changes.**  An x-intercept is a root of f. The sign of f
+    changes at an x-intercept (unless the root has even multiplicity, in which
+    case the graph touches but does not cross). Sign analysis around intercepts
+    is the basis of solving inequalities and identifying intervals where f > 0
+    or f < 0.
 
-Plot these points on the coordinate plane and connect them smoothly.
+  • **Intercepts of derivative functions.**  The x-intercepts of f' are critical
+    points of f where the tangent is horizontal. The x-intercepts of f'' are
+    inflection candidates where concavity may change.
 
-The result is a U-shaped curve called a parabola.
+  • **Initial conditions.**  The y-intercept f(0) is the value of the function
+    at the origin the starting value in many applications (initial position,
+    initial cost, initial population).
 
-This method is useful because it allows us to transform an algebraic equation into a visual representation.
+  • **Intercepts of tangent and normal lines.**  In Newton's method, the next
+    approximation is the x-intercept of the tangent line. In related rates,
+    intercepts of tangent lines encode geometric constraints.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-11. WHY GRAPHS ARE IMPORTANT IN CALCULUS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Graphs become even more important when studying Calculus because they provide a visual framework for understanding change and behaviour. Calculus is concerned with how quantities change, and graphs make these changes visible. For example, a graph can show whether a function is increasing or decreasing over an interval, and where it reaches maximum or minimum values. The steepness of the graph indicates the rate of change, which is the foundation of derivatives. Graphs also help us understand limits by showing what value a function approaches as x gets close to a certain point. In integral calculus, graphs are used to visualise areas under curves, which represent accumulated quantities. Without graphs, many calculus concepts would remain abstract; with graphs, they become intuitive and accessible. Therefore, a solid understanding of graphing is essential before diving into calculus.
-
-Calculus is concerned with understanding how quantities change. A graph provides a visual representation of that change.
-
-For example, a graph can help us identify:
-
-Increasing Functions:
-  A function is increasing when its graph moves upward as we move from left to right.
-
-Decreasing Functions:
-  A function is decreasing when its graph moves downward as we move from left to right.
-
-Maximum and Minimum Points:
-  Graphs can show the highest or lowest points of a function.
-
-Rate of Change:
-  The steepness of a graph helps describe how quickly a quantity changes.
-
-Limits:
-  Graphs help us observe what value a function approaches as x approaches a particular number.
-
-Derivatives:
-  The derivative represents the instantaneous rate of change or the slope of a curve at a particular point.
-
-Integrals:
-  Graphs are used to visualize areas under curves.
-
-Therefore, understanding the coordinate plane is essential because most Calculus concepts involve analyzing functions on a graph.
+Intercepts are not just plotting aids they are the points where the graph answers the fundamental calculus question "where is the function zero?"
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. QUICK REFERENCE TABLE
+8. COMMON GRAPH SHAPES AND THEIR CALCULUS PROFILES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/65.png",
+Each equation type has a characteristic graph shape, and each shape has a characteristic calculus profile:
+
+  LINEAR:        y = mx + b
+    Graph:       straight line
+    f'(x) = m   (constant)
+    f''(x) = 0  (no concavity)
+    No extrema (unless m = 0, then every point is a flat maximum/minimum).
+
+  QUADRATIC:     y = ax² + bx + c
+    Graph:       parabola (U-shaped if a > 0, ∩-shaped if a < 0)
+    f'(x) = 2ax + b  (linear, one zero)
+    f''(x) = 2a     (constant; concave up if a > 0, down if a < 0)
+    One vertex:  local min (a > 0) or local max (a < 0) at x = -b/(2a).
+
+  ABSOLUTE VALUE: y = |x|
+    Graph:       V-shape, corner at the origin
+    f'(x) = 1 for x > 0, -1 for x < 0, undefined at x = 0
+    Continuous everywhere, NOT differentiable at 0 the classic counterexample.
+
+  CUBIC:         y = x³
+    Graph:       S-shape through the origin
+    f'(x) = 3x²   (always ≥ 0; zero only at x = 0)
+    f''(x) = 6x   (changes sign at x = 0 inflection point)
+    Increasing everywhere; horizontal tangent at x = 0 (not a local extremum).
+
+  RATIONAL:      y = 1/x
+    Graph:       two branches with vertical and horizontal asymptotes
+    f'(x) = -1/x² (always negative decreasing on each branch)
+    Undefined at x = 0; vertical asymptote there. No global extremum.
+
+  EXPONENTIAL:   y = eˣ  (or 2ˣ)
+    Graph:       rapid growth, always positive
+    f'(x) = eˣ   (the derivative is the function itself)
+    f''(x) = eˣ  (concave up everywhere; no extrema)
+    Self-similar the source of the differential equation y' = y.
+
+  LOGARITHMIC:   y = ln x
+    Graph:       defined only for x > 0; vertical asymptote at x = 0
+    f'(x) = 1/x  (positive increasing; f' → ∞ as x → 0⁺)
+    f''(x) = -1/x² (always negative concave down everywhere)
+    Inverse of the exponential.
+
+Recognising the shape from the equation allows you to anticipate the behaviour *before* differentiating. In calculus, the shape is the visual summary of f, f', and f''.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. THE BIG IDEA
+9. GRAPHING BY TABLE OF VALUES AND ITS CALCULUS UPGRADE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The number plane and graphs of equations allow us to represent mathematical relationships visually. The coordinate plane contains the x‑axis (horizontal), the y‑axis (vertical), the origin at (0, 0), and four quadrants that help identify the locations of points. Points are represented using ordered pairs (x, y), where the first number gives the horizontal position and the second gives the vertical position. Graphs are created by plotting all the points that satisfy an equation; different equations produce different shapes, including straight lines, parabolas, V‑shapes, and curves. Intercepts are points where the graph crosses the axes, and the slope describes the steepness of a line. Understanding the number plane and graphs provides an essential foundation for Algebra, Functions, and Calculus because they allow us to visualise relationships, analyse behaviour, and solve problems geometrically. The most important idea to remember is that an equation describes a mathematical relationship, while a graph allows us to see that relationship visually.
+The algebraic method:
 
-The most important idea to remember is:
+  Choose x-values, compute f(x), plot points, connect.
 
-  An equation describes a mathematical relationship, while a graph allows 
-  us to see that relationship visually.
+  Example:  f(x) = x²
+    x:       -2   -1    0    1    2
+    f(x):     4    1    0    1    4
+  Plotting these reveals the U-shape.
 
-Understanding the number plane and graphs provides an essential foundation for Algebra, Functions, and Calculus.
+The calculus upgrade **curve sketching**:
+
+  Rather than choosing arbitrary points, use derivatives to find the *important* ones:
+
+  1. **Domain**         where is f defined?
+  2. **Intercepts**     solve f(x) = 0 and compute f(0).
+  3. **Asymptotes**     where does f blow up or level off?
+  4. **f'(x) = 0**      critical points (horizontal tangents).
+  5. **Sign of f'**     intervals of increase/decrease.
+  6. **f'(x) undefined* corners, cusps, vertical tangents.
+  7. **f''(x) = 0**     inflection candidates.
+  8. **Sign of f''**    concavity intervals.
+  9. **Behaviour at endpoints** one-sided limits at domain boundaries.
+  10. **Plot and connect** plot the found points, connect with the correct shapes.
+
+This is the *full* method of curve sketching in calculus. The algebraic table of values is the entry point; the derivative-based method is the destination. Both serve the same goal: producing an accurate graph from an equation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. WHY GRAPHS ARE ESSENTIAL IN CALCULUS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every major calculus concept has a graph-theoretic reading:
+
+  Increasing:       the graph moves upward as x increases  ⇔  f'(x) > 0.
+  Decreasing:       the graph moves downward               ⇔  f'(x) < 0.
+  Maximum:          the highest point in a region          ⇔  f'(c) = 0, f' changes + to -.
+  Minimum:          the lowest point in a region           ⇔  f'(c) = 0, f' changes - to +.
+  Concave up:       the graph holds water                  ⇔  f''(x) > 0.
+  Concave down:     the graph spills water                 ⇔  f''(x) < 0.
+  Inflection point: the graph changes concavity           ⇔  f'' changes sign.
+  Limit:            what height does the graph approach?   ⇔  lim (x→a) f(x) = L.
+  Continuity:       the graph has no breaks                ⇔  lim (x→a) f(x) = f(a).
+  Derivative:       the slope of the tangent line          ⇔  f'(a) = the slope.
+  Integral:         the signed area under the graph        ⇔  ∫ from a to b f(x) dx.
+
+Without graphs, calculus is a collection of algebraic rules. With graphs, it becomes a geometric understanding of how functions behave. The graph is not a *representation* of the calculus it is the calculus itself, made visible.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE COORDINATE PLANE AND MULTIVARIABLE CALCULUS (PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The coordinate plane extends naturally to higher dimensions:
+
+  • ℝ²   2D plane (this topic):  points (x, y), functions y = f(x).
+  • ℝ³   3D space:  points (x, y, z), surfaces z = f(x, y).
+  • ℝⁿ   n-dimensional space:  points (x₁, x₂, ..., xₙ).
+
+In multivariable calculus:
+
+  • A function f: ℝ² → ℝ is a surface a "graph" in 3D.
+  • Its partial derivatives f_x and f_y measure slopes in the x- and y-directions.
+  • The gradient ∇f = (f_x, f_y) is a vector in the plane, pointing uphill.
+  • Level curves f(x, y) = c are the 2D analogue of contours; they are what you
+    would see if you sliced the surface horizontally.
+  • Double integrals compute volumes under the surface, just as single integrals
+    compute areas under a curve.
+
+The 2D plane is where the geometric intuition is built. Extending to 3D is not a new subject it is the same calculus applied to a richer plane.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. REAL-LIFE APPLICATIONS GRAPHS AS MODELS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Graphs model real quantities by plotting (input, output) pairs:
+
+  Position vs. time:     s(t) graph shows how position changes; slope = velocity.
+  Velocity vs. time:     v(t) graph shows how velocity changes; slope = acceleration.
+  Cost vs. quantity:     C(q) graph shows how cost rises; slope = marginal cost.
+  Population vs. time:   P(t) slope = growth rate.
+  Temperature vs. time:  T(t) slope = rate of temperature change.
+  Revenue vs. quantity:  R(q) slope = marginal revenue; maximised where R'(q) = 0.
+
+In each case:
+
+  • The **function** is the graph the relationship between two quantities.
+  • The **derivative** is the slope the instantaneous rate of change.
+  • The **integral** is the area under the graph the accumulated total.
+
+This trio graph, slope, area is the visual language of applied calculus. Every real-world model is a curve on the coordinate plane, and the calculus extracts rates and totals from it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. FULL WORKED EXAMPLE FROM EQUATION TO CALCULUS PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem:  Analyze f(x) = x³ - 3x completely.
+
+  Step 1 Domain:        All real numbers.
+  Step 2 Intercepts:
+             y-intercept: f(0) = 0  ⇒  (0, 0).
+             x-intercepts: x³ - 3x = 0  ⇒  x(x² - 3) = 0  ⇒  x = 0, ±√3.
+             Points: (0, 0), (√3, 0), (-√3, 0).
+  Step 3 Derivative:
+             f'(x) = 3x² - 3 = 3(x - 1)(x + 1).
+  Step 4 Critical points:
+             f'(x) = 0  ⇒  x = ±1.
+             Points: (1, -2) and (-1, 2).
+  Step 5 Sign of f':
+             x < -1:      f'(x) > 0  (increasing).
+             -1 < x < 1:  f'(x) < 0  (decreasing).
+             x > 1:       f'(x) > 0  (increasing).
+  Step 6 Classification:
+             x = -1: f' changes + to -  ⇒  local maximum (-1, 2).
+             x = 1:  f' changes - to +  ⇒  local minimum (1, -2).
+  Step 7 Second derivative:
+             f''(x) = 6x.
+  Step 8 Inflection candidate:
+             f''(x) = 0  ⇒  x = 0.
+             f''(x) > 0 for x > 0  (concave up).
+             f''(x) < 0 for x < 0  (concave down).
+             So x = 0 is an inflection point (0, 0).
+  Step 9 Behaviour at infinity:
+             As x → ∞,  f(x) → ∞.
+             As x → -∞, f(x) → -∞.
+  Step 10 Sketch:
+             Plot the intercepts (0, 0), (±√3, 0), the local max (-1, 2)
+             and local min (1, -2), the inflection (0, 0). Connect smoothly
+             following the sign of f' and f''.
+
+This single example uses:
+  • The coordinate plane to locate and plot points.
+  • The graph to identify extrema and inflection points.
+  • Derivatives to find and classify critical points.
+  • Sign charts (quadrant logic) to determine monotonicity and concavity.
+  • The complete curve-sketching method.
+
+The number plane is not just where the graph is drawn it is where every calculus operation finds its geometric meaning.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE PLANE
+  x-axis:           horizontal; positive right, negative left
+  y-axis:           vertical;   positive up, negative down
+  Origin:           (0, 0)
+  Ordered pair:     (x, y) in calculus, (x, f(x))
+  Graph of f:       { (x, f(x)) | x ∈ domain of f }
+
+  QUADRANTS
+  QI:  (+, +)       QII:  (-, +)       QIII: (-, -)       QIV: (+, -)
+  Sign charts use the same sign logic in one dimension.
+
+  INTERCEPTS
+  x-intercept:      solve f(x) = 0;  point (root, 0)
+  y-intercept:      compute f(0);    point (0, f(0))
+
+  SLOPE AND DERIVATIVE
+  Slope:            m = (y₂ - y₁)/(x₂ - x₁) = Δy/Δx
+  Line:             y = mx + b,  f'(x) = m (constant)
+  Tangent line:     y - f(a) = f'(a)(x - a)
+
+  GRAPH SHAPES AND CALCULUS PROFILES
+  Linear:           y = mx + b,     f' = m,         f'' = 0
+  Quadratic:        y = ax² + bx + c, f' = 2ax + b, f'' = 2a
+  Absolute value:   y = |x|,         continuous, not differentiable at 0
+  Cubic:            y = x³,          f' = 3x²,       f'' = 6x
+  Rational:         y = 1/x,         f' = -1/x²,     asymptote at 0
+  Exponential:      y = eˣ,          f' = eˣ,        f'' = eˣ
+  Logarithmic:      y = ln x,        f' = 1/x,       f'' = -1/x²
+
+  CALCULUS READING OF THE GRAPH
+  Increasing:       f'(x) > 0
+  Decreasing:       f'(x) < 0
+  Local maximum:    f'(c) = 0, f' changes + to -
+  Local minimum:    f'(c) = 0, f' changes - to +
+  Concave up:       f''(x) > 0
+  Concave down:     f''(x) < 0
+  Inflection:       f'' changes sign
+  Limit:            lim (x→a) f(x) = height the graph approaches
+  Continuity:       lim (x→a) f(x) = f(a) no break, hole, or jump
+  Derivative:       slope of the tangent line at x = a
+  Integral:         signed area under the graph from a to b
+
+  CURVE-SKETCHING CHECKLIST
+  1. Domain          2. Intercepts       3. Asymptotes
+  4. f'(x) = 0       5. Sign of f'       6. f' undefined
+  7. f''(x) = 0      8. Sign of f''      9. Endpoint behaviour
+  10. Plot and connect.
+
+  EXTENSION TO HIGHER DIMENSIONS
+  ℝ²:   points (x, y);    f(x, y) is a surface in ℝ³
+  ∇f:   (f_x, f_y) gradient in the plane
+  Level curves:   f(x, y) = c 2D contours of the 3D surface
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  An equation describes a relationship; a graph makes that relationship visible.
+  In calculus, the graph is the object on which every operation has geometric meaning.
+
+The five operational truths:
+
+  1. The plane is the stage.
+       Points are (x, f(x)); the graph is the set of all such points. Every limit,
+       derivative, and integral is defined and understood on this plane.
+
+  2. Quadrants encode signs.
+       The sign of f (above/below x-axis), f' (rising/falling), and f''
+       (concave up/down) are quadrant-level information. Sign charts are the
+       one-dimensional reduction of quadrant logic.
+
+  3. Intercepts are the solutions.
+       f(x) = 0 finds x-intercepts; f(0) finds the y-intercept. The roots of
+       f' are critical points; the roots of f'' are inflection candidates.
+
+  4. Slope is the derivative.
+       The slope m = Δy/Δx is the constant derivative of a line. For a curve,
+       the derivative at a point is the limit of secant slopes the slope of
+       the tangent line. The tangent line y - f(a) = f'(a)(x - a) is the best
+       linear approximation of f near a.
+
+  5. Shape is the calculus profile.
+       Each equation type line, parabola, V-shape, cubic, rational, exponential,
+       logarithmic has a characteristic f' and f'' behaviour. Recognising the
+       shape means anticipating the calculus without computing it.
+
+Master the coordinate plane and the graph of an equation, and the calculus
+becomes visual: limits are approached along the plane, derivatives are slopes
+drawn in the plane, integrals are areas under curves in the plane, and the
+behaviour of a function is read from its shape. The plane is not just a picture it is the geometry that makes the analysis meaningful.
   `,
   examples: [
-    "Plot point (4, 2): move 4 right, 2 up",
-    "Quadrants: (3, 4) is QI, (-3, 4) is QII, (-3, -4) is QIII, (3, -4) is QIV",
-    "Graph of y = x is a straight line through the origin",
-    "Graph of y = x + 2 is a line with slope 1, y-intercept 2",
-    "Slope formula: m = (y₂ - y₁)/(x₂ - x₁)",
-    "x-intercept: set y = 0; y-intercept: set x = 0",
-    "Graph of y = x² is a parabola (U-shaped)",
+    "Plot (4, 2): move 4 right, 2 up; point lies in Quadrant I",
+    "Ordered pair (3, 5) ≠ (5, 3); in calculus, (x, f(x)) is the graph coordinate",
+    "Quadrants: QI (+,+), QII (-,+), QIII (-,-), QIV (+,-) sign information for sign charts",
+    "Graph of y = x + 2: points (-2,0), (-1,1), (0,2), (1,3), (2,4) a line with slope 1 and y-intercept 2",
+    "Linear f(x) = mx + b ⇒ f'(x) = m (constant derivative = constant rate of change)",
+    "x-intercept: solve f(x) = 0; for f(x) = x - 3 ⇒ (3, 0)",
+    "y-intercept: compute f(0); for f(x) = x - 3 ⇒ (0, -3)",
+    "Quadratic f(x) = ax² + bx + c ⇒ f'(x) = 2ax + b, f''(x) = 2a; vertex at x = -b/(2a)",
+    "Absolute value f(x) = |x|: continuous everywhere, f' = 1 for x > 0, -1 for x < 0, undefined at 0",
+    "Cubic f(x) = x³ ⇒ f'(x) = 3x², f''(x) = 6x; increasing everywhere; inflection at (0, 0)",
+    "Rational f(x) = 1/x ⇒ f'(x) = -1/x²; asymptote at x = 0; decreasing on each branch",
+    "Exponential f(x) = eˣ ⇒ f'(x) = eˣ (derivative equals function); concave up everywhere",
+    "Logarithmic f(x) = ln x ⇒ f'(x) = 1/x, f''(x) = -1/x²; defined only for x > 0",
+    "Tangent line to a curve at x = a: y - f(a) = f'(a)(x - a)",
+    "Increasing ⇔ f' > 0 (graph rises); decreasing ⇔ f' < 0 (graph falls)",
+    "Local max: f'(c) = 0 and f' changes + to -; local min: f'(c) = 0 and f' changes - to +",
+    "Concave up ⇔ f'' > 0; concave down ⇔ f'' < 0; inflection ⇔ f'' changes sign",
+    "Limit: lim(x→a) f(x) = L is the height the graph approaches as x approaches a",
+    "Continuity: lim(x→a) f(x) = f(a) no break, hole, or jump in the graph",
+    "Integral: ∫ from a to b f(x) dx is the signed area between the graph and the x-axis",
+    "Curve sketching for f(x) = x³ - 3x: intercepts (0,0), (±√3,0); critical points (±1); local max (-1,2), local min (1,-2); inflection (0,0); increasing on (-∞,-1) ∪ (1,∞), decreasing on (-1,1)",
+    "Newton's method uses the x-intercept of the tangent line: xₙ₊₁ = xₙ - f(xₙ)/f'(xₙ)",
+    "Motion graphs: s(t) position, slope = v(t) velocity; v(t), slope = a(t) acceleration; ∫v dt = displacement",
+    "Real-world slope interpretation: marginal cost = C'(q); marginal revenue = R'(q)",
+    "Multivariable preview: ℝ², ℝ³, function f(x,y) is a surface; gradient ∇f = (f_x, f_y) points uphill; level curves f(x,y) = c are 2D contours",
+    "The plane is the stage: limits approached, derivatives drawn as slopes, integrals read as areas all in the coordinate plane",
   ],
 };
 

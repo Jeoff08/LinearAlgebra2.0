@@ -2,609 +2,1088 @@
 
 const topic = {
   id: "related-rates",
-  title: "Related Rates",
+  title: "Related Rates A Calculus Perspective",
   summary:
-    "An application of derivatives used to determine how quickly one quantity is changing when another related quantity is changing, using the Chain Rule to differentiate with respect to time.",
+    "An application of the Chain Rule for finding the rate at which one quantity changes, given the rate at which a related quantity changes, when both are functions of time. This treatment develops the time-dependent viewpoint, the Chain Rule engine that produces every related-rates equation, the systematic seven-step procedure, a comprehensive set of worked examples (circle, sphere, ladder, conical tank, similar-triangle shadow, two-car Pythagorean, cylinder, angle-of-elevation, draining tank), the crucial 'differentiate before substituting' rule, sign and unit analysis, the multivariable chain rule that underlies the technique, the Implicit Function Theorem connection, and a taxonomy of problem types.",
   details: `
-Related rates is an application of derivatives used to determine how quickly one quantity is changing when another related quantity is changing. The main idea is that if two or more quantities are connected by an equation, and one quantity changes with time, we can use derivatives to determine how the other quantities are changing. For example, imagine a balloon being inflated. As the radius of the balloon increases, its volume also increases. If we know dr/dt (the rate at which the radius changes), we can determine dV/dt (the rate at which the volume changes). This is called a related rates problem. Related rates problems appear in many real‑world contexts, from physics and engineering to economics and biology, whenever quantities are interdependent and change over time. Understanding how to solve these problems is a key application of the Chain Rule and implicit differentiation.
+Related rates is the application of the derivative to situations in which two or more changing quantities are connected by an equation. If one quantity changes with time, the other must change too and the rates of change are linked by a relation obtained by differentiating the connecting equation with respect to time. This is the differential-calculus counterpart of implicit differentiation, with the independent variable replaced by time.
 
-The main idea is:
+The one-sentence idea:
 
-  If two or more quantities are connected by an equation, and one quantity 
-  changes with time, we can use derivatives to determine how the other 
-  quantities are changing.
+  If two or more quantities are connected by an equation, differentiating that
+  equation with respect to time produces a relation between their rates of change.
 
-For example, imagine a balloon being inflated.
-
-As the radius of the balloon increases, its volume also increases.
-
-If we know dr/dt (the rate at which the radius changes), we can determine dV/dt (the rate at which the volume changes).
-
-This is called a related rates problem.
-
-"image": "src/assets/121.png",
+  • The engine:     the Chain Rule applied to functions of time
+  • The rule:       differentiate first, substitute the numbers afterward
+  • The form:       dy/dt = (dy/dx) · (dx/dt)      (single-variable version)
+  • The template:   relate → differentiate → substitute → solve → interpret
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. WHAT ARE RELATED RATES?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose two quantities are related by an equation such as y = x². If both x and y change with time t, then they are functions of time: y = y(t) and x = x(t). We can differentiate the equation y = x² with respect to t using the Chain Rule, obtaining dy/dt = 2x(dx/dt). This new equation connects the two rates of change, dy/dt and dx/dt. This is the fundamental idea behind related rates: given one rate of change, we can find another, provided we know the relationship between the variables and the current values of the quantities. Related rates problems are essentially applications of implicit differentiation, where the independent variable is time. This technique is powerful because it allows us to analyse dynamic systems where quantities are linked and changing simultaneously.
+Suppose two quantities are connected by an equation, such as y = x². If both quantities change with time, they are functions of time:
 
-Suppose two quantities are related by:
-  y = x²
+  y = y(t),   x = x(t).
 
-If x and y both change with time t, then:
-  y = y(t)
-and:
-  x = x(t)
+Differentiate the relationship y = x² with respect to t, using the Chain Rule:
 
-We can differentiate y = x² with respect to t:
-  dy/dt = 2x(dx/dt)
+  dy/dt = 2x · dx/dt.
 
-This equation connects the rates dy/dt and dx/dt.
+This new equation connects the two rates of change dy/dt and dx/dt. If one is known, the other is determined (given the current value of x). This is the entire content of related rates: given one rate, find another, using the relationship between the quantities and the current values at the moment of interest.
 
-That is the basic idea behind related rates.
+  Example:    y = x²
+  Rates:      dy/dt = 2x · dx/dt
+  Reading:    The rate of change of y is 2x times the rate of change of x.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. WHY DO WE USE TIME?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Most related rates problems involve quantities changing with respect to time. Time is the independent variable because it is the universal parameter that governs change in the physical world. Therefore, instead of working with derivatives like dy/dx, we usually work with derivatives with respect to time, such as dy/dt, where t represents time. This is because we are typically interested in how fast something is changing that is, the rate of change over time. For example, we might want to know how quickly the area of a circle is increasing (dA/dt) when we know how fast its radius is growing (dr/dt). Other common notations include dr/dt for the rate of change of radius, dV/dt for volume, dh/dt for height, and dA/dt for area. Using time as the independent variable standardises the approach and makes the connection to real‑world processes clear.
-
-Therefore, instead of dy/dx, we usually work with dy/dt, where t represents time.
-
-Examples include:
-  • dr/dt   rate at which radius changes
-  • dV/dt   rate at which volume changes
-  • dh/dt   rate at which height changes
-  • dA/dt   rate at which area changes
+The key structural point: in ordinary differentiation, we find dy/dx, treating y as a function of x. In related rates, we differentiate with respect to time, so both x and y are treated as functions of t. The Chain Rule supplies the dy/dt or dx/dt factors.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. THE BASIC IDEA
+2. WHY TIME IS THE INDEPENDENT VARIABLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the area of a circle is given by A = πr². If the radius changes with time, then the area also changes with time because they are related by this equation. Differentiating both sides with respect to t gives dA/dt = 2πr(dr/dt). This is a related rates equation. It tells us that the rate at which the area changes depends on two factors: the current radius r and the rate at which the radius changes dr/dt. If we know r and dr/dt at a particular moment, we can compute dA/dt. This simple example illustrates the core principle of related rates: the derivative of a quantity with respect to time depends on the derivative of the related quantity and the current values of the variables. By establishing the relationship first and then differentiating, we can link the rates of change of different quantities.
+In principle, one could ask how one quantity changes with respect to another how the area changes with respect to the radius, say, which is dA/dr. But most real-world situations describe quantities changing over time. The radius of a balloon grows as time passes; the water level in a tank falls as time passes; a ladder slides down a wall as time passes. So time is the natural independent variable, and the rates we care about are derivatives with respect to t:
 
-If the radius changes with time, then the area also changes with time.
+  dr/dt,  dA/dt,  dV/dt,  dh/dt,  dx/dt,  dy/dt,  dθ/dt,  dP/dt,  ...
 
-Differentiate both sides with respect to t:
-  dA/dt = 2πr(dr/dt)
+Time is the universal parameter that governs change. Rates with respect to time have familiar units (units of quantity per second, per minute, per hour), and they describe the physical rate at which the situation is evolving.
 
-This is a related rates equation.
+Notation summary:
 
-It tells us that the rate at which area changes depends on:
-  • the current radius r
-  • the rate at which the radius changes dr/dt
+  • dr/dt      rate at which radius changes       (length / time)
+  • dA/dt      rate at which area changes          (area / time)
+  • dV/dt      rate at which volume changes        (volume / time)
+  • dh/dt      rate at which height changes        (length / time)
+  • dx/dt      rate at which a length changes      (length / time)
+  • dθ/dt      rate at which an angle changes      (radians / time)
+  • ds/dt      rate at which a distance changes    (length / time)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-4. GENERAL STEPS FOR RELATED RATES PROBLEMS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A reliable method for solving related rates problems involves the following steps. First, identify the quantities that are changing and assign variables to them. Second, identify the known rate(s) from the problem statement, such as dx/dt = 5 or dr/dt = 2. Third, identify the unknown rate that you are asked to find. Fourth, find an equation that relates the quantities involved this could be a geometric formula like A = πr² or a relationship from similar triangles. Fifth, differentiate the equation with respect to time t, applying the Chain Rule to any term involving a changing variable. Sixth, substitute the known values into the differentiated equation. Finally, solve for the unknown rate and interpret the result with correct units. This systematic approach works for almost all related rates problems, from simple geometric shapes to more complex physical situations. Practicing this method helps build confidence and accuracy.
-
-Step 1: Identify the quantities that are changing
-  Determine what variables are involved.
-
-Step 2: Identify the known rate
-  Look for information such as:
-    dx/dt = 5 or dr/dt = 2
-
-Step 3: Identify the unknown rate
-  Usually the problem asks for something such as:
-    dV/dt or dh/dt
-
-Step 4: Find an equation relating the quantities
-  For example, for a circle:
-    A = πr²
-
-Step 5: Differentiate with respect to time
-  dA/dt = 2πr(dr/dt)
-
-Step 6: Substitute the known values
-  Put the values into the differentiated equation.
-
-Step 7: Solve for the unknown rate
-  This gives the requested rate of change.
+The problem always tells you one or more rates (or lets you infer them from context), and asks for another. The variables and the relationship are what connect them.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. EXAMPLE: AREA OF A GROWING CIRCLE
+3. THE CHAIN RULE ENGINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the radius of a circle is increasing at a constant rate of dr/dt = 3 cm/s. We want to find how fast the area is increasing when the radius is r = 5 cm. We start with the formula for the area of a circle: A = πr². Differentiating both sides with respect to t gives dA/dt = 2πr(dr/dt). At the moment of interest, r = 5 and dr/dt = 3. Substituting these values gives dA/dt = 2π(5)(3) = 30π cm²/s. This is approximately 94.25 cm²/s. This example shows how a known rate of change of one quantity (radius) can be used to find the rate of change of another (area) through their mathematical relationship. The result tells us that when the radius is 5 cm, the area is increasing at about 94.25 square centimeters per second.
+Every related-rates equation is an application of the Chain Rule. When a variable depends on time, any function of that variable also depends on time, and the derivative picks up an extra factor.
 
-Suppose the radius of a circle is increasing at:
-  dr/dt = 3 cm/s
+  Single-variable version:
 
-Find how fast the area is increasing when r = 5 cm.
+    If A = f(r) and r = r(t), then A = A(r(t)), and:
 
-Step 1: Write the formula
-  A = πr²
+      dA/dt = (dA/dr) · (dr/dt) = f'(r) · dr/dt.
 
-Step 2: Differentiate with respect to time
-  dA/dt = 2πr(dr/dt)
+  Example:  A = πr²  ⇒  dA/dt = 2πr · dr/dt.
+  Example:  V = (4/3)πr³  ⇒  dV/dt = 4πr² · dr/dt.
+  Example:  V = (π/12)h³  ⇒  dV/dt = (π/4)h² · dh/dt.
+  Example:  y = x²  ⇒  dy/dt = 2x · dx/dt.
+  Example:  y = sin x  ⇒  dy/dt = cos x · dx/dt.
+  Example:  y = e^x  ⇒  dy/dt = e^x · dx/dt.
 
-Step 3: Substitute
-  We know:
-    r = 5
-  and:
-    dr/dt = 3
+  Two-variable version (when both variables depend on time):
 
-  Therefore:
-    dA/dt = 2π(5)(3)
-    = 30π
+    If A = f(x, y) and x = x(t), y = y(t), then:
 
-Therefore:
-  dA/dt = 30π cm²/s
+      dA/dt = (∂A/∂x) · (dx/dt) + (∂A/∂y) · (dy/dt).
 
-So the area is increasing at approximately:
-  94.25 cm²/s
+  Example:  A = lw  ⇒  dA/dt = l · dw/dt + w · dl/dt.
+  Example:  V = πr²h  ⇒  dV/dt = πr² · dh/dt + 2πrh · dr/dt.
+  Example:  x² + y² = z²  ⇒  2x dx/dt + 2y dy/dt = 2z dz/dt.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The two-variable version is what makes related rates genuinely more general than simple chain-rule substitution: when several quantities change simultaneously, their contributions to the rate of change of the composite quantity add up.
 
-6. WHY DO WE DIFFERENTIATE BEFORE SUBSTITUTING?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This is a very important rule in related rates problems. Suppose we have A = πr² and at some particular moment r = 5. You should not substitute r = 5 before differentiating. First differentiate to get dA/dt = 2πr(dr/dt), then substitute the values r = 5 and dr/dt = 3. The reason is that r is changing with time; substituting before differentiating would treat r as a constant, which is incorrect because the relationship between the rates must be established first. Differentiating first captures the dynamic relationship between the variables, ensuring that the Chain Rule is applied correctly. Substituting too early is a common mistake that leads to incorrect results. Always remember: differentiate the equation first, then plug in the known values. This preserves the dependence of all quantities on time and gives the correct rate equation.
-
-This is a very important rule.
-
-Suppose:
-  A = πr²
-
-and at some particular moment:
-  r = 5
-
-You should not substitute r = 5 before differentiating.
-
-First differentiate:
-  dA/dt = 2πr(dr/dt)
-
-Then substitute:
-  r = 5
-and:
-  dr/dt = 3
-
-The reason is that r is changing with time.
-
-The relationship between the rates must be established first.
+The structural insight: every occurrence of a time-varying variable in the relation contributes its own rate, weighted by the partial derivative of the composite quantity with respect to that variable. The whole method is the multivariable Chain Rule applied to functions of time.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. EXAMPLE: VOLUME OF A SPHERE
+4. THE SYSTEMATIC PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The volume of a sphere is given by V = (4/3)πr³. If the radius is increasing at a rate of dr/dt = 2 cm/s, we can find the rate at which the volume is increasing when r = 4 cm. Differentiating both sides with respect to t gives dV/dt = 4πr²(dr/dt). Substituting r = 4 and dr/dt = 2 gives dV/dt = 4π(16)(2) = 128π cm³/s. This means that when the radius is 4 cm, the volume is increasing at 128π cubic centimeters per second. This example extends the circle area problem to three dimensions, showing that the same technique works for solid shapes. The derivative of the volume with respect to time depends on the square of the radius, so small changes in radius can lead to large changes in volume, especially as r grows.
+Every related-rates problem from the simplest to the most complex follows the same sequence of steps.
 
-The volume of a sphere is:
-  V = (4/3)πr³
+  Step 1 Draw a diagram (if geometric).
+    Sketch the configuration, label the variable quantities, and mark the
+    constant quantities with their numerical values. A diagram reduces errors
+    dramatically, especially for similar-triangle and Pythagorean problems.
 
-Suppose the radius increases at:
-  dr/dt = 2 cm/s
+  Step 2 Identify the variables and the constants.
+    Assign a symbol to each quantity that changes (r, h, V, x, y, s, θ, ...).
+    Assign numerical values to the quantities that do not change (ladder
+    length, tank proportions, person's height, etc.).
 
-Find dV/dt when r = 4 cm.
+  Step 3 Identify the known rate(s).
+    Read the problem carefully for the rates of change it supplies. Note the
+    sign: "increasing" means positive rate; "decreasing," "falling," or
+    "draining" means negative rate.
 
-Differentiate:
-  dV/dt = 4πr²(dr/dt)
+  Step 4 Identify the unknown rate.
+    Read the question carefully for what it wants. This determines which
+    variable's derivative is the target.
 
-Substitute:
-  dV/dt = 4π(4)²(2)
-  = 4π(16)(2)
-  = 128π
+  Step 5 Write an equation relating the variables.
+    This is a geometric identity (Pythagorean theorem, similar triangles, area
+    or volume formula, trigonometry), not a rate equation. The relation must
+    hold at every moment, not just at the moment of interest.
 
-Therefore:
-  dV/dt = 128π cm³/s
+  Step 6 Differentiate both sides with respect to time.
+    Apply the Chain Rule to every time-varying variable. Constants differentiate
+    to zero. Every variable that changes with time picks up its rate as a factor.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 7 Substitute the known values and solve.
+    Substitute the known quantities and rates into the differentiated equation,
+    then solve algebraically for the unknown rate. Attach units and interpret
+    the sign.
 
-8. EXAMPLE: EXPANDING CIRCLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Crucially: Step 7 comes after Step 6. The substitution of numerical values happens only at the end after the relationship between the rates has been established. See §6 for why this order matters.
 
-Suppose a circular ripple is spreading across the surface of a pond. Its radius is increasing at 5 m/s. We need to find how fast the area of the circle is increasing when the radius is 10 m. Using A = πr² and differentiating gives dA/dt = 2πr(dr/dt). Substituting r = 10 and dr/dt = 5 gives dA/dt = 2π(10)(5) = 100π m²/s. This means that at the moment when the radius is 10 m, the area of the ripple is increasing at 100π square meters per second. This type of problem is common in physics and environmental science, where waves or ripples expand outward. It illustrates that the rate of change of area is proportional to both the radius and the rate of change of the radius, so the area grows faster as the circle gets larger.
-
-Suppose a circular ripple is spreading across water.
-
-Its radius is increasing at 5 m/s.
-
-Find how fast its area is increasing when the radius is 10 m.
-
-Area:
-  A = πr²
-
-Differentiate:
-  dA/dt = 2πr(dr/dt)
-
-Substitute:
-  dA/dt = 2π(10)(5)
-
-Therefore:
-  dA/dt = 100π m²/s
+  Relate  →  Differentiate  →  Substitute  →  Solve  →  Interpret
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. EXAMPLE: LADDER PROBLEM
+5. WORKED EXAMPLE AREA OF A GROWING CIRCLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A classic related rates problem involves a ladder leaning against a vertical wall. Suppose a 10‑ft ladder rests against a wall. Let x be the distance from the wall to the bottom of the ladder, and y be the height of the ladder on the wall. Because the ladder length is constant, we have x² + y² = 100. Suppose the bottom of the ladder is moving away from the wall at dx/dt = 2 ft/s. We need to find how fast the top is moving downward when x = 6. Differentiating x² + y² = 100 gives 2x(dx/dt) + 2y(dy/dt) = 0. At x = 6, y = 8 (since 6² + y² = 100). Substituting gives 2(6)(2) + 2(8)(dy/dt) = 0, so 24 + 16(dy/dt) = 0, and dy/dt = -3/2 ft/s. The negative sign indicates the top is moving downward. This problem is a classic example of how related rates apply to right‑triangle geometry and is often used to illustrate the technique in calculus classes.
+Problem: a circle's radius is increasing at 3 cm/s. How fast is the area increasing when the radius is 5 cm?
 
-A classic related rates problem involves a ladder leaning against a wall.
+  Step 2 Variables:
+    r = radius (cm), A = area (cm²), t = time (s).
 
-Suppose a 10-ft ladder rests against a vertical wall.
+  Step 3 Known rate:
+    dr/dt = 3 cm/s.
 
-Let:
-  x = distance from the wall
-  y = height of the ladder on the wall
+  Step 4 Unknown rate:
+    dA/dt when r = 5.
 
-Because the ladder length is constant:
-  x² + y² = 10²
-  x² + y² = 100
+  Step 5 Relation:
+    A = πr².
 
-Suppose the bottom of the ladder is moving away from the wall at:
-  dx/dt = 2 ft/s
+  Step 6 Differentiate:
+    dA/dt = 2πr · dr/dt.
 
-Find how fast the top is moving downward when x = 6.
+  Step 7 Substitute and solve:
+    dA/dt = 2π(5)(3) = 30π ≈ 94.25 cm²/s.
 
-Step 1: Differentiate
-  2x(dx/dt) + 2y(dy/dt) = 0
+Interpretation: at the instant when the radius is 5 cm, the area is growing at about 94.25 square centimetres per second.
 
-Step 2: Find y
-  We know:
-    x = 6
+Structural points worth noticing:
 
-  So:
-    6² + y² = 100
-    36 + y² = 100
-    y² = 64
-    y = 8
+  • The rate dA/dt depends on r, so the answer is a function of the instant.
+    At r = 5 cm the area grows at 30π cm²/s; at r = 10 cm (same dr/dt)
+    it would grow at 60π cm²/s twice as fast. The rate of change of area
+    scales linearly with the radius.
 
-Step 3: Substitute
-  2(6)(2) + 2(8)(dy/dt) = 0
-  24 + 16(dy/dt) = 0
-
-Therefore:
-  16(dy/dt) = -24
-  dy/dt = -3/2
-
-So:
-  dy/dt = -1.5 ft/s
-
-The negative sign means the top of the ladder is moving downward.
+  • The factor 2πr is the derivative dA/dr the "conversion factor"
+    between rate of radius change and rate of area change at a given
+    radius. This is the geometric interpretation of the Chain Rule: locally,
+    dA ≈ (dA/dr) dr, so dA/dt = (dA/dr)(dr/dt).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. EXAMPLE: CONICAL TANK
+6. DIFFERENTIATE BEFORE SUBSTITUTING THE CRUCIAL RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose water is being poured into a cone‑shaped tank. The volume of a cone is V = (1/3)πr²h. If the radius and height are related by r = h/2, we can express the volume solely in terms of h: V = (1/3)π(h/2)²h = (π/12)h³. Suppose water is entering at a rate of dV/dt = 4 m³/min. We want to find how quickly the water level is rising when h = 6 m. Differentiating V = (π/12)h³ with respect to t gives dV/dt = (π/4)h²(dh/dt). Substituting dV/dt = 4 and h = 6 gives 4 = (π/4)(36)(dh/dt) = 9π(dh/dt), so dh/dt = 4/(9π) m/min. This is a typical problem involving volume and geometric similarity, often appearing in fluid dynamics and engineering. The key is to express all variables in terms of one variable before differentiating.
+This rule is the single most important discipline in related rates.
 
-Suppose water is being poured into a cone-shaped tank.
+  Do NOT substitute numerical values into the relation before differentiating.
 
-The volume of a cone is:
-  V = (1/3)πr²h
+Reasoning, by counterexample. Suppose A = πr², and at the moment of interest r = 5. If we were to substitute r = 5 first, we would get A = 25π a constant. Differentiating this with respect to t gives dA/dt = 0, which is wrong: the area is changing because the radius is changing. Substituting first has illegally frozen the variable.
 
-Suppose the radius and height satisfy:
-  r = h/2
+The correct order:
 
-Substitute:
-  V = (1/3)π(h/2)²h
-  V = (π/12)h³
+  1. Differentiate A = πr² with respect to t, treating r as a function of t.
+     Result: dA/dt = 2πr · dr/dt.
+  2. Then substitute r = 5 and dr/dt = 3:
+     dA/dt = 2π(5)(3) = 30π.
 
-Suppose water is entering at:
-  dV/dt = 4 m³/min
+The reason the order matters: r is a function of t. It takes different values at different instants. Substituting a specific value freezes r at that instant, but differentiation requires the functional dependence of A on t, which exists only before the substitution. Differentiation reveals the relationship between the rates; substitution then evaluates that relationship at a particular instant.
 
-Find how quickly the water level is rising when h = 6 m.
+  Where this rule goes wrong most often:
 
-Differentiate:
-  dV/dt = (π/4)h²(dh/dt)
+    • Substituting a numerical value for a variable (r = 5) before
+      differentiating produces dA/dt = 0, which is nonsense.
 
-Substitute:
-  4 = (π/4)(6)²(dh/dt)
-  4 = 9π(dh/dt)
+    • Substituting a numerical value for a rate (dr/dt = 3) before
+      differentiating also wrong, because the rate itself may vary
+      (though many textbook problems treat rates as constant; this is a
+      special case, not the general rule).
 
-Therefore:
-  dh/dt = 4/(9π) m/min
+    • Substituting the current value of a *dependent* variable (e.g. h when
+      both r and h change) before differentiating destroys the Chain Rule
+      contribution from that variable.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-11. EXAMPLE: MOVING SHADOW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Suppose a person who is 6 ft tall walks away from a lamp post that is 18 ft tall. Let x be the distance from the person to the lamp post, and y be the length of the person's shadow. We can use similar triangles to relate the quantities: the height of the lamp post over the total distance from the lamp to the tip of the shadow equals the height of the person over the shadow length. This gives 18/(x + y) = 6/y. Cross‑multiplying gives 18y = 6(x + y), which simplifies to 12y = 6x, or y = x/2. If the person walks away at dx/dt = 4 ft/s, then differentiating y = x/2 gives dy/dt = (1/2)(dx/dt) = 2 ft/s. Thus, the shadow is growing at 2 ft/s. This problem illustrates how geometric relationships can be used to set up related rates problems involving similar triangles, which are common in optics and everyday situations.
-
-Suppose a person is 6 ft tall and walks away from a lamp post that is 18 ft tall.
-
-Let:
-  x = distance from the person to the lamp
-  y = length of the person's shadow
-
-Suppose the person walks away at:
-  dx/dt = 4 ft/s
-
-We can use similar triangles.
-
-The relationship becomes:
-  18/(x + y) = 6/y
-
-Cross multiply:
-  18y = 6(x + y)
-
-Expand:
-  18y = 6x + 6y
-  12y = 6x
-
-Therefore:
-  y = x/2
-
-Differentiate:
-  dy/dt = (1/2)(dx/dt)
-
-Substitute:
-  dy/dt = (1/2)(4)
-  dy/dt = 2 ft/s
-
-The person's shadow is growing at 2 ft/s.
+  The rule of thumb: substitute only after the differentiated equation is
+  written in full. Never before.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. RELATED RATES AND THE CHAIN RULE
+7. WORKED EXAMPLE VOLUME OF A SPHERE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Chain Rule is one of the most important ideas behind related rates. Suppose A = πr² and r changes with time. Because r is a function of time, r = r(t), the area A is also a function of time: A = A(r(t)). Applying the Chain Rule gives dA/dt = (dA/dr)(dr/dt). Since dA/dr = 2πr, we get dA/dt = 2πr(dr/dt). This is exactly the related rates equation we derived earlier. This shows that related rates problems are essentially applications of the Chain Rule to functions of time. Every time we differentiate a variable that depends on time, we multiply by the derivative of that variable with respect to time. This is why the Chain Rule is the engine that drives related rates, and understanding it is essential for solving these problems correctly.
+Problem: a spherical balloon's radius is increasing at 2 cm/s. How fast is its volume increasing when the radius is 4 cm?
 
-The Chain Rule is one of the most important ideas behind related rates.
+  Variables: r (cm), V (cm³), t (s).
 
-Suppose:
-  A = πr²
+  Known rate: dr/dt = 2 cm/s.
 
-and r changes with time.
+  Unknown: dV/dt at r = 4.
 
-Because r = r(t), we have:
-  A = A(r(t))
+  Relation:
 
-Applying the Chain Rule:
-  dA/dt = (dA/dr)(dr/dt)
+    V = (4/3)πr³.
 
-Since:
-  dA/dr = 2πr
+  Differentiate:
 
-we get:
-  dA/dt = 2πr(dr/dt)
+    dV/dt = 4πr² · dr/dt.
 
-So related rates are essentially an application of the Chain Rule to quantities that change over time.
+  Substitute:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    dV/dt = 4π(4)²(2) = 4π(16)(2) = 128π ≈ 402.1 cm³/s.
 
-13. POSITIVE AND NEGATIVE RATES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Interpretation: when the radius is 4 cm, the volume is growing at about 402 cm³/s.
 
-The sign of a rate tells us the direction of change. If dr/dt > 0, then r is increasing over time; if dr/dt < 0, then r is decreasing. This sign convention is crucial for interpreting the results of related rates problems. For example, if dh/dt = -3 m/s, the height is decreasing at 3 meters per second. In the ladder problem, dy/dt was negative, indicating the top of the ladder was moving downward. Conversely, dx/dt was positive, indicating the bottom was moving away from the wall. Always pay attention to the sign of your answer, as it conveys important information about the direction of change. Positive rates indicate growth or movement in the positive direction, while negative rates indicate decay or movement in the negative direction. Units should also be checked to ensure they are consistent.
+Comparison with the circle:
 
-The sign of a rate tells us the direction of change.
+  • dA/dt = 2πr · dr/dt       (area grows linearly with radius)
+  • dV/dt = 4πr² · dr/dt      (volume grows quadratically with radius)
 
-If dr/dt > 0, then r is increasing.
-If dr/dt < 0, then r is decreasing.
+The sphere's volume grows much faster than the circle's area for the same radius because volume scales as r³ while area scales as r². For the same rate dr/dt, doubling r multiplies dA/dt by 2 but multiplies dV/dt by 4.
 
-For example:
-  dh/dt = -3 m/s
-
-means the height is decreasing at 3 m/s.
-
-The negative sign indicates the direction.
+This kind of scaling observation is often the qualitative question at the end of a problem: "does the volume grow faster or slower than the area as the balloon gets bigger?" The answer is read directly off the differentiated equation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. UNITS IN RELATED RATES
+8. WORKED EXAMPLE THE LADDER PROBLEM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Units are extremely important in related rates problems. Every rate has units that reflect the quantities being measured and the time variable. For example, dr/dt = 5 cm/s means the radius increases by 5 centimeters every second. dA/dt = 30 cm²/s means the area is increasing at 30 square centimeters per second. dV/dt = 50 m³/s means the volume is increasing at 50 cubic meters per second. When solving a problem, ensure that the units are consistent throughout. If lengths are in meters and time in seconds, then rates are in meters per second, areas in square meters per second, and volumes in cubic meters per second. Including the correct units in your final answer is essential for clarity and correctness. Never omit units in a related rates solution.
+Problem: a 10-foot ladder rests against a vertical wall. The bottom of the ladder is sliding away from the wall at 2 ft/s. How fast is the top sliding down the wall when the bottom is 6 ft from the wall?
 
-For example:
-  dr/dt = 5 cm/s
+  Step 1 Diagram:
+    Right triangle: wall (vertical), floor (horizontal), ladder (hypotenuse).
+    Let x = distance from wall to ladder's bottom.
+    Let y = height of ladder's top on the wall.
 
-means:
-  The radius increases by 5 centimeters every second.
+  Step 2 Variables and constants:
+    x (ft), y (ft), t (s). Ladder length = 10 ft (constant).
 
-If:
-  dA/dt = 30 cm²/s
+  Step 3 Known rate:
+    dx/dt = +2 ft/s  (positive because x is increasing bottom moving away).
 
-it means:
-  The area is increasing at 30 square centimeters per second.
+  Step 4 Unknown:
+    dy/dt when x = 6 ft.
 
-If:
-  dV/dt = 50 m³/s
+  Step 5 Relation:
+    Pythagorean theorem applied to the right triangle:
 
-it means:
-  The volume is increasing at 50 cubic meters per second.
+    x² + y² = 10² = 100.
 
-Always include the correct units in your final answer.
+  Step 6 Differentiate:
+
+    d/dt (x² + y²) = d/dt (100)
+    2x · dx/dt + 2y · dy/dt = 0.
+
+  Step 7 Substitute and solve.
+
+    Find y when x = 6:
+
+      6² + y² = 100
+      36 + y² = 100
+      y² = 64
+      y = 8 ft.
+
+    Substitute x = 6, y = 8, dx/dt = 2:
+
+      2(6)(2) + 2(8)(dy/dt) = 0
+      24 + 16 · dy/dt = 0
+      dy/dt = −24 / 16
+      dy/dt = −3/2 ft/s.
+
+Interpretation: when the bottom of the ladder is 6 ft from the wall, the top is sliding down at 1.5 ft/s.
+
+Points to notice:
+
+  • The sign: dy/dt is negative, confirming the top is moving *downward*
+    (its height y is decreasing). The rate is 1.5 ft/s in magnitude.
+
+  • The dependence on position: dy/dt is not constant. At x = 6, dy/dt = −1.5;
+    at x = 8 (a different moment), the roles of x and y swap, and dy/dt = −8/3 ≈
+    −2.67. The rate of descent of the top accelerates as the bottom moves farther
+    out the ladder is sliding faster and faster at the top.
+
+  • The limit case: as x → 10, y → 0 and the formula shows dy/dt → −∞. This is
+    the physical divergence at the moment the ladder hits the floor. The model
+    breaks down at that point (the top cannot move infinitely fast), but the
+    mathematics correctly signals the singularity.
+
+  • The structure: the differentiated equation 2x dx/dt + 2y dy/dt = 0 has the
+    form of a constraint the two velocities are locked to each other by the
+    geometry. Solving for one in terms of the other is the algebraic core of
+    the problem.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. COMMON RELATED RATES FORMULAS
+9. WORKED EXAMPLE THE CONICAL TANK
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Here are some common formulas used in related rates problems, along with their differentiated forms. For a circle, A = πr² becomes dA/dt = 2πr(dr/dt). For a sphere, V = (4/3)πr³ becomes dV/dt = 4πr²(dr/dt). For a cylinder, V = πr²h becomes dV/dt = πr²(dh/dt) + 2πrh(dr/dt). For a cone, V = (1/3)πr²h becomes dV/dt = (1/3)πr²(dh/dt) + (2/3)πrh(dr/dt). For a rectangle, A = lw becomes dA/dt = l(dw/dt) + w(dl/dt). For a Pythagorean relationship, x² + y² = z² becomes 2x(dx/dt) + 2y(dy/dt) = 2z(dz/dt). These formulas cover many standard geometric shapes and relationships. Memorising them, or knowing how to derive them quickly, will speed up solving related rates problems.
+Problem: water is poured into an inverted cone-shaped tank at 4 m³/min. The cone has radius r and height h with the proportion r = h/2. How fast is the water level rising when the depth of water is 6 m?
 
-  Circle:
-    A = πr²
-    dA/dt = 2πr(dr/dt)
+  Variables: r (m), h (m), V (m³), t (min).
 
-  Sphere:
-    V = (4/3)πr³
-    dV/dt = 4πr²(dr/dt)
+  Known rate: dV/dt = +4 m³/min.
 
-  Cylinder:
-    V = πr²h
+  Unknown: dh/dt when h = 6 m.
 
-  Cone:
-    V = (1/3)πr²h
+  Relation:
 
-  Rectangle:
+    V = (1/3)πr²h.
+
+  Simplify using the proportion r = h/2:
+
+    V = (1/3)π(h/2)² h = (1/3)π · h²/4 · h = (π/12) h³.
+
+  Differentiate (with V now a function of h alone):
+
+    dV/dt = (π/12) · 3h² · dh/dt = (π/4) h² · dh/dt.
+
+  Substitute dV/dt = 4, h = 6:
+
+    4 = (π/4)(36) · dh/dt
+    4 = 9π · dh/dt
+    dh/dt = 4 / (9π) ≈ 0.1415 m/min.
+
+Interpretation: the water level rises at about 0.14 m/min when the depth is 6 m.
+
+The critical step: eliminating one variable. The cone problem has three geometric quantities (r, h, V), but the proportion r = h/2 fixes r in terms of h, so V becomes a function of h alone. This is what allows us to find dh/dt from dV/dt a single chain of dependence.
+
+Without the proportion elimination, we would have:
+
+  dV/dt = (1/3)π [ r² · dh/dt + 2rh · dr/dt ],
+
+which relates dV/dt to two unknowns (dh/dt and dr/dt) underdetermined. The proportion is what closes the system.
+
+The general lesson: whenever the problem gives a geometric constraint between two variables (r = h/2, r = 3h/4, similar-triangle ratios, etc.), use it to reduce the relation to a single independent variable *before* differentiating. This is the crucial preliminary step that distinguishes related-rates problems with two simultaneous unknowns.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. WORKED EXAMPLE THE MOVING SHADOW (SIMILAR TRIANGLES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: a 6-ft person walks away from an 18-ft lamp post at 4 ft/s. How fast is the person's shadow growing?
+
+  Step 1 Diagram:
+    Lamp post at the origin, extending vertically 18 ft.
+    Person at distance x from the base of the lamp, extending 6 ft.
+    Shadow extends from the person to the tip of the shadow, of length y,
+    so the tip of the shadow is at distance x + y from the lamp.
+
+  Step 2 Variables:
+    x = distance from person to lamp (ft).
+    y = shadow length (ft).
+    Constants: lamp height = 18 ft, person height = 6 ft.
+
+  Step 3 Known rate:
+    dx/dt = +4 ft/s.
+
+  Step 4 Unknown:
+    dy/dt.
+
+  Step 5 Relation by similar triangles:
+
+    The big triangle (lamp post and shadow tip) is similar to the small
+    triangle (person and shadow tip):
+
+      18 / (x + y) = 6 / y.
+
+    Cross-multiply:
+
+      18y = 6(x + y)
+      18y = 6x + 6y
+      12y = 6x
+      y = x/2.
+
+  Step 6 Differentiate:
+
+    dy/dt = (1/2) dx/dt.
+
+  Step 7 Substitute:
+
+    dy/dt = (1/2)(4) = 2 ft/s.
+
+Interpretation: the shadow grows at 2 ft/s.
+
+Points to notice:
+
+  • The relation y = x/2 is linear, so dy/dt = (1/2) dx/dt is a constant
+    proportion. The shadow always grows at half the rate the person walks
+    independent of how far the person is from the lamp.
+
+  • Why? Because the lamp is 3× the person's height. This produces the
+    proportionality y = x/(3 − 1) = x/2. If the lamp were k times the person's
+    height, the shadow ratio would be y = x/(k − 1) and dy/dt = dx/dt/(k − 1).
+
+  • The tip of the shadow moves at rate d(x + y)/dt = dx/dt + dy/dt = 4 + 2
+    = 6 ft/s faster than the person. This is sometimes asked as a follow-up
+    ("how fast is the tip of the shadow moving?"), and it requires only one
+    extra line of algebra from the same relation.
+
+The similar-triangle technique is used in any geometry where two triangles share an angle and have parallel sides shadows, mirrors, converging lines of sight, and many optics problems. The general method: identify the two triangles, write the proportion, cross-multiply, simplify to an equation in the variables of interest, then differentiate.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE TWO MOVING CARS (PYTHAGOREAN, TWO RATES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: two cars leave the same intersection at the same time. Car A travels east at 60 km/h; car B travels north at 80 km/h. How fast is the distance between them increasing 2 hours later?
+
+  Variables:
+    x = car A's position east (km).
+    y = car B's position north (km).
+    s = straight-line distance between them (km).
+
+  Known rates:
+    dx/dt = 60 km/h,   dy/dt = 80 km/h.
+
+  Unknown rate:
+    ds/dt at t = 2 hours.
+
+  Relation (Pythagorean, since east and north are perpendicular):
+
+    s² = x² + y².
+
+  Differentiate:
+
+    2s · ds/dt = 2x · dx/dt + 2y · dy/dt
+    s · ds/dt = x · dx/dt + y · dy/dt.
+
+  Find the current values (at t = 2 hours, since the cars left at t = 0):
+
+    x = 60 · 2 = 120 km
+    y = 80 · 2 = 160 km
+    s = √(120² + 160²) = √(14400 + 25600) = √40000 = 200 km.
+
+  Substitute:
+
+    200 · ds/dt = 120 · 60 + 160 · 80
+    200 · ds/dt = 7200 + 12800
+    200 · ds/dt = 20000
+    ds/dt = 100 km/h.
+
+Interpretation: the distance between the two cars is increasing at 100 km/h two hours after they leave.
+
+Points to notice:
+
+  • Two rate terms appear on the right one for each car. Both contribute to
+    the rate of change of s. This is the two-variable Chain Rule at work
+    (§3): each variable's contribution is weighted by its partial derivative
+    of s with respect to that variable.
+
+  • Sanity check: at t = 0, both x and y are 0, so s = 0, and the formula
+    s · ds/dt = x · dx/dt + y · dy/dt gives 0 = 0 indeterminate. The rate
+    of separation at t = 0 is not well-defined (the cars are at the same point
+    and just starting to separate), but the limit as t → 0⁺ gives
+    √(60² + 80²) = 100 km/h consistent with the result at any t > 0.
+
+  • General principle: for the two-car problem with perpendicular constant
+    speeds, the rate of separation is constant and equals √(v_A² + v_B²) the
+    magnitude of the relative velocity vector. This comes from the same
+    differentiation, once the algebra settles.
+
+  • Contrast with §8 (ladder): there, one rate is given and the constraint is
+    rigid (fixed ladder length); here, two rates are given and the constraint
+    is geometric (perpendicular motion). The methodology is identical write
+    the relation, differentiate, substitute, solve.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. WORKED EXAMPLE CYLINDER FILLING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: water pours into a cylindrical tank of radius 2 m at 10 m³/min. How fast is the water level rising?
+
+  Variables: r = 2 (constant), h = depth of water (m), V (m³), t (min).
+
+  Known rate: dV/dt = 10 m³/min.
+
+  Unknown: dh/dt.
+
+  Relation:
+
+    V = πr²h = π(2)²h = 4πh.
+
+  Differentiate:
+
+    dV/dt = 4π · dh/dt.
+
+  Substitute:
+
+    10 = 4π · dh/dt
+    dh/dt = 10 / (4π) = 5 / (2π) ≈ 0.796 m/min.
+
+Interpretation: the water level rises at about 0.8 m/min.
+
+Points to notice:
+
+  • The answer is constant independent of h because a cylinder has a
+    constant cross-section. The rise of the water level is the same whether
+    the tank is nearly empty or nearly full. Contrast with the cone (§9),
+    where dh/dt depends on h because the cone's cross-section varies with
+    depth.
+
+  • The general formula for any tank of constant cross-sectional area A is
+    dV/dt = A · dh/dt. For a cylinder, A = πr². This is why the water level
+    rises proportionally to the fill rate and inversely to the cross-section.
+
+  • The variable cross-section principle: for a tank with varying cross-section,
+    dV/dt = A(h) · dh/dt where A(h) is the cross-sectional area at height h.
+    This is the "calculus shortcut" for tank problems, and it yields the
+    differentiated relation without writing V explicitly. For the cone, A(h)
+    is the area of the water surface which for the standard cone of §9 is
+    πr² = π(h/2)² = (π/4)h², and indeed dV/dt = (π/4)h² · dh/dt matching.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE ANGLE OF ELEVATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: a hot-air balloon rises vertically at 5 m/s. A camera sits 100 m horizontally from the launch point. How fast is the camera's angle of elevation changing when the balloon is 100 m high?
+
+  Variables:
+    h = balloon height (m).
+    x = 100 m (horizontal distance, constant).
+    θ = angle of elevation (radians).
+
+  Known rate:
+    dh/dt = +5 m/s.
+
+  Unknown:
+    dθ/dt when h = 100 m.
+
+  Relation (right-triangle trigonometry):
+
+    tan θ = h / x = h / 100.
+
+  Differentiate with respect to t (Chain Rule on the left):
+
+    sec² θ · dθ/dt = (1/100) · dh/dt.
+
+  Find the current value of θ (at h = 100, x = 100):
+
+    tan θ = 1  ⇒  θ = π/4.
+
+    At θ = π/4:  cos θ = √2/2,  sec² θ = 1/cos² θ = 2.
+
+  Substitute:
+
+    2 · dθ/dt = (1/100) · 5
+    2 · dθ/dt = 1/20
+    dθ/dt = 1/40 rad/s ≈ 0.025 rad/s.
+
+Interpretation: at the moment the balloon passes 100 m altitude, the angle of elevation is increasing at 0.025 rad/s about 1.43 degrees per second.
+
+Points to notice:
+
+  • Trigonometric related-rates problems require differentiating the trig
+    function itself, which produces sec²θ (or −csc²θ, or −csc θ cot θ,
+    depending on the trig relation). The derivative of tan θ is sec² θ;
+    the derivative of sin θ is cos θ; the derivative of sec θ is sec θ tan θ.
+    Each enters as a factor of the corresponding time derivative via the
+    Chain Rule.
+
+  • The angle changes fastest when the balloon is closest (small h, large
+    sec²θ grows as θ → 0? no actually sec²θ → 1 as θ → 0, so dθ/dt → 5/100
+    = 0.05 rad/s as h → 0; and sec²θ → ∞ as h → ∞, but dh/dt stays constant,
+    so dθ/dt → 0. Wait: sec²θ = 1 + h²/x² grows with h, so dθ/dt = (dh/dt)/(100
+    sec²θ) → 0 as h → ∞. And dθ/dt → dh/dt/100 = 0.05 rad/s as h → 0.). The
+    angle is changing fastest when the balloon is low, slowest when it is high
+   because at large h the balloon appears nearly overhead and moving it
+    further up hardly changes the angle.
+
+  • The differentiation is with respect to the same time t throughout; the
+    trigonometric nature of the relation is what makes this example different,
+    but the methodology (relate → differentiate → substitute → solve) is
+    identical.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. THE GEOMETRY TOOLKIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The relation between the variables (Step 5) determines the geometry of the problem. The following formulas cover almost every standard case.
+
+  PLANE GEOMETRY
+
+    Circle area:        A = πr²                ⇒  dA/dt = 2πr · dr/dt
+    Circle circumference: C = 2πr              ⇒  dC/dt = 2π · dr/dt
+    Square area:        A = s²                 ⇒  dA/dt = 2s · ds/dt
+    Rectangle area:     A = lw                 ⇒  dA/dt = l · dw/dt + w · dl/dt
+    Triangle area:      A = (1/2) b h          ⇒  dA/dt = (1/2)(b · dh/dt + h · db/dt)
+
+  SOLID GEOMETRY
+
+    Cube volume:        V = s³                 ⇒  dV/dt = 3s² · ds/dt
+    Cube surface:       S = 6s²                ⇒  dS/dt = 12s · ds/dt
+    Sphere volume:      V = (4/3)πr³           ⇒  dV/dt = 4πr² · dr/dt
+    Sphere surface:     S = 4πr²               ⇒  dS/dt = 8πr · dr/dt
+    Cylinder volume:    V = πr²h               ⇒  dV/dt = πr² · dh/dt + 2πrh · dr/dt
+    Cylinder (r const): V = πr²h               ⇒  dV/dt = πr² · dh/dt
+    Cone volume:        V = (1/3)πr²h          ⇒  dV/dt = (1/3)π [ r² · dh/dt + 2rh · dr/dt ]
+    Cone (r = h/k):     V = (π/(3k²)) h³       ⇒  dV/dt = (π/k²) h² · dh/dt
+
+  PYTHAGOREAN
+
+    Two perpendicular displacements:  x² + y² = s²
+                          ⇒  2x dx/dt + 2y dy/dt = 2s ds/dt
+                          ⇒  s · ds/dt = x · dx/dt + y · dy/dt
+
+  TRIGONOMETRY
+
+    tan θ = h / x       ⇒  sec² θ · dθ/dt = (x · dh/dt − h · dx/dt) / x²
+    sin θ = h / s       ⇒  cos θ · dθ/dt = (s · dh/dt − h · ds/dt) / s²
+    cos θ = x / s       ⇒  −sin θ · dθ/dt = (s · dx/dt − x · ds/dt) / s²
+
+  SIMILAR TRIANGLES (proportionality)
+
+    If triangle ABC ~ triangle A'B'C', then corresponding sides are proportional.
+    In shadow problems:  H / (x + y) = h / y   where H = lamp height, h = person
+    height, x = person's distance from lamp, y = shadow length.
+    This solves to:     y = hx / (H − h),  or with the proportional form,
+                        y = x · [h / (H − h)].
+
+Every entry in this table follows from differentiating the geometric relation with
+respect to time, applying the Chain Rule to each variable that changes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. SIGNS AND UNITS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Signs. The sign of a rate encodes the direction of change.
+
+  dr/dt > 0:      r is increasing (growing radius, rising water, etc.)
+  dr/dt < 0:      r is decreasing (shrinking radius, draining tank, etc.)
+  ds/dt > 0:      s is increasing (growing distance, receding objects)
+  ds/dt < 0:      s is decreasing (closing distance, approaching objects)
+  dθ/dt > 0:      θ is increasing (rising angle of elevation)
+  dθ/dt < 0:      θ is decreasing (falling angle)
+
+When setting up a problem, choose positive directions consistently. For the
+ladder: x increasing means the bottom moves away from the wall; y increasing
+means the top rises; if the top is falling, dy/dt < 0. For the shadow: x
+increasing means the person walks away from the lamp; y increasing means the
+shadow lengthens. For the two-car problem: both dx/dt and dy/dt positive if
+the cars move away from the intersection along the positive axes.
+
+Signs are not decorative they answer the "is it growing or shrinking?" half
+of the question. A numerical answer without an interpretation of its sign is
+incomplete.
+
+Units. Every rate carries units: (units of the quantity) / (units of time).
+
+  dr/dt        cm/s, m/s, ft/s, km/h
+  dA/dt        cm²/s, m²/s, ft²/s
+  dV/dt        cm³/s, m³/min, ft³/h
+  dh/dt        cm/min, m/s, ft/h
+  dθ/dt        rad/s, rad/min  (angles are dimensionless but conventionally rad)
+
+The rule: the units of the answer are automatically correct if the units of
+every input are consistent. If the radius is in cm and the rate is in cm/s,
+the area's rate is in cm²/s no conversion needed. If the radius is in cm
+and the rate is in m/s, convert one to the other *before* substituting.
+Mixed units are the second-most common source of wrong answers (after
+substituting too early).
+
+Always include units in the final answer. "30π" without a unit is not a
+complete answer; "30π cm²/s" is.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE MULTIVARIABLE VIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Related rates is the single-variable entry point into a more general idea: when
+a quantity depends on several changing variables, its rate of change is a sum
+of contributions from each variable.
+
+Suppose A = f(x, y) where both x = x(t) and y = y(t) depend on time. The
+multivariable Chain Rule gives:
+
+  dA/dt = (∂A/∂x) · (dx/dt) + (∂A/∂y) · (dy/dt).
+
+Each term is a "contribution" to the rate of A from one variable. The partial
+derivative ∂A/∂x measures how sensitive A is to x, and dx/dt measures how fast
+x is changing their product is x's contribution. The two contributions add.
+
+  Example (rectangle):
     A = lw
-    dA/dt = l(dw/dt) + w(dl/dt)
+    dA/dt = w · dl/dt + l · dw/dt.
+    (The ∂A/∂l = w and ∂A/∂w = l contributions appear.)
 
-  Pythagorean relationship:
-    x² + y² = z²
-  This is commonly used for ladder, airplane, and moving-object problems.
+  Example (cylinder):
+    V = πr²h
+    dV/dt = 2πrh · dr/dt + πr² · dh/dt.
+    (Radius change and height change both contribute.)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Example (Pythagorean):
+    s² = x² + y²
+    2s ds/dt = 2x dx/dt + 2y dy/dt
+    s ds/dt = x dx/dt + y dy/dt.
+    (Contribution from each leg of the triangle.)
 
-16. A GENERAL RELATED RATES TEMPLATE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Example (temperature along a curve):
+    T = f(x, y, z)
+    dT/dt = ∂f/∂x · dx/dt + ∂f/∂y · dy/dt + ∂f/∂z · dz/dt.
+    (This is the general form the gradient of f dotted with the velocity
+    vector.)
 
-A good way to solve related rates problems is to follow a consistent template. Start by defining the variables: for example, r = radius, A = area, t = time. Next, write the relationship between the variables, such as A = πr². Then, differentiate with respect to time: dA/dt = 2πr(dr/dt). After that, substitute the known information: suppose r = 5 and dr/dt = 3, then dA/dt = 2π(5)(3). Finally, solve the equation to find the unknown rate: dA/dt = 30π. Interpret the result: the area is increasing at 30π square units per unit time. This template works for almost any related rates problem, from simple geometric shapes to more complex physical situations. By following this structure, you can avoid common mistakes and solve problems efficiently.
+The single-variable form of related rates (A = f(r) with r = r(t)) is exactly
+this with only one variable. As soon as the relation involves two or more
+independent variables, the multivariable version takes over and it is the
+formula used throughout multivariable calculus (gradient and directional
+derivatives, thermodynamics, fluid mechanics, optimisation).
 
-1. Define the variables
-  Example: r = radius, A = area, t = time
-
-2. Write the relationship
-  For a circle: A = πr²
-
-3. Differentiate with respect to time
-  dA/dt = 2πr(dr/dt)
-
-4. Substitute known information
-  Suppose r = 5 and dr/dt = 3.
-  Then: dA/dt = 2π(5)(3)
-
-5. Solve
-  dA/dt = 30π
-
-6. Interpret
-  The area is increasing at 30π square units per unit time.
+The differentiated equation of every related-rates problem is the multivariable
+Chain Rule, written for the specific function and variables of that problem.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. COMMON MISTAKES
+17. A TAXONOMY OF RELATED-RATES PROBLEMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Several common mistakes occur when solving related rates problems. The most frequent is substituting numerical values for variables before differentiating. For example, with A = πr², do not substitute r = 5 before differentiating; differentiate first to get dA/dt = 2πr(dr/dt), then substitute. Another common error is forgetting the Chain Rule: treating d/dt (r²) as 2r instead of 2r(dr/dt) because r changes with time. Also, ignoring negative signs can lead to incorrect interpretations if dh/dt = -2, the height is decreasing, not increasing. Finally, using the wrong value or formula can derail the solution; always verify that the relationship between variables is correct. Being aware of these pitfalls and practicing careful differentiation and substitution will help you avoid them.
+Related-rates problems fall into several structural categories. Recognising
+the category of a problem immediately suggests the relation to write down.
 
-Mistake 1: Substituting too early
-  Suppose A = πr².
-  Do not immediately substitute a numerical value for r.
-  First differentiate: dA/dt = 2πr(dr/dt)
-  Then substitute the values.
+  Type 1 Single-variable geometric (one rate in, one rate out):
 
-Mistake 2: Forgetting the Chain Rule
-  Incorrect:
-    d/dt (r²) = 2r
-  Correct:
-    d/dt (r²) = 2r(dr/dt)
-  because r changes with time.
+    A = πr², V = (4/3)πr³, V = πr²h (r constant), A = s², V = s³, ...
+    One variable changes; its rate drives the rate of the dependent quantity.
+    Examples: circle expanding (§5), sphere inflating (§7), cylinder filling (§12).
 
-Mistake 3: Ignoring negative signs
-  If dh/dt = -2, the height is decreasing, not increasing.
+  Type 2 Constrained two-variable (relation + proportionality):
 
-Mistake 4: Using the wrong value
-  Sometimes a problem gives the rate at which one variable changes but asks for another.
-  For example, dr/dt may be given, but the problem asks for dA/dt.
-  You need to establish the relationship between r and A first.
+    r = h/2 (cone), r = 3h (cylinder of fixed aspect), etc.
+    One variable is eliminated using the constraint, reducing to Type 1.
+    Examples: conical tank (§9).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Type 3 Pythagorean (two independent legs):
 
-18. RELATED RATES VS. ORDINARY DIFFERENTIATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    x² + y² = s² (ladder, two cars, aircraft, distance between moving objects).
+    Both x and y can vary; s is determined by them.
+    Examples: ladder (§8), two cars (§11).
 
-There is an important distinction between ordinary differentiation and related rates. Ordinary differentiation typically asks for the derivative of one variable with respect to another, such as dy/dx. For example, given y = x³, we find y' = 3x². Related rates, on the other hand, usually ask for the rate of change of a variable with respect to time, such as dy/dt, because quantities are changing over time. For example, given A = πr², we find dA/dt = 2πr(dr/dt). The key difference is that in ordinary differentiation, the independent variable is often x, while in related rates, the independent variable is time t. This means that in related rates, we must apply the Chain Rule to all variables that are functions of time. Understanding this distinction is essential for choosing the correct approach in a given problem.
+  Type 4 Similar triangles:
 
-Ordinary differentiation:
-  Usually asks for dy/dx.
-  For example:
-    y = x³ gives y' = 3x²
+    Fixed ratios from similar figures (shadow problems, converging sight lines,
+    mirror problems).
+    Example: moving shadow (§10).
 
-Related rates:
-  Usually asks for dy/dt because quantities are changing with time.
-  For example:
-    A = πr² gives dA/dt = 2πr(dr/dt)
+  Type 5 Trigonometric:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    tan θ = h/x,  sin θ = h/s,  cos θ = x/s.
+    The dependent quantity is an angle; its rate involves sec²θ, csc²θ, etc.
+    Example: angle of elevation (§13).
 
-19. THE BIG PICTURE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Type 6 Multi-variable (both variables change independently):
 
-Related rates problems combine several Calculus ideas into a unified approach. The process starts with a real‑world situation, such as a balloon being inflated or a ladder sliding down a wall. This is translated into a mathematical relationship between the quantities involved. The relationship is then differentiated with respect to time, applying the Chain Rule to each variable. Known values from the problem are substituted into the differentiated equation, and the unknown rate is solved for. Finally, the result is interpreted in the context of the original situation, often with units. This sequence from real‑world problem to mathematical model to solution is a classic example of how calculus is used to analyse dynamic systems. Understanding this big picture helps in approaching related rates problems with confidence and clarity.
+    V = πr²h with both r and h changing, A = lw with both l and w changing.
+    The multivariable Chain Rule applies; each variable contributes a term.
+    Example: cylinder with changing radius and height (in §14 table).
 
-  Real-World Situation
-    ↓
-  Mathematical Relationship
-    ↓
-  Differentiate with Respect to Time
-    ↓
-  Substitute Known Values
-    ↓
-  Solve for Unknown Rate
+  Type 7 Implicit / non-geometric:
 
-For example:
-  Balloon expands
-    ↓
-  V = (4/3)πr³
-    ↓
-  dV/dt = 4πr²(dr/dt)
-    ↓
-  Substitute r and dr/dt
-    ↓
-  Find dV/dt
+    Any equation F(x, y) = 0 with x = x(t) and y = y(t).
+    Example: x² + 3y² = 5 with both x and y changing.
+
+  The recognition step: read the problem, draw the picture, and identify which
+  of these seven structures fits. The relation to differentiate is determined
+  by the structure.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. QUICK REFERENCE TABLE
+18. CONNECTIONS TO OTHER TOPICS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/122.png",
+  Related rates is the time-parametrised version of implicit differentiation.
+
+    Implicit differentiation:
+      F(x, y) = 0, differentiate w.r.t. x → gives dy/dx.
+
+    Related rates:
+      F(x, y) = 0, differentiate w.r.t. t (both x and y functions of t) →
+      gives an equation relating dx/dt and dy/dt.
+
+  Related rates is the Chain Rule in its most physical form.
+
+    dy/dt = (dy/dx) · (dx/dt)
+   the rate of y is the rate of y per unit of x times the rate of x.
+    This is the same Chain Rule that appears in every composite function,
+    applied to time as the outer variable.
+
+  Related rates is the foundation of kinematics.
+
+    Position, velocity, acceleration every kinematic relation is a
+    related-rates equation, with time as the independent variable.
+    (See §14 of the instantaneous velocity topic.)
+
+  Related rates is the entry point to the multivariable Chain Rule.
+
+    The single-variable version (dy/dt = (dy/dx)(dx/dt)) generalises to
+    the gradient form dF/dt = ∇F · v, which is the backbone of multivariable
+    calculus and vector analysis.
+
+  Related rates is the Implicit Function Theorem in time.
+
+    If F(x, y) = 0 with F_y ≠ 0, then y = y(x) locally and dy/dx = −F_x/F_y.
+    If both x = x(t) and y = y(t), then:
+
+      F_x · dx/dt + F_y · dy/dt = 0,
+
+    which relates the two rates. The same theorem underlies both the
+    spatial and the temporal versions.
+
+  Related rates appears throughout the physical sciences:
+
+    • Physics:  kinematics, thermodynamics (rate of change of gas pressure
+      and volume), electromagnetism (rate of change of flux), optics (moving
+      shadows, mirrors).
+    • Chemistry:  reaction rates (concentration as a function of time).
+    • Biology:  population dynamics, drug clearance rates, tumour growth.
+    • Economics:  rate of change of revenue from changing price and quantity,
+      marginal cost from changing inputs.
+    • Engineering:  moving parts, fluid flow, structural deflection rates.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Substituting numbers before differentiating.
+    A = πr² at r = 5 is NOT a constant it is a snapshot of a moving
+    quantity. Substituting first gives dA/dt = 0, which is wrong. Always
+    differentiate first, substitute afterwards (§6).
+
+  Mistake 2: Forgetting the Chain Rule factor.
+    Incorrect:  d/dt (r²) = 2r.
+    Correct:    d/dt (r²) = 2r · dr/dt.
+    Every time-varying variable picks up its time derivative as a factor.
+
+  Mistake 3: Sign errors on the known rate.
+    "Falling at 3 m/s" means dh/dt = −3, not +3.
+    "Draining at 5 L/min" means dV/dt = −5, not +5.
+    Read the direction words carefully and translate them to signs.
+
+  Mistake 4: Using the wrong formula or wrong relation.
+    Ladder problems use the Pythagorean theorem, not the circle area formula.
+    Shadow problems use similar triangles, not the Pythagorean theorem
+    (although either works if applied correctly). Choosing the wrong relation
+    produces the wrong rate equation.
+
+  Mistake 5: Not reducing to one variable when there is a constraint.
+    The cone V = (1/3)πr²h has two variables; without the constraint r = h/2,
+    the equation is underdetermined. Always use geometric constraints to
+    eliminate one variable (§9).
+
+  Mistake 6: Forgetting that a "constant" quantity has zero rate.
+    In the ladder problem, the ladder length is constant: its derivative
+    with respect to t is zero, so x² + y² = 100 differentiates to
+    2x dx/dt + 2y dy/dt = 0 (not 2x dx/dt + 2y dy/dt = 2L dL/dt with dL/dt = 0,
+    which would be the same result, but only if you remember the ladder is
+    not changing).
+
+  Mistake 7: Forgetting a contribution in the multivariable case.
+    For V = πr²h with both r and h changing:
+    dV/dt = πr² · dh/dt + 2πrh · dr/dt BOTH terms are needed. Dropping the
+    2πrh · dr/dt term (because you forgot r changes) produces the wrong answer.
+
+  Mistake 8: Solving for the wrong quantity.
+    The problem may ask for dy/dt but the algebra naturally gives y. Be
+    careful to isolate the derivative, not the variable.
+
+  Mistake 9: Omitting units or using mixed units.
+    If lengths are in cm and time is in s, rates must be in cm/s. If dr/dt
+    is in m/s but r is in cm, convert one before substituting. And always
+    attach the final units to the answer.
+
+  Mistake 10: Not interpreting the sign.
+    A numerical answer of "−1.5" is incomplete. The complete answer is
+    "the top is moving downward at 1.5 ft/s." The sign carries the direction;
+    the magnitude carries the speed. State both.
+
+  Mistake 11: Confusing dV/dt with dV/dr (or any other pair of derivatives).
+    In related rates, we always differentiate with respect to t. dV/dr is a
+    rate with respect to radius, useful as an intermediate step, but it is
+    not the answer to a related-rates problem unless the problem asks for it.
+
+  Mistake 12: Assuming the rate is constant when it isn't.
+    In the ladder problem, dy/dt changes as the ladder slides. The answer
+    dy/dt = −1.5 is the *instantaneous* rate when x = 6, not a constant
+    that holds for all time. Related rates asks for the rate at a specific
+    moment; the rate may change from moment to moment.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE IDEA
+    If two or more quantities are connected by an equation, differentiating
+    that equation with respect to time produces a relation between their rates.
+
+  THE ENGINE
+    Chain Rule: d/dt [f(x)] = f'(x) · dx/dt
+    Multivariable: d/dt [f(x, y)] = ∂f/∂x · dx/dt + ∂f/∂y · dy/dt
+
+  THE PROCEDURE
+    1. Draw a diagram (if geometric).
+    2. Identify variables and constants.
+    3. Identify the known rate(s).
+    4. Identify the unknown rate.
+    5. Write the relation between the variables.
+    6. Differentiate with respect to time.
+    7. Substitute known values and solve.
+    8. Interpret sign and units.
+
+  THE CRUCIAL RULE
+    Differentiate first, substitute the numbers afterward.
+    Substituting before differentiating produces zero or nonsense.
+
+  THE GEOMETRY TOOLKIT
+    A = πr²            →  dA/dt = 2πr · dr/dt
+    V = (4/3)πr³       →  dV/dt = 4πr² · dr/dt
+    V = πr²h           →  dV/dt = πr² · dh/dt + 2πrh · dr/dt
+    V = (1/3)πr²h      →  dV/dt = (1/3)π[r² · dh/dt + 2rh · dr/dt]
+    A = lw             →  dA/dt = l · dw/dt + w · dl/dt
+    A = s²             →  dA/dt = 2s · ds/dt
+    V = s³             →  dV/dt = 3s² · ds/dt
+    x² + y² = s²       →  s · ds/dt = x · dx/dt + y · dy/dt
+    tan θ = h/x        →  sec²θ · dθ/dt = (x · dh/dt − h · dx/dt) / x²
+    Similar triangles: proportion → eliminate one variable → differentiate
+
+  SIGNS AND UNITS
+    + rate:  quantity increasing
+    − rate:  quantity decreasing
+    Units:   (units of quantity) / (units of time)
+    Always interpret the sign in words and attach units to the answer.
+
+  WHEN TO REDUCE TO ONE VARIABLE
+    When a geometric constraint links two variables (r = h/2, r = 3h, similar-
+    triangle ratio), eliminate one before differentiating. Otherwise the rate
+    equation will have two unknowns.
+
+  MULTIVARIABLE GENERALISATION
+    dF/dt = ∇F · v
+    Each variable contributes a term weighted by its partial derivative
+    of the composite quantity.
+
+  CONNECTIONS
+    Related rates = implicit differentiation with t as the independent variable.
+    Related rates = the Chain Rule in its physical form.
+    Related rates = the first-order content of the multivariable Chain Rule.
+    Related rates = the temporal form of the Implicit Function Theorem.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 21. THE BIG IDEA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Related Rates is the application of derivatives to situations where two or more changing quantities are connected by an equation. The most important idea is to find an equation relating the changing quantities, differentiate that equation with respect to time, substitute the known information, and solve for the unknown rate. The general form is dy/dt = (dy/dx)(dx/dt), which is an application of the Chain Rule. For example, if A = πr², then dA/dt = 2πr(dr/dt), which tells us how the area changes when the radius changes. Key concepts to remember are that related quantities are connected by an equation, rates of change are usually taken with respect to time, the Chain Rule must be applied, differentiation must be done before substituting numerical values, and attention must be paid to positive and negative signs and units. Related rates are widely used in geometry, physics, engineering, economics, biology, and real‑world modeling. In short, related rates uses derivatives to determine how fast one changing quantity changes when another related quantity is changing.
+  Related rates uses derivatives to determine how fast one changing quantity
+  changes when another related quantity is changing. It is the Chain Rule
+  applied to functions of time.
 
-The most important idea is:
+The five operational truths:
 
-  Find an equation relating the changing quantities, differentiate that 
-  equation with respect to time, substitute the known information, and solve 
-  for the unknown rate.
+  1. Every relation between time-varying quantities is a hidden derivative.
+       Any equation F(x, y) = 0 that holds at every instant, with x = x(t)
+       and y = y(t), can be differentiated with respect to time to give a
+       relation between dx/dt and dy/dt. The differentiated equation is the
+       related-rates equation. The original equation is the setup; the
+       derivative is the solution.
 
-The general form is:
-  dy/dt = (dy/dx)(dx/dt)
+  2. The Chain Rule is the engine.
+       Every time a time-varying variable is differentiated, its rate
+       appears as a factor. In the single-variable case, dy/dt = (dy/dx)(dx/dt).
+       In the multivariable case, dF/dt = Σ(∂F/∂x_i)(dx_i/dt). The whole
+       method and all of multivariable calculus that follows is the Chain
+       Rule in different guises.
 
-which is an application of the Chain Rule.
+  3. Differentiate before substituting.
+       This is the discipline that separates correct solutions from wrong
+       ones. Substituting numbers first freezes the variables and produces
+       either zero or nonsense. Differentiate with the variables still as
+       functions of time; substitute after the rate equation is established.
+       The order is non-negotiable.
 
-For example, if:
-  A = πr²
+  4. The answer is instantaneous, not constant.
+       A rate computed at a specific moment (r = 5, h = 6, t = 2) is the
+       rate at that moment. As the variables change, the rate may change
+       too often dramatically (the ladder's dy/dt accelerates as it slides;
+       the balloon's dV/dt quadruples when r doubles). The instantaneous
+       nature of the answer is part of its meaning.
 
-then:
-  dA/dt = 2πr(dr/dt)
+  5. Signs and units complete the answer.
+       A rate of "−1.5" is not a complete answer. The complete answer is
+       "the top is sliding down at 1.5 ft/s" sign and magnitude, direction
+       and speed. Likewise, units are part of the mathematical content, not
+       decoration: 30π cm²/s is a different physical statement from 30π in³/s.
+       The problem is finished only when the answer is expressed in physical
+       units with the direction indicated by the sign.
 
-This tells us how the area changes when the radius changes.
+The connection to the rest of calculus:
 
-Key concepts to remember:
-  • Related quantities are connected by an equation.
-  • Rates of change are usually taken with respect to time.
-  • Use the Chain Rule when differentiating with respect to time.
-  • Differentiate first, then substitute numerical values.
-  • Pay attention to positive and negative signs.
-  • Always include the correct units.
+  Related rates is where the derivative meets the physical world. The
+  derivative was invented to answer "how fast is the position changing at
+  this instant?" the question of velocity. Related rates generalises that
+  question to any quantity: how fast is the volume changing, the area, the
+  angle, the distance? Every such question is answered by writing the
+  relationship, differentiating with respect to time, and evaluating at
+  the instant of interest.
 
-Related rates are widely used in geometry, physics, engineering, economics, biology, and real-world modeling.
+  The technique is also the point of entry to the multivariable world.
+  Single-variable related rates is the case dF/dt = F'(x) · dx/dt. The
+  general case dF/dt = ∇F · v is the multivariable Chain Rule, and it
+  underlies gradient ascent, directional derivatives, the heat and wave
+  equations, and the Lagrangian formulation of mechanics. The conceptual
+  move one relation between quantities, differentiated with respect to
+  time, gives a relation between rates is the same at every level.
 
-In short:
-  Related Rates uses derivatives to determine how fast one changing quantity 
-  changes when another related quantity is changing.
+  The single most important formula:
+    dy/dt = (dy/dx) · (dx/dt)
+  Every related-rates problem is this formula applied to the specific
+  relation F(x, y) = 0 of the problem.
+
+  The single most important discipline:
+    Differentiate first, substitute afterward. Everything else is algebra.
   `,
   examples: [
-    "Circle area: r increasing at 3 cm/s, r=5 → dA/dt = 30π cm²/s",
-    "Sphere volume: r increasing at 2 cm/s, r=4 → dV/dt = 128π cm³/s",
-    "Ladder problem: x=6, dx/dt=2, ladder length=10 → dy/dt = -1.5 ft/s",
-    "Conical tank: dV/dt=4 m³/min, h=6, r=h/2 → dh/dt = 4/(9π) m/min",
-    "Moving shadow: 6ft person, 18ft lamp, dx/dt=4 ft/s → dy/dt = 2 ft/s",
-    "d/dt (r²) = 2r(dr/dt) (Chain Rule)",
-    "Always differentiate first, then substitute values",
+    "y = x² → dy/dt = 2x · dx/dt (the prototype related-rates equation)",
+    "Circle area: dr/dt = 3 cm/s, r = 5 → dA/dt = 30π ≈ 94.25 cm²/s",
+    "Sphere volume: dr/dt = 2 cm/s, r = 4 → dV/dt = 128π ≈ 402 cm³/s",
+    "Circle ripple: dr/dt = 5 m/s, r = 10 → dA/dt = 100π m²/s",
+    "Ladder: 10 ft ladder, x = 6, dx/dt = 2 → y = 8, dy/dt = −1.5 ft/s (top sliding down)",
+    "Conical tank: dV/dt = 4 m³/min, r = h/2, h = 6 → V = (π/12)h³, dV/dt = (π/4)h² · dh/dt, dh/dt = 4/(9π) ≈ 0.14 m/min",
+    "Shadow: 6 ft person, 18 ft lamp, dx/dt = 4 ft/s → y = x/2, dy/dt = 2 ft/s",
+    "Two cars: A at 60 km/h east, B at 80 km/h north → s = √(x²+y²), ds/dt = 100 km/h",
+    "Cylinder: r = 2 m constant, dV/dt = 10 m³/min → dh/dt = 5/(2π) ≈ 0.8 m/min",
+    "Angle of elevation: balloon rising at 5 m/s, x = 100 m, h = 100 → tan θ = h/100, sec²θ · dθ/dt = (1/100)(dh/dt), dθ/dt = 1/40 rad/s at θ = π/4",
+    "Multivariable: V = πr²h with both r and h changing → dV/dt = πr² · dh/dt + 2πrh · dr/dt",
+    "Rectangle area: A = lw with both changing → dA/dt = l · dw/dt + w · dl/dt",
+    "Pythagorean general: x² + y² = s² → s · ds/dt = x · dx/dt + y · dy/dt",
+    "Trig general: tan θ = h/x → sec²θ · dθ/dt = (x · dh/dt − h · dx/dt) / x²",
+    "Draining tank: dV/dt < 0 → dh/dt < 0 (water level falling)",
+    "The crucial rule: differentiate first (dA/dt = 2πr · dr/dt), substitute afterward (r = 5, dr/dt = 3)",
+    "Why substitute later: A = πr² at r = 5 is not a constant substituting first gives dA/dt = 0, which is wrong",
+    "Chain Rule basis: d/dt [f(x)] = f'(x) · dx/dt for every time-varying x",
+    "Multivariable Chain Rule: dF/dt = Σ (∂F/∂x_i)(dx_i/dt) each variable contributes its own term",
+    "Reduction to one variable: in the cone, use r = h/2 to eliminate r before differentiating",
+    "Sign convention: 'falling,' 'draining,' 'decreasing' → negative rate; 'rising,' 'filling,' 'growing' → positive rate",
+    "Units rule: rate units are (quantity units) / (time units); convert mixed units before substituting",
+    "Taxonomy: single-variable geometric, constrained, Pythagorean, similar-triangle, trigonometric, multivariable, implicit",
+    "Connection: related rates is implicit differentiation with time as the independent variable",
+    "Common error: d/dt (r²) = 2r is wrong; the correct derivative is 2r · dr/dt (Chain Rule)",
+    "Common error: substituting r = 5 into A = πr² before differentiating gives dA/dt = 0 wrong",
+    "Common error: dropping the 2πrh · dr/dt term when both r and h change in V = πr²h",
+    "Common error: assuming dy/dt is constant in the ladder problem the rate changes as the ladder slides",
+    "Procedure: relate → differentiate → substitute → solve → interpret (with signs and units)",
   ],
 };
 

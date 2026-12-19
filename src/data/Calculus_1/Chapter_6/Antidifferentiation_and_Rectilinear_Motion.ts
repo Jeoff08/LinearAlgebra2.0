@@ -1,753 +1,800 @@
-// filename: antidifferentiation-and-rectilinear-motion.ts
+// filename: antidifferentiation-calculus.ts
 
 const topic = {
-  id: "antidifferentiation-and-rectilinear-motion",
-  title: "Antidifferentiation and Rectilinear Motion",
+  id: "antidifferentiation-calculus",
+  title: "Antidifferentiation A Calculus Perspective",
   summary:
-    "Using antidifferentiation to determine velocity and position from acceleration, with the chain: acceleration → velocity → position through integration.",
+    "Antidifferentiation is the process of finding a function F whose derivative is a given function f. In calculus, it is the computational engine of integral calculus: the reverse power rule and the standard antiderivative table are applied term by term, the constant of integration represents the family of solutions, initial value problems determine the particular solution, the result is verified by differentiation, and the whole procedure is what makes the Fundamental Theorem of Calculus computable. This treatment focuses on the method the five-step workflow, the reverse-thinking habit, the verification check, and the role of antidifferentiation in motion, differential equations, and the evaluation of definite integrals.",
   details: `
-Antidifferentiation and rectilinear motion is an important application of derivatives and integrals in calculus. It explains how we can use antidifferentiation to determine velocity and position when acceleration is known.
+Antidifferentiation is the process of finding a function F whose derivative is a given function f. It is the reverse of differentiation and the computational engine of integral calculus. Where the Antiderivatives topic focuses on the objects (the family of functions F + C), this topic focuses on the method: how to find F, how to verify it, how to handle initial conditions, and why the process is the key to everything in integral calculus. This expanded treatment develops the reverse-thinking habit, the five-step procedure, the standard table, initial value problems, motion applications, and the connection to the Fundamental Theorem of Calculus.
 
-The main idea is:
-  Acceleration → Velocity → Position
-
-using antidifferentiation.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHAT IS RECTILINEAR MOTION?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Rectilinear motion refers to the movement of an object along a straight line. This is the simplest form of motion because it involves only one spatial dimension, making it ideal for introducing the calculus concepts of position, velocity, and acceleration. In rectilinear motion, we can describe the object's location using a single coordinate, which simplifies the mathematics significantly. Examples of rectilinear motion include a car driving on a straight highway, a ball thrown straight up and falling back down, an elevator moving vertically between floors, or a train on a straight track. In all these cases, the object's motion is confined to a line, and its position can be fully described by a single function of time, typically denoted s(t) or x(t). Understanding rectilinear motion provides a foundation for analyzing more complex motion in multiple dimensions, as the principles of calculus applied to one-dimensional motion extend naturally to higher dimensions. This topic is also a classic application of the relationship between a function and its derivatives and integrals.
-
-Rectilinear motion is the motion of an object along a straight line.
-
-Examples include:
-  • A car moving along a straight road
-  • An elevator moving vertically
-  • A ball falling straight downward
-  • A train traveling along a straight track
-  • An object moving back and forth along a line
-
-Because the object moves along only one dimension, we can describe its motion using a single variable, usually s or x.
-
-For example:
-  s(t)
-
-can represent the position of an object at time t.
+  • Definition:  F is an antiderivative of f  ⇔  F'(x) = f(x).
+  • Notation:    ∫ f(x) dx = F(x) + C.
+  • Method:      reverse the derivative rules, term by term, and add C.
+  • Check:       differentiate the result; it must equal f(x).
+  • Payoff:      FTC Part 2, initial value problems, motion, differential equations.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. POSITION
+1. THE MEANING REVERSE DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The position function s(t) gives the location of the object relative to a reference point (the origin) at any time t. It is the fundamental quantity from which velocity and acceleration are derived. The position function can be positive, negative, or zero, depending on the object's location relative to the chosen origin. For example, in vertical motion, we might choose upward as positive, so a negative position would indicate the object is below the reference point. The position function is the starting point for kinematic analysis: by differentiating it, we obtain velocity and acceleration. Conversely, if we know acceleration, we integrate to find velocity, and then integrate again to find position. The position function is often given in meters, feet, or other units of length, with time measured in seconds. Understanding position is essential for describing where an object is and how its location changes over time.
+Differentiation moves from a function to its derivative:
 
-The position function tells us where an object is located at a particular time.
+  F(x)  →  F'(x)
 
-We usually write:
-  s = s(t)
+Antidifferentiation moves in the opposite direction:
 
-where:
-  s = position
-  t = time
+  f(x)  →  F(x) + C,   where F'(x) = f(x).
 
-For example:
-  s(t) = t² + 3
+The process is not a mechanical inversion it is a search. Given f, you ask:
 
-means that the object's position changes according to that equation.
+  "What function, when differentiated, produces f?"
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This reverse-thinking habit is the core skill of antidifferentiation. It is not memorisation of a formula list (though the list matters); it is the ability to look at an expression and reconstruct the function it came from.
 
-3. DISPLACEMENT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The inverse relationship is exact:
 
-Displacement is the net change in position of an object over a time interval. It is a vector quantity, meaning it has both magnitude and direction, but in rectilinear motion, direction is indicated by sign. Displacement is calculated as the final position minus the initial position: Δs = s(t₂) - s(t₁). Unlike distance, which measures the total path length traveled, displacement only considers the starting and ending points. For example, if an object moves 10 meters forward and then 6 meters backward, its displacement is 4 meters (forward), while its total distance is 16 meters. Displacement can be positive, negative, or zero, depending on the net change in position. It is an important concept because it tells us the overall change in location, regardless of the path taken. In physics and engineering, displacement is often denoted by Δs or s₂ - s₁.
+  d/dx [ ∫ f(x) dx ] = f(x)              (differentiating an antiderivative recovers f)
+  ∫ [ d/dx F(x) ] dx = F(x) + C          (antidifferentiating a derivative recovers F, up to C)
 
-Displacement measures the change in position.
+The constant C is unavoidable: differentiation destroys additive constants, so antidifferentiation cannot recover them. This is not a defect it is the structure that makes initial value problems solvable.
 
-If an object moves from position s(t₁) to s(t₂), then its displacement is:
-  Δs = s(t₂) - s(t₁)
+Example reverse thinking:
 
-Example:
-  Suppose s(2) = 10 and s(5) = 25.
+  Given f(x) = 6x, ask: what function has derivative 6x?
+  We know d/dx (3x²) = 6x.
+  So 3x² is an antiderivative, and ∫ 6x dx = 3x² + C.
 
-  Then:
-    Δs = 25 - 10 = 15
+  Given f(x) = cos x, ask: what function has derivative cos x?
+  We know d/dx (sin x) = cos x.
+  So ∫ cos x dx = sin x + C.
 
-  The object has moved 15 units in the positive direction.
+  Given f(x) = e^x, ask: what function has derivative e^x?
+  We know d/dx (e^x) = e^x.
+  So ∫ e^x dx = e^x + C.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Given f(x) = 1/x, ask: what function has derivative 1/x?
+  We know d/dx (ln|x|) = 1/x.
+  So ∫ (1/x) dx = ln|x| + C.
 
-4. VELOCITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Velocity is the rate of change of position with respect to time. It tells us how fast the object's position is changing and in which direction. The velocity function v(t) is the derivative of the position function: v(t) = s'(t) = ds/dt. Velocity can be positive (moving in the positive direction), negative (moving in the negative direction), or zero (momentarily at rest). The magnitude of velocity is called speed, which is always non-negative. Velocity is a vector quantity, but in one-dimensional motion, its sign indicates direction. For example, if s(t) = t³ + 2t, then v(t) = 3t² + 2, which is always positive, meaning the object moves in the positive direction at all times. Understanding velocity is essential for analyzing motion because it tells us both the speed and direction of an object at any instant.
-
-Velocity measures how quickly position changes with respect to time.
-
-The velocity function is the derivative of the position function:
-  v(t) = s'(t) = ds/dt
-
-Therefore:
-  Position → Velocity
-
-For example, if s(t) = t³ + 2t, then:
-  v(t) = 3t² + 2
+Every basic antiderivative is a reverse application of a known derivative rule. The skill is recognising which derivative rule produced the given expression.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. ACCELERATION
+2. THE FIVE-STEP PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Acceleration is the rate of change of velocity with respect to time. It tells us how the object's velocity is changing whether it is speeding up, slowing down, or changing direction. The acceleration function a(t) is the derivative of the velocity function: a(t) = v'(t) = dv/dt. Since velocity is the derivative of position, acceleration is the second derivative of position: a(t) = s''(t). Acceleration can be positive (velocity increasing), negative (velocity decreasing), or zero (constant velocity). In the presence of gravity, acceleration is constant and directed downward, with magnitude approximately 9.8 m/s² on Earth. Understanding acceleration is crucial for analyzing motion because it describes the forces acting on the object and how they affect its velocity. For example, if a(t) = 6t, the acceleration is increasing with time, meaning the velocity changes more rapidly as time progresses.
+Antidifferentiation of an elementary function follows a systematic procedure:
 
-Acceleration measures how quickly velocity changes.
+  Step 1 Rewrite the integrand in a form the table can handle.
+            Convert radicals to rational exponents, split fractions,
+            factor out constants, expand products.
 
-Acceleration is the derivative of velocity:
-  a(t) = v'(t) = dv/dt
+  Step 2 Separate the integrand into terms.
+            Use linearity: ∫ [f + g] dx = ∫ f dx + ∫ g dx.
 
-Since v(t) = s'(t), we can also write:
-  a(t) = s''(t)
+  Step 3 Apply the reverse power rule (or the appropriate table entry)
+            to each term.
 
-Therefore:
-  Position → Velocity → Acceleration
+  Step 4 Simplify the resulting expression.
+            Combine coefficients, rewrite negative exponents as fractions,
+            convert rational exponents back to radicals if desired.
 
-through differentiation.
+  Step 5 Add the constant of integration C.
+            Verify by differentiating the result; it must equal the original
+            integrand.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example integrate 4x³ + 6x² − 2x + 8:
 
-6. ANTIDIFFERENTIATION REVERSES THE PROCESS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 1: already in table-ready form.
+  Step 2: four terms.
+  Step 3:
+    ∫ 4x³ dx = 4·x⁴/4 = x⁴
+    ∫ 6x² dx = 6·x³/3 = 2x³
+    ∫ (−2x) dx = −2·x²/2 = −x²
+    ∫ 8 dx = 8x
+  Step 4: combine → x⁴ + 2x³ − x² + 8x.
+  Step 5: + C → x⁴ + 2x³ − x² + 8x + C.
+  Verify: d/dx(x⁴ + 2x³ − x² + 8x) = 4x³ + 6x² − 2x + 8. ✔
 
-The fundamental insight of this topic is that antidifferentiation allows us to reverse the process of differentiation. If we know acceleration as a function of time, we can integrate it to find velocity, and then integrate velocity to find position. This is the inverse of the differentiation chain: position → velocity → acceleration. The process of integration introduces constants of integration, which are determined by initial conditions such as initial velocity and initial position. This ability to work backward from acceleration to position is incredibly powerful in physics and engineering, where we often know the forces (and hence acceleration) acting on an object and want to predict its future motion. The chain of antidifferentiation is summarized as: acceleration → velocity → position. This is one of the most important applications of integral calculus.
+Worked example integrate √x + 1/√x:
 
-We can reverse the process using antidifferentiation:
-  Acceleration → Velocity → Position
+  Step 1: rewrite as x^(1/2) + x^(−1/2).
+  Step 2: two terms.
+  Step 3:
+    ∫ x^(1/2) dx = (2/3)x^(3/2)
+    ∫ x^(−1/2) dx = 2x^(1/2)
+  Step 4: combine → (2/3)x^(3/2) + 2x^(1/2).
+  Step 5: + C → (2/3)x^(3/2) + 2√x + C.
+  Verify: d/dx[(2/3)x^(3/2) + 2x^(1/2)] = x^(1/2) + x^(−1/2) = √x + 1/√x. ✔
 
-If we know acceleration a(t), we can find velocity by integrating:
-  v(t) = ∫ a(t) dt
-
-Then we can find position by integrating velocity:
-  s(t) = ∫ v(t) dt
-
-This is one of the most important applications of antidifferentiation.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. THE RELATIONSHIP BETWEEN POSITION, VELOCITY, AND ACCELERATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The three quantities position, velocity, and acceleration are connected through differentiation and integration. Velocity is the derivative of position, and acceleration is the derivative of velocity. This means that acceleration is the second derivative of position. Conversely, velocity is the integral of acceleration, and position is the integral of velocity. This chain of relationships is the foundation of kinematic analysis. In calculus notation, we have v(t) = ds/dt and a(t) = dv/dt, so a(t) = d²s/dt². Going in reverse, v(t) = ∫ a(t) dt and s(t) = ∫ v(t) dt. Understanding this relationship is essential for solving motion problems, as it allows us to move between any of the three quantities using differentiation or integration. This is a prime example of how calculus is used to model and analyze real-world phenomena.
-
-The three quantities are connected as follows:
-  v(t) = ds/dt
-and:
-  a(t) = dv/dt
-
-Therefore:
-  a(t) = d²s/dt²
-
-Going backward:
-  v(t) = ∫ a(t) dt
-and:
-  s(t) = ∫ v(t) dt
+The procedure is mechanical once the integrand is in table-ready form. The two nontrivial steps are Step 1 (rewriting) and Step 5 (verification).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. WHY DO WE GET CONSTANTS?
+3. THE CONSTANT OF INTEGRATION WHY IT IS NOT OPTIONAL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When we antidifferentiate acceleration to obtain velocity, we introduce a constant of integration. This constant represents the initial velocity of the object, which is not determined by the acceleration function alone. Similarly, when we integrate velocity to obtain position, we introduce another constant representing the initial position. These constants are essential because they specify the particular motion among the infinite family of possible motions that share the same acceleration. Without these constants, we would only have the general form of the motion, not the specific trajectory. Initial conditions such as v(0) = v₀ and s(0) = s₀ are provided to determine these constants. For example, if we know the acceleration and the initial velocity and position, we can uniquely determine the position function. This is why motion problems always include initial conditions.
+Because d/dx of any constant is zero, every antiderivative comes in a family:
 
-When we antidifferentiate acceleration to obtain velocity, we get a constant:
-  v(t) = ∫ a(t) dt + C
+  If F'(x) = f(x), then (F(x) + C)' = f(x) for every constant C.
 
-That constant represents the initial velocity or information needed to determine the specific motion.
+So the indefinite integral denotes the entire family:
 
-Similarly, when we integrate velocity to obtain position:
-  s(t) = ∫ v(t) dt + C
+  ∫ f(x) dx = F(x) + C,   C ∈ ℝ.
 
-That new constant is related to the initial position.
+What the constant means in practice:
 
-Therefore, motion problems frequently provide conditions such as:
-  v(0) = v₀
-and:
-  s(0) = s₀
+  • It is the initial value in motion problems (initial position, initial velocity).
+  • It is the fixed cost in cost functions (the cost when production is zero).
+  • It is the initial population in population models.
+  • It is the integration constant in the general solution of a differential equation.
+  • It cancels in definite integrals: [F(b) + C] − [F(a) + C] = F(b) − F(a).
 
-These allow us to determine the constants.
+Omitting the +C on an indefinite integral is not a minor slip it makes the general solution unavailable, and it makes initial value problems unsolvable. The constant is the mechanism by which the family of solutions is represented.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Why the constant is not recovered by differentiation:
 
-9. BASIC PROCEDURE FOR RECTILINEAR MOTION PROBLEMS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d/dx (x²) = 2x
+  d/dx (x² + 5) = 2x
+  d/dx (x² − 10) = 2x
+  d/dx (x² + C) = 2x    for every C
 
-Solving rectilinear motion problems using antidifferentiation follows a consistent procedure. Start with the given acceleration function a(t). Integrate it once to obtain the general velocity function v(t), which includes a constant of integration. Use the given initial velocity to solve for that constant. Then integrate the velocity function to obtain the general position function s(t), which includes another constant. Use the given initial position to solve for that constant. The result is the specific position and velocity functions for the object. With these functions, you can answer a variety of questions: find the position or velocity at any time, determine when the object stops, find displacement, calculate distance traveled, or find maximum height. This procedure is systematic and works for any rectilinear motion problem where acceleration is given as a function of time.
-
-When acceleration is given, use this process:
-
-Step 1: Start with acceleration
-  a(t)
-
-Step 2: Antidifferentiate to find velocity
-  v(t) = ∫ a(t) dt
-
-Step 3: Use the initial velocity
-  If v(t₀) = v₀, substitute it to determine the constant.
-
-Step 4: Antidifferentiate velocity
-  s(t) = ∫ v(t) dt
-
-Step 5: Use the initial position
-  If s(t₀) = s₀, use it to determine the second constant.
-
-Step 6: Answer the question
-  You may be asked to determine:
-    • position
-    • velocity
-    • acceleration
-    • displacement
-    • distance traveled
-    • when the object stops
-    • when the object changes direction
+Differentiation cannot distinguish between these functions they all have the same derivative. Antidifferentiation therefore produces the entire family, and the constant records the lost information.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. EXAMPLE 1: FINDING VELOCITY FROM ACCELERATION
+4. THE REVERSE POWER RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's start with a simple example where we only need to find velocity from acceleration. Suppose an object has acceleration a(t) = 6t. To find the velocity, we integrate acceleration with respect to time: v(t) = ∫ 6t dt = 3t² + C. If we are given the initial velocity v(0) = 4, we substitute t = 0 and v(0) = 4 into the equation to find C: 4 = 3(0)² + C, so C = 4. Therefore, the velocity function is v(t) = 3t² + 4. This example shows how the constant of integration is determined by the initial condition. Without the initial velocity, we would only have the general form v(t) = 3t² + C, which represents an infinite family of possible velocity functions. The initial condition selects the one that matches the physical situation.
+The reverse power rule is the antidifferentiation counterpart of the differentiation power rule:
 
-Suppose an object has acceleration:
-  a(t) = 6t
+  d/dx (x^(n+1)/(n+1)) = x^n     for n ≠ −1
+  ⇒  ∫ x^n dx = x^(n+1)/(n+1) + C,   n ≠ −1
 
-Find its velocity if:
-  v(0) = 4
+The procedure: add 1 to the exponent, divide by the new exponent, add C.
 
-We know:
-  a(t) = dv/dt
+Examples:
 
-Therefore:
-  dv = 6t dt
+  ∫ x^4 dx  = x^5/5 + C
+  ∫ x^7 dx  = x^8/8 + C
+  ∫ x dx    = x^2/2 + C
+  ∫ 1 dx    = x + C                    (n = 0)
+  ∫ x^(−2) dx = x^(−1)/(−1) + C = −1/x + C
+  ∫ x^(−3) dx = x^(−2)/(−2) + C = −1/(2x²) + C
+  ∫ x^(1/2) dx  = (2/3)x^(3/2) + C
+  ∫ x^(−1/2) dx = 2x^(1/2) + C = 2√x + C
+  ∫ x^(2/3) dx  = (3/5)x^(5/3) + C
+  ∫ x^(3/2) dx  = (2/5)x^(5/2) + C
 
-Antidifferentiate:
-  v(t) = ∫ 6t dt
+The exclusion n = −1 is structural: the formula would divide by n + 1 = 0. The exceptional case produces the logarithm (see §6).
 
-Thus:
-  v(t) = 3t² + C
+Verification of the rule (by differentiating the result):
 
-Use:
-  v(0) = 4
+  d/dx [ x^(n+1)/(n+1) ] = (n+1)/(n+1) · x^n = x^n. ✔
 
-Therefore:
-  4 = 3(0)² + C
+The reverse power rule is the most-used formula in elementary antidifferentiation. Almost every integrand that is a polynomial term or a rational power is handled by it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. LINEARITY CONSTANT MULTIPLE, SUM, DIFFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The indefinite integral is linear, inherited from the linearity of the derivative:
+
+  Constant multiple:  ∫ c·f(x) dx = c·∫ f(x) dx
+  Sum:                ∫ [f(x) + g(x)] dx = ∫ f(x) dx + ∫ g(x) dx
+  Difference:         ∫ [f(x) − g(x)] dx = ∫ f(x) dx − ∫ g(x) dx
+
+Combined:
+
+  ∫ [α f(x) + β g(x)] dx = α ∫ f(x) dx + β ∫ g(x) dx,   for any constants α, β.
+
+The linearity is what makes term-by-term antidifferentiation valid. It is the exact reverse of the linearity of differentiation:
+
+  (αF + βG)' = αF' + βG'.
+
+Worked examples:
+
+  ∫ 7x^4 dx = 7·x^5/5 + C = (7/5)x^5 + C.
+
+  ∫ 5x^3 dx = 5·x^4/4 + C = (5/4)x^4 + C.
+
+  ∫ (x^3 + 4x^2 + 5x) dx = x^4/4 + 4x^3/3 + 5x^2/2 + C.
+
+  ∫ (5x^4 − 3x^2) dx = x^5 − x^3 + C.
+
+  ∫ (3x^2 + 4x − 5) dx = x^3 + 2x^2 − 5x + C.
+
+  ∫ (6x^5 − 4x^3 + 7x − 2) dx = x^6 − x^4 + (7/2)x^2 − 2x + C.
+
+A single constant C is added at the end of the entire sum not one per term. The sum of arbitrary constants is itself an arbitrary constant, so one C captures the entire family.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. THE EXCEPTIONAL CASE 1/x ln|x|
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The power rule fails at n = −1: x^(−1) = 1/x, and the formula x^(n+1)/(n+1) would divide by zero. The antiderivative is the natural logarithm:
+
+  ∫ (1/x) dx = ln|x| + C.
+
+Why the absolute value is essential:
+
+  For x > 0:  ln|x| = ln x, and d/dx(ln x) = 1/x. ✔
+  For x < 0:  ln|x| = ln(−x), and by the chain rule,
+              d/dx(ln(−x)) = (1/(−x))·(−1) = 1/x. ✔
+
+So ln|x| is an antiderivative on both sides of 0. Without the absolute value, the formula would only work for x > 0.
+
+The significance of the 1/x case:
+
+  • It is the boundary of the power rule the unique exponent that produces a logarithm rather than a power.
+
+  • It is the first antiderivative that is not an algebraic function, showing that the antiderivative of a rational function can require a transcendental function.
+
+  • It is the foundation of partial-fraction integration: every simple linear factor in a denominator contributes a ln|x − a| term.
+
+  • It is the standard example in ∫ dx/(ax + b) = (1/a)ln|ax + b| + C.
+
+Worked example ∫ from 1 to e of (1/x) dx:
+  Antiderivative: ln|x|.  Evaluate: ln(e) − ln(1) = 1 − 0 = 1.
+
+The 1/x exceptional case is the single most important special case in the elementary antiderivative table. It is the one that the power rule cannot handle and that requires its own formula.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7. EXPONENTIAL AND TRIGONOMETRIC ANTIDERIVATIVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Each standard derivative, reversed, gives an antiderivative:
+
+  EXPONENTIAL
+    ∫ e^x dx = e^x + C                     (because d/dx(e^x) = e^x)
+    ∫ e^(kx) dx = (1/k)e^(kx) + C          (because d/dx(e^(kx)) = k·e^(kx))
+    ∫ a^x dx = a^x / ln a + C               (because d/dx(a^x) = a^x·ln a)
+
+  TRIGONOMETRIC
+    ∫ sin x dx = −cos x + C                 (because d/dx(−cos x) = sin x)
+    ∫ cos x dx = sin x + C                  (because d/dx(sin x) = cos x)
+    ∫ sec² x dx = tan x + C                 (because d/dx(tan x) = sec² x)
+    ∫ csc² x dx = −cot x + C                (because d/dx(−cot x) = csc² x)
+    ∫ sec x tan x dx = sec x + C            (because d/dx(sec x) = sec x tan x)
+    ∫ csc x cot x dx = −csc x + C           (because d/dx(−csc x) = csc x cot x)
+
+  LOGARITHMIC TRIGONOMETRIC
+    ∫ tan x dx = −ln|cos x| + C = ln|sec x| + C
+    ∫ cot x dx = ln|sin x| + C
+    ∫ sec x dx = ln|sec x + tan x| + C
+    ∫ csc x dx = −ln|csc x + cot x| + C
+
+  SCALED ARGUMENTS
+    ∫ sin(kx) dx = −(1/k)cos(kx) + C
+    ∫ cos(kx) dx = (1/k)sin(kx) + C
+
+The negative sign in ∫ sin x dx = −cos x + C is the most commonly forgotten sign in all of antidifferentiation. Verify it: d/dx(−cos x) = sin x. The two negatives cancel, so −cos x differentiates to +sin x. The antiderivative of sin must therefore carry the negative sign.
+
+The reciprocal-trigonometric antiderivatives (tan, cot, sec, csc) are non-obvious and are derived by substitution. They should be memorised they are not recoverable by inspection from the derivatives alone.
+
+Every antiderivative in this section is a direct reversal of a derivative formula. The skill is recognising which derivative produced the given expression. For scaled arguments sin(kx) and cos(kx), the factor 1/k comes from the chain rule in reverse exactly the reciprocal of the inner coefficient.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. THE STANDARD ANTIDIFFERENTIATION TABLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  f(x)                  ∫ f(x) dx
+  ────────────────────  ─────────────────────────────────────
+  x^n  (n ≠ −1)         x^(n+1)/(n+1) + C
+  1/x                   ln|x| + C
+  e^x                   e^x + C
+  e^(kx)                (1/k)e^(kx) + C
+  a^x                   a^x / ln a + C
+  sin x                 −cos x + C
+  cos x                 sin x + C
+  sec² x                tan x + C
+  csc² x                −cot x + C
+  sec x tan x           sec x + C
+  csc x cot x           −csc x + C
+  tan x                 −ln|cos x| + C = ln|sec x| + C
+  cot x                 ln|sin x| + C
+  sec x                 ln|sec x + tan x| + C
+  csc x                 −ln|csc x + cot x| + C
+  k (constant)          kx + C
+
+This table is the complete toolkit for elementary antidifferentiation. Every more advanced technique substitution, integration by parts, partial fractions, trigonometric substitution reduces a complicated integral to one or more entries from this table.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. ANTIDIFFERENTIATING POLYNOMIALS THE MOST COMMON CASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Polynomials are antidifferentiated term by term:
+
+  ∫ (a_n x^n + a_(n−1) x^(n−1) + ... + a_1 x + a_0) dx
+    = a_n x^(n+1)/(n+1) + a_(n−1) x^n/n + ... + a_1 x^2/2 + a_0 x + C
+
+The degree of the antiderivative is always one higher than the degree of the integrand.
+
+Worked example:
+
+  ∫ (6x^5 − 4x^3 + 7x − 2) dx
+    = 6·x^6/6 − 4·x^4/4 + 7·x^2/2 − 2x + C
+    = x^6 − x^4 + (7/2)x^2 − 2x + C.
+
+Worked example:
+
+  ∫ (5x^3 + 3x^2 − 4x + 7) dx
+    = (5/4)x^4 + x^3 − 2x^2 + 7x + C.
+
+The constant term (degree 0) antidifferentiates to a linear term (degree 1). The linear term antidifferentiates to a quadratic term. The highest-degree term acquires one more degree.
+
+Polynomial antidifferentiation is the most common elementary antidifferentiation problem. It appears in every application where a polynomial rate is integrated to recover an accumulated quantity.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. INITIAL VALUE PROBLEMS THE WORKFLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An initial value problem is a differential equation with a condition that determines C. The workflow:
+
+  Step 1 Antidifferentiate the differential equation to get the general
+            solution F(x) + C.
+  Step 2 Substitute the initial condition (x₀, y₀) to form an equation in C.
+  Step 3 Solve for C.
+  Step 4 Write the particular solution with the determined C.
+  Step 5 Verify: differentiate the result and check the initial condition.
+
+Worked example 1 f'(x) = 6x + 4, f(1) = 8:
+
+  Step 1: f(x) = ∫ (6x + 4) dx = 3x^2 + 4x + C.
+  Step 2: 8 = 3(1)^2 + 4(1) + C = 7 + C.
+  Step 3: C = 1.
+  Step 4: f(x) = 3x^2 + 4x + 1.
+  Step 5: f'(x) = 6x + 4. ✔   f(1) = 3 + 4 + 1 = 8. ✔
+
+Worked example 2 dy/dx = x^2 + 1, y(0) = 3:
+
+  Step 1: y = x^3/3 + x + C.
+  Step 2: 3 = 0 + 0 + C.
+  Step 3: C = 3.
+  Step 4: y = x^3/3 + x + 3.
+
+Worked example 3 dy/dx = e^x + cos x, y(0) = 2:
+
+  Step 1: y = e^x + sin x + C.
+  Step 2: 2 = 1 + 0 + C.
+  Step 3: C = 1.
+  Step 4: y = e^x + sin x + 1.
+
+Worked example 4 f'(x) = 6x, f(2) = 10:
+
+  Step 1: f(x) = 3x^2 + C.
+  Step 2: 10 = 12 + C.
+  Step 3: C = −2.
+  Step 4: f(x) = 3x^2 − 2.
+
+Every initial value problem has this structure. The order of the differential equation determines how many constants need to be determined: a first-order equation needs one initial condition, a second-order equation needs two, and so on. Each antidifferentiation introduces one constant, and each initial condition fixes one.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. ANTIDIFFERENTIATION AND MOTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The motion hierarchy is the most important applied setting for antidifferentiation:
+
+  a(t) = acceleration
+  v(t) = ∫ a(t) dt + C₁       (velocity one constant)
+  s(t) = ∫ v(t) dt + C₂       (position two constants in total)
+
+The constants C₁ and C₂ are determined by the initial velocity v(0) = v₀ and the initial position s(0) = s₀.
+
+Worked example constant acceleration a(t) = −g:
+
+  v(t) = ∫ (−g) dt = −gt + v₀
+  s(t) = ∫ (−gt + v₀) dt = −(g/2)t^2 + v₀t + s₀
+
+This is the standard kinematic equation for free fall, derived entirely by antidifferentiation and initial conditions.
+
+Worked example velocity given as v(t) = 6t^2, initial position s(0) = 5:
+
+  s(t) = ∫ 6t^2 dt = 2t^3 + C.
+  s(0) = 5 ⇒ C = 5.
+  s(t) = 2t^3 + 5.
+
+Worked example acceleration a(t) = 6t, v(0) = 2, s(0) = 0:
+
+  v(t) = ∫ 6t dt = 3t^2 + C₁.   v(0) = 2 ⇒ C₁ = 2.   v(t) = 3t^2 + 2.
+  s(t) = ∫ (3t^2 + 2) dt = t^3 + 2t + C₂.   s(0) = 0 ⇒ C₂ = 0.   s(t) = t^3 + 2t.
+
+Each level of the hierarchy requires one antidifferentiation and one constant. A second-order problem (acceleration given, position sought) requires two antidifferentiations and two initial conditions. This is the standard structure of all elementary motion problems.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. THE GEOMETRIC INTERPRETATION RECONSTRUCTING FROM SLOPE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Antidifferentiation can be understood geometrically: given the slope of a curve at every point, reconstruct the curve.
+
+  F'(x) = 2x   tells us the slope at every x is 2x.
+  F(x) = x^2 + C   reconstructs all curves with slope 2x.
+
+Different values of C produce vertically shifted copies of the same curve every one has the same slope at every point, but a different height. The family is a vertical translation family: all members share the same shape and the same tangent lines at corresponding points, but different y-intercepts.
+
+  For each x, all members of the family have the same slope F'(x) = f(x).
+  The constant C records the vertical position of the curve.
+  Without a condition fixing the height, the family is the only possible answer.
+
+This is why the +C is unavoidable in the geometric interpretation: knowing the slope at every point determines the shape of the curve but not its position. To determine the position, you need a single point on the curve (an initial condition). The geometric and analytic interpretations of the constant of integration agree exactly.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. VERIFICATION BY DIFFERENTIATION THE ESSENTIAL HABIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every antidifferentiation should be verified by differentiating the result. If d/dx[F(x) + C] = f(x), the antidifferentiation is correct.
+
+Examples of verification:
+
+  ∫ 2x dx = x^2 + C
+    d/dx(x^2) = 2x ✔
+
+  ∫ x^3 dx = x^4/4 + C
+    d/dx(x^4/4) = x^3 ✔
+
+  ∫ sin x dx = −cos x + C
+    d/dx(−cos x) = sin x ✔
+
+  ∫ e^(2x) dx = (1/2)e^(2x) + C
+    d/dx((1/2)e^(2x)) = e^(2x) ✔
+
+  ∫ (1/x) dx = ln|x| + C
+    d/dx(ln|x|) = 1/x ✔
+
+  ∫ (4x^3 + 2x) dx = x^4 + x^2 + C
+    d/dx(x^4 + x^2) = 4x^3 + 2x ✔
+
+Verification catches every common error: missing signs, wrong factors, wrong exponents, missing reciprocal coefficients, and the n = −1 exception. It is the single most reliable habit in all of antidifferentiation, and it is the operational form of the inverse relationship between differentiation and antidifferentiation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. ANTIDIFFERENTIATION AND THE FUNDAMENTAL THEOREM OF CALCULUS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The Fundamental Theorem of Calculus connects antidifferentiation to definite integrals:
+
+  Part 1:  If F(x) = ∫ from a to x f(t) dt, then F'(x) = f(x).
+  Part 2:  If F is any antiderivative of f, then ∫ from a to b f(x) dx = F(b) − F(a).
+
+Part 1 says the accumulation function is an antiderivative that is, every continuous function has an antiderivative, given explicitly by the accumulation integral.
+
+Part 2 is the computational engine of integral calculus: it says that evaluating a definite integral reduces to antidifferentiating and subtracting endpoint values. The constant C cancels in the subtraction:
+
+  [F(b) + C] − [F(a) + C] = F(b) − F(a).
+
+So any antiderivative can be used for a definite integral. The entire point of the antidifferentiation table is to make this computation possible.
+
+Worked examples:
+
+  ∫ from 1 to 3 of x^2 dx = [x^3/3] from 1 to 3 = 27/3 − 1/3 = 26/3.
+
+  ∫ from 0 to π/2 of cos x dx = [sin x] from 0 to π/2 = 1 − 0 = 1.
+
+  ∫ from 1 to e of (1/x) dx = [ln|x|] from 1 to e = 1 − 0 = 1.
+
+  ∫ from 0 to 1 of e^x dx = [e^x] from 0 to 1 = e − 1.
+
+Every definite integral evaluation is an antidifferentiation followed by an evaluation. The antidifferentiation table developed in this topic is the entire toolkit for that step.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. ANTIDIFFERENTIATION VS. INDEFINITE INTEGRATION TERMINOLOGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The two terms are often used interchangeably:
+
+  • Antidifferentiation is the process the act of finding a function whose
+    derivative is given.
+
+  • Indefinite integration is the notation writing ∫ f(x) dx = F(x) + C to
+    denote the family of antiderivatives.
 
 So:
-  C = 4
 
-Therefore:
-  v(t) = 3t² + 4
+  Antidifferentiation = the procedure of finding F.
+  Indefinite integral = the notation ∫ f(x) dx representing F + C.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The distinction is mostly a matter of emphasis. The process is what you do; the indefinite integral is how you write the answer. Both refer to the same mathematical content: the family of antiderivatives.
 
-11. EXAMPLE 2: FINDING POSITION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ∫ f(x) dx = F(x) + C   means   F is an antiderivative of f, and the general
+                                  antiderivative is the family F + C.
 
-Now let's extend the previous example to find the position function. We already found v(t) = 3t² + 4. To find position, we integrate velocity: s(t) = ∫ (3t² + 4) dt = t³ + 4t + C. If we are given the initial position s(0) = 10, we substitute t = 0 and s(0) = 10: 10 = 0 + 0 + C, so C = 10. Therefore, the position function is s(t) = t³ + 4t + 10. This completes the chain: from acceleration a(t) = 6t, to velocity v(t) = 3t² + 4, to position s(t) = t³ + 4t + 10. The two constants of integration are determined by the initial velocity and initial position. This example illustrates the full process of going from acceleration to position using antidifferentiation.
-
-Now suppose we also know:
-  s(0) = 10
-
-We already found:
-  v(t) = 3t² + 4
-
-Since:
-  v(t) = ds/dt
-
-we integrate:
-  s(t) = ∫ (3t² + 4) dt
-
-Therefore:
-  s(t) = t³ + 4t + C
-
-Use the initial position:
-  s(0) = 10
-
-Then:
-  10 = 0 + 0 + C
-
-Therefore:
-  C = 10
-
-The position function is:
-  s(t) = t³ + 4t + 10
-
-So we have:
-  a(t) = 6t
-  v(t) = 3t² + 4
-  s(t) = t³ + 4t + 10
+When you "compute an indefinite integral," you are performing antidifferentiation. When you "antidifferentiate," you write the answer as an indefinite integral.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. VERIFY THE SOLUTION
+16. DIFFERENTIAL EQUATIONS THE GENERAL SETTING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is always good practice to verify the solution by differentiating. Starting with the position function s(t) = t³ + 4t + 10, we differentiate to get velocity: s'(t) = 3t² + 4, which matches the velocity function we found. Differentiating again gives s''(t) = 6t, which matches the original acceleration. This verification confirms that our antidifferentiation was correct and that the constants were determined properly. This check is a valuable habit because it catches any errors in the integration process. It also reinforces the inverse relationship between differentiation and integration, which is the foundation of calculus.
+The simplest differential equations are solved by antidifferentiation:
 
-We can differentiate the position:
-  s(t) = t³ + 4t + 10
+  dy/dx = f(x)   ⇒   y = ∫ f(x) dx = F(x) + C.
 
-First derivative:
-  s'(t) = 3t² + 4
+This is the general solution of the first-order equation. The constant C represents the one-parameter family of solutions, and an initial condition selects the particular solution.
 
-Thus:
-  v(t) = 3t² + 4
+Examples:
 
-Differentiate again:
-  s''(t) = 6t
+  dy/dx = 2x        ⇒  y = x^2 + C
+  dy/dx = cos x     ⇒  y = sin x + C
+  dy/dx = e^x       ⇒  y = e^x + C
+  dy/dx = 1/x       ⇒  y = ln|x| + C
+  dy/dx = x^2 + 1   ⇒  y = x^3/3 + x + C
 
-Thus:
-  a(t) = 6t
+More complex differential equations (separable, linear, second-order) require additional techniques, but the antiderivative is always the final computational step. Every solution of a differential equation ultimately involves an antidifferentiation, and the order of the equation determines the number of constants (and therefore the number of initial conditions required).
 
-Everything agrees with the original information.
+Worked example marginal cost C'(x) = 3x^2 − 12x + 10, fixed cost C(0) = 500:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  C(x) = ∫ (3x^2 − 12x + 10) dx = x^3 − 6x^2 + 10x + K.
+  C(0) = 500 ⇒ K = 500.
+  C(x) = x^3 − 6x^2 + 10x + 500.
 
-13. EXAMPLE 3: OBJECT THROWN UPWARD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A classic application of rectilinear motion is an object thrown vertically upward. In the absence of air resistance, the only force acting on the object is gravity, which produces a constant downward acceleration. If we choose upward as the positive direction, the acceleration is a(t) = -9.8 m/s² (approximately). Suppose a ball is thrown upward with an initial velocity of 20 m/s from an initial height of 5 meters. We want to find its position function. Integrating acceleration gives velocity: v(t) = -9.8t + C. Using v(0) = 20, we get C = 20, so v(t) = 20 - 9.8t. Integrating velocity gives position: s(t) = 20t - 4.9t² + C. Using s(0) = 5, we get C = 5, so s(t) = 5 + 20t - 4.9t². This is the familiar quadratic equation for vertical motion under gravity. This example demonstrates the power of antidifferentiation to model real-world physics.
-
-Consider a ball thrown vertically upward.
-
-Ignoring air resistance, the acceleration caused by gravity is approximately:
-  a(t) = -9.8
-
-The negative sign indicates that acceleration is downward if upward is chosen as the positive direction.
-
-Suppose the ball is thrown with initial velocity:
-  v(0) = 20 m/s
-
-from an initial height:
-  s(0) = 5 m
-
-We want to find its position.
-
-Step 1: Find velocity
-  Since a(t) = -9.8, integrate:
-    v(t) = ∫ -9.8 dt
-
-  Therefore:
-    v(t) = -9.8t + C
-
-  Use:
-    v(0) = 20
-
-  Thus:
-    20 = C
-
-  So:
-    v(t) = 20 - 9.8t
-
-Step 2: Find position
-  Integrate velocity:
-    s(t) = ∫ (20 - 9.8t) dt
-
-  Therefore:
-    s(t) = 20t - 4.9t² + C
-
-  Use:
-    s(0) = 5
-
-  Thus:
-    C = 5
-
-  Therefore:
-    s(t) = 5 + 20t - 4.9t²
-
-This equation describes the ball's height at any time t.
+The constant K has an economic interpretation: it is the fixed cost, the cost incurred even when zero units are produced. Every application of antidifferentiation has a similar interpretation of the constant.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. WHEN DOES THE OBJECT REACH ITS MAXIMUM HEIGHT?
+17. COMMON MISTAKES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-At the maximum height, the object momentarily stops moving upward before beginning to fall back down. At this instant, the velocity is zero: v(t) = 0. Using the velocity function v(t) = 20 - 9.8t, we set 20 - 9.8t = 0 and solve for t: t = 20/9.8 ≈ 2.04 seconds. This is the time at which the ball reaches its highest point. This information is useful for determining the maximum height, the time of flight, and the behavior of the object. The condition v(t) = 0 is a key concept in projectile motion and is used to find turning points in any rectilinear motion where the object changes direction.
+  Mistake 1: Forgetting +C.
+    ∫ x^3 dx = x^4/4 + C, not x^4/4.
 
-At the maximum height, the object momentarily stops moving upward.
+  Mistake 2: Using the power rule at n = −1.
+    ∫ (1/x) dx = ln|x| + C, not x^0/0.
 
-Therefore:
-  v(t) = 0
+  Mistake 3: Forgetting to add 1 to the exponent.
+    ∫ x^4 dx = x^5/5 + C, not x^4/4 + C.
 
-We have:
-  v(t) = 20 - 9.8t
+  Mistake 4: Forgetting to divide by the new exponent.
+    ∫ x^5 dx = x^6/6 + C, not x^6 + C.
 
-Set it equal to zero:
-  20 - 9.8t = 0
+  Mistake 5: Wrong sign for ∫ sin x dx.
+    ∫ sin x dx = −cos x + C, not +cos x + C.
 
-Thus:
-  9.8t = 20
-  t = 20/9.8
+  Mistake 6: Forgetting the 1/k factor for e^(kx) and sin(kx).
+    ∫ e^(2x) dx = (1/2)e^(2x) + C, not e^(2x) + C.
+    ∫ sin(3x) dx = −(1/3)cos(3x) + C, not −cos(3x) + C.
 
-Approximately:
-  t ≈ 2.04 seconds
+  Mistake 7: Adding C to each term of a sum.
+    ∫ (x^2 + x) dx = x^3/3 + x^2/2 + C (one C at the end).
+    Not x^3/3 + C₁ + x^2/2 + C₂.
 
-So the ball reaches its maximum height after approximately 2.04 seconds.
+  Mistake 8: Using ln x instead of ln|x|.
+    ∫ (1/x) dx = ln|x| + C is valid for all x ≠ 0.
+    ln x + C is only valid for x > 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mistake 9: Skipping the verification.
+    Always differentiate the result to check it equals the original integrand.
 
-15. FINDING THE MAXIMUM HEIGHT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mistake 10: Adding C to a definite integral.
+    ∫ from a to b f(x) dx = F(b) − F(a) is a number.
+    The constant cancels in the subtraction and should not appear in the answer.
 
-To find the maximum height, we substitute the time of maximum height into the position function. Using s(t) = 5 + 20t - 4.9t² and t ≈ 2.04, we calculate s(2.04) ≈ 5 + 20(2.04) - 4.9(2.04)² ≈ 25.41 meters. This is the highest point the ball reaches above the ground. The maximum height is an important quantity in projectile motion problems, as it represents the peak of the trajectory. It also illustrates how the position function can be used to answer specific questions about the motion once the function is known. The maximum height occurs when the velocity is zero, which is a fundamental relationship in kinematics.
+  Mistake 11: Misinterpreting the sign when integrating trig functions.
+    ∫ cos x dx = sin x + C.
+    ∫ sin x dx = −cos x + C.
+    The sine antiderivative carries the minus sign; the cosine antiderivative does not.
 
-Use:
-  s(t) = 5 + 20t - 4.9t²
-
-Substitute:
-  t ≈ 2.04
-
-The resulting height is approximately:
-  25.41 m
-
-Therefore, the ball reaches a maximum height of approximately 25.41 meters.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-16. VELOCITY AND DIRECTION OF MOTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Velocity not only tells us how fast an object is moving but also in which direction. In rectilinear motion, the sign of velocity indicates the direction: positive velocity means the object is moving in the positive direction, negative velocity means it is moving in the negative direction, and zero velocity means it is instantaneously at rest. For the ball thrown upward, v(t) = 20 - 9.8t. Before t ≈ 2.04, v(t) is positive, so the ball moves upward. After t ≈ 2.04, v(t) is negative, so the ball moves downward. This sign change indicates that the object changes direction at the maximum height. Understanding the sign of velocity is essential for analyzing motion and for calculating displacement and distance traveled.
-
-Velocity tells us the direction of motion.
-
-If v(t) > 0, the object moves in the positive direction.
-If v(t) < 0, the object moves in the negative direction.
-If v(t) = 0, the object is momentarily at rest.
-
-For the ball:
-  v(t) = 20 - 9.8t
-
-Before t ≈ 2.04:
-  v(t) > 0, so the ball moves upward.
-
-After t ≈ 2.04:
-  v(t) < 0, so the ball moves downward.
+  Mistake 12: Treating a product or quotient as if it can be split.
+    ∫ [f(x)·g(x)] dx is NOT ∫ f dx · ∫ g dx.
+    ∫ [f(x)/g(x)] dx is NOT (∫ f dx)/(∫ g dx).
+    Only linearity (sum/difference) allows splitting. Products and quotients
+    require other techniques (substitution, parts, partial fractions).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. DISTANCE VS. DISPLACEMENT
+18. FULL WORKED EXAMPLE FROM RATE TO QUANTITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is crucial to distinguish between distance and displacement. Displacement is the net change in position, calculated as s(b) - s(a). It is a vector quantity that considers direction. Distance, on the other hand, is the total length of the path traveled, regardless of direction. It is a scalar quantity and is always non-negative. For example, if an object moves 10 meters forward and then 6 meters backward, its displacement is 4 meters, while its total distance is 16 meters. The difference arises because displacement accounts for the net change, while distance accounts for the total movement. In physics and calculus problems, you may be asked to find either displacement or distance, and it is important to know which one is being requested. To find distance when velocity changes sign, you must break the motion into intervals and sum the absolute values of displacement in each interval.
+Problem:  The marginal revenue from selling x units of a product is R'(x) = 100 − 4x dollars per unit. When x = 0, revenue is zero. Find the revenue function, and determine the quantity that maximizes revenue.
 
-This distinction is very important.
+  Part 1 Antidifferentiate to find total revenue:
+    R(x) = ∫ (100 − 4x) dx = 100x − 2x^2 + C.
 
-Displacement:
-  Displacement is s(t₂) - s(t₁).
-  It considers direction.
+  Part 2 Apply the initial condition:
+    R(0) = 0  ⇒  0 + 0 + C = 0  ⇒  C = 0.
+    R(x) = 100x − 2x^2.
 
-Distance:
-  Distance measures the total amount of ground traveled, regardless of direction.
+  Part 3 Find the maximum:
+    R'(x) = 100 − 4x.  Set 100 − 4x = 0  ⇒  x = 25.
+    R''(x) = −4 < 0, so x = 25 is a maximum (concave down).
+    R(25) = 100(25) − 2(625) = 2500 − 1250 = 1250.
 
-For example, suppose an object moves:
-  10 m forward
-and then:
-  6 m backward
+  Conclusion:  The revenue function is R(x) = 100x − 2x^2, and revenue is
+  maximized at x = 25 units, with a maximum revenue of $1250.
 
-Its displacement is:
-  10 - 6 = 4 m
-
-But its total distance is:
-  10 + 6 = 16 m
-
-Therefore:
-  Distance ≠ Displacement
-
-in general.
+This example combines every skill in the topic: term-by-term antidifferentiation, the constant of integration, application of an initial condition, and a maximum problem (using the derivative of the antiderivative). It is the complete pipeline from a marginal rate to an optimized total.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. FINDING DISTANCE FROM VELOCITY
+19. QUICK REFERENCE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-If velocity does not change sign on an interval, the distance traveled is simply the absolute value of the displacement: |s(b) - s(a)|. However, if velocity changes sign, the object reverses direction, and the total distance is the sum of the absolute values of displacement over each interval where velocity has a constant sign. To find these intervals, we solve v(t) = 0 to find the times when the direction changes. Then we compute the displacement on each subinterval and take the absolute value, summing them to get the total distance. This method is essential for correctly calculating distance traveled when the motion involves reversals. It is a common application of the relationship between position, velocity, and displacement.
+  DEFINITION
+    F is an antiderivative of f  ⇔  F'(x) = f(x).
+    ∫ f(x) dx = F(x) + C.
 
-If velocity never changes sign on an interval, distance can be found using:
-  Distance = |s(b) - s(a)|
+  INVERSE RELATIONSHIP
+    d/dx [ ∫ f(x) dx ] = f(x)
+    ∫ [ d/dx F(x) ] dx = F(x) + C
 
-However, if velocity changes direction, we need to divide the interval at the points where:
-  v(t) = 0
+  LINEARITY
+    ∫ [α f(x) + β g(x)] dx = α ∫ f(x) dx + β ∫ g(x) dx
+    ∫ [f(x) + g(x)] dx = ∫ f(x) dx + ∫ g(x) dx
+    ∫ [f(x) − g(x)] dx = ∫ f(x) dx − ∫ g(x) dx
+    ∫ c·f(x) dx = c·∫ f(x) dx
 
-Then calculate the distance traveled during each section and add the absolute values.
+  POWER RULE (REVERSE)
+    ∫ x^n dx = x^(n+1)/(n+1) + C,   n ≠ −1
+    ∫ x^(−2) dx = −1/x + C
+    ∫ x^(1/2) dx = (2/3)x^(3/2) + C
+    ∫ x^(−1/2) dx = 2√x + C
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SPECIAL CASE
+    ∫ (1/x) dx = ln|x| + C
 
-19. EXAMPLE: DIRECTION CHANGE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CONSTANT
+    ∫ k dx = kx + C
 
-Consider an object with velocity v(t) = t² - 4. To find when the object changes direction, we set v(t) = 0 and solve: t² - 4 = 0, so t = ±2. If we are considering time t ≥ 0, the relevant time is t = 2. To determine the direction of motion, we check the sign of velocity on each interval. For 0 < t < 2, v(t) < 0, so the object moves in the negative direction. For t > 2, v(t) > 0, so the object moves in the positive direction. Therefore, the object changes direction at t = 2. This is an important step in analyzing motion because it allows us to break the motion into segments where velocity has a constant sign, which is necessary for calculating total distance traveled.
+  EXPONENTIAL
+    ∫ e^x dx = e^x + C
+    ∫ e^(kx) dx = (1/k)e^(kx) + C
+    ∫ a^x dx = a^x / ln a + C
 
-Suppose:
-  v(t) = t² - 4
+  TRIGONOMETRIC
+    ∫ sin x dx = −cos x + C
+    ∫ cos x dx = sin x + C
+    ∫ sec² x dx = tan x + C
+    ∫ csc² x dx = −cot x + C
+    ∫ sec x tan x dx = sec x + C
+    ∫ csc x cot x dx = −csc x + C
+    ∫ tan x dx = −ln|cos x| + C = ln|sec x| + C
+    ∫ cot x dx = ln|sin x| + C
+    ∫ sec x dx = ln|sec x + tan x| + C
+    ∫ csc x dx = −ln|csc x + cot x| + C
 
-Find when the object changes direction.
+  SCALED ARGUMENTS
+    ∫ sin(kx) dx = −(1/k)cos(kx) + C
+    ∫ cos(kx) dx = (1/k)sin(kx) + C
 
-Set velocity equal to zero:
-  t² - 4 = 0
+  FIVE-STEP PROCEDURE
+    1. Rewrite the integrand in table-ready form.
+    2. Separate into terms.
+    3. Apply the reverse power rule (or the appropriate table entry).
+    4. Simplify.
+    5. Add C and verify by differentiation.
 
-Factor:
-  (t - 2)(t + 2) = 0
+  INITIAL VALUE PROBLEM
+    1. General solution: F(x) + C.
+    2. Substitute (x₀, y₀).
+    3. Solve for C.
+    4. Write the particular solution.
+    5. Verify.
 
-Therefore:
-  t = ±2
+  MOTION
+    v(t) = ∫ a(t) dt + C₁
+    s(t) = ∫ v(t) dt + C₂
 
-If we are considering t ≥ 0, the relevant time is:
-  t = 2
+  FUNDAMENTAL THEOREM OF CALCULUS
+    Part 1: F(x) = ∫ from a to x f(t) dt ⇒ F'(x) = f(x).
+    Part 2: ∫ from a to b f(x) dx = F(b) − F(a), where F' = f.
 
-Check the sign:
-  For 0 < t < 2:
-    t² - 4 < 0
-  So the object moves in the negative direction.
+  TERMINOLOGY
+    Antidifferentiation = the process of finding F.
+    Indefinite integration = the notation ∫ f(x) dx = F(x) + C.
 
-  For t > 2:
-    t² - 4 > 0
-  So it moves in the positive direction.
-
-Therefore, the object changes direction at:
-  t = 2
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-20. ACCELERATION DOES NOT ALWAYS MEAN THE OBJECT IS SPEEDING UP
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A common misconception is that positive acceleration means the object is speeding up. This is not always true. The object speeds up when velocity and acceleration have the same sign. If both are positive, the object moves in the positive direction and accelerates, so it speeds up. If both are negative, the object moves in the negative direction and accelerates in the negative direction, so its speed (magnitude of velocity) also increases. Conversely, if velocity and acceleration have opposite signs, the object slows down. For example, a ball thrown upward has a positive velocity but negative acceleration (gravity), so it slows down as it rises. Understanding this relationship is important for correctly interpreting the motion. Speed is the absolute value of velocity, and its rate of change depends on the relative signs of velocity and acceleration.
-
-This is an important concept.
-
-Many students think:
-  Positive acceleration means the object is speeding up.
-
-That is not always true.
-
-Speed increases when velocity and acceleration have the same sign.
-
-Same signs:
-  v > 0, a > 0 → The object speeds up.
-  v < 0, a < 0 → The object also speeds up.
-
-Opposite signs:
-  v > 0, a < 0 → The object slows down.
-  v < 0, a > 0 → The object also slows down.
-
-So:
-  Same signs ⇒ speeding up
-  Opposite signs ⇒ slowing down
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-21. RECTILINEAR MOTION AND GRAPHS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The relationships between position, velocity, and acceleration can be seen graphically. The position graph s(t) shows the location of the object over time. The slope of the position graph at any point is the velocity at that time. The velocity graph v(t) shows the rate of change of position. The slope of the velocity graph is the acceleration. The acceleration graph a(t) shows the rate of change of velocity. Understanding these graphical relationships is essential for interpreting motion graphs and for visualizing the motion of an object. For example, a positive slope on the position graph means the object is moving in the positive direction, while a negative slope means it is moving in the negative direction. A zero slope means the object is momentarily at rest. Similarly, a positive slope on the velocity graph means the object is accelerating in the positive direction. These graphical interpretations are a powerful tool for analyzing motion.
-
-The three main graphs are connected.
-
-Position graph:
-  s(t)
-  Its slope gives velocity: s'(t) = v(t)
-
-Velocity graph:
-  v(t)
-  Its slope gives acceleration: v'(t) = a(t)
-
-Acceleration graph:
-  a(t)
-  tells us how velocity changes.
-
-Therefore:
-  slope of position = velocity
-and:
-  slope of velocity = acceleration
+  COMMON MISTAKES TO AVOID
+    Missing +C; using power rule at n = −1; forgetting to add 1 to the exponent;
+    forgetting to divide by the new exponent; wrong sign for ∫ sin x dx;
+    forgetting the 1/k factor for e^(kx) and sin(kx); adding C to each term;
+    using ln x instead of ln|x|; skipping verification; adding C to a definite
+    integral; splitting products or quotients.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. ANTIDIFFERENTIATION FROM AN ACCELERATION GRAPH
+20. THE BIG IDEA (RESTATED FOR CALCULUS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-If acceleration is given as a function of time, we can integrate it to find velocity. The general formula is v(t) = v(t₀) + ∫ₜ₀ᵗ a(u) du. This means the velocity at time t is the initial velocity plus the accumulated change in velocity due to acceleration. Similarly, position is given by s(t) = s(t₀) + ∫ₜ₀ᵗ v(u) du. These formulas are particularly useful when dealing with measured or graphical data, where integration can be approximated using numerical methods. They also highlight the cumulative nature of integration: velocity is the accumulation of acceleration over time, and position is the accumulation of velocity over time. This is a fundamental concept in integral calculus and its applications.
+  Antidifferentiation is the reverse of differentiation. The process searches
+  for a function whose derivative is the given expression; the indefinite integral
+  records the entire family of solutions, each differing by a constant.
 
-If acceleration is given as a function of time, we can integrate it to obtain velocity:
-  v(t) = v(t₀) + ∫ₜ₀ᵗ a(u) du
+The five operational truths:
 
-Then position can be obtained using:
-  s(t) = s(t₀) + ∫ₜ₀ᵗ v(u) du
+  1. Reverse thinking is the core skill.
+       Given an expression, ask: "What function differentiates to this?"
+       Every basic antiderivative is a known derivative read backwards.
+       The skill is recognising which derivative rule produced the expression.
 
-These formulas are especially useful when dealing with measured or graphical data.
+  2. The reverse power rule is the most-used tool.
+       ∫ x^n dx = x^(n+1)/(n+1) + C for n ≠ −1. The one exception is
+       ∫ (1/x) dx = ln|x| + C. Almost every polynomial or rational-power
+       integrand is handled by these two formulas.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. Linearity allows term-by-term processing.
+       Constants pull out; sums and differences split into separate integrals.
+       This is the exact reverse of the linearity of differentiation, and it is
+       what makes polynomials antidifferentiable term by term.
 
-23. IMPORTANT INITIAL CONDITIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. The constant of integration encodes the family of solutions.
+       Differentiation destroys constants, so antidifferentiation recovers only
+       the family F + C. The constant is determined by an initial condition in
+       every applied problem (motion, cost, differential equations) and cancels
+       in every definite integral.
 
-Initial conditions are essential for determining the constants of integration in motion problems. The initial velocity v(t₀) = v₀ tells us the velocity at the starting time, which is used to find the constant after integrating acceleration. The initial position s(t₀) = s₀ tells us the position at the starting time, which is used to find the constant after integrating velocity. These initial conditions are often given in the problem statement or are known from the physical situation. Without them, we would have an infinite number of possible solutions. For example, if we know the acceleration and initial velocity, we can find the velocity function; if we also know the initial position, we can find the position function. Initial conditions are a crucial part of solving differential equations and modeling real-world systems.
+  5. Verification by differentiation is the essential habit.
+       Differentiating the result must recover the original integrand. This
+       catches every common error wrong sign, wrong exponent, missing factor,
+       missing +C and it is the operational form of the inverse relationship.
+       The Fundamental Theorem of Calculus (Part 2) turns every verified
+       antiderivative into a definite-integral evaluator.
 
-Two pieces of information are especially common.
-
-Initial velocity:
-  v(t₀) = v₀
-  This determines the constant after integrating acceleration.
-
-Initial position:
-  s(t₀) = s₀
-  This determines the constant after integrating velocity.
-
-For example:
-  a(t) → v(t) + C₁
-then:
-  v(t) → s(t) + C₂
-
-So there are generally two constants when starting with acceleration and finding position.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-24. COMPLETE EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let's work through a complete example from start to finish. An object moves along a straight line with acceleration a(t) = 4t - 6. Its initial velocity is v(0) = 8, and its initial position is s(0) = 3. We need to find v(t) and s(t). First, integrate acceleration: v(t) = ∫ (4t - 6) dt = 2t² - 6t + C₁. Using v(0) = 8, we get C₁ = 8, so v(t) = 2t² - 6t + 8. Next, integrate velocity: s(t) = ∫ (2t² - 6t + 8) dt = (2/3)t³ - 3t² + 8t + C₂. Using s(0) = 3, we get C₂ = 3, so s(t) = (2/3)t³ - 3t² + 8t + 3. To verify, differentiate s(t): s'(t) = 2t² - 6t + 8, which matches v(t). Differentiate again: s''(t) = 4t - 6, which matches a(t). This confirms the solution. This example demonstrates the full procedure and the verification step.
-
-An object moves along a straight line with acceleration:
-  a(t) = 4t - 6
-
-Its initial velocity is:
-  v(0) = 8
-
-and its initial position is:
-  s(0) = 3
-
-Find v(t) and s(t).
-
-Step 1: Integrate acceleration
-  v(t) = ∫ (4t - 6) dt
-
-Therefore:
-  v(t) = 2t² - 6t + C₁
-
-Use:
-  v(0) = 8
-
-Thus:
-  8 = C₁
-
-Therefore:
-  v(t) = 2t² - 6t + 8
-
-Step 2: Integrate velocity
-  s(t) = ∫ (2t² - 6t + 8) dt
-
-Therefore:
-  s(t) = (2/3)t³ - 3t² + 8t + C₂
-
-Use:
-  s(0) = 3
-
-Therefore:
-  C₂ = 3
-
-So:
-  s(t) = (2/3)t³ - 3t² + 8t + 3
-
-Step 3: Verify
-  Differentiate:
-    s'(t) = 2t² - 6t + 8
-  This is v(t).
-
-  Differentiate again:
-    s''(t) = 4t - 6
-  This is a(t).
-
-Everything is correct.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-25. SUMMARY TABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This table summarizes the key quantities in rectilinear motion and their relationships. Position is the location of the object. Displacement is the change in position. Velocity is the rate of change of position, and acceleration is the rate of change of velocity. Velocity can be obtained from acceleration by integration, and position can be obtained from velocity by integration. Speed is the magnitude of velocity. This table provides a quick reference for the definitions and formulas used in motion problems. It is a useful study aid and reminder of the connections between the quantities.
-
-  Quantity          Meaning                           Formula
-  ────────────────────────────────────────────────────────────────────
-  Position          Location of object                s(t)
-  Displacement      Change in position                s(b) - s(a)
-  Velocity          Rate of change of position        v = s'
-  Acceleration      Rate of change of velocity        a = v' = s''
-  Velocity from     Antidifferentiate acceleration    v = ∫ a dt + C
-  Position from     Antidifferentiate velocity        s = ∫ v dt + C
-  Speed             Magnitude of velocity             |v(t)|
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-26. THE COMPLETE RELATIONSHIP
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The entire topic can be summarized by the two chains of operations. Differentiation moves from position to velocity to acceleration: s(t) → v(t) → a(t). Antidifferentiation moves in the reverse direction: a(t) → v(t) → s(t). Both directions are essential for solving motion problems. Differentiation is used when we have position and want to find velocity or acceleration, while integration is used when we have acceleration and want to find velocity or position. This duality is a central theme in calculus and is beautifully illustrated by the study of rectilinear motion. Understanding this relationship allows you to solve a wide range of problems involving motion, from simple free-fall to more complex variable acceleration scenarios.
-
-The entire topic can be remembered using this diagram:
-
-  s(t) → v(t) → a(t)
-
-and in reverse:
-
-  a(t) → v(t) → s(t)
-
-Or:
-
-  Position → Velocity → Acceleration
-  Acceleration → Velocity → Position
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-27. KEY IDEAS TO REMEMBER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The most important formulas for rectilinear motion are the definitions of velocity and acceleration as derivatives, and their corresponding antiderivatives. Velocity is the derivative of position: v(t) = ds/dt. Acceleration is the derivative of velocity: a(t) = dv/dt = d²s/dt². Going in reverse, velocity is the integral of acceleration: v(t) = ∫ a(t) dt + C₁. Position is the integral of velocity: s(t) = ∫ v(t) dt + C₂. For rectilinear motion, remember that position tells where the object is, velocity tells how fast and in which direction, and acceleration tells how velocity is changing. Antidifferentiation lets us work backward from acceleration to velocity and from velocity to position. The most useful chain to memorize is Acceleration → Velocity → Position when antidifferentiating, and Position → Velocity → Acceleration when differentiating. This is the essence of the topic.
-
-The most important formulas are:
-
-  v(t) = ds/dt
-  a(t) = dv/dt = d²s/dt²
-
-and, using antidifferentiation:
-
-  v(t) = ∫ a(t) dt + C₁
-  s(t) = ∫ v(t) dt + C₂
-
-For rectilinear motion, remember:
-  • Position tells where the object is.
-  • Velocity tells how fast and in which direction the position is changing.
-  • Acceleration tells how velocity is changing.
-
-Antidifferentiation lets us work backward from acceleration to velocity and from velocity to position.
-
-The most useful chain to memorize is:
-
-  Acceleration → Velocity → Position
-
-when antidifferentiating, and
-
-  Position → Velocity → Acceleration
-
-when differentiating.
+Antidifferentiation is not just a formula list it is a procedure, a habit, and
+a reverse-thinking skill. The formula list provides the vocabulary; the procedure
+provides the grammar; the verification habit provides the correction mechanism.
+Together, they make the entire range of elementary functions amenable to integration,
+and they form the computational foundation of integral calculus.
   `,
   examples: [
-    "a(t) = 6t, v(0) = 4 → v(t) = 3t² + 4",
-    "v(t) = 3t² + 4, s(0) = 10 → s(t) = t³ + 4t + 10",
-    "a(t) = -9.8, v(0) = 20, s(0) = 5 → s(t) = 5 + 20t - 4.9t²",
-    "v(t) = 20 - 9.8t → max height at t = 20/9.8 ≈ 2.04s",
-    "v(t) = t² - 4 → changes direction at t = 2",
-    "a(t) = 4t - 6, v(0) = 8, s(0) = 3 → v(t) = 2t² - 6t + 8, s(t) = (2/3)t³ - 3t² + 8t + 3",
-    "Speed = |v(t)|, displacement = s(b) - s(a)",
+    "∫ 6x dx = 3x^2 + C (reverse thinking: what differentiates to 6x?)",
+    "∫ x^5 dx = x^6/6 + C (reverse power rule)",
+    "∫ x^4 dx = x^5/5 + C",
+    "∫ x^(1/2) dx = (2/3)x^(3/2) + C",
+    "∫ x^(−1/2) dx = 2√x + C",
+    "∫ x^(−2) dx = −1/x + C",
+    "∫ (1/x) dx = ln|x| + C (special case; n = −1 exception to the power rule)",
+    "∫ 7x^4 dx = (7/5)x^5 + C (constant multiple rule)",
+    "∫ (x^3 + 4x^2 + 5x) dx = x^4/4 + 4x^3/3 + 5x^2/2 + C (sum rule)",
+    "∫ (5x^4 − 3x^2) dx = x^5 − x^3 + C (difference rule)",
+    "∫ (6x^5 − 4x^3 + 7x − 2) dx = x^6 − x^4 + (7/2)x^2 − 2x + C (polynomial)",
+    "∫ (4x^3 + 6x^2 − 2x + 8) dx = x^4 + 2x^3 − x^2 + 8x + C; verified by differentiation",
+    "∫ 12 dx = 12x + C (antiderivative of a constant)",
+    "∫ e^x dx = e^x + C (e^x is its own derivative)",
+    "∫ e^(2x) dx = (1/2)e^(2x) + C (the 1/k factor)",
+    "∫ a^x dx = a^x/ln a + C; ∫ 2^x dx = 2^x/ln 2 + C",
+    "∫ sin x dx = −cos x + C (negative sign is essential)",
+    "∫ cos x dx = sin x + C",
+    "∫ sin(3x) dx = −(1/3)cos(3x) + C (scaled argument)",
+    "∫ sec² x dx = tan x + C",
+    "∫ csc² x dx = −cot x + C",
+    "∫ tan x dx = −ln|cos x| + C = ln|sec x| + C",
+    "∫ sec x dx = ln|sec x + tan x| + C",
+    "Five-step procedure: rewrite integrand, split into terms, apply reverse power rule, simplify, add C and verify",
+    "Worked procedure on 4x^3 + 6x^2 − 2x + 8: each term antidifferentiated, combined, C added, verified",
+    "Worked procedure on √x + 1/√x: rewritten as x^(1/2) + x^(−1/2), antidifferentiated to (2/3)x^(3/2) + 2√x + C",
+    "Verification: d/dx(x^4/4) = x^3 confirms ∫ x^3 dx = x^4/4 + C",
+    "Verification: d/dx(−cos x) = sin x confirms ∫ sin x dx = −cos x + C",
+    "Verification: d/dx((1/2)e^(2x)) = e^(2x) confirms ∫ e^(2x) dx = (1/2)e^(2x) + C",
+    "Verification: d/dx(ln|x|) = 1/x confirms ∫ (1/x) dx = ln|x| + C",
+    "Initial value problem: f'(x) = 6x + 4, f(1) = 8 ⇒ f(x) = 3x^2 + 4x + C; 8 = 3 + 4 + C ⇒ C = 1 ⇒ f(x) = 3x^2 + 4x + 1",
+    "Initial value problem: dy/dx = x^2 + 1, y(0) = 3 ⇒ y = x^3/3 + x + 3",
+    "Initial value problem: f'(x) = 6x, f(2) = 10 ⇒ f(x) = 3x^2 − 2",
+    "Motion: a(t) = −g ⇒ v(t) = −gt + v₀, s(t) = −(g/2)t^2 + v₀t + s₀ (kinematic equation)",
+    "Motion: a(t) = 6t, v(0) = 2, s(0) = 0 ⇒ v(t) = 3t^2 + 2, s(t) = t^3 + 2t",
+    "Motion: v(t) = 6t^2, s(0) = 5 ⇒ s(t) = 2t^3 + 5",
+    "Geometric interpretation: F'(x) = 2x reconstructs to F(x) = x^2 + C; different C give vertically shifted parabolas with the same slope at every x",
+    "FTC Part 2: ∫ from 1 to 3 x^2 dx = [x^3/3] from 1 to 3 = 26/3",
+    "FTC Part 2: ∫ from 0 to π/2 cos x dx = [sin x] from 0 to π/2 = 1",
+    "FTC Part 2: ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1",
+    "FTC Part 2: ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1",
+    "Differential equation: dy/dx = 2x ⇒ y = x^2 + C; dy/dx = cos x ⇒ y = sin x + C; dy/dx = 1/x ⇒ y = ln|x| + C",
+    "Marginal cost: C'(x) = 3x^2 − 12x + 10, C(0) = 500 ⇒ C(x) = x^3 − 6x^2 + 10x + 500 (fixed cost interpretation)",
+    "Full pipeline: R'(x) = 100 − 4x, R(0) = 0 ⇒ R(x) = 100x − 2x^2; maximize: R'(x) = 100 − 4x = 0 ⇒ x = 25, R(25) = 1250",
+    "Common error: ∫ sin x dx ≠ cos x + C; correct is −cos x + C",
+    "Common error: ∫ (1/x) dx cannot use power rule (n = −1 gives division by zero); correct is ln|x| + C",
+    "Common error: ∫ e^(2x) dx ≠ e^(2x) + C; correct is (1/2)e^(2x) + C",
+    "Common error: ∫ x^4 dx ≠ x^4/4 + C; correct is x^5/5 + C (must add 1 to the exponent)",
+    "Common error: ∫ [f(x)·g(x)] dx ≠ ∫ f dx · ∫ g dx; products cannot be split by linearity",
   ],
 };
 

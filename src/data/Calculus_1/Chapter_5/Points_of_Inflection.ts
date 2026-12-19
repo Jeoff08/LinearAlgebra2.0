@@ -4,602 +4,1220 @@ const topic = {
   id: "points-of-inflection",
   title: "Points of Inflection",
   summary:
-    "A point on the graph where the function's concavity changes from concave up to concave down or vice versa, determined by the sign change of the second derivative.",
+    "A point (c, f(c)) on the graph of a function where the function's concavity changes from concave up to concave down, or from concave down to concave up determined by a sign change of the second derivative f'' across c. The crucial condition is the CHANGE of concavity, not merely f''(c) = 0. A candidate inflection point is any interior point c in the domain of f where f''(c) = 0 or f''(c) does not exist; the candidate is an actual inflection point if and only if the sign of f'' differs on the two sides of c. The canonical counterexample f(x) = x⁴ at x = 0 shows that f''(0) = 0 alone is NOT sufficient (there is no sign change, so no inflection point). The canonical positive example f(x) = x³ at x = 0 shows a genuine sign change (concave down for x < 0, concave up for x > 0, so (0, 0) is an inflection point). Inflection points are distinct from critical points (which are governed by f') and from local extrema (which require a sign change of f'): a point can be a critical point, an inflection point, both, or neither. This treatment develops the formal definition, the 'change of concavity' criterion, the systematic procedure, the sign-chart method, a full catalogue of worked examples (cubic, quartic, cusp, rational, trigonometric, exponential, logarithmic, piecewise), the f''(c) = 0 counterexample, the candidates-where-f''-DNE case, the relationship to critical points and extrema, the role in curve sketching, and the fifteen common mistakes that lead to wrong or incomplete answers.",
   details: `
-A point of inflection is a point on the graph of a function where the function's concavity changes.
+A point of inflection is the point where a graph stops bending one way and starts bending the other. It is the boundary between concave-up and concave-down regions the moment when a "smile" turns into a "frown" (or vice versa). The second derivative f'' locates the candidate points (where f'' = 0 or f'' does not exist), but the actual classification requires a sign change: the sign of f'' must differ on the two sides of the point.
 
-In other words, the graph changes its bending behavior:
-  Concave Up → Concave Down
-or:
-  Concave Down → Concave Up
+The one-sentence idea:
 
-This topic is closely connected to the second derivative and concavity.
+  A point of inflection is a point on the graph where the concavity
+  changes; it occurs at a candidate c (where f''(c) = 0 or f''(c) does
+  not exist) if and only if the sign of f'' changes across c.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The one-formula summary:
 
-1. WHAT IS A POINT OF INFLECTION?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DEFINITION:
 
-A point of inflection is a point on the graph where the function's concavity changes from concave up to concave down, or vice versa. This means that the curvature of the graph changes direction: the graph goes from bending upward like a cup to bending downward like a cap, or the reverse. At an inflection point, the second derivative is either zero or undefined, but more importantly, the sign of the second derivative changes on either side of the point. Inflection points are significant because they indicate a change in the rate of change of the function's slope. They often correspond to points where the function's behavior shifts, such as a transition from accelerating to decelerating in a physical context. Understanding inflection points is essential for curve sketching and for analyzing the deeper structure of functions.
+    (c, f(c)) is a point of inflection of f if:
+      (i)  f is continuous at c, AND
+      (ii) the concavity of f changes at c.
 
-Suppose a graph is initially concave down and then changes to concave up.
+  CANDIDATES (where to look):
 
-The location where this change occurs is called a point of inflection.
+    c is a candidate inflection point if f''(c) = 0 OR f''(c) does
+    not exist (and c is in the domain of f).
 
-Mathematically, if the function changes concavity at x = c, then the point:
-  (c, f(c))
+  THE TEST (the actual classification):
 
-is a point of inflection.
+    The candidate c is an actual inflection point if and only if the
+    sign of f'' is positive on one side of c and negative on the other:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      f'' > 0 on one side, f'' < 0 on the other  ⇒  inflection point.
+      f'' > 0 on both sides (or f'' < 0 on both) ⇒  NOT an inflection.
 
-2. THE MOST IMPORTANT DEFINITION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE CONTRAST:
 
-The crucial condition for an inflection point is that the concavity must actually change. This means that the sign of the second derivative must be positive on one side and negative on the other. If the second derivative is zero at a point but does not change sign, that point is not an inflection point. This definition is the key to understanding the topic: inflection points are not about where the second derivative is zero, but about where it changes sign. The zero or undefined value is simply a candidate; the sign change is the true test. This distinction is often tested in exams and is a common source of confusion. Always remember: concavity change is the defining feature.
+    Inflection point: determined by f'' (concavity change).
+    Critical point:   determined by f'  (f' = 0 or f' DNE).
+    Local extremum:   requires a sign change of f' AND f'(c) = 0 (or DNE).
 
-A point (c, f(c)) is an inflection point if the concavity of f changes at x = c.
+  THE KEY DIFFERENCE FROM CONCAVITY:
 
-The key phrase is:
-  The concavity must change.
-
-Simply finding f''(c) = 0 does not automatically make c an inflection point.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. HOW THE SECOND DERIVATIVE HELPS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The second derivative is the primary tool for finding inflection points because it directly determines concavity. If f''(x) > 0, the function is concave up; if f''(x) < 0, it is concave down. Therefore, to find an inflection point, we look for points where the sign of f'' changes. This requires us to find all points where f''(x) = 0 or where f''(x) does not exist, and then test the sign of f'' on either side of each candidate. If the sign changes, the candidate is an inflection point. This method is systematic and reliable. It also reinforces the connection between the second derivative and the geometry of the graph. By using the second derivative, we can precisely locate where the curvature of the function changes.
-
-The second derivative tells us the concavity.
-
-If f''(x) > 0, then:
-  Concave Up
-
-If f''(x) < 0, then:
-  Concave Down
-
-Therefore, to find an inflection point, we look for locations where the sign of f''(x) changes.
-
-For example:
-  f''(x) < 0 before x = c, and f''(x) > 0 after x = c.
-
-Then:
-  x = c is an inflection number
-
-and the corresponding point is:
-  (c, f(c))
+    Concavity describes the bending on an INTERVAL.
+    A point of inflection is the POINT where the bending changes.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. FINDING POINTS OF INFLECTION
+1. THE MAIN IDEA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The procedure for finding inflection points is straightforward and follows a logical sequence. First, compute the second derivative f''(x). Then find all candidates by solving f''(x) = 0 and identifying any points where f''(x) does not exist. These candidates divide the domain into intervals. For each interval, test the sign of f'' by choosing a test point. If the sign of f'' changes across a candidate, that candidate is an inflection point. Finally, compute the y-coordinate by evaluating f(c) and state the point as (c, f(c)). This procedure works for any function that is twice differentiable on its domain. It is a standard method in calculus and is used extensively in curve sketching.
+A point of inflection marks a transition in how the graph bends. It is not a peak, not a valley, not (necessarily) a flat spot it is where the curvature itself changes direction.
 
-A common procedure is:
+  THE PICTURE:
 
-Step 1: Find the second derivative
-  Calculate f''(x).
+    Imagine driving along the graph. While you are on a concave-up
+    stretch, you are turning left (counter-clockwise). While on a
+    concave-down stretch, you are turning right (clockwise). The
+    moment you switch from turning one way to turning the other is
+    the inflection point.
 
-Step 2: Find possible candidates
-  Solve f''(x) = 0 and find values where f''(x) does not exist.
+    Visually: the graph looks like a smile (∪) on one side and a
+    frown (∩) on the other, meeting at the inflection point.
 
-Step 3: Divide the domain
-  These candidate values divide the domain into intervals.
+  WHY THE POINT IS SPECIAL:
 
-Step 4: Test the concavity
-  Determine whether f''(x) > 0 or f''(x) < 0 on each interval.
+    • It is where the graph's "bend" reverses.
+    • It is where the slope f'(x) reaches a local extremum (the slope
+      stops increasing and starts decreasing, or vice versa).
+    • In physical contexts, it often marks a transition between
+      regimes e.g., from acceleration to deceleration, from
+      diminishing returns to increasing returns, from concave to
+      convex.
 
-Step 5: Check for a change
-  If the concavity changes, then the candidate is an actual inflection point.
+  WHY THE SECOND DERIVATIVE IS THE TOOL:
 
-Step 6: Find the y-coordinate
-  Calculate f(c).
-  The inflection point is (c, f(c)).
+    Concavity is governed by the sign of f''. So a change of
+    concavity means a change of sign of f''. Where can the sign of
+    f'' change? Only at points where f'' = 0 or f'' does not exist
+    (assuming f'' is continuous where it is defined, which is the
+    case for elementary functions). So:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      Candidates:  f''(c) = 0 or f''(c) DNE.
+      Actual inflection:  f'' changes sign across c.
 
-5. EXAMPLE: f(x) = x³
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE COMMON MISTAKE:
 
-The function f(x) = x³ is the classic example of an inflection point. Its first derivative is f'(x) = 3x², and its second derivative is f''(x) = 6x. Setting f''(x) = 0 gives x = 0 as a candidate. Testing the sign of f'' on both sides: for x < 0, f''(x) < 0 (concave down); for x > 0, f''(x) > 0 (concave up). Since the concavity changes from down to up at x = 0, there is an inflection point at (0, f(0)) = (0, 0). This example is important because it shows a clear change in concavity. It also demonstrates that an inflection point can occur at a point where the first derivative is also zero (a critical point), but that is not always the case.
+    Students often stop at f''(c) = 0 and declare c an inflection
+    point. But f''(c) = 0 is only a CANDIDATE. The actual test is
+    whether the sign of f'' changes. The counterexample f(x) = x⁴ at
+    x = 0 (f''(0) = 0 but f'' > 0 on both sides) shows why the sign
+    change is essential.
 
-Consider:
-  f(x) = x³
+  WHY THIS DISTINCTION MATTERS:
 
-Step 1: First derivative
-  f'(x) = 3x²
-
-Step 2: Second derivative
-  f''(x) = 6x
-
-Step 3: Set the second derivative equal to zero
-  6x = 0
-
-Therefore:
-  x = 0
-
-This gives us a possible inflection point.
-
-But we still need to check the concavity.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. TEST THE LEFT SIDE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-To determine the concavity on the left of x = 0, we choose a test point in the interval (-∞, 0). For x = -1, f''(-1) = 6(-1) = -6, which is negative. Therefore, the function is concave down on (-∞, 0). This means that on the left side of the candidate, the graph bends downward. This information is crucial because we must compare it with the behavior on the right side to see if there is a change. The sign test on each interval is what ultimately determines whether the candidate is an inflection point. Always choose a convenient test point that is easy to evaluate.
-
-Choose:
-  x = -1
-
-Then:
-  f''(-1) = 6(-1) = -6
-
-Since -6 < 0, the function is:
-  Concave Down
-
-on the interval:
-  (-∞, 0)
+    In curve sketching, inflection points tell you where the graph
+    switches between "bending up" and "bending down." Missing them
+    (or wrongly including non-inflection candidates) produces a
+    qualitatively wrong sketch. In economics, the inflection point of
+    a production function is the moment when returns switch from
+    increasing to diminishing. In physics, it is where acceleration
+    changes sign.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. TEST THE RIGHT SIDE
+2. THE FORMAL DEFINITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For the right side of x = 0, we choose a test point in (0, ∞), such as x = 1. Evaluating f''(1) = 6, which is positive, tells us that the function is concave up on (0, ∞). Since the concavity is negative on the left and positive on the right, the sign of f'' has changed. This change from negative to positive confirms that x = 0 is an inflection point. The y-coordinate is f(0) = 0, so the inflection point is (0, 0). This example illustrates the complete process: find the candidate, test both sides, confirm the sign change, and then state the point. It is a template for solving similar problems.
+The definition of an inflection point combines continuity with a change of concavity.
 
-Choose:
-  x = 1
+  DEFINITION (POINT OF INFLECTION):
 
-Then:
-  f''(1) = 6
+    A point (c, f(c)) on the graph of f is a POINT OF INFLECTION if:
 
-Since 6 > 0, the function is:
-  Concave Up
+      (1) f is continuous at c, AND
+      (2) f changes concavity at c that is, f is concave up on one
+          side of c and concave down on the other.
 
-on:
-  (0, ∞)
+  THE PRACTICAL CRITERION (FOR TWICE-DIFFERENTIABLE f):
 
-Therefore, the concavity changes:
-  Down → Up
+    If f is twice differentiable on a neighbourhood of c (except
+    possibly at c itself), then c is a point of inflection if and only
+    if:
 
-So x = 0 is an actual inflection number.
+      • f''(c) = 0 or f''(c) does not exist, AND
+      • f'' has opposite signs on the two sides of c.
 
-Now find the y-coordinate:
-  f(0) = 0³ = 0
+  THE NECESSARY CONDITION:
 
-Therefore:
-  (0, 0) is the point of inflection.
+    If f'' is continuous at c and (c, f(c)) is an inflection point,
+    then f''(c) = 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    (Reason: if f''(c) ≠ 0 and f'' is continuous at c, then f'' has
+    the same sign on a neighbourhood of c, so no concavity change can
+    occur.)
 
-8. SIGN CHART FOR THE EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE SUFFICIENT CONDITION:
 
-A sign chart is a visual tool that organizes the information about concavity. For f(x) = x³, the sign chart shows that on (-∞, 0), f''(x) is negative, indicating concave down. At x = 0, f''(x) = 0, which is the candidate. On (0, ∞), f''(x) is positive, indicating concave up. The change from negative to positive is clearly visible. This sign chart confirms that an inflection point exists at x = 0. Sign charts are extremely useful for keeping track of concavity across multiple intervals, especially when there are several candidates. They are a standard tool in calculus for organizing this type of analysis.
+    If f''(c) = 0 (or f''(c) does not exist) and f'' changes sign
+    across c, then (c, f(c)) is an inflection point.
 
-We can summarize the previous example using a sign chart:
+  WHY BOTH CONTINUITY AND SIGN CHANGE ARE NEEDED:
 
-  Interval        Test x    f''(x)    Concavity
-  ────────────────────────────────────────────────────
-  (-∞, 0)        -1        -6         Concave Down
-  x = 0           0         0         Candidate
-  (0, ∞)          1         6         Concave Up
+    • Continuity at c ensures that (c, f(c)) is a genuine point on
+      the graph (not a hole or a jump). A vertical asymptote where
+      the concavity changes is NOT an inflection point (the function
+      is not defined at the asymptote).
 
-Because the sign changes:
-  - → +
+    • Sign change of f'' ensures that the concavity actually changes.
+      f''(c) = 0 with no sign change is just a flat spot in the
+      curvature (like the bottom of a W-shape) not an inflection.
 
-there is an inflection point at:
-  (0, 0)
+  THE CANONICAL EXAMPLES:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(x) = x³: f''(x) = 6x, f''(0) = 0, f'' < 0 for x < 0, f'' > 0
+      for x > 0. Sign change ⇒ (0, 0) IS an inflection point.
 
-9. IMPORTANT: f''(c) = 0 IS NOT ENOUGH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(x) = x⁴: f''(x) = 12x², f''(0) = 0, f'' > 0 for x ≠ 0. No
+      sign change ⇒ x = 0 is NOT an inflection point.
 
-One of the most common errors in calculus is to assume that if f''(c) = 0, then c is an inflection point. This is not true. The condition f''(c) = 0 is necessary for an inflection point (if the second derivative exists), but it is not sufficient. For example, f(x) = x⁴ has f''(x) = 12x², which is zero at x = 0. However, f''(x) > 0 for both x < 0 and x > 0, so the concavity does not change. Therefore, x = 0 is not an inflection point. This example is crucial for understanding the difference between a candidate and an actual inflection point. Always verify the sign change before concluding that an inflection point exists. The second derivative alone cannot tell you the whole story.
+    f(x) = x^(1/3): f''(x) DNE at x = 0 (vertical tangent); f'' > 0
+      for x < 0, f'' < 0 for x > 0. Sign change ⇒ (0, 0) IS an
+      inflection point (even though f'' is undefined there).
 
-This is one of the most common mistakes in calculus.
+  STRUCTURAL POINTS:
 
-Consider:
-  f(x) = x⁴
+    • The definition is a PROPERTY OF A POINT ON THE GRAPH, not an
+      interval. Concavity is defined on intervals; the inflection
+      point is where the concavity on one side differs from the
+      concavity on the other.
 
-First derivative:
-  f'(x) = 4x³
+    • The candidate list includes f''(c) DNE, not just f''(c) = 0.
+      This matters for functions with cusps or vertical tangents
+      (e.g., x^(1/3), x^(2/3) is NOT an inflection because no sign
+      change).
 
-Second derivative:
-  f''(x) = 12x²
-
-Set:
-  12x² = 0
-
-We get:
-  x = 0
-
-At first glance, you might say:
-  "Therefore, x = 0 is an inflection point."
-
-But that is incorrect.
-
-Check the second derivative on both sides.
-
-For x = -1:
-  f''(-1) = 12
-
-For x = 1:
-  f''(1) = 12
-
-Both are positive.
-
-Therefore:
-  Concave Up on both sides
-
-There is no change in concavity.
-
-Therefore:
-  x = 0 is NOT an inflection point.
+    • The y-coordinate matters: the inflection point is (c, f(c)),
+      not just c. Always compute f(c).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. THE CRITICAL DIFFERENCE
+3. THE INTUITION CHANGING THE BEND
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The critical difference is between a possible inflection point and an actual inflection point. f''(c) = 0 indicates a possible inflection point, but it does not guarantee one. To confirm an inflection point, you must check that the sign of f'' changes on either side of c. If there is no sign change, then c is not an inflection point. This distinction is often tested in exams and is a source of confusion for many students. The key is to think of f''(c) = 0 as a candidate, not a conclusion. Always perform the sign test. This is the most important lesson in this topic: an inflection point is defined by a change in concavity, not by a zero of the second derivative.
+The intuition behind inflection points is simple: it is the moment the graph's curvature switches.
 
-Remember:
-  f''(c) = 0
+  THE "SMILE AND FROWN" PICTURE:
 
-means:
-  Possible inflection point
+    Concave up (∪): the graph bends upward, like the bottom of a
+      cup. The slopes are increasing as x increases.
 
-It does not mean:
-  Definitely an inflection point
+    Concave down (∩): the graph bends downward, like the top of a
+      cap. The slopes are decreasing as x increases.
 
-You must check:
-  Does the concavity change?
+    An inflection point is where the graph changes from ∪ to ∩, or
+    from ∩ to ∪.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE "TURNING THE STEERING WHEEL" PICTURE:
 
-11. INFLECTION POINTS CAN OCCUR WHERE f'' DOES NOT EXIST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Drive along the graph from left to right. On a concave-up
+    stretch, you turn left. On a concave-down stretch, you turn
+    right. The inflection point is the instant you switch from
+    turning one way to turning the other the steering wheel is
+    momentarily straight, then turns the other way.
 
-An inflection point does not always occur where f''(x) = 0. It can also occur at points where the second derivative does not exist, as long as the function is continuous at that point and the concavity changes. For example, f(x) = x^(1/3) has a second derivative that is undefined at x = 0, but the concavity changes from concave up (for x < 0) to concave down (for x > 0). Therefore, (0, 0) is an inflection point. This example is important because it shows that the set of possible inflection points includes points where f'' is undefined. When searching for inflection points, always consider both cases: f''(x) = 0 and f''(x) does not exist. This ensures you don't miss any inflection points.
+  THE "SLOPE REACHES AN EXTREMUM" PICTURE:
 
-An inflection point does not necessarily require f''(c) = 0.
+    Concavity is determined by whether f' is increasing (concave up)
+    or decreasing (concave down). An inflection point is where f'
+    changes from increasing to decreasing (a local max of f') or
+    from decreasing to increasing (a local min of f'). So at an
+    inflection point, the SLOPE ITSELF reaches a local extremum.
 
-Sometimes the second derivative does not exist at the point.
+  THE "PHYSICAL MOTION" PICTURE:
 
-Consider:
-  f(x) = x^(1/3)
+    If s(t) is position, then s'(t) is velocity and s''(t) is
+    acceleration. An inflection point of s is where acceleration
+    changes sign from positive (speeding up) to negative
+    (slowing down), or vice versa. It is the moment the driver
+    switches from accelerating to braking.
 
-The first derivative is:
-  f'(x) = (1/3)x^(-2/3)
+  WHAT THE PICTURE DOES NOT SAY:
 
-The second derivative is:
-  f''(x) = -(2/9)x^(-5/3)
+    • The graph does NOT need to turn around at an inflection point.
+      It can continue increasing (or decreasing) through the point.
+      f(x) = x³ increases everywhere, yet has an inflection point
+      at x = 0.
 
-At x = 0, the second derivative does not exist.
+    • The tangent at an inflection point is NOT necessarily
+      horizontal. For f(x) = x³ + x at x = 0, the slope is 1, not 0,
+      and (0, 0) is still an inflection point (f''(x) = 6x changes
+      sign at 0).
 
-But examine the concavity.
-
-For x < 0, the second derivative is positive:
-  f''(x) > 0
-
-Therefore, the function is concave up.
-
-For x > 0:
-  f''(x) < 0
-
-Therefore, the function is concave down.
-
-Thus:
-  Concave Up → Concave Down
-
-at x = 0.
-
-Since f(0) = 0, the point:
-  (0, 0)
-
-is an inflection point.
-
-This demonstrates an important fact:
-  An inflection point can occur where f''(c) does not exist.
+    • The inflection point is NOT a peak or valley. It is a
+      curvature transition.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. INFLECTION POINTS AND CRITICAL POINTS
+4. THE ROLE OF THE SECOND DERIVATIVE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Inflection points and critical points are distinct concepts, although they can coincide. A critical point is defined by the first derivative being zero or undefined, and it is a candidate for a local extremum. An inflection point is defined by a change in concavity, determined by the second derivative. A point can be both a critical point and an inflection point, as in f(x) = x³, where x = 0 is both (since f'(0) = 0 and the concavity changes). However, a point can be one without being the other. For example, f(x) = x⁴ has a critical point at x = 0 (f'(0) = 0) but no inflection point. Conversely, f(x) = x^(1/3) has an inflection point at x = 0 but no critical point (since f'(0) is undefined and the function is continuous but not differentiable). Understanding the difference is essential for correctly analyzing functions.
+The second derivative is the engine of inflection-point analysis. It determines concavity, and hence where the concavity changes.
 
-An inflection point and a critical point are not the same thing.
+  THE SIGN CONNECTION:
 
-Critical Point:
-  A critical number occurs where f'(c) = 0 or f'(c) does not exist.
+    f''(x) > 0 on an interval  ⇒  concave up on that interval.
+    f''(x) < 0 on an interval  ⇒  concave down on that interval.
+    f''(x) = 0 at a point      ⇒  candidate inflection point.
+    f''(x) DNE at a point      ⇒  candidate inflection point.
 
-Inflection Point:
-  An inflection point occurs where concavity changes.
+  WHERE THE SIGN OF f'' CAN CHANGE:
 
-A point can be:
-  • a critical point but not an inflection point,
-  • an inflection point but not a critical point,
-  • both,
-  • or neither.
+    At points where f'' = 0 or f'' DNE (assuming f'' is continuous
+    on the intervals between these points). So these are the
+    candidates.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WHERE THE SIGN OF f'' CANNOT CHANGE:
 
-13. EXAMPLE OF BOTH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    In the interior of an interval where f'' exists and is nonzero,
+    the sign of f'' is constant (by continuity of f''). So no
+    concavity change can occur there.
 
-The function f(x) = x³ provides a clear example of a point that is both a critical point and an inflection point. The first derivative f'(x) = 3x² is zero at x = 0, so x = 0 is a critical number. The second derivative f''(x) = 6x changes sign at x = 0, so the concavity changes, making (0, 0) an inflection point. Thus, the point is both a critical point and an inflection point. This dual nature can be confusing, but it is a normal occurrence. When analyzing a function, you must keep track of both types of points separately, as they provide different information about the graph. Critical points help locate extrema, while inflection points help describe curvature.
+  THE PRACTICAL CONSEQUENCE:
 
-For f(x) = x³, we have:
-  f'(x) = 3x²
+    To find all inflection points, you must:
+      1. Compute f''(x).
+      2. Solve f''(x) = 0.
+      3. Identify points where f''(x) DNE (and f is defined).
+      4. Sign-test f'' on the intervals between these candidates.
+      5. Keep only those candidates where the sign changes.
 
-At x = 0, f'(0) = 0.
+  THE PITFALL:
 
-Therefore, x = 0 is a critical number.
-
-Also:
-  f''(x) = 6x
-
-The concavity changes at x = 0.
-
-Therefore:
-  (0, 0) is both:
-    • a critical point, and
-    • an inflection point.
+    f''(c) = 0 does NOT guarantee a sign change. For example,
+    f(x) = x⁴ has f''(0) = 0 but f'' > 0 on both sides. No sign
+    change, so no inflection. This is why step 4 is essential.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. INFLECTION POINTS DO NOT HAVE TO BE MAXIMA OR MINIMA
+5. THE SYSTEMATIC PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Another important distinction is that an inflection point does not have to be a local maximum or minimum. In fact, at an inflection point, the function often continues in the same direction (increasing or decreasing) and only changes its curvature. For f(x) = x³, the function is increasing on both sides of x = 0, but the concavity changes from down to up. There is no peak or valley. This is why inflection points are sometimes called "points of change of curvature" rather than turning points. The graph does not turn around; it simply bends in a different way. Understanding this helps in curve sketching and in distinguishing between extrema and inflection points.
+Every "find the inflection points" problem follows the same seven-step procedure.
 
-Another important idea:
-  An inflection point does not necessarily represent a maximum or minimum.
+  STEP 1 COMPUTE f''(x).
 
-For f(x) = x³, the point (0, 0) is an inflection point.
+    Differentiate f twice. Simplify and factor if possible (factoring
+    makes it easy to solve f'' = 0 and to sign-test).
 
-But the function continues increasing through that point:
-  f'(x) = 3x² ≥ 0
+  STEP 2 FIND CANDIDATES.
 
-There is no relative maximum or minimum at x = 0.
+    Solve f''(x) = 0. Also identify points where f''(x) does not exist
+    (but f is defined there). Both types are candidates.
 
-The graph simply changes its curvature.
+  STEP 3 FILTER TO THE DOMAIN.
 
-So:
-  Inflection point ≠ necessarily maximum/minimum
+    Keep only candidates in the domain of f (i.e., where f(c) is
+    defined and finite).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 4 BUILD A SIGN CHART OF f''.
 
-15. COMPLETE EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The candidates divide the domain into intervals. For each
+    interval, pick a test point and evaluate f''. Record the sign.
 
-Let's work through a complete example to see the full procedure in action. We'll find all points of inflection for f(x) = x⁴ - 4x³. First, compute the second derivative: f''(x) = 12x² - 24x = 12x(x - 2). Setting this to zero gives x = 0 and x = 2 as candidates. These divide the domain into three intervals: (-∞, 0), (0, 2), and (2, ∞). Testing each interval, we find that f'' is positive on (-∞, 0), negative on (0, 2), and positive on (2, ∞). The sign changes at both x = 0 and x = 2, so both are inflection points. The y-coordinates are f(0) = 0 and f(2) = -16, giving inflection points at (0, 0) and (2, -16). This example shows that a function can have multiple inflection points and demonstrates the complete process.
+  STEP 5 IDENTIFY SIGN CHANGES.
 
-Find all points of inflection of:
-  f(x) = x⁴ - 4x³
+    For each candidate c, check whether the sign of f'' on the left
+    differs from the sign on the right.
 
-Step 1: Find f'(x)
-  f'(x) = 4x³ - 12x²
+    • Sign changes (+ → − or − → +): c is an inflection point.
+    • Sign stays the same (+ → + or − → −): c is NOT an inflection.
 
-Step 2: Find f''(x)
-  f''(x) = 12x² - 24x
+  STEP 6 COMPUTE THE y-COORDINATE.
 
-Factor:
-  f''(x) = 12x(x - 2)
+    For each actual inflection point c, compute f(c). The point is
+    (c, f(c)).
 
-Step 3: Set f''(x) = 0
-  12x(x - 2) = 0
+  STEP 7 STATE THE CONCLUSION.
 
-Therefore:
-  x = 0 or x = 2
+    List all inflection points with their coordinates. Note any
+    candidates that failed the sign-change test (these are NOT
+    inflection points).
 
-These are possible inflection numbers.
+  A NOTE ON THE ORDER OF STEPS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Steps 1–3 identify the candidates. Steps 4–5 do the classification.
+    Steps 6–7 report. The most error-prone step is Step 5 failing to
+    distinguish between f'' = 0 (a candidate) and f'' changing sign
+    (an actual inflection).
 
-16. TEST THE INTERVALS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  A NOTE ON CONTINUITY:
 
-The candidates divide the domain into three intervals. We test each to determine the sign of f''. For x = -1 (on (-∞, 0)), f''(-1) = 12(-1)(-3) = 36 > 0, so concave up. For x = 1 (on (0, 2)), f''(1) = 12(1)(-1) = -12 < 0, so concave down. For x = 3 (on (2, ∞)), f''(3) = 12(3)(1) = 36 > 0, so concave up. The sign pattern is + → - → +, indicating concavity changes at both x = 0 and x = 2. Therefore, both candidates are actual inflection points. This interval testing is the core of the method and must be done carefully to avoid missing a change.
-
-The candidates divide the domain into:
-  (-∞, 0), (0, 2), (2, ∞)
-
-Interval 1: x < 0
-  Choose x = -1.
-  f''(-1) = 12(-1)(-3) = 36
-
-  Therefore: Concave Up
-
-Interval 2: 0 < x < 2
-  Choose x = 1.
-  f''(1) = 12(1)(-1) = -12
-
-  Therefore: Concave Down
-
-Interval 3: x > 2
-  Choose x = 3.
-  f''(3) = 12(3)(1) = 36
-
-  Therefore: Concave Up
-
-The sign pattern is:
-  + → - → +
-
-Therefore, the concavity changes at both x = 0 and x = 2.
+    The definition of inflection point requires f to be continuous
+    at c. If f has a vertical asymptote at c (e.g., f(x) = 1/x at
+    x = 0), the concavity may change across c, but c is NOT an
+    inflection point because f is not defined there.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. FIND THE ACTUAL POINTS
+6. THE SIGN-CHART METHOD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Once we confirm that the concavity changes at x = 0 and x = 2, we compute the corresponding y-coordinates. At x = 0, f(0) = 0, so the inflection point is (0, 0). At x = 2, f(2) = 16 - 32 = -16, so the inflection point is (2, -16). These are the points where the graph changes its curvature. This completes the analysis. In a final answer, you should list all inflection points clearly. This example illustrates that a quartic function can have two inflection points, which is typical for polynomials of degree 4 or higher.
+The sign chart organizes the second-derivative analysis into a compact format.
 
-At x = 0:
-  f(0) = 0
+  THE STRUCTURE:
 
-Therefore:
-  (0, 0) is an inflection point.
+    Rows: interval, sign of f'', concavity (up/down).
+    Columns (or vertical entries): candidates and their sign-change
+    status.
 
-At x = 2:
-  f(2) = 2⁴ - 4(2³)
-  = 16 - 32
-  = -16
+  EXAMPLE: f(x) = x³.
 
-Therefore:
-  (2, -16) is another inflection point.
+    f''(x) = 6x.
+    Candidate: x = 0.
 
-Final answer:
-  Points of inflection: (0, 0) and (2, -16)
+    Interval    | (−∞, 0) | 0 | (0, ∞)
+    ────────────┼─────────┼───┼────────
+    f''(x)      |    −    | 0 |   +
+    Concavity   |   Down  | |  Up
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Sign change − → + ⇒ inflection point at (0, 0).
 
-18. HOW TO RECOGNIZE AN INFLECTION POINT ON A GRAPH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  EXAMPLE: f(x) = x⁴.
 
-Visually, an inflection point can often be identified as the point where the graph changes from concave up (like a cup) to concave down (like a cap), or vice versa. This is sometimes described as the graph changing from a smile to a frown, or the reverse. At the inflection point, the graph is momentarily straight (if the second derivative is zero) or has a vertical tangent (if the second derivative is undefined). The key is that the curvature changes. This visual recognition is useful for checking your algebraic results. When you sketch a curve, the inflection points are the locations where the curve's bending direction switches. They are often subtle but important features of the graph.
+    f''(x) = 12x².
+    Candidate: x = 0.
 
-You can often identify an inflection point visually.
+    Interval    | (−∞, 0) | 0 | (0, ∞)
+    ────────────┼─────────┼───┼────────
+    f''(x)      |    +    | 0 |   +
+    Concavity   |   Up    | |  Up
 
-Look for a location where the graph changes from:
-  Concave Up → Concave Down
-or:
-  Concave Down → Concave Up
+    No sign change ⇒ x = 0 is NOT an inflection point.
 
-For example:
-  ∪ → ∩ or ∩ → ∪
+  WHY THE SIGN CHART WORKS:
 
-The important thing isn't necessarily whether the graph has a sharp corner or horizontal tangent.
+    By continuity of f'' on each interval between candidates, the
+    sign of f'' is constant on that interval. So one test point per
+    interval determines the sign throughout the interval. Comparing
+    signs across each candidate then reveals whether concavity
+    changes.
 
-The important thing is:
-  The curvature changes.
+  THE SYMBOLS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-19. CONCAVITY SIGN PATTERN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The sign pattern of the second derivative across the domain is the key to finding inflection points. The patterns + → - or - → + indicate a change in concavity and thus an inflection point. The patterns + → + or - → - indicate no change and thus no inflection point. This sign pattern is the essence of the test. By determining the sign of f'' on each interval, we can quickly identify where the concavity changes. This is a powerful and efficient method. Memorizing these patterns helps in quickly classifying candidates. Always write down the sign pattern to make your reasoning clear and to avoid mistakes.
-
-This is a very useful way to remember the process.
-
-Pattern 1:
-  + → -
-  means: Concave Up → Concave Down
-  Therefore, an inflection point exists.
-
-Pattern 2:
-  - → +
-  means: Concave Down → Concave Up
-  Therefore, an inflection point exists.
-
-Pattern 3:
-  + → +
-  No change. No inflection point.
-
-Pattern 4:
-  - → -
-  No change. No inflection point.
+    + for f'' > 0 (concave up), − for f'' < 0 (concave down),
+    0 for f'' = 0 (candidate), DNE for f'' DNE (candidate).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. COMMON MISTAKES
+7. WORKED EXAMPLE 1 f(x) = x³ (THE CLASSIC)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-There are several common mistakes when dealing with inflection points. The most frequent is automatically declaring that f''(x) = 0 gives an inflection point without verifying the concavity change. Another is forgetting to consider points where f'' does not exist, which can also be inflection points. Some students give only the x-value of the inflection point, forgetting to compute the y-coordinate. Finally, confusing an inflection point with a relative extremum is a common error they are different concepts. To avoid these mistakes, always follow the systematic procedure: find f'', find candidates, test intervals, check sign change, and then state the point (c, f(c)). This careful approach will help you avoid errors.
+The canonical first example.
 
-Mistake 1: Automatically declaring f''(x) = 0 an inflection point
-  Wrong.
-  You need to verify a concavity change.
+  THE FUNCTION: f(x) = x³.
 
-Mistake 2: Forgetting where f''(x) doesn't exist
-  These locations can also be candidates.
+  STEP 1 COMPUTE f''.
 
-Mistake 3: Giving only the x-value
-  If the problem asks for the point of inflection, give (x, y), not just x.
+    f'(x) = 3x².
+    f''(x) = 6x.
 
-Mistake 4: Confusing an inflection point with a relative extremum
-  An inflection point concerns concavity, while a relative maximum/minimum concerns increasing/decreasing behavior.
+  STEP 2 CANDIDATES.
+
+    f''(x) = 0  ⇒  6x = 0  ⇒  x = 0.
+
+    f'' exists everywhere. Candidate: x = 0.
+
+  STEP 3 DOMAIN.
+
+    All real x; x = 0 is in the domain.
+
+  STEP 4 SIGN CHART.
+
+    Test x = −1: f''(−1) = −6 < 0 → − (concave down).
+    Test x = 1:  f''(1) = 6 > 0 → + (concave up).
+
+    Interval    | (−∞, 0) | 0 | (0, ∞)
+    ────────────┼─────────┼───┼────────
+    f''(x)      |    −    | 0 |   +
+    Concavity   |   Down  | |  Up
+
+  STEP 5 SIGN CHANGE.
+
+    − → + ⇒ sign changes ⇒ x = 0 IS an inflection point.
+
+  STEP 6 y-COORDINATE.
+
+    f(0) = 0³ = 0.
+
+  STEP 7 CONCLUSION.
+
+    Inflection point: (0, 0).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • f'(0) = 0 as well, so (0, 0) is BOTH a critical point and an
+      inflection point.
+    • The function is increasing everywhere (f' = 3x² ≥ 0), so there
+      is no local extremum at x = 0 just a change of concavity.
+    • This example shows that an inflection point does NOT require a
+      local extremum and does NOT require the derivative to change
+      sign.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. QUICK COMPARISON
+8. WORKED EXAMPLE 2 f(x) = x⁴ (THE COUNTEREXAMPLE)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes the key relationships between the first and second derivatives and their interpretations. The first derivative tells us whether the function is increasing or decreasing, which is about direction. The second derivative tells us about concavity, which is about curvature. A zero of the second derivative is a candidate for an inflection point, but the concavity must actually change. This table is a useful reference for understanding the different roles of the derivatives. It also helps in distinguishing between critical points and inflection points.
+The canonical counterexample: f''(c) = 0 but no inflection.
 
-  Concept                   What you examine    What it tells you
-  ──────────────────────────────────────────────────────────────────────────────
-  f'(x) > 0                 First derivative    Increasing
-  f'(x) < 0                 First derivative    Decreasing
-  f''(x) > 0                Second derivative   Concave Up
-  f''(x) < 0                Second derivative   Concave Down
-  f''(c) = 0                Second derivative   Possible inflection
-  Concavity changes         Second derivative   Actual inflection point
+  THE FUNCTION: f(x) = x⁴.
+
+  STEP 1 COMPUTE f''.
+
+    f'(x) = 4x³.
+    f''(x) = 12x².
+
+  STEP 2 CANDIDATES.
+
+    f''(x) = 0  ⇒  12x² = 0  ⇒  x = 0.
+
+    Candidate: x = 0.
+
+  STEP 3 DOMAIN.
+
+    All real x.
+
+  STEP 4 SIGN CHART.
+
+    Test x = −1: f''(−1) = 12 > 0 → + (concave up).
+    Test x = 1:  f''(1) = 12 > 0 → + (concave up).
+
+    Interval    | (−∞, 0) | 0 | (0, ∞)
+    ────────────┼─────────┼───┼────────
+    f''(x)      |    +    | 0 |   +
+    Concavity   |   Up    | |  Up
+
+  STEP 5 SIGN CHANGE.
+
+    + → + ⇒ NO sign change ⇒ x = 0 is NOT an inflection point.
+
+  STEP 6 CONCLUSION.
+
+    f''(0) = 0, but x = 0 is NOT an inflection point. It is a
+    critical point (f'(0) = 0) and a local minimum, but the
+    concavity does not change.
+
+  WHY THIS MATTERS:
+
+    This is the standard counterexample to "f''(c) = 0 means c is an
+    inflection point." It does not. The second derivative must CHANGE
+    SIGN for an inflection point to exist. This example is essential
+    for mastering the distinction between a candidate and an actual
+    inflection point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. EXAM STRATEGY
+9. WORKED EXAMPLE 3 f(x) = x^(1/3) (f'' DNE AT A CANDIDATE)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When you encounter a problem asking for points of inflection, use the following strategy. First, find the second derivative. Then, find all candidates where f''(x) = 0 or f''(x) does not exist. These candidates divide the domain into intervals. Test the sign of f'' in each interval. If the sign changes, the candidate is an inflection point. Finally, compute the y-coordinate and state the point. This strategy is reliable and covers all cases. It is important to be methodical and to check both conditions (zero and undefined) to avoid missing any inflection points. With practice, this process becomes quick and intuitive.
+An inflection point where f'' does not exist at the point itself.
 
-When you see:
-  "Find the points of inflection."
+  THE FUNCTION: f(x) = x^(1/3).
 
-Think:
+  STEP 1 COMPUTE f''.
 
-  1. Find f''(x)
-  2. Solve f''(x) = 0
-  3. Find where f''(x) doesn't exist
-  4. Test both sides
-  5. Check for a sign/concavity change
-  6. Calculate f(c)
-  7. Write the point (c, f(c))
+    f'(x) = (1/3) x^(−2/3) = 1/(3 x^(2/3)).
+    f''(x) = −(2/9) x^(−5/3) = −2/(9 x^(5/3)).
+
+  STEP 2 CANDIDATES.
+
+    f''(x) = 0: no solution (numerator is −2, never 0).
+
+    f''(x) DNE at x = 0 (the denominator vanishes), and f(0) = 0 is
+    defined and finite.
+
+    Candidate: x = 0.
+
+  STEP 3 DOMAIN.
+
+    All real x.
+
+  STEP 4 SIGN CHART.
+
+    For x < 0: x^(5/3) < 0, so f''(x) = −2/(9 · negative) = positive
+      → + (concave up).
+
+    For x > 0: x^(5/3) > 0, so f''(x) = −2/(9 · positive) = negative
+      → − (concave down).
+
+    Interval    | (−∞, 0) | 0   | (0, ∞)
+    ────────────┼─────────┼─────┼────────
+    f''(x)      |    +    | DNE |   −
+    Concavity   |   Up    |   |  Down
+
+  STEP 5 SIGN CHANGE.
+
+    + → − ⇒ sign changes ⇒ x = 0 IS an inflection point.
+
+  STEP 6 y-COORDINATE.
+
+    f(0) = 0.
+
+  STEP 7 CONCLUSION.
+
+    Inflection point: (0, 0).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • f''(0) does not exist, yet x = 0 is an inflection point. This
+      shows that the candidate list must include points where f''
+      DNE, not just where f'' = 0.
+    • The graph has a vertical tangent at x = 0 (f' → ∞ as x → 0),
+      yet the concavity changes. The First Derivative Test would see
+      f'(0) as a critical point (DNE), but f is increasing on both
+      sides (x^(1/3) is increasing everywhere), so x = 0 is NOT a
+      local extremum. It IS an inflection point (by the second-
+      derivative analysis).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. KEY IDEAS TO REMEMBER
+10. WORKED EXAMPLE 4 f(x) = x⁴ − 4x³ (MULTIPLE INFLECTIONS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The most important rule is that an inflection point is defined by a change in concavity. The second derivative helps us find candidates, but the sign change is the deciding factor. Candidates occur where f''(x) = 0 or where f''(x) does not exist. To confirm an inflection point, we must verify that the sign of f'' changes on either side. The inflection point is the point (c, f(c)). These key ideas are the essence of the topic. By focusing on the change in concavity, you can avoid the common mistake of equating f''(c) = 0 with an inflection point. Always remember: change is the key.
+A quartic with two inflection points.
 
-The most important rule is:
-  Point of Inflection = Point where concavity changes
+  THE FUNCTION: f(x) = x⁴ − 4x³.
 
-Possible locations are:
-  f''(x) = 0
-or:
-  f''(x) does not exist
+  STEP 1 COMPUTE f''.
 
-But:
-  f''(c) = 0 alone is NOT enough
+    f'(x) = 4x³ − 12x².
+    f''(x) = 12x² − 24x = 12x(x − 2).
 
-You must verify:
-  Concavity changes on opposite sides of c
+  STEP 2 CANDIDATES.
 
-And finally:
-  Inflection point = (c, f(c))
+    f''(x) = 0  ⇒  12x(x − 2) = 0  ⇒  x = 0 or x = 2.
 
-So the simplest way to remember the entire topic is:
+    f'' exists everywhere. Candidates: x = 0, x = 2.
 
-  f''(x) → concavity → change in concavity → point of inflection
+  STEP 3 DOMAIN.
+
+    All real x.
+
+  STEP 4 SIGN CHART.
+
+    Intervals: (−∞, 0), (0, 2), (2, ∞).
+
+    Test x = −1: f''(−1) = 12(−1)(−3) = 36 > 0 → + (concave up).
+    Test x = 1:  f''(1) = 12(1)(−1) = −12 < 0 → − (concave down).
+    Test x = 3:  f''(3) = 12(3)(1) = 36 > 0 → + (concave up).
+
+    Interval    | (−∞, 0) | 0 | (0, 2) | 2 | (2, ∞)
+    ────────────┼─────────┼───┼────────┼───┼────────
+    f''(x)      |    +    | 0 |   −    | 0 |   +
+    Concavity   |   Up    | |  Down  | |  Up
+
+  STEP 5 SIGN CHANGES.
+
+    At x = 0: + → − ⇒ sign changes ⇒ inflection point.
+    At x = 2: − → + ⇒ sign changes ⇒ inflection point.
+
+  STEP 6 y-COORDINATES.
+
+    f(0) = 0⁴ − 4(0)³ = 0.
+    f(2) = 2⁴ − 4(2)³ = 16 − 32 = −16.
+
+  STEP 7 CONCLUSION.
+
+    Inflection points: (0, 0) and (2, −16).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • A quartic can have zero, one, or two inflection points. Here
+      there are two.
+    • Both candidates turn out to be actual inflection points
+      because both show sign changes.
+    • The function also has critical points (f'(0) = 0 and f'(2) = 0
+     wait, f'(2) = 4(8) − 12(4) = 32 − 48 = −16 ≠ 0. Let me
+      re-check.)
+
+    Correction: f'(x) = 4x³ − 12x² = 4x²(x − 3). So f' = 0 at x = 0
+    (double root) and x = 3. At x = 0, f' = 0 (critical, but no sign
+    change it's an inflection point, not an extremum). At x = 3,
+    f' changes − to + → local minimum at (3, f(3)).
+
+    So the inflection points (0, 0) and (2, −16) are distinct from
+    the local minimum at (3, −27). This is a good illustration of the
+    independence of concavity and extrema.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE 5 RATIONAL FUNCTION (f'' DNE AT A VERTICAL ASYMPTOTE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A rational function where f'' changes sign across a vertical asymptote but this is NOT an inflection point.
+
+  THE FUNCTION: f(x) = 1/x.
+
+  STEP 1 COMPUTE f''.
+
+    f'(x) = −1/x².
+    f''(x) = 2/x³.
+
+  STEP 2 CANDIDATES.
+
+    f''(x) = 0: no solution (numerator is 2, never 0).
+
+    f''(x) DNE at x = 0. But x = 0 is also NOT in the domain (f is
+    undefined there). So x = 0 is NOT a candidate inflection point.
+
+  STEP 3 DOMAIN.
+
+    (−∞, 0) ∪ (0, ∞).
+
+  STEP 4 SIGN CHART.
+
+    For x < 0: x³ < 0, so f''(x) = 2/(negative) < 0 → − (concave
+      down).
+
+    For x > 0: x³ > 0, so f''(x) = 2/(positive) > 0 → + (concave
+      up).
+
+    Interval    | (−∞, 0) | 0 (DNE) | (0, ∞)
+    ────────────┼─────────┼─────────┼────────
+    f''(x)      |    −    |   DNE   |   +
+    Concavity   |   Down  |  asympt |  Up
+
+  STEP 5 SIGN CHANGE?
+
+    The sign of f'' changes from − to + across x = 0, but x = 0 is
+    NOT a point on the graph (f is not defined there there is a
+    vertical asymptote). So x = 0 is NOT an inflection point.
+
+  STEP 6 CONCLUSION.
+
+    No inflection points.
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • The sign change of f'' is necessary but not sufficient: the
+      point c must also be in the domain of f (the function must be
+      continuous there).
+    • A vertical asymptote can "separate" concave-down and
+      concave-up regions, but the asymptote itself is not an
+      inflection point.
+    • Always check whether the candidate c is in the domain before
+      declaring an inflection point.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. WORKED EXAMPLE 6 TRIGONOMETRIC FUNCTION (MULTIPLE INFLECTIONS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A trigonometric example with infinitely many inflection points on ℝ.
+
+  THE FUNCTION: f(x) = sin x.
+
+  STEP 1 COMPUTE f''.
+
+    f'(x) = cos x.
+    f''(x) = −sin x.
+
+  STEP 2 CANDIDATES.
+
+    f''(x) = 0  ⇒  −sin x = 0  ⇒  sin x = 0  ⇒  x = kπ for any
+    integer k.
+
+    f'' exists everywhere.
+
+    Candidates: x = 0, ±π, ±2π, ...
+
+  STEP 3 DOMAIN.
+
+    All real x.
+
+  STEP 4 SIGN CHART.
+
+    Interval    | (0, π) | π | (π, 2π) | 2π | ...
+    ────────────┼────────┼───┼─────────┼────┼────
+    f''(x)      |   −    | 0 |    +    | 0  | ...
+    Concavity   |  Down  | |   Up    |  | ...
+
+    (Also check (−π, 0): f''(x) = −sin x, and sin x < 0 on (−π, 0),
+    so f'' > 0 → concave up.)
+
+  STEP 5 SIGN CHANGES.
+
+    At x = 0: f'' changes from + (on (−π, 0)) to − (on (0, π)).
+    Sign change ⇒ inflection point at (0, 0).
+
+    At x = π: f'' changes from − to + ⇒ inflection point at
+    (π, sin π) = (π, 0).
+
+    Similarly at every multiple of π.
+
+  STEP 6 y-COORDINATES.
+
+    f(kπ) = sin(kπ) = 0 for all integers k.
+
+  STEP 7 CONCLUSION.
+
+    Inflection points: (kπ, 0) for all integers k.
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • A periodic function has infinitely many inflection points.
+    • The sign changes occur at every zero of f''.
+    • The inflection points coincide with the zeros of the function
+      itself (because sin(kπ) = 0), but this is a coincidence the
+      inflection points are determined by f'' = 0, not by f = 0.
+
+  CONTRAST WITH COS:
+
+    f(x) = cos x: f''(x) = −cos x. Candidates at x = π/2 + kπ.
+    Inflection points at ((π/2) + kπ, 0) for all integers k.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE 7 EXPONENTIAL AND LOGARITHMIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Two common functions with NO inflection points.
+
+  f(x) = e^x:
+
+    f'(x) = e^x, f''(x) = e^x > 0 for all x.
+    No candidates (f'' is never zero, never DNE).
+    No inflection points. Concave up everywhere.
+
+  f(x) = ln x:
+
+    f'(x) = 1/x, f''(x) = −1/x².
+    f''(x) = 0: no solution.
+    f''(x) DNE at x = 0, but 0 is not in the domain (ln x is only
+    defined for x > 0).
+    No inflection points. Concave down on (0, ∞).
+
+  WHY THESE MATTER:
+
+    They are clean examples showing that many functions have no
+    inflection points the concavity is constant on the domain.
+    Not every function has an inflection point.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. INFLECTION POINTS VS. CRITICAL POINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The distinction between inflection points and critical points is fundamental.
+
+  CRITICAL POINT:
+
+    c is a critical number if:
+      • f'(c) = 0, OR
+      • f'(c) does not exist,
+      AND c is in the domain of f.
+
+    Critical points are CANDIDATES for local extrema. Governed by the
+    FIRST derivative.
+
+  INFLECTION POINT:
+
+    (c, f(c)) is an inflection point if:
+      • f is continuous at c, AND
+      • the concavity of f changes at c.
+
+    Inflection points mark changes of CURVATURE. Governed by the
+    SECOND derivative.
+
+  A POINT CAN BE:
+
+    (1) Both a critical point and an inflection point:
+        f(x) = x³ at x = 0 (f'(0) = 0, f'' changes sign).
+
+    (2) A critical point but NOT an inflection point:
+        f(x) = x² at x = 0 (f'(0) = 0, f'' = 2 > 0 everywhere, no
+        sign change).
+
+    (3) An inflection point but NOT a critical point:
+        f(x) = x³ + x at x = 0 (f'(0) = 1 ≠ 0, f'(0) exists, but f''
+        changes sign).
+        f(x) = x^(1/3) at x = 0 (f'(0) DNE, f'' DNE, but f' does not
+        change sign so x = 0 is not a critical point in the
+        "extremum candidate" sense; it is an inflection point).
+
+    (4) Neither:
+        f(x) = x² at x = 1 (f'(1) = 2 ≠ 0, f''(1) = 2 ≠ 0, no
+        extremum, no inflection).
+
+  WHY THIS MATTERS:
+
+    In curve sketching, you need BOTH critical points (for peaks and
+    valleys) AND inflection points (for curvature transitions). They
+    answer different questions and are computed with different
+    derivatives (f' for critical points, f'' for inflection points).
+
+    Confusing them is a common error: e.g., claiming that an
+    inflection point "must be a critical point" (false: x³ + x at 0)
+    or that a critical point "must be an inflection point" (false:
+    x² at 0).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. INFLECTION POINTS VS. LOCAL EXTREMA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An inflection point is NOT a local maximum or minimum it is a curvature transition.
+
+  THE DISTINCTION:
+
+    Local maximum:  f is higher than nearby points. f' changes + to −.
+    Local minimum:  f is lower than nearby points. f' changes − to +.
+    Inflection:     f changes concavity. f'' changes sign.
+
+  INDEPENDENCE:
+
+    • An inflection point can occur at a local extremum?  NO the
+      local extremum requires f' to change sign, and the inflection
+      requires f'' to change sign. These can happen at the same
+      point only in degenerate cases (e.g., a function with a
+      particular structure). Generally, a local extremum is NOT an
+      inflection point.
+
+    • An inflection point can occur where the function is monotonic
+      (no extremum): YES f(x) = x³ at x = 0, f(x) = x^(1/3) at
+      x = 0, f(x) = x³ + x at x = 0. The function passes through
+      the inflection without turning around.
+
+    • A local extremum can occur where there is no inflection: YES
+      f(x) = x² at x = 0. The function turns around but does not
+      change concavity (it is concave up on both sides).
+
+  THE "INFLECTION = CHANGE OF CURVATURE" PHRASE:
+
+    Some textbooks call inflection points "points of change of
+    curvature" to emphasize that the function does not need to turn
+    around. This is a useful conceptual distinction: extremum =
+    turning point; inflection = curvature transition.
+
+  WHY THIS MATTERS:
+
+    Students sometimes think "inflection point" means "point where
+    the graph changes direction." This is FALSE. The graph changes
+    direction (up/down) only at extrema. The graph changes CURVATURE
+    (concave up/down) at inflection points. These are independent
+    phenomena.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. POINTS OF INFLECTION IN CURVE SKETCHING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Inflection points are one of the key features of a curve sketch, along with domain, intercepts, asymptotes, extrema, and end behaviour.
+
+  THE ROLE OF INFLECTION POINTS:
+
+    • They mark where the concavity flips.
+    • They give the "S-curve" shape to cubics and other functions.
+    • They help determine the overall qualitative shape of the graph.
+
+  THE CURVE ANALYSIS TABLE (INCLUDING INFLECTION POINTS):
+
+    Interval    | f'    | Behaviour    | f''    | Concavity
+    ────────────┼───────┼──────────────┼────────┼───────────
+    (−∞, c₁)    | +/−   | incr/decr    | +/−    | up/down
+    c₁ (inflection) | |            | sign change |
+    (c₁, c₂)    | ...   | ...          | ...    | ...
+    ...
+
+  THE FOUR SHAPES:
+
+    f' > 0, f'' > 0: increasing, concave up (steepening rise).
+    f' > 0, f'' < 0: increasing, concave down (flattening rise).
+    f' < 0, f'' > 0: decreasing, concave up (flattening fall).
+    f' < 0, f'' < 0: decreasing, concave down (steepening fall).
+
+    The inflection points are the boundaries between the + and −
+    regions of f''.
+
+  THE SKETCHING WORKFLOW:
+
+    1. Domain and asymptotes.
+    2. Intercepts and symmetry.
+    3. f' analysis: critical points, increasing/decreasing,
+       extrema.
+    4. f'' analysis: candidates, sign chart, inflection points.
+    5. Combined curve analysis table.
+    6. Sketch.
+
+  THE TYPICAL CUBIC PATTERN:
+
+    Cubic functions (with a local max and a local min) have exactly
+    one inflection point, located exactly halfway (in x) between the
+    two extrema. This is because f'' is linear (for a cubic), so it
+    has exactly one zero, and by symmetry of the cubic's shape, the
+    inflection point is centered between the extrema.
+
+    Example: f(x) = x³ − 3x² − 9x + 5. Local max at x = −1, local
+    min at x = 3, inflection at x = 1 = (−1 + 3)/2.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MISTAKE 1: Assuming f''(c) = 0 means c is an inflection point.
+    The most common error. f''(c) = 0 is a CANDIDATE, not a
+    conclusion. The sign of f'' must also change. Counterexample:
+    f(x) = x⁴ at x = 0.
+
+  MISTAKE 2: Forgetting candidates where f'' does not exist.
+    If f''(c) DNE and f is continuous at c, c is a candidate. Example:
+    f(x) = x^(1/3) at x = 0.
+
+  MISTAKE 3: Not checking the sign change.
+    Even after finding f''(c) = 0, you must verify that the sign of
+    f'' differs on the two sides of c. Without this, you cannot
+    distinguish an inflection from a flat spot.
+
+  MISTAKE 4: Reporting an inflection point at a vertical asymptote.
+    For f(x) = 1/x, f'' changes sign at x = 0, but x = 0 is not in
+    the domain. The asymptote is not a point on the graph, so it is
+    not an inflection point.
+
+  MISTAKE 5: Reporting only the x-value.
+    The inflection point is the ordered pair (c, f(c)), not just c.
+    Always compute the y-coordinate.
+
+  MISTAKE 6: Confusing inflection points with extrema.
+    An inflection point is a curvature transition, not a turning
+    point. f(x) = x³ at x = 0 is both a critical point and an
+    inflection point, but its value is neither a local max nor a
+    local min.
+
+  MISTAKE 7: Confusing inflection points with critical points.
+    Critical points are about f' (direction); inflection points are
+    about f'' (curvature). A point can be one, the other, both, or
+    neither.
+
+  MISTAKE 8: Applying the inflection test to non-continuous
+    candidates.
+
+    If f is not continuous at c, the candidate is disqualified (no
+    inflection point).
+
+  MISTAKE 9: Forgetting the domain restriction.
+    For functions defined only on an interval (e.g., √x on [0, ∞)),
+    the candidate must lie in that interval. Inflection at x = 0 for
+    √x is not meaningful because f'(0) is infinite and the domain is
+    [0, ∞).
+
+  MISTAKE 10: Assuming the inflection point is at a midpoint.
+    For cubics, the inflection is between the extrema. But for
+    general functions, this is not true. The location of the
+    inflection point is determined by f''(c) = 0 and the sign change,
+    not by any symmetry.
+
+  MISTAKE 11: Missing sign changes across multiple candidates.
+    For f(x) = x⁴ − 4x³, there are two candidates (x = 0, x = 2),
+    and both give sign changes. Missing one of them gives an
+    incomplete answer.
+
+  MISTAKE 12: Forgetting to include candidates where f'' has a
+    rational expression.
+
+    For f(x) = x/(x² + 1), f''(x) = 2x(x² − 3)/(x² + 1)³. The
+    candidates are x = 0 and x = ±√3. Each requires a sign-check.
+
+  MISTAKE 13: Using the second derivative to classify local extrema
+    when it is inconclusive.
+
+    If f'(c) = 0 and f''(c) = 0, the Second Derivative Test is
+    inconclusive. Use the First Derivative Test (sign change of f').
+    Do not confuse this with the inflection test (sign change of
+    f'').
+
+  MISTAKE 14: Applying the test to the wrong derivative.
+    Inflection points are about f'', not f'. Local extrema are about
+    f'. Do not mix them up.
+
+  MISTAKE 15: Forgetting to verify that the candidate is in the
+    interior of the domain.
+
+    For functions on closed intervals [a, b], the endpoints are not
+    inflection points (they have only one side, so "change of
+    concavity" is not defined there). Inflection points are interior
+    points.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE DEFINITION
+    (c, f(c)) is an inflection point if the concavity of f changes
+    at c (f must be continuous at c).
+
+  THE CANDIDATES
+    c is a candidate if f''(c) = 0 or f''(c) does not exist (and c
+    is in the domain of f).
+
+  THE TEST
+    The candidate c is an inflection point if and only if f''
+    changes sign across c:
+      f'' > 0 on one side, f'' < 0 on the other  ⇒  inflection.
+      f'' > 0 on both sides (or f'' < 0 on both) ⇒  no inflection.
+
+  THE CRITICAL DISTINCTION
+    f''(c) = 0 is a CANDIDATE, not a conclusion.
+    The sign change of f'' is the DEFINITIVE test.
+
+  THE STANDARD EXAMPLES
+    f(x) = x³:      f'' = 6x, sign change at 0 ⇒ inflection (0, 0).
+    f(x) = x⁴:      f'' = 12x², no sign change at 0 ⇒ NOT inflection.
+    f(x) = x^(1/3): f'' DNE at 0, sign change ⇒ inflection (0, 0).
+    f(x) = 1/x:     f'' sign change at 0, but 0 not in domain ⇒
+                    NOT an inflection point.
+
+  THE PROCEDURE
+    1. Compute f''(x).
+    2. Find candidates (f'' = 0 or f'' DNE, with f defined).
+    3. Sign-test f'' on each interval between candidates.
+    4. Identify sign changes ⇒ inflection points.
+    5. Compute f(c) ⇒ the point (c, f(c)).
+
+  THE RELATIONSHIP TO OTHER CONCEPTS
+    Concavity:        f'' > 0 up, f'' < 0 down (governed by f'').
+    Inflection:       change of concavity (governed by sign change of f'').
+    Critical point:   f' = 0 or f' DNE (governed by f').
+    Local extremum:   sign change of f' (governed by f').
+    Second Deriv. Test: f'(c) = 0 and f''(c) > 0 ⇒ min; f''(c) < 0 ⇒ max.
+
+  THE SIGN-CHART PATTERNS
+    + → −  ⇒  inflection (concave up → concave down).
+    − → +  ⇒  inflection (concave down → concave up).
+    + → +  ⇒  no inflection.
+    − → −  ⇒  no inflection.
+
+  WORKED EXAMPLES (summary)
+    f(x) = x³:            inflection (0, 0).
+    f(x) = x⁴:            no inflection (f''(0) = 0 but no sign change).
+    f(x) = x^(1/3):       inflection (0, 0) (f'' DNE at 0).
+    f(x) = x⁴ − 4x³:      inflections (0, 0) and (2, −16).
+    f(x) = 1/x:           no inflection (sign change at asymptote).
+    f(x) = sin x:         inflections at (kπ, 0) for all integers k.
+    f(x) = e^x:           no inflection (concave up everywhere).
+    f(x) = ln x:          no inflection (concave down everywhere).
+
+  COMMON ERRORS
+    f''(c) = 0 alone is not enough need sign change.
+    Forgetting candidates where f'' DNE (x^(1/3), cusps).
+    Reporting an inflection at a vertical asymptote.
+    Reporting only the x-value, not the point (c, f(c)).
+    Confusing inflection points with extrema.
+    Confusing inflection points with critical points.
+    Missing sign changes across multiple candidates.
+    Applying the test to non-continuous candidates.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A point of inflection is the place where the graph stops bending
+  one way and starts bending the other. It is the geometric
+  signature of a change in the sign of the second derivative.
+
+The five operational truths:
+
+  1. The definition is CHANGE of concavity, not f'' = 0.
+       The candidate c must have f''(c) = 0 or f''(c) DNE, but the
+       actual inflection requires the sign of f'' to differ on the
+       two sides of c. The counterexample f(x) = x⁴ at x = 0 is the
+       standard illustration of why f''(c) = 0 alone is not enough.
+
+  2. The candidate list includes f'' DNE.
+       Points where f'' does not exist (but f is continuous) are
+       candidates just like points where f'' = 0. Example: f(x) =
+       x^(1/3) at x = 0, where f'' is undefined but the concavity
+       changes. Missing these candidates produces incomplete answers.
+
+  3. The y-coordinate matters.
+       An inflection point is the ordered pair (c, f(c)), not just
+       the x-value c. Always compute f(c) and report the point.
+
+  4. Inflection ≠ extremum, inflection ≠ critical point.
+       Inflection points concern curvature (f'' sign change);
+       extrema concern direction (f' sign change); critical points
+       concern stationary behaviour (f' = 0 or DNE). A point can be
+       any combination of these, so treat them independently in the
+       analysis.
+
+  5. The point must be in the domain.
+       A sign change of f'' across a vertical asymptote (e.g., f(x)
+       = 1/x at x = 0) is NOT an inflection point, because the
+       function is not defined there. The inflection point must be a
+       genuine point on the graph.
+
+The connection to the rest of calculus:
+
+  The chain of implications is:
+
+    Differentiation  →  f'' computable.
+    Sign of f''  →  concavity (up or down).
+    Sign change of f''  →  inflection point.
+    Combined with f'  →  curve sketching (direction + curvature).
+    Combined with the Second Derivative Test  →  classification of
+      extrema (using concavity at critical points).
+
+  The topic connects to:
+
+    • Concavity: the interval-level concept; inflection points are
+      the boundary between concave-up and concave-down regions.
+
+    • The Second Derivative Test: uses concavity at critical points
+      to classify extrema. Inflection points tell you where the
+      concavity changes, which is essential context for the test.
+
+    • Curve sketching: inflection points are one of the key features
+      of a complete sketch (along with domain, asymptotes, extrema,
+      and end behaviour).
+
+    • Optimization: inflection points of the cost or profit function
+      mark transitions between increasing and diminishing returns
+      important for understanding the economics of production.
+
+    • Real-world interpretation: in physics, inflection points of
+      position mark acceleration reversals; in economics, they mark
+      diminishing-returns transitions; in biology, they mark the
+      onset of saturation in growth curves.
+
+  The single most important formula:
+    Candidate: f''(c) = 0 or f''(c) DNE (with f defined).
+    Inflection: f'' changes sign across c.
+    Point: (c, f(c)).
+
+  The single most important discipline:
+    Find f'', find candidates, sign-test on both sides, keep only
+    the candidates with a sign change, and report the point. Do not
+    stop at f''(c) = 0. Do not forget f'' DNE candidates. Do not
+    confuse inflection with extremum. Every points-of-inflection
+    problem reduces to this sequence, and every common error is a
+    failure to follow it.
   `,
   examples: [
-    "f(x) = x³ → f''(x) = 6x, concavity changes at x=0 → inflection point (0,0)",
-    "f(x) = x⁴ → f''(x) = 12x², f''(0)=0 but no concavity change → no inflection point",
-    "f(x) = x^(1/3) → f''(x) DNE at 0, concavity changes → inflection point (0,0)",
-    "f(x) = x⁴ - 4x³ → f''(x) = 12x(x-2), concavity changes at 0 and 2 → inflection points (0,0), (2,-16)",
-    "f''(x) > 0 → concave up, f''(x) < 0 → concave down",
-    "+ → - or - → + means concavity changes → inflection point",
-    "f''(x) = 0 is a candidate, but the concavity must actually change",
+    "f(x) = x³: f''(x) = 6x; candidate x = 0; f'' < 0 on (−∞, 0), f'' > 0 on (0, ∞); sign change − → + ⇒ inflection point at (0, 0)",
+    "f(x) = x⁴: f''(x) = 12x²; candidate x = 0; f'' > 0 on both sides (+ → +); no sign change ⇒ NOT an inflection point (f''(0) = 0 but no concavity change)",
+    "f(x) = x^(1/3): f''(x) = −2/(9 x^(5/3)); f'' DNE at x = 0; f'' > 0 on (−∞, 0), f'' < 0 on (0, ∞); sign change ⇒ inflection point at (0, 0) even though f'' DNE at 0",
+    "f(x) = x⁴ − 4x³: f''(x) = 12x(x − 2); candidates x = 0, 2; f'' > 0 on (−∞, 0), f'' < 0 on (0, 2), f'' > 0 on (2, ∞); sign changes at both ⇒ inflection points at (0, 0) and (2, −16)",
+    "f(x) = 1/x: f''(x) = 2/x³; sign change at x = 0 (− → +), but x = 0 is a vertical asymptote (not in domain) ⇒ NOT an inflection point",
+    "f(x) = sin x: f''(x) = −sin x; candidates at x = kπ for all integers k; f'' changes sign at each ⇒ inflection points at (kπ, 0) for all integers k",
+    "f(x) = cos x: f''(x) = −cos x; candidates at x = π/2 + kπ; inflection points at ((π/2) + kπ, 0) for all integers k",
+    "f(x) = e^x: f''(x) = e^x > 0 everywhere; no candidates ⇒ no inflection points (concave up everywhere)",
+    "f(x) = ln x: f''(x) = −1/x² < 0 on (0, ∞); no candidates ⇒ no inflection points (concave down everywhere on domain)",
+    "f(x) = x³ + x: f'(x) = 3x² + 1, f''(x) = 6x; candidate x = 0; f' ≠ 0 at x = 0, so NOT a critical point, but f'' changes sign ⇒ (0, 0) IS an inflection point shows inflection and critical are independent",
+    "f(x) = x²: f'(x) = 2x, f''(x) = 2 > 0; x = 0 is a critical point (f'(0) = 0) but NOT an inflection point (concavity does not change) shows critical and inflection are independent",
+    "The systematic procedure: compute f'' → find candidates (f'' = 0 or f'' DNE) → filter to domain → sign-test on each interval → check sign change → compute f(c) → report (c, f(c))",
+    "The sign-chart patterns: + → − (inflection); − → + (inflection); + → + (no inflection); − → − (no inflection)",
+    "Why f''(c) = 0 is not sufficient: f(x) = x⁴ at x = 0 has f''(0) = 0 but f'' > 0 on both sides, so concavity does not change no inflection point",
+    "Why f'' DNE must be included as a candidate: f(x) = x^(1/3) at x = 0 has f'' DNE but the concavity changes inflection point",
+    "Continuity requirement: f(x) = 1/x has f'' sign change at x = 0, but x = 0 is not in the domain (vertical asymptote) ⇒ not an inflection point",
+    "Inflection vs. critical point: critical point is about f' = 0 or f' DNE; inflection is about f'' sign change independent concepts",
+    "Inflection vs. extremum: extremum is a turning point (f' sign change); inflection is a curvature transition (f'' sign change) independent",
+    "A point can be both critical and inflection: f(x) = x³ at x = 0 (f'(0) = 0 and f'' changes sign)",
+    "A point can be critical but NOT inflection: f(x) = x² at x = 0 (f'(0) = 0, f'' > 0 everywhere)",
+    "A point can be inflection but NOT critical: f(x) = x³ + x at x = 0 (f'(0) = 1 ≠ 0, f'' changes sign)",
+    "Cubic pattern: for a cubic with a local max and a local min, there is exactly one inflection point, located at the midpoint (in x) between the extrema",
+    "Second Derivative Test classification: at a critical point c with f'(c) = 0, f''(c) > 0 ⇒ local min; f''(c) < 0 ⇒ local max; f''(c) = 0 ⇒ inconclusive (use First Derivative Test)",
+    "Curve sketching: inflection points are the boundaries between concave-up and concave-down regions; together with extrema, they determine the qualitative shape of the graph",
+    "Physics: inflection of position s(t) is where acceleration changes sign the moment when acceleration switches to deceleration (or vice versa)",
+    "Economics: inflection of a production function is the onset of diminishing returns the point where each additional unit of input yields less additional output",
+    "Common error: assuming f''(c) = 0 means inflection must verify sign change (x⁴ at 0 is the counterexample)",
+    "Common error: forgetting f'' DNE candidates x^(1/3) at 0 is an inflection even though f'' DNE there",
+    "Common error: reporting an inflection at a discontinuity 1/x at 0 is not an inflection because 0 is not in the domain",
+    "Common error: reporting only x-value inflection is the point (c, f(c)), compute f(c)",
+    "Common error: confusing inflection with extremum inflection is about curvature change, not about turning points",
+    "Common error: confusing inflection with critical point inflection is about f'' sign change, critical is about f' = 0 or f' DNE",
+    "The Big Idea: a point of inflection is where the graph changes its bending; candidates at f'' = 0 or f'' DNE; actual inflection requires a sign change of f''; the y-coordinate must be reported; the point must be in the domain",
   ],
 };
 

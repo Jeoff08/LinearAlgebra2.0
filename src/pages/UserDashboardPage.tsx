@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { supabase } from "../lib/supabase";
+import { compactGradingRecord } from "../types/grading";
 import {
   generateStudentPersonalizedQuizQuestions,
 } from "../utils/quizGenerator";
@@ -17,15 +18,31 @@ import type {
   UnifiedTopicItem,
 } from "../types/dashboard";
 
-import { CalculatorsView } from "../components/dashboard/CalculatorsView";
-import { TopicsView } from "../components/dashboard/TopicsView";
+const CalculatorsView = lazy(() =>
+  import("../components/dashboard/CalculatorsView").then((m) => ({ default: m.CalculatorsView }))
+);
+const TopicsView = lazy(() =>
+  import("../components/dashboard/TopicsView").then((m) => ({ default: m.TopicsView }))
+);
+const UserAttendanceView = lazy(() =>
+  import("../components/user-dashboard/UserAttendanceView").then((m) => ({ default: m.UserAttendanceView }))
+);
+
+const LazyStudentViewFallback = () => (
+  <div className="p-8 flex items-center justify-center min-h-[280px]">
+    <div className="flex items-center gap-3 text-xs font-bold text-[#166534] dark:text-emerald-400">
+      <div className="w-5 h-5 rounded-full border-2 border-[#166534] dark:border-emerald-400 border-t-transparent animate-spin" />
+      <span>Loading view...</span>
+    </div>
+  </div>
+);
+
 import { UserOverviewView } from "../components/user-dashboard/UserOverviewView";
 import { UserQuizzesView } from "../components/user-dashboard/UserQuizzesView";
 import { UserQuizTakingView } from "../components/user-dashboard/UserQuizTakingView";
 import { UserQuizResultView } from "../components/user-dashboard/UserQuizResultView";
 import { UserQuizHistoryView } from "../components/user-dashboard/UserQuizHistoryView";
 import { UserProfileView } from "../components/user-dashboard/UserProfileView";
-import { UserAttendanceView } from "../components/user-dashboard/UserAttendanceView";
 import { UserExitQuizModal } from "../components/user-dashboard/UserExitQuizModal";
 import { UserReviewAttemptModal } from "../components/user-dashboard/UserReviewAttemptModal";
 import { UserDashboardSidebar } from "../components/user-dashboard/UserDashboardSidebar";
@@ -155,7 +172,7 @@ export default function UserDashboardPage() {
 
   // Calculator Filter Category & Active State
   const [calcCategoryFilter, setCalcCategoryFilter] = useState<
-    "all" | "linear-algebra" | "calculus-1" | "calculus-2"
+    "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4"
   >("linear-algebra");
   const [activeCalculator, setActiveCalculator] =
     useState<CalculatorCardMeta | null>(null);
@@ -461,6 +478,16 @@ export default function UserDashboardPage() {
             const explicitQuizNum = typeof q.quiz_number === "number" && q.quiz_number > 0
               ? q.quiz_number
               : (parsedQuizNum && parsedQuizNum > 0 ? parsedQuizNum : undefined);
+            const storedDeadline = localStorage.getItem(`quiz_deadline_${q.id}`);
+            const deadlineAt = q.deadline_at || storedDeadline || null;
+            const storedDuration = localStorage.getItem(`quiz_duration_${q.id}`);
+            const parsedDuration = storedDuration ? parseInt(storedDuration, 10) : NaN;
+            const durationMinutes =
+              typeof q.duration_minutes === "number" && q.duration_minutes > 0
+                ? q.duration_minutes
+                : !isNaN(parsedDuration) && parsedDuration > 0
+                ? parsedDuration
+                : null;
 
             return {
               id: q.id,
@@ -483,6 +510,8 @@ export default function UserDashboardPage() {
               designatedSubject,
               period: quizPeriod,
               quizNumber: explicitQuizNum,
+              deadlineAt,
+              durationMinutes,
               _rawCreatedAt: q.created_at,
             };
           }
@@ -728,6 +757,19 @@ export default function UserDashboardPage() {
     };
   }, [activeTakingQuiz, submittedResult]);
 
+  // Auto-submit when optional durationMinutes time limit expires
+  useEffect(() => {
+    if (
+      activeTakingQuiz &&
+      !submittedResult &&
+      activeTakingQuiz.durationMinutes &&
+      activeTakingQuiz.durationMinutes > 0 &&
+      quizTimerSeconds >= activeTakingQuiz.durationMinutes * 60
+    ) {
+      handleSubmitQuiz({ forceSubmit: true });
+    }
+  }, [quizTimerSeconds, activeTakingQuiz, submittedResult]);
+
   const handleStartQuiz = (quiz: StudentAvailableQuiz) => {
     const studentKey =
       user?.student_id ||
@@ -753,6 +795,12 @@ export default function UserDashboardPage() {
     const existingAttempt = myAttempts.find((att) => att.quizId === quiz.id);
     if (existingAttempt) {
       setReviewingAttempt(existingAttempt);
+      return;
+    }
+
+    // Automatically block students who haven't taken the quiz if the deadline has passed
+    if (quiz.deadlineAt && Date.now() > new Date(quiz.deadlineAt).getTime()) {
+      alert("This quiz's submission deadline has passed and it is now closed.");
       return;
     }
     const isGenericStudent = studentKey === "student" || studentKey === "unknown";
@@ -1426,13 +1474,14 @@ export default function UserDashboardPage() {
 
           if (supabase && targetRec) {
             try {
+              const compactRec = compactGradingRecord(targetRec);
               await supabase.from("grading_records").upsert({
-                id: targetRec.subject.id,
-                subject_id: targetRec.subject.id,
-                subject_code: targetRec.subject.subjectCode || "",
-                offer_number: targetRec.subject.offerNumber || "",
-                grades_published: Boolean(targetRec.subject.gradesPublished),
-                data: targetRec,
+                id: compactRec.subject.id,
+                subject_id: compactRec.subject.id,
+                subject_code: compactRec.subject.subjectCode || "",
+                offer_number: compactRec.subject.offerNumber || "",
+                grades_published: Boolean(compactRec.subject.gradesPublished),
+                data: compactRec,
                 updated_at: new Date().toISOString(),
               }, { onConflict: "id" });
             } catch (cloudGradingErr) {
@@ -1711,31 +1760,35 @@ export default function UserDashboardPage() {
 
           {/* VIEW B: CALCULATORS HUB */}
           {activeNav === "calculators" && (
-            <CalculatorsView
-              activeCalculator={activeCalculator}
-              setActiveCalculator={setActiveCalculator}
-              calcCategoryFilter={calcCategoryFilter}
-              setCalcCategoryFilter={setCalcCategoryFilter}
-              calcSearchQuery={calcSearchQuery}
-              setCalcSearchQuery={setCalcSearchQuery}
-            />
+            <Suspense fallback={<LazyStudentViewFallback />}>
+              <CalculatorsView
+                activeCalculator={activeCalculator}
+                setActiveCalculator={setActiveCalculator}
+                calcCategoryFilter={calcCategoryFilter}
+                setCalcCategoryFilter={setCalcCategoryFilter}
+                calcSearchQuery={calcSearchQuery}
+                setCalcSearchQuery={setCalcSearchQuery}
+              />
+            </Suspense>
           )}
 
           {/* VIEW C: TOPICS CURRICULUM */}
           {activeNav === "topics" && (
-            <TopicsView
-              activeTopic={activeTopic}
-              setActiveTopic={setActiveTopic}
-              topicCategoryFilter={topicCategoryFilter}
-              setTopicCategoryFilter={setTopicCategoryFilter}
-              selectedChapterFilter={selectedChapterFilter}
-              setSelectedChapterFilter={setSelectedChapterFilter}
-              topicSearchQuery={topicSearchQuery}
-              setTopicSearchQuery={setTopicSearchQuery}
-              isTopicCalculatorOpen={isTopicCalculatorOpen}
-              setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
-              isAdmin={false}
-            />
+            <Suspense fallback={<LazyStudentViewFallback />}>
+              <TopicsView
+                activeTopic={activeTopic}
+                setActiveTopic={setActiveTopic}
+                topicCategoryFilter={topicCategoryFilter}
+                setTopicCategoryFilter={setTopicCategoryFilter}
+                selectedChapterFilter={selectedChapterFilter}
+                setSelectedChapterFilter={setSelectedChapterFilter}
+                topicSearchQuery={topicSearchQuery}
+                setTopicSearchQuery={setTopicSearchQuery}
+                isTopicCalculatorOpen={isTopicCalculatorOpen}
+                setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+                isAdmin={false}
+              />
+            </Suspense>
           )}
 
           {/* VIEW D: ACTIVE QUIZ TAKING */}
@@ -1840,11 +1893,13 @@ export default function UserDashboardPage() {
 
           {/* VIEW I: STUDENT ATTENDANCE */}
           {!activeTakingQuiz && !submittedResult && activeNav === "attendance" && (
-            <UserAttendanceView
-              user={user}
-              onNavigate={handleNavClick}
-              userEnrolledSubject={userEnrolledSubject}
-            />
+            <Suspense fallback={<LazyStudentViewFallback />}>
+              <UserAttendanceView
+                user={user}
+                onNavigate={handleNavClick}
+                userEnrolledSubject={userEnrolledSubject}
+              />
+            </Suspense>
           )}
 
           {/* EXIT QUIZ CONFIRMATION MODAL */}

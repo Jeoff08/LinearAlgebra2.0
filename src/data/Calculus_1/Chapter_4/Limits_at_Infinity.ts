@@ -2,602 +2,1410 @@
 
 const topic = {
   id: "limits-at-infinity",
-  title: "Limits at Infinity",
+  title: "Limits at Infinity A Calculus Perspective",
   summary:
-    "Describes what happens to a function when x becomes extremely large in the positive or negative direction, used to identify horizontal asymptotes and end behavior of functions.",
+    "The behaviour of a function as x grows without bound (x → +∞) or as x becomes more and more negative (x → −∞). This treatment develops the formal ε-M definition, the distinction from infinite limits, the standard limit building blocks (1/xⁿ → 0, e^x growth/decay, arctan, tanh), the rational-function degree comparison with all three cases and their sign corrections, the algebraic techniques for evaluating limits at infinity (divide by highest power, conjugate, factor), the two-sided independence of limits at infinity, the connection to horizontal asymptotes, the classification of end-behaviour types, and the role of limits at infinity in curve sketching, asymptotic analysis, improper integrals, and long-term model behaviour.",
   details: `
+Limits at infinity describe what a function does when its input grows without bound. They are the mathematical language for "end behaviour" the answer to "where does this function go in the long run?" The horizontal asymptote is the geometric reading of this limit, and the degree comparison for rational functions is the fastest technique for computing it.
 
-"image": "src/assets_2.3/214.png"
+The one-sentence idea:
+
+  lim(x→+∞) f(x) = L means that f(x) gets arbitrarily close to L as x becomes
+  arbitrarily large; lim(x→−∞) f(x) = L is the analogous statement for x
+  becoming arbitrarily negative.
+
+The one-formula summary:
+
+  lim(x→+∞) f(x) = L    and/or    lim(x→−∞) f(x) = L
+  If either limit is finite, the corresponding horizontal asymptote is y = L.
+
+  Building blocks:
+    lim(x→±∞) 1/xⁿ = 0    (n > 0)
+    lim(x→+∞) e^x = ∞,    lim(x→−∞) e^x = 0
+    lim(x→+∞) e^(−x) = 0, lim(x→−∞) e^(−x) = ∞
+    lim(x→±∞) arctan x = ±π/2
+    lim(x→±∞) tanh x = ±1
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHAT DOES x → ∞ MEAN?
+1. WHAT x → ∞ MEANS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When we write x → ∞, we are describing a process where x grows without any upper bound. It is important to understand that infinity is not a number that x can "reach"; rather, it is a concept representing unbounded growth. We are asking what happens to the function's values as we let x take on larger and larger positive values: 10, 100, 1000, and so on. Similarly, x → -∞ means x becomes more and more negative without bound. The notation lim(x→∞) f(x) = L means that as x grows arbitrarily large, the output f(x) gets arbitrarily close to L. This is a precise way to describe the long-term trend of a function. For example, in f(x) = 1/x, as x grows, the output shrinks toward zero, so the limit is 0. This concept is foundational for understanding horizontal asymptotes and end behavior.
+The notation x → ∞ does NOT mean that x reaches a "value" called infinity. Infinity is not a number in the ordinary sense it is not an element of ℝ, and arithmetic with ∞ follows its own rules (or fails to). Instead, "x → ∞" is shorthand for a *process*: x takes on values that grow without any upper bound.
 
-When we write x → ∞, we do not mean that x actually reaches infinity.
+  Formally: "x → ∞" means: for every real number M, however large, the value
+  of x eventually exceeds M.
 
-Infinity is not an ordinary number.
+  Similarly: "x → −∞" means: for every real number M, however negative, the
+  value of x eventually falls below M.
 
-Instead, x → ∞ means that x becomes larger and larger without bound:
-  10, 100, 1,000, 10,000, 100,000, ...
+So the limit statement
 
-Similarly, x → -∞ means that x becomes more and more negative:
-  -10, -100, -1,000, -10,000, ...
-
-So, for example:
   lim(x→∞) f(x) = L
 
-means that as x becomes increasingly large, f(x) gets closer and closer to L.
+means: as x gets larger and larger (10, 100, 1000, 10^6, 10^9, ...), the value f(x) gets closer and closer to L. Precisely:
+
+  For every ε > 0, there exists M ∈ ℝ such that:
+    x > M  ⇒  |f(x) − L| < ε.
+
+  For x → −∞:
+    For every ε > 0, there exists M ∈ ℝ such that:
+    x < M  ⇒  |f(x) − L| < ε.
+
+The two limits are independent:
+
+  • lim(x→∞) f(x) and lim(x→−∞) f(x) are computed separately.
+  • One can exist without the other.
+  • They can have different values.
+  • Both can fail to exist.
+
+Example: f(x) = 1/x.
+
+  x = 10:      f(10) = 0.1
+  x = 100:     f(100) = 0.01
+  x = 1000:    f(1000) = 0.001
+  x = 10^6:    f(10^6) = 0.000001
+
+  As x → ∞, f(x) → 0. Similarly, as x → −∞, f(x) → 0 (negative but
+  arbitrarily small in magnitude).
+
+  So lim(x→±∞) 1/x = 0.
+
+Common misconception: "lim(x→∞) f(x) = L means f(x) = L when x = ∞." There
+is no x = ∞; the limit describes the *trend*, not an evaluation. The function
+may never equal L at any finite x and often doesn't.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. BASIC DEFINITION
+2. THE FORMAL DEFINITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-We say that the limit of f(x) as x approaches infinity is L if the values of f(x) can be made arbitrarily close to L by taking x sufficiently large. This is similar to the epsilon-delta definition of a limit but for unbounded inputs. The formal definition is: for every ε > 0, there exists a number M > 0 such that if x > M, then |f(x) - L| < ε. In practice, we often evaluate limits at infinity by observing the dominant terms in the function. For example, f(x) = 2 + 1/x approaches 2 as x grows because the 1/x term vanishes. Similarly, as x→ -∞, if the function approaches L, we say the limit is L. The notation lim(x→-∞) f(x) = L means the same but for negative unbounded inputs. Understanding this definition is essential for rigorously analyzing end behavior.
+The ε-M definition is the rigorous version of "f(x) approaches L as x → ∞."
 
-We say:
-  lim(x→∞) f(x) = L
+  Definition (limit at +∞):
 
-if the values of f(x) approach L as x becomes arbitrarily large.
+    lim(x→∞) f(x) = L  ⇔  for every ε > 0, there exists M ∈ ℝ such that
+                          x > M implies |f(x) − L| < ε.
 
-Likewise:
-  lim(x→-∞) f(x) = L
+  Definition (limit at −∞):
 
-means that f(x) approaches L as x becomes increasingly negative.
+    lim(x→−∞) f(x) = L  ⇔  for every ε > 0, there exists M ∈ ℝ such that
+                           x < M implies |f(x) − L| < ε.
 
-Example:
-  Consider f(x) = 2 + 1/x.
+Structural comparison with the ε-δ definition (for finite limits):
 
-"image": "src/assets_2.3/216.png"
+  • Finite limit at a: control |f(x) − L| by making 0 < |x − a| < δ.
+  • Limit at +∞:      control |f(x) − L| by making x > M.
+  • Limit at −∞:      control |f(x) − L| by making x < M.
 
-  The values are getting closer and closer to 2.
+  The "M" plays the role that "δ" plays near a finite point it is a
+  threshold beyond which the desired closeness is guaranteed.
 
-  Therefore:
-    lim(x→∞) (2 + 1/x) = 2
+Worked example: prove lim(x→∞) 1/x = 0.
 
-  The same happens on the negative side:
-    lim(x→-∞) (2 + 1/x) = 2
+  Given ε > 0, choose M = 1/ε. Then for x > M = 1/ε:
 
-This is the basic idea behind limits at infinity.
+    |1/x − 0| = 1/x < 1/(1/ε) = ε.
+
+  So the definition is satisfied with M = 1/ε. Hence lim(x→∞) 1/x = 0.
+
+The ε-M definition is rarely used in practice limits at infinity are almost always computed via the standard limit laws and shortcut rules. But the definition is what makes those shortcuts rigorous, and it is worth understanding the logical structure.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 3. LIMITS AT INFINITY VS. INFINITE LIMITS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is easy to confuse limits at infinity with infinite limits, but they are fundamentally different concepts. A limit at infinity involves the input variable x tending to infinity or negative infinity, while an infinite limit involves the function's output tending to infinity as x approaches a finite value. For example, lim(x→∞) 1/x = 0 is a limit at infinity because x is going to infinity, and the result is a finite number 0. In contrast, lim(x→0⁺) 1/x = ∞ is an infinite limit because as x approaches 0 from the right, the function grows without bound. The notation itself tells you what is happening: in lim(x→∞), the arrow is under the limit, indicating the input goes to infinity; in lim(x→a) f(x) = ∞, the output goes to infinity. Recognizing this distinction is crucial for correctly interpreting and solving problems. Limits at infinity describe end behavior, while infinite limits describe vertical asymptotes or unbounded growth near a point.
+These two types of limits are often confused because both involve the symbol ∞. But they describe fundamentally different things.
 
-These two ideas are easy to confuse.
+  LIMIT AT INFINITY:
 
-Limit at infinity:
-  lim(x→∞) f(x) = L
-  Here, x is going toward infinity.
-  Example:
-    lim(x→∞) 1/x = 0.
+    Form: lim(x→∞) f(x) = L   or   lim(x→−∞) f(x) = L.
 
-Infinite limit:
-  lim(x→a) f(x) = ∞
-  Here, f(x) is going toward infinity while x approaches a particular number.
-  Example:
-    lim(x→0⁺) 1/x = ∞.
+    Meaning: the INPUT x grows without bound; the OUTPUT f(x) approaches
+    a finite value L.
 
-So remember:
-  x → ∞ → we're studying the function's behavior far to the right.
-  f(x) → ∞ → the function itself becomes infinitely large.
+    Location: the "action" is at the far ends of the x-axis.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Example: lim(x→∞) 1/x = 0.
 
-4. HORIZONTAL ASYMPTOTES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The input diverges; the output converges.
 
-One of the most important applications of limits at infinity is finding horizontal asymptotes. A horizontal asymptote is a horizontal line that the graph approaches as x goes to positive or negative infinity. If the limit of f(x) as x→∞ is L, then the line y = L is a horizontal asymptote on the right side of the graph. Similarly, if the limit as x→-∞ is L, then y = L is a horizontal asymptote on the left side. It is possible for a function to have two different horizontal asymptotes if the limits at ∞ and -∞ are different. For rational functions, we can often determine the horizontal asymptote by comparing the degrees of the numerator and denominator. However, the general method is always to evaluate the limits at infinity. Horizontal asymptotes provide a visual and analytical way to understand the long-term behavior of functions, which is essential for graphing and for applications involving growth and decay.
+  INFINITE LIMIT:
 
-One of the most important applications of limits at infinity is finding horizontal asymptotes.
+    Form: lim(x→a) f(x) = ∞   or   lim(x→a) f(x) = −∞.
 
-If:
-  lim(x→∞) f(x) = L
+    Meaning: the INPUT x approaches a finite point a; the OUTPUT f(x) grows
+    without bound.
 
-then:
-  y = L
+    Location: the "action" is near a specific finite x = a.
 
-is a horizontal asymptote.
+    Example: lim(x→0⁺) 1/x = ∞.
 
-Similarly, if:
-  lim(x→-∞) f(x) = L
+    The input converges; the output diverges.
 
-then y = L is a horizontal asymptote on the left side of the graph.
+Notation clue:
 
-Example:
-  f(x) = (3x + 1)/(x + 2)
+  • In "lim(x→∞)," the arrow is under x the arrow affects the variable,
+    not the result. This is a limit at infinity.
 
-Find:
-  lim(x→∞) (3x + 1)/(x + 2)
+  • In "lim(x→a) f(x) = ∞," the arrow is under the limit symbol (between
+    lim and the expression), signalling that the RESULT is infinite. This
+    is an infinite limit.
 
-Divide every term by x:
-  (3x + 1)/(x + 2) = (3 + 1/x)/(1 + 2/x)
+Why the distinction matters:
 
-As x → ∞, 1/x → 0 and 2/x → 0.
+  • Limits at infinity → describe horizontal asymptotes and end behaviour.
+  • Infinite limits → describe vertical asymptotes and local blow-up.
 
-Therefore:
-  lim(x→∞) (3 + 1/x)/(1 + 2/x) = (3 + 0)/(1 + 0) = 3
+  A function can have both kinds (f(x) = 1/x has both: y = 0 as x → ±∞ and
+  x = 0 as a vertical asymptote). Confusing them leads to mis-diagnosing the
+  shape of the graph.
 
-Thus:
-  lim(x→∞) (3x + 1)/(x + 2) = 3
+Combined with composition:
 
-and the horizontal asymptote is:
-  y = 3
+  lim(x→∞) 1/x = 0  (limit at infinity, output → 0).
+  lim(x→∞) x = ∞    (limit at infinity, output → ∞).
+  lim(x→∞) x² = ∞   (limit at infinity, output → ∞).
 
-"image": "src/assets_2.3/215.png"
+  lim(x→0⁺) 1/x = ∞   (infinite limit, input → 0).
+  lim(x→0⁻) 1/x = −∞  (infinite limit, input → 0).
+  lim(x→0) 1/x² = ∞   (infinite limit, input → 0).
+
+The notation distinguishes the two: the arrow under the variable is about
+the input; the arrow (or ∞) on the right of the equals sign is about the
+output.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. THE MOST IMPORTANT RULE FOR RATIONAL FUNCTIONS
+4. THE STANDARD LIMIT BUILDING BLOCKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For rational functions, which are ratios of polynomials, there is a simple rule for evaluating limits at infinity. The key is to compare the degrees of the numerator and denominator polynomials. The degree of a polynomial is the highest power of x with a nonzero coefficient. If the numerator and denominator have the same degree, the limit is the ratio of the leading coefficients. This is because as x grows large, the highest-degree terms dominate all others. If the denominator has a higher degree, the denominator grows faster, so the fraction tends to zero. If the numerator has a higher degree, the fraction grows without bound, so the limit is infinity (or negative infinity, depending on signs and the direction of x). This rule is a shortcut that saves time and is widely used in calculus. However, it is important to understand why it works: the lower-degree terms become negligible compared to the highest-degree terms as x→∞ or x→-∞.
+Almost every limit at infinity reduces to a few standard cases. Memorising these is essential.
 
-Suppose you have:
-  f(x) = P(x)/Q(x)
+  RECIPROCAL POWERS:
 
-where P(x) and Q(x) are polynomials.
+    lim(x→±∞) 1/xⁿ = 0    for any n > 0 (integer, fractional, irrational).
 
-The easiest method is to compare the highest powers of x in the numerator and denominator.
+    Examples:
+      lim(x→∞) 1/x = 0.
+      lim(x→±∞) 1/x² = 0.
+      lim(x→−∞) 1/x³ = 0.
+      lim(x→∞) 1/√x = 0 (i.e. x^(−1/2) → 0).
+      lim(x→∞) 1/x^(π) = 0.
 
-There are three major cases.
+    This is the single most useful standard limit. Every rational-function
+    computation ultimately rests on it.
 
-Case 1: Same Degree
-  If the numerator and denominator have the same degree, divide the leading coefficients.
+  EXPONENTIALS:
 
-Example:
-  lim(x→∞) (4x² + 3x - 1)/(2x² + 7x + 5)
+    lim(x→∞) eˣ = ∞.
+    lim(x→−∞) eˣ = 0.
+    lim(x→∞) e^(−x) = 0.
+    lim(x→−∞) e^(−x) = ∞.
 
-  The highest power in both is x².
+    More generally: lim(x→∞) e^(kx) = ∞ if k > 0, 0 if k < 0;
+                    lim(x→−∞) e^(kx) = 0 if k > 0, ∞ if k < 0.
 
-  Look only at the leading terms:
-    (4x²)/(2x²)
+    The key fact: eˣ → 0 as x → −∞, and eˣ → ∞ as x → +∞. Exponentials
+    dominate polynomials at infinity (see §13).
 
-  Therefore:
-    lim(x→∞) (4x² + 3x - 1)/(2x² + 7x + 5) = 2
+  LOGARITHMS:
 
-  because 4/2 = 2.
+    lim(x→∞) ln x = ∞.
+    lim(x→0⁺) ln x = −∞.
 
-  Horizontal asymptote: y = 2
+    (ln x is undefined for x ≤ 0, so no two-sided limit at −∞ for the log
+    itself.)
 
-"image": "src/assets_2.3/217.png"
+  TRIGONOMETRIC INVERSE:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→∞) arctan x = π/2.
+    lim(x→−∞) arctan x = −π/2.
+    lim(x→∞) arcsin(1/x) = 0.
+    lim(x→∞) arccos(1/x) = π/2.
 
-6. CASE 2: NUMERATOR DEGREE IS SMALLER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  HYPERBOLIC:
 
-When the denominator has a higher degree than the numerator, the function approaches zero as x→∞ or x→-∞. This is because the denominator grows much faster than the numerator, making the fraction smaller and smaller. For example, in f(x) = (5x + 2)/(x² + 3), the numerator is linear while the denominator is quadratic. As x grows, the denominator dominates, and the fraction tends to 0. This can be seen by dividing numerator and denominator by x², which gives (5/x + 2/x²)/(1 + 3/x²). The terms with x in the denominator vanish, leaving 0/1 = 0. This case always results in a horizontal asymptote at y = 0. This is a common result for rational functions where the denominator grows faster than the numerator, indicating that the function decays to zero as x moves away from the origin.
+    lim(x→∞) tanh x = 1.
+    lim(x→−∞) tanh x = −1.
+    lim(x→∞) sinh x = ∞.
+    lim(x→∞) cosh x = ∞.
 
-Suppose the denominator has a higher degree than the numerator.
+  RATIOS OF POLYNOMIALS treated in §5–§7, but the building-block
+  intuition is that lower-degree terms vanish relative to higher-degree
+  terms.
 
-Example:
-  lim(x→∞) (5x + 2)/(x² + 3)
+  RATIOS INVOLVING EXPONENTIALS:
 
-The numerator has degree 1.
-The denominator has degree 2.
+    lim(x→∞) x/eˣ = 0.      (exponential beats polynomial)
+    lim(x→∞) ln x/x = 0.    (logarithm is beaten by any power)
+    lim(x→∞) eˣ/xⁿ = ∞.     (exponential dominates any polynomial)
 
-Because the denominator grows much faster:
-  lim(x→∞) (5x + 2)/(x² + 3) = 0
+  OSCILLATORY DO NOT HAVE LIMITS:
 
-Therefore, the horizontal asymptote is:
-  y = 0
+    lim(x→∞) sin x     does not exist.
+    lim(x→∞) cos x     does not exist.
+    lim(x→∞) sin(1/x) = 0 (composition: 1/x → 0, sin continuous).
+    lim(x→∞) x sin(1/x) = 1 (algebraic manipulation required see §10).
+    lim(x→∞) sin x / x = 0 (sandwich theorem).
 
-Why?
-  For very large x:
-    5x + 2 ≈ 5x
-  while:
-    x² + 3 ≈ x²
-
-  So approximately:
-    (5x)/(x²) = 5/x
-
-  And 5/x → 0.
-
-"image": "src/assets_2.3/218.png"
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. CASE 3: NUMERATOR DEGREE IS LARGER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When the numerator has a higher degree than the denominator, the function grows without bound as x→∞ or x→-∞. There is no finite horizontal asymptote in this case. Instead, the function's end behavior is either infinite or it has an oblique (slant) asymptote, which is a non-horizontal line. For example, f(x) = (x³ + 2)/(x² + 1) behaves like x as x grows large, because the leading term x³/x² = x. The function approaches the line y = x, which is a slant asymptote. In general, if the numerator degree is exactly one greater than the denominator degree, there is a slant asymptote. If the difference is greater than one, the function behaves like a polynomial of higher degree. In all cases, the limit at infinity is infinite (or negative infinity), meaning there is no horizontal asymptote. This case is important for understanding that not all functions level off at infinity.
-
-Suppose the numerator has a higher degree than the denominator.
-
-Example:
-  lim(x→∞) (x³ + 2)/(x² + 1)
-
-The numerator has degree 3.
-The denominator has degree 2.
-
-The numerator grows faster.
-
-Therefore:
-  lim(x→∞) (x³ + 2)/(x² + 1) = ∞
-
-The function does not approach a finite horizontal asymptote.
-
-For this particular example, polynomial division also tells us that:
-  (x³ + 2)/(x² + 1) = x + (2 - x)/(x² + 1)
-
-As x → ∞, (2 - x)/(x² + 1) → 0, so the function behaves approximately like y = x.
-
-Thus it has an oblique/slant asymptote:
-  y = x
-
-"image": "src/assets_2.3/219.png"
+All of these are "standard limits" in the sense that they appear repeatedly
+as sub-problems within larger computations. Recognising which one applies
+is the key skill.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. THE SHORTCUT TABLE
+5. RATIONAL FUNCTIONS THE DEGREE COMPARISON
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes the rules for rational functions at infinity. It is a valuable quick reference. When the numerator degree is less than the denominator degree, the limit is 0. When they are equal, the limit is the ratio of leading coefficients. When the numerator degree is greater, the limit is infinite (or the function has an oblique asymptote). This table works for both x→∞ and x→-∞, though for odd degrees you must consider the sign. For example, if the numerator degree is greater and the leading coefficient is positive, the limit is +∞ as x→∞, but may be -∞ as x→-∞. This shortcut is one of the most frequently used tools in calculus for analyzing rational functions.
+For a rational function f(x) = P(x)/Q(x) with P, Q polynomials, the limit at infinity is determined by the degrees of P and Q. Three cases:
 
-For:
-  lim(x→±∞) P(x)/Q(x)
+  CASE 1 deg(P) < deg(Q):
 
-"image": "src/assets_2.3/220.png"
+    lim(x→±∞) P(x)/Q(x) = 0.
 
-This degree comparison is one of the fastest ways to evaluate rational-function limits at infinity.
+    The denominator grows faster; the ratio decays to 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Example: f(x) = (5x + 2)/(x² + 3).
+      deg(P) = 1, deg(Q) = 2 → limit 0.
 
-9. EXAMPLE: SAME DEGREE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Verification: divide by x²:
+      (5x + 2)/(x² + 3) = (5/x + 2/x²)/(1 + 3/x²) → (0 + 0)/(1 + 0) = 0.
 
-Let's apply the rule to a specific example where the numerator and denominator have the same degree. For f(x) = (7x³ - 4x + 1)/(2x³ + 5x² - 9), both the numerator and denominator are cubic polynomials (degree 3). The leading coefficient of the numerator is 7, and the leading coefficient of the denominator is 2. According to the rule, the limit as x→∞ is the ratio 7/2. This is because the x³ terms dominate, and all lower-degree terms become negligible as x grows. The horizontal asymptote is therefore y = 7/2. This example illustrates how the degree comparison rule works in practice: we ignore all terms except the highest-power terms and then take their ratio. This method is much faster than dividing every term by x³ and taking limits term by term.
+  CASE 2 deg(P) = deg(Q):
 
-Evaluate:
-  lim(x→∞) (7x³ - 4x + 1)/(2x³ + 5x² - 9)
+    lim(x→±∞) P(x)/Q(x) = a/b,
 
-Both have degree 3.
+    where a is the leading coefficient of P and b is the leading coefficient
+    of Q.
 
-Take the leading coefficients:
-  7/2
+    The leading terms dominate; the ratio of leading coefficients is the
+    limit.
 
-Therefore:
-  lim(x→∞) (7x³ - 4x + 1)/(2x³ + 5x² - 9) = 7/2
+    Example: f(x) = (4x² + 3x − 1)/(2x² + 7x + 5).
+      deg(P) = deg(Q) = 2. Leading coefficients: 4 and 2.
+      Limit = 4/2 = 2.
 
-Horizontal asymptote:
-  y = 7/2
+    Verification: divide by x²:
+      (4 + 3/x − 1/x²)/(2 + 7/x + 5/x²) → (4 + 0 − 0)/(2 + 0 + 0) = 2.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CASE 3 deg(P) > deg(Q):
 
-10. EXAMPLE: LOWER DEGREE NUMERATOR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→±∞) P(x)/Q(x) does not exist as a finite number. The ratio grows
+    without bound in magnitude, with the sign determined by the leading
+    coefficients and the parities of the degrees (§8).
 
-When the numerator has a lower degree than the denominator, the limit at infinity is zero. For example, f(x) = (3x² + 5)/(x⁴ + 2x + 1) has a numerator of degree 2 and a denominator of degree 4. Since the denominator grows much faster, the fraction tends to 0. This is because the denominator's higher-power terms dominate, making the overall value shrink. This result holds for both x→∞ and x→-∞. It also means that the horizontal asymptote is y = 0. Functions like this are often used to model quantities that decay to zero over time or distance. Understanding this case is important for recognizing when a function will approach zero in the long run, which is common in physics, economics, and other fields.
+    • If deg(P) = deg(Q) + 1: the function has an oblique asymptote y = mx + b
+      (found by polynomial long division).
+    • If deg(P) − deg(Q) ≥ 2: no linear asymptote; the function behaves like
+      a polynomial of degree deg(P) − deg(Q).
 
-Evaluate:
-  lim(x→∞) (3x² + 5)/(x⁴ + 2x + 1)
+    Example: f(x) = (x³ + 2)/(x² + 1).
+      deg(P) = 3, deg(Q) = 2. Difference 1 → oblique asymptote.
 
-Numerator degree: 2
-Denominator degree: 4
+      Long division: (x³ + 2) ÷ (x² + 1) = x + (2 − x)/(x² + 1).
+      As x → ∞, the remainder term → 0. So the oblique asymptote is y = x.
 
-Since 2 < 4, the denominator grows much faster.
+    Example: f(x) = (2x⁴ + 3x)/(x² + 1).
+      deg(P) = 4, deg(Q) = 2. Difference 2 → no linear asymptote.
+      Function behaves like 2x² for large x.
 
-Therefore:
-  lim(x→∞) (3x² + 5)/(x⁴ + 2x + 1) = 0
+Summary table for rational functions:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  deg(P) vs. deg(Q)      Limit at ±∞              Asymptote
+  ─────────────────────────────────────────────────────────────────────
+  deg(P) < deg(Q)        0                        y = 0
+  deg(P) = deg(Q)        a/b (leading coeffs)     y = a/b
+  deg(P) = deg(Q) + 1    ∞ (sign §8)              oblique: y = mx + b
+  deg(P) ≥ deg(Q) + 2    ∞ (sign §8)              none (polynomial-like)
 
-11. EXAMPLE: HIGHER DEGREE NUMERATOR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When the numerator has a higher degree than the denominator, the limit at infinity is infinite (or negative infinity), meaning there is no horizontal asymptote. For example, f(x) = (2x⁴ + 3x)/(x² + 1) has a numerator of degree 4 and a denominator of degree 2. As x grows, the numerator dominates, and the function behaves like 2x², which tends to infinity. The limit is therefore ∞. This indicates that the function grows without bound as x moves away from the origin. In such cases, the function may have an oblique asymptote if the degrees differ by exactly one, or it may simply grow like a polynomial if the difference is larger. This case is important for understanding functions that do not settle down to a constant value at infinity.
-
-Evaluate:
-  lim(x→∞) (2x⁴ + 3x)/(x² + 1)
-
-Numerator degree: 4
-Denominator degree: 2
-
-The numerator grows much faster.
-
-Therefore:
-  lim(x→∞) (2x⁴ + 3x)/(x² + 1) = ∞
-
-because the dominant behavior is approximately:
-  (2x⁴)/(x²) = 2x²
-
-And 2x² → ∞.
+The degree comparison is a shortcut it works because lower-degree terms
+are negligible compared to leading terms at infinity (§4, §13). The general
+limit method (divide by highest power) is the justification, and it is what
+to do if the shortcut doesn't apply (e.g. for non-rational functions).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. WHY THE HIGHEST-POWER TERMS MATTER
+6. WORKED EXAMPLES THE THREE CASES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The reason we focus on the highest-power terms is that as x becomes large, these terms dominate all others. For example, consider f(x) = (8x⁴ + 3x² - 7x + 10)/(2x⁴ - 5x³ + 9). The x⁴ terms are the dominant ones because they grow faster than x³, x², x, or constants. When x = 1000, x⁴ is 10^12, while x² is only 10^6, a million times smaller. Thus, the lower-degree terms contribute negligibly to the value of the function for large x. This is why we can effectively ignore them when evaluating limits at infinity. The function behaves like the ratio of the leading terms: (8x⁴)/(2x⁴) = 4. This insight is the foundation of the degree comparison rule for rational functions. It also applies more generally: when evaluating limits at infinity, always look for the dominant behavior.
+Example 1 denominator dominates (limit 0):
 
-This is the key concept behind many limits at infinity.
+  Evaluate lim(x→∞) (3x² + 5)/(x⁴ + 2x + 1).
 
-Consider:
-  f(x) = (8x⁴ + 3x² - 7x + 10)/(2x⁴ - 5x³ + 9)
+  deg(numerator) = 2, deg(denominator) = 4. Since 2 < 4, the denominator
+  grows faster, and the limit is 0.
 
-When x becomes enormous, the x⁴ terms dominate.
+  Verification: divide numerator and denominator by x⁴:
 
-So we can think of the function as approximately:
-  (8x⁴)/(2x⁴)
+    (3x² + 5)/(x⁴ + 2x + 1) = (3/x² + 5/x⁴)/(1 + 2/x³ + 1/x⁴).
 
-Cancel x⁴:
-  8/2 = 4
+  As x → ∞: 3/x² → 0, 5/x⁴ → 0, 2/x³ → 0, 1/x⁴ → 0.
 
-Therefore:
-  lim(x→∞) f(x) = 4
+  Limit: (0 + 0)/(1 + 0 + 0) = 0.
 
-The smaller-degree terms become relatively insignificant compared with x⁴.
+  Same limit as x → −∞ (all terms involve even or odd powers in a way that
+  gives 0/1 = 0 either way).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Example 2 same degree (limit = leading-coefficient ratio):
 
-13. LIMITS AS x → -∞
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Evaluate lim(x→∞) (7x³ − 4x + 1)/(2x³ + 5x² − 9).
 
-When evaluating limits as x→-∞, we must be careful with signs, especially for odd powers. For example, lim(x→-∞) x³ is -∞ because negative numbers raised to odd powers remain negative and grow in magnitude. In contrast, lim(x→-∞) x² is ∞ because even powers are always positive. This sign behavior is crucial for rational functions where the numerator and denominator have odd degrees. For instance, f(x) = (x³)/(x²) = x has limit -∞ as x→-∞, but +∞ as x→∞. If the degrees are equal, the sign of the ratio may depend on the leading coefficients and the direction. For rational functions with equal degree, the limit is the same for both +∞ and -∞ because the ratio of leading coefficients is constant. However, for higher-degree numerator, the sign can differ. Always consider the parity of the highest-degree terms when evaluating limits at negative infinity.
+  Both degrees are 3. Leading coefficients: 7 and 2. Limit = 7/2.
 
-You must be careful when x approaches negative infinity.
+  Verification: divide by x³:
 
-For example:
-  lim(x→-∞) x³
+    (7 − 4/x² + 1/x³)/(2 + 5/x − 9/x³) → (7 − 0 + 0)/(2 + 0 − 0) = 7/2.
 
-Because x is negative:
-  (-10)³ = -1000
-  (-100)³ = -1,000,000
+  Same result as x → −∞ (both leading terms have the same sign behaviour
+  at −∞ because the degrees are equal see §8).
 
-Therefore:
-  lim(x→-∞) x³ = -∞
+  Horizontal asymptote: y = 7/2.
 
-But for an even power:
-  lim(x→-∞) x² = ∞
+Example 3 numerator dominates (no finite limit):
 
-because:
-  (-10)² = 100
-  (-100)² = 10,000
+  Evaluate lim(x→∞) (2x⁴ + 3x)/(x² + 1).
 
-So:
-  lim(x→-∞) x² = ∞
-while:
-  lim(x→-∞) x³ = -∞
+  deg(numerator) = 4, deg(denominator) = 2. Numerator dominates.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Behaviour: (2x⁴ + 3x)/(x² + 1) ≈ 2x⁴/x² = 2x² for large x → ∞.
 
-14. EVEN VS. ODD POWERS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  So lim(x→∞) = ∞.
 
-The distinction between even and odd powers is essential when evaluating limits at negative infinity. Even powers like x², x⁴, x⁶ all tend to +∞ as x→±∞ because the square of a negative number is positive. Odd powers like x, x³, x⁵ tend to -∞ as x→-∞ and +∞ as x→+∞. This behavior affects the sign of limits of rational functions. For example, f(x) = (x³)/(x²) = x has limit -∞ as x→-∞. If the numerator and denominator have the same degree, the sign is determined by the ratio of leading coefficients, which is constant. But if the degrees differ, the sign can change depending on the direction. When you are evaluating a rational function at -∞, it is helpful to note the parity of the highest-degree term in the numerator (if it dominates). This will tell you whether the limit is +∞ or -∞. Keeping this in mind prevents sign errors.
+  As x → −∞: 2x² → ∞ (since x² > 0 for x ≠ 0). So lim(x→−∞) = ∞ as well.
 
-This is extremely useful when dealing with x → -∞.
+  No horizontal asymptote. The function grows like 2x² on both sides.
 
-Even powers:
-  x², x⁴, x⁶, ...
-  give x^even → +∞ as x → ±∞.
+  Note: even though both limits are +∞, the signs are the same because the
+  leading term 2x⁴ is even-powered. For odd leading terms, the sign would
+  differ between +∞ and −∞ (see §8).
 
-Odd powers:
-  x, x³, x⁵, ...
-  behave differently:
-    x^odd → +∞ as x → +∞
-  but:
-    x^odd → -∞ as x → -∞
+  No oblique asymptote (degree difference = 2, not 1).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. EXAMPLE WITH x → -∞
+7. SIGN BEHAVIOUR AT x → −∞
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's evaluate a rational function as x→-∞. Consider f(x) = (3x² + 1)/(5x² - 7). Both numerator and denominator have degree 2. Since the degrees are equal, the limit is the ratio of leading coefficients, which is 3/5. This result is the same as for x→∞ because the even powers make the sign irrelevant. The horizontal asymptote is y = 3/5 on both sides. This example shows that for even-degree dominant terms, the limit at -∞ equals the limit at +∞. In contrast, if the numerator had been x³ (odd degree), the limit would have different signs. Always check the degrees and parity to determine the correct result. This example reinforces the rule and the importance of considering the direction of x.
+When x → −∞, the signs of the leading terms depend on the parities of the degrees. This produces *different* limits (or different infinities) on the two sides a case that cannot happen with equal degrees.
 
-Evaluate:
-  lim(x→-∞) (3x² + 1)/(5x² - 7)
+  EVEN POWERS (x², x⁴, x⁶, ...):
 
-Both numerator and denominator have degree 2.
+    x^(even) → +∞ as x → −∞ (negative times negative gives positive).
 
-Take the leading coefficients:
-  3/5
+  ODD POWERS (x, x³, x⁵, ...):
 
-Therefore:
-  lim(x→-∞) (3x² + 1)/(5x² - 7) = 3/5
+    x^(odd) → −∞ as x → −∞.
 
-Notice that the result is the same for x → +∞.
+The sign of a polynomial's limit at −∞ is determined by the parity of its highest degree and the sign of its leading coefficient.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Examples:
 
-16. EXPONENTIAL FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→−∞) x² = +∞.
+    lim(x→−∞) x³ = −∞.
+    lim(x→−∞) −x³ = +∞.
+    lim(x→−∞) x⁴ = +∞.
+    lim(x→−∞) −x⁴ = −∞.
 
-Exponential functions exhibit dramatic behavior at infinity. For example, eˣ grows very rapidly as x→∞, so eˣ → ∞. Conversely, as x→-∞, eˣ → 0 because eˣ = 1/e^{-x}, and the denominator grows large. This is a classic example of a function with a horizontal asymptote on one side only: y = 0 is a horizontal asymptote as x→-∞, but there is no asymptote as x→∞. Similarly, e^{-x} = 1/eˣ tends to 0 as x→∞ and to ∞ as x→-∞. These results are fundamental and appear frequently in applications like exponential growth and decay models. Understanding the limits of exponential functions at infinity is essential for analyzing population growth, radioactive decay, compound interest, and many other real-world phenomena. They also illustrate that limits at infinity can be different on the two sides.
+For a rational function P(x)/Q(x) with deg(P) > deg(Q), the leading
+behaviour is:
 
-Limits at infinity also occur with exponential functions.
+  f(x) ≈ (aₙ / bₘ) · x^(deg(P) − deg(Q))    as x → ±∞,
 
-For example:
-  lim(x→∞) 1/eˣ
+where aₙ, bₘ are leading coefficients. The parity of deg(P) − deg(Q) determines the sign at −∞.
 
-Since eˣ → ∞, we get:
-  1/eˣ → 0
+  If deg(P) − deg(Q) is even: the limit at −∞ has the same sign as at +∞.
+  If deg(P) − deg(Q) is odd:  the sign flips.
 
-Therefore:
-  lim(x→∞) e⁻ˣ = 0
+  Examples:
 
-Similarly:
-  lim(x→-∞) eˣ = 0
+    f(x) = (x³ + 1)/(x² + 1). Leading terms: x³/x² = x (odd difference 1).
+      lim(x→∞) = ∞, lim(x→−∞) = −∞.
 
-This is because exponential functions can become extremely small or extremely large depending on the direction of x.
+    f(x) = (x⁴ + 1)/(x² + 1). Leading terms: x⁴/x² = x² (even difference 2).
+      lim(x→∞) = ∞, lim(x→−∞) = ∞.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(x) = (2x² − 3x)/(4x² + 1). Equal degree 2. Leading coeffs 2 and 4.
+      lim(x→∞) = 1/2, lim(x→−∞) = 1/2 (same because leading-coefficient
+      ratio, no sign dependence on direction).
 
-17. IMPORTANT STANDARD LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(x) = (−x³ + 1)/(x + 1). Leading terms: −x³/x = −x² (even difference 2,
+    with negative leading coefficient).
+      lim(x→∞) = −∞, lim(x→−∞) = −∞.
 
-There are several standard limits at infinity that you should memorize because they appear frequently in calculus. For reciprocal functions, lim(x→∞) 1/x = 0 and lim(x→-∞) 1/x = 0. For reciprocal powers, lim(x→±∞) 1/xⁿ = 0 for any n > 0. For exponential functions, lim(x→∞) e⁻ˣ = 0 and lim(x→-∞) eˣ = 0. For exponential growth, lim(x→∞) eˣ = ∞. These standard limits are the building blocks for more complex limits. For example, to evaluate lim(x→∞) (5 + 2/x + 3/x²), we use the fact that 1/x and 1/x² tend to zero. Knowing these results saves time and reduces errors. They are also essential for applying the degree comparison rule to rational functions, as they justify why lower-degree terms vanish. Memorizing these standard limits is highly recommended.
+    f(x) = (−x⁵ + 1)/(x² + 1). Leading terms: −x⁵/x² = −x³ (odd difference 3,
+    negative leading coefficient).
+      lim(x→∞) = −∞, lim(x→−∞) = +∞ (sign flips).
 
-You should memorize these common results:
+The parity rule is the "sign correction" to the degree comparison: after
+identifying which case applies, check the parity of the degree difference
+(if the numerator dominates) or the parity of the equal-degree leading
+terms (if the degrees are equal which usually gives the same sign on both
+sides because x^(even) = |x|^(even), but careful with odd cases).
 
-  Reciprocal:
-    lim(x→∞) 1/x = 0
-    lim(x→-∞) 1/x = 0
+For the case deg(P) = deg(Q):
 
-  Reciprocal square:
-    lim(x→±∞) 1/x² = 0
+  The limit is a/b regardless of the direction of x, because the ratio
+  aₙ xⁿ / bₙ xⁿ = aₙ / bₙ for both positive and negative x. There is no
+  parity effect when the degrees are equal.
 
-  Reciprocal power:
-    For n > 0, lim(x→∞) 1/xⁿ = 0
-
-  Exponential decay:
-    lim(x→∞) e⁻ˣ = 0
-
-  Exponential growth:
-    lim(x→∞) eˣ = ∞
-
-These basic limits are useful building blocks for more complicated problems.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-18. A VERY IMPORTANT CONCEPT: END BEHAVIOR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Limits at infinity describe the end behavior of a function how the function behaves as x moves far to the right or far to the left. This is crucial for understanding the overall shape of the graph and for predicting long-term trends. For example, f(x) = (2x + 1)/(x + 3) has a horizontal asymptote y = 2, so its graph approaches this line as x→±∞. This tells us that the function's values stabilize around 2 for large |x|. End behavior is also important in applications: a population model might approach a carrying capacity, a chemical reaction might approach equilibrium, or a physical system might reach a steady state. In all these cases, the limit at infinity gives the eventual value. It is important to note that a function can cross its horizontal asymptote; the asymptote only describes the limiting behavior, not the entire graph. Understanding end behavior is a key part of curve sketching and mathematical modeling.
-
-Limits at infinity tell us about the end behavior of a function.
-
-For example:
-  f(x) = (2x + 1)/(x + 3)
-
-We found:
-  lim(x→∞) f(x) = 2
-
-This tells us that the right side of the graph approaches y = 2.
-
-If:
-  lim(x→-∞) f(x) = 2
-
-then the left side also approaches y = 2.
-
-So the graph gets closer and closer to y = 2 on both ends.
-
-A horizontal asymptote does not necessarily mean the graph can never cross that line. A function can cross a horizontal asymptote and still approach it as x → ±∞.
+  This is why the same-degree rule gives the same limit on both sides.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. A USEFUL STRATEGY FOR SOLVING LIMITS AT INFINITY
+8. THE HIGHEST-POWER PRINCIPLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When solving limits at infinity, follow a structured approach. First, identify the type of function: is it polynomial, rational, exponential, radical, trigonometric, or a combination? For polynomials and rational functions, look for the dominant terms the highest powers of x. For rational functions, compare the degrees of the numerator and denominator to quickly determine the limit. If the function is more complex, divide every term by the highest power of x in the denominator (or the highest overall power) and then use the standard limits. For exponential functions, consider the behavior of the exponent. This step-by-step method reduces the likelihood of errors and makes even complicated limits manageable. With practice, you will be able to evaluate many limits at infinity almost instantly. The key is to always simplify the expression to a form where the standard limits can be applied.
+The reason the degree comparison works, and the reason all rational limits at infinity reduce to leading-term analysis, is the highest-power principle:
 
-When you encounter:
-  lim(x→∞) f(x)
-or:
-  lim(x→-∞) f(x)
+  As x → ±∞, higher-degree terms dominate lower-degree terms.
 
-use this process:
+More precisely: in a polynomial P(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₀, the highest-degree term aₙxⁿ grows so much faster than every other term that the ratio of any lower-degree term to aₙxⁿ tends to zero:
 
-Step 1: Identify the type of function
-  Ask: Polynomial? Rational function? Exponential? Radical? Trigonometric? Combination?
+  lim(x→±∞) aₖ xᵏ / (aₙ xⁿ) = 0    for k < n.
 
-Step 2: Look for dominant terms
-  For polynomials and rational functions, identify the highest power of x.
+  Example (n = 4, x = 10^6):
+    x⁴ = 10^24.
+    x³ = 10^18.   Ratio: x³ / x⁴ = 1/x = 10^(−6) → 0.
+    x² = 10^12.   Ratio: x² / x⁴ = 1/x² = 10^(−12) → 0.
+    x = 10^6.     Ratio: x / x⁴ = 1/x³ = 10^(−18) → 0.
+    Constant = 1. Ratio: 1 / x⁴ = 10^(−24) → 0.
 
-Step 3: Compare growth rates
-  For rational functions: deg(numerator) vs deg(denominator).
+The highest-degree term is the "dominant" behaviour at infinity. The function is asymptotically equal to its leading term:
 
-Step 4: Simplify
-  Divide by the highest power of x, if necessary.
+  P(x) ~ aₙ xⁿ  as x → ±∞.
 
-Step 5: Evaluate
-  Use basic limits such as 1/x → 0.
+This principle justifies:
 
-Step 6: Interpret the result
-  If the answer is a finite number L, then y = L is a horizontal asymptote.
+  • The degree comparison for rational functions (only leading terms
+    contribute to the ratio).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • The divide-by-highest-power technique (which reduces lower-degree
+    terms to vanishing 1/x^k expressions).
 
-20. WORKED EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • The intuitive shortcut of "only the leading terms matter at infinity."
 
-Let's work through a complete example using the step-by-step method. Evaluate lim(x→∞) (6x² - 4x + 7)/(3x² + 8x - 2). The highest power in both numerator and denominator is x². We divide every term by x², giving (6 - 4/x + 7/x²)/(3 + 8/x - 2/x²). As x→∞, 1/x and 1/x² tend to 0, so the expression simplifies to (6 - 0 + 0)/(3 + 0 - 0) = 2. Thus the limit is 2, and the horizontal asymptote is y = 2. This example shows how the degree comparison rule works in practice. It also illustrates the importance of simplifying by the highest power. This method is reliable and can be applied to any rational function.
-
-Evaluate:
-  lim(x→∞) (6x² - 4x + 7)/(3x² + 8x - 2)
-
-Step 1: Identify the highest power
-  The highest power is x².
-
-Step 2: Divide everything by x²
-  (6 - 4/x + 7/x²)/(3 + 8/x - 2/x²)
-
-Step 3: Apply the limits
-  As x → ∞, we know 1/x → 0 and 1/x² → 0.
-
-  Therefore:
-    (6 - 0 + 0)/(3 + 0 - 0) = 6/3 = 2
-
-Therefore:
-  lim(x→∞) (6x² - 4x + 7)/(3x² + 8x - 2) = 2
-
-and the horizontal asymptote is:
-  y = 2
+Beyond polynomials, the same idea extends to any functions with different
+growth rates see §13 (growth-rate hierarchies).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. GRAPH INTERPRETATION
+9. THE GENERAL TECHNIQUE DIVIDE BY HIGHEST POWER
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Graphically, limits at infinity tell you what the graph does at its far ends. As you move to the right along the x-axis (x→∞), the y-values either approach a horizontal line (if the limit is finite) or grow without bound (if the limit is infinite). Similarly, as you move to the left (x→-∞), the y-values approach another horizontal line or grow without bound. This is why limits at infinity are essential for curve sketching: they provide the "outer boundaries" of the graph. For example, if lim(x→∞) f(x) = 4, the right side of the graph approaches the line y = 4. The graph may wiggle or cross this line, but eventually it settles near y = 4. This visual interpretation helps in understanding the overall shape of the function and in predicting its behavior for large inputs.
+The general method for evaluating limits at infinity of rational expressions (or expressions with roots that behave like rationals) is:
 
-Think of the graph like this:
+  Divide numerator and denominator by the highest power of x that appears
+  in the denominator. Then use lim(x→±∞) 1/xⁿ = 0.
 
-x → +∞ means you are walking far to the right on the graph.
+This is more general than the degree comparison because it works for expressions with radicals, mixed powers, and non-integer degrees.
 
-x → -∞ means you are walking far to the left.
+Worked example 1: lim(x→∞) (x² + 3x)/(x³ − 5).
 
-Then ask:
-  What y-value is the graph approaching?
+  Denominator's highest power: x³. Divide numerator and denominator by x³:
 
-For example:
-  lim(x→∞) f(x) = 4
+    (x²/x³ + 3x/x³) / (x³/x³ − 5/x³)
+    = (1/x + 3/x²) / (1 − 5/x³).
 
-means that far to the right, the graph gets closer and closer to y = 4.
+  As x → ∞: 1/x → 0, 3/x² → 0, 5/x³ → 0.
 
-This is why limits at infinity are strongly connected to graphing and horizontal asymptotes.
+  So the expression → (0 + 0)/(1 − 0) = 0.
+
+  Limit = 0. Same as degree comparison would give.
+
+Worked example 2: lim(x→∞) (√(x² + 3) − x).
+
+  The expression is not a quotient it's a difference involving a root.
+  Multiply by the conjugate:
+
+    (√(x² + 3) − x)(√(x² + 3) + x) / (√(x² + 3) + x)
+      = [(x² + 3) − x²] / (√(x² + 3) + x)
+      = 3 / (√(x² + 3) + x).
+
+  Now divide numerator and denominator by x:
+
+    = (3/x) / (√(1 + 3/x²) + 1).
+
+  As x → ∞: 3/x → 0, 3/x² → 0.
+
+  Limit = 0 / (√(1 + 0) + 1) = 0/2 = 0.
+
+  So lim(x→∞) (√(x² + 3) − x) = 0. The curve y = √(x² + 3) is asymptotic
+  to y = x.
+
+Worked example 3: lim(x→−∞) √(x² + x) + x.
+
+  For x → −∞, x < 0, so √(x²) = |x| = −x. The expression √(x² + x) + x.
+
+  Divide numerator and denominator by |x| (using conjugate):
+
+    (√(x² + x) + x)(√(x² + x) − x) / (√(x² + x) − x)
+      = [(x² + x) − x²] / (√(x² + x) − x)
+      = x / (√(x² + x) − x).
+
+  Divide numerator and denominator by |x| = −x (since x < 0):
+
+    = (x/(−x)) / [(√(x² + x))/(−x) − (x/(−x))]
+    = (−1) / [√(1 + 1/x) + 1]    (since √(x² + x)/(−x) = √(1 + 1/x) when x < 0)
+
+  As x → −∞: 1/x → 0.
+
+  Limit = (−1) / (1 + 1) = −1/2.
+
+  So lim(x→−∞) √(x² + x) + x = −1/2. The curve y = √(x² + x) is asymptotic
+  to y = −x − 1/2 for x → −∞.
+
+The divide-by-highest-power technique is the universal method. The degree
+comparison is the shortcut for pure rational functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. THE MAIN THINGS TO REMEMBER
+10. RADICALS AND SPECIAL ALGEBRAIC CASES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In summary, limits at infinity describe the behavior of a function as the input grows without bound in the positive or negative direction. The definition is: lim(x→∞) f(x) = L means f(x) approaches L as x becomes arbitrarily large. Similarly for x→-∞. These limits are used to identify horizontal asymptotes, which are lines that the graph approaches as x→±∞. For rational functions, a simple degree comparison gives the result: if the numerator degree is less, the limit is 0; if equal, it's the ratio of leading coefficients; if greater, the limit is infinite (or there is an oblique asymptote). For exponential functions, remember that eˣ grows without bound while e⁻ˣ decays to zero. Always pay attention to the direction of x (positive or negative) because it can affect the sign of the limit, especially for odd powers. Mastering limits at infinity is essential for analyzing end behavior and for many applications in calculus and beyond.
+Limits at infinity involving radicals require careful attention to sign, especially when x → −∞.
 
-Definition:
-  lim(x→∞) f(x) = L
-  means f(x) approaches L as x becomes arbitrarily large.
+  KEY FACT:  √(x²) = |x|.
 
-Negative infinity:
-  lim(x→-∞) f(x) = L
-  means f(x) approaches L as x becomes arbitrarily negative.
+    For x > 0: √(x²) = x.
+    For x < 0: √(x²) = −x.
 
-Horizontal asymptote:
-  If lim(x→±∞) f(x) = L, then y = L is a horizontal asymptote.
+  When x → ∞: treat √(x²) as x.
+  When x → −∞: treat √(x²) as −x.
 
-"image": "src/assets_2.3/221.png"
+Example 1: lim(x→∞) √(x² + x)/x.
 
-Most important intuition:
-  Limits at infinity tell you what a function does at the far ends of its graph.
-  They don't tell you what happens near a particular x-value; they tell you 
-  what happens when x becomes extremely large or extremely negative.
+  Since x > 0, √(x² + x) = x√(1 + 1/x).
+
+  So √(x² + x)/x = x√(1 + 1/x)/x = √(1 + 1/x).
+
+  As x → ∞: √(1 + 1/x) → √(1 + 0) = 1.
+
+  Limit = 1.
+
+Example 2: lim(x→−∞) √(x² + x)/x.
+
+  Since x < 0, we handle the sign carefully.
+
+  Divide numerator and denominator by |x| = −x:
+
+    √(x² + x)/x = −√(x² + x)/(−x) = −√(1 + 1/x) (for x < 0).
+
+  As x → −∞: √(1 + 1/x) → 1, so limit = −1.
+
+  The sign flip comes from x < 0 in the denominator.
+
+Example 3: lim(x→∞) x sin(1/x).
+
+  Substitute u = 1/x, so as x → ∞, u → 0⁺.
+
+    x sin(1/x) = sin(u)/u.
+
+  lim(u→0⁺) sin(u)/u = 1.
+
+  Limit = 1.
+
+  This is a limit at infinity that reduces to a special trigonometric limit
+  at 0.
+
+Example 4: lim(x→∞) (e^x + e^(−x))/(e^x − e^(−x)) = lim(x→∞) tanh x = 1.
+
+  Divide numerator and denominator by e^x:
+
+    (1 + e^(−2x))/(1 − e^(−2x)) → (1 + 0)/(1 − 0) = 1.
+
+  Limit = 1. This is one of the two horizontal asymptotes of tanh.
+
+Example 5: lim(x→−∞) (e^x + e^(−x))/(e^x − e^(−x)) = lim(x→−∞) tanh x = −1.
+
+  For x → −∞, e^(−x) dominates (since x is very negative, −x is very positive).
+  Divide by e^(−x):
+
+    (e^(2x) + 1)/(e^(2x) − 1).
+
+  As x → −∞: e^(2x) → 0.
+
+  Limit = (0 + 1)/(0 − 1) = −1.
+
+  Limit = −1. Same function, different asymptote on the left.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE INDEPENDENCE OF THE TWO-SIDED LIMITS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The limits at +∞ and at −∞ are *independent* computing one tells you nothing about the other. This is fundamentally different from two-sided limits at finite points, where the left and right limits must agree for the two-sided limit to exist.
+
+  THE INDEPENDENCE:
+
+    • lim(x→∞) f(x) may exist, and lim(x→−∞) f(x) may not (or vice versa).
+    • Both may exist and be equal.
+    • Both may exist and differ.
+    • Both may fail to exist.
+
+  EXAMPLES:
+
+    f(x) = e^x:
+      lim(x→∞) = ∞ (does not exist as a finite number).
+      lim(x→−∞) = 0 (exists, HA y = 0 on the left).
+      One finite limit.
+
+    f(x) = arctan x:
+      lim(x→∞) = π/2.
+      lim(x→−∞) = −π/2.
+      Both exist, different.
+
+    f(x) = x²:
+      lim(x→±∞) = ∞.
+      Neither exists as finite.
+
+    f(x) = sin x:
+      Neither exists (oscillation).
+
+    f(x) = (x² + 1)/(x² − 4):
+      lim(x→±∞) = 1.
+      Both exist, equal (same HA y = 1).
+
+    f(x) = (e^x − 1)/(e^x + 1) = tanh(x/2):
+      lim(x→∞) = 1, lim(x→−∞) = −1.
+      Both exist, different.
+
+  CONSEQUENCE FOR HORIZONTAL ASYMPTOTES:
+
+    A function can have 0, 1, or 2 horizontal asymptotes never more. The
+    number is:
+      0 if neither limit is finite.
+      1 if exactly one is finite, or both are finite and equal.
+      2 if both are finite and different.
+
+The two-sided independence means: always compute both limits. Skipping one side can miss an asymptote entirely.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. LIMITS AT INFINITY OF SPECIAL FUNCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Beyond rational functions, several important function families have notable behaviour at infinity.
+
+  EXPONENTIAL GROWTH (e^x, 2^x, a^x for a > 1):
+
+    lim(x→∞) a^x = ∞.
+    lim(x→−∞) a^x = 0.
+
+    One-sided horizontal asymptote: y = 0 (left side).
+    No HA on the right.
+
+  EXPONENTIAL DECAY (e^(−x), a^(−x) for a > 1):
+
+    lim(x→∞) a^(−x) = 0.
+    lim(x→−∞) a^(−x) = ∞.
+
+    One-sided horizontal asymptote: y = 0 (right side).
+
+  LOGARITHMS:
+
+    lim(x→∞) ln x = ∞.
+    lim(x→0⁺) ln x = −∞.
+
+    No limits at infinity exist finitely (log grows without bound).
+
+    But: lim(x→∞) (ln x)/x = 0 (log is beaten by any positive power).
+         lim(x→∞) (ln x)/xⁿ = 0 for n > 0.
+         lim(x→∞) x/ln x = ∞.
+         lim(x→∞) (ln x)ⁿ/x = 0 for any n.
+
+  GAUSSIAN (e^(−x²)):
+
+    lim(x→±∞) e^(−x²) = 0.
+
+    HA: y = 0 on both sides. Bell-shaped decay to 0.
+
+  LOGISTIC (1/(1 + e^(−x))):
+
+    lim(x→∞) = 1.
+    lim(x→−∞) = 0.
+
+    Two HAs: y = 1 (right), y = 0 (left).
+
+  ARCTANGENT:
+
+    lim(x→∞) arctan x = π/2.
+    lim(x→−∞) arctan x = −π/2.
+
+    Two HAs.
+
+  HYPERBOLIC TANGENT:
+
+    lim(x→∞) tanh x = 1.
+    lim(x→−∞) tanh x = −1.
+
+    Two HAs.
+
+  OSCILLATORY (sin x, cos x, sin(1/x)):
+
+    lim(x→∞) sin x, lim(x→∞) cos x: do not exist (bounded oscillation).
+    lim(x→∞) sin(1/x) = 0 (oscillation vanishes as 1/x → 0).
+    lim(x→∞) sin(x)/x = 0 (bounded × decaying).
+
+  RATIOS GROWTH-RATE HIERARCHY:
+
+    At infinity, growth rates follow this hierarchy (from slowest to fastest):
+      constant < log < polynomial (any degree) < exponential < factorial.
+
+    So:
+      lim(x→∞) x^p / e^x = 0 for any p.
+      lim(x→∞) (ln x)/x^p = 0 for any p > 0.
+      lim(x→∞) e^x / x^p = ∞ for any p.
+
+    This is why exponential growth "eventually beats" polynomial growth, and
+    polynomial growth "eventually beats" logarithmic growth.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. GROWTH-RATE HIERARCHY AT INFINITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A key insight underlying limits at infinity: different function families grow at fundamentally different rates, and the relative rate determines the limit of their ratio.
+
+  THE HIERARCHY (slowest to fastest as x → ∞):
+
+    constants  ≪  logarithms  ≪  powers  ≪  exponentials  ≪  factorials.
+
+  More precisely:
+    For any a > 0, b > 0, c > 1, n! :
+      (ln x)^a ≪ x^b ≪ c^x ≪ x!    as x → ∞.
+
+  Consequences:
+
+    lim(x→∞) (ln x)^a / x^b = 0.
+    lim(x→∞) x^b / c^x = 0.
+    lim(x→∞) c^x / x! = 0.
+    lim(x→∞) x! / c^x = ∞ (factorial beats exponential).
+
+  Within families, the ordering is:
+    x^b₁ ≪ x^b₂ if b₁ < b₂.
+    a^x ≪ b^x if a < b (for a, b > 1).
+
+This hierarchy explains the degree-comparison rule and extends it to non-rational functions. When evaluating a limit at infinity of a ratio, identify the function family of the numerator and denominator; the one with the faster-growing family dominates.
+
+  Example: lim(x→∞) (x^100 + 2^x)/(3^x).
+
+    x^100 is polynomial (power family). 2^x is exponential. 3^x is exponential
+    with larger base.
+
+    Dominant term in numerator: 2^x (exponential with larger base than
+    polynomial). But 3^x grows faster than 2^x.
+
+    So the limit is 0.
+
+  Verification: divide numerator and denominator by 3^x:
+
+    x^100/3^x + (2/3)^x → 0 + 0 = 0.
+
+  (Both x^100/3^x → 0 by exponential-beats-polynomial, and (2/3)^x → 0
+  since 2/3 < 1.)
+
+  Example: lim(x→∞) (ln x + x)/(x + √x).
+
+    Numerator: ln x + x. Dominant term: x.
+    Denominator: x + √x. Dominant term: x.
+    Ratio ≈ x/x = 1.
+
+    Limit = 1.
+
+    Verification: divide by x:
+    (ln x/x + 1)/(1 + 1/√x) → (0 + 1)/(1 + 0) = 1.
+
+The growth-rate hierarchy is the conceptual core of asymptotic analysis the study of how functions compare at infinity. It is the foundation of big-O notation, algorithmic complexity analysis, and approximation theory.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLES MIXED FAMILIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Example 1: lim(x→∞) (2x² + 3)/(x² + 5x).
+
+  Both degrees are 2 (rational function). Limit = 2/1 = 2.
+
+  Both x → ∞ and x → −∞ give limit 2 (equal degrees, no parity flip).
+
+Example 2: lim(x→∞) (e^x + x^10)/(e^x + 1).
+
+  Divide by e^x: (1 + x^10/e^x)/(1 + 1/e^x) → (1 + 0)/(1 + 0) = 1.
+
+  Limit = 1. (Polynomial is dominated by exponential at infinity.)
+
+Example 3: lim(x→∞) (ln x + x²)/(2x² − x).
+
+  Numerator's dominant term: x². Denominator's dominant term: 2x².
+
+  Limit = 1/2.
+
+  Divide by x²: (ln x/x² + 1)/(2 − 1/x) → (0 + 1)/(2 − 0) = 1/2.
+
+Example 4: lim(x→∞) √(x⁴ + x³)/(2x² + 3).
+
+  √(x⁴ + x³) ~ x² for large x (since x⁴ dominates; √(x⁴) = x² for x > 0).
+
+  So numerator ~ x², denominator ~ 2x².
+
+  Limit = 1/2.
+
+  Verification: divide numerator and denominator by x²:
+
+    √(x⁴ + x³)/x² = √(1 + 1/x) → 1.
+    (2x² + 3)/x² → 2.
+
+  Ratio = 1/2.
+
+Example 5: lim(x→−∞) √(x⁴ + x³)/(2x² + 3).
+
+  For x < 0, √(x⁴ + x³) = √(x⁴(1 + 1/x)) = |x²|√(1 + 1/x) = x²√(1 + 1/x).
+
+  Actually, since x² > 0 regardless of x's sign, √(x⁴) = x². But the inside
+  √(x⁴ + x³) for x very negative, x⁴ dominates and is positive, so the
+  square root is positive. And x² > 0 also.
+
+  Limit still = 1/2 (same as x → ∞ because the parity is even).
+
+  More carefully: as x → −∞, x⁴ + x³ = x⁴(1 + 1/x) with 1/x → 0⁻, so
+  x⁴ + x³ ≈ x⁴ (positive). √(x⁴ + x³) ≈ x² (positive). Denominator
+  2x² + 3 ≈ 2x² (positive). Ratio ≈ x²/(2x²) = 1/2.
+
+  Limit = 1/2.
+
+Example 6: lim(x→∞) x/(√(x² + 1) + x).
+
+  Divide numerator and denominator by x:
+
+    (1) / (√(1 + 1/x²) + 1) → 1/(1 + 1) = 1/2.
+
+  Limit = 1/2.
+
+Example 7: lim(x→−∞) x/(√(x² + 1) + x).
+
+  Divide numerator and denominator by x (but x < 0):
+
+    Numerator: 1.
+    Denominator: √(x² + 1)/x + 1 = √(1 + 1/x²) · (|x|/x) + 1
+               = √(1 + 1/x²) · (−1) + 1 → −1 + 1 = 0.
+
+  So we have 1/0 form (denominator → 0). This is not a finite limit.
+
+  Actually, for x → −∞:
+    Numerator x → −∞.
+    Denominator √(x² + 1) + x ≈ |x| + x = −x + x = 0⁺ (since |x| = −x, and
+    √(x² + 1) > |x|, so √(x² + 1) + x = √(x² + 1) − |x| > 0 but small).
+
+  So numerator → −∞, denominator → 0⁺. The ratio → −∞.
+
+  Limit = −∞ (no finite horizontal limit on the left).
+
+These mixed examples show that limits at infinity require identifying the dominant term in each expression and using the growth-rate hierarchy.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. LIMITS AT INFINITY AND HORIZONTAL ASYMPTOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The primary application of limits at infinity is finding horizontal asymptotes:
+
+  If lim(x→+∞) f(x) = L (finite), then y = L is a horizontal asymptote
+  on the right.
+
+  If lim(x→−∞) f(x) = L (finite), then y = L is a horizontal asymptote
+  on the left.
+
+The two asymptotes may be the same line (same limit on both sides) or different (different limits).
+
+Examples:
+
+  f(x) = 1/x: lim(x→±∞) = 0. HA: y = 0 (both sides).
+
+  f(x) = (3x + 1)/(x + 2): lim(x→±∞) = 3. HA: y = 3 (both sides).
+
+  f(x) = arctan x: lim(x→∞) = π/2, lim(x→−∞) = −π/2. Two HAs.
+
+  f(x) = e^x: lim(x→∞) = ∞, lim(x→−∞) = 0. One HA: y = 0 (left).
+
+  f(x) = tanh x: lim(x→±∞) = ±1. Two HAs.
+
+Important nuance: a horizontal asymptote is NOT a barrier the graph cannot
+cross. The graph may cross y = L at finite x, but still approach L as
+x → ±∞. The limit describes the *end behaviour*, not the graph's local
+position. (For full treatment, see the horizontal-asymptotes topic.)
+
+The number of horizontal asymptotes:
+
+  • 0: no finite limit at either end.
+  • 1: finite limit at one or both ends, same value.
+  • 2: finite limits at both ends, different values.
+
+Never more than 2 because there are only two "ends" (+∞ and −∞).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. END BEHAVIOUR CLASSIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The end behaviour of a function is classified by its limits at both infinities. Five types:
+
+  TYPE A Settles at a finite value on both sides (same value).
+    lim(x→∞) = lim(x→−∞) = L.
+    One horizontal asymptote y = L.
+    Examples: 1/x, rationals of equal degree, e^(−x²).
+
+  TYPE B Settles at different finite values on the two sides.
+    lim(x→∞) = L₁ ≠ L₂ = lim(x→−∞).
+    Two horizontal asymptotes.
+    Examples: arctan x, tanh x, logistic function.
+
+  TYPE C Settles at a finite value on one side, diverges on the other.
+    lim(x→∞) = L, lim(x→−∞) = ±∞ (or vice versa).
+    One horizontal asymptote.
+    Examples: e^x, e^(−x), (x² + 1)/(x).
+
+  TYPE D Diverges to ±∞ on both sides.
+    Both limits are infinite (possibly same or opposite sign).
+    No horizontal asymptotes.
+    Examples: x², −x², x³, x² + sin x.
+
+  TYPE E Does not have a limit at either infinity.
+    At least one side oscillates or otherwise fails to have a limit.
+    No horizontal asymptotes.
+    Examples: sin x, cos x, x sin(1/x) (though this one has limit 1 as x → ∞).
+
+The classification is complete every function's end behaviour fits into one of these five types.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. LIMITS AT INFINITY AND CURVE SKETCHING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In a complete curve sketch, limits at infinity describe the "far ends" of the graph the behaviour as the curve extends indefinitely left and right.
+
+  The sketch procedure (simplified):
+
+    1. Domain: where is f defined?
+    2. Intercepts: f(x) = 0 (x-intercepts); f(0) (y-intercept).
+    3. Symmetry: even/odd/periodic?
+    4. Vertical asymptotes: where does f(x) → ±∞?
+    5. Horizontal asymptotes: lim(x→±∞) f(x) = L → y = L.    ← limits at infinity
+    6. First derivative: increasing/decreasing, critical points.
+    7. Second derivative: concavity, inflection points.
+    8. Sketch: assemble all features.
+
+  The horizontal asymptotes (from limits at infinity) tell you what the graph
+  "hugs" as it extends to the left and right. Without them, the sketch would
+  be incomplete at the edges the curve could go anywhere.
+
+  Worked example sketch: f(x) = x/(x² + 1).
+
+    Domain: ℝ (denominator always positive).
+    x-intercept: x = 0 (only).
+    y-intercept: y = 0.
+    Symmetry: f(−x) = −f(x) (odd function symmetric about origin).
+    Vertical asymptotes: none.
+    Horizontal asymptote: lim(x→±∞) x/(x² + 1) = 0 (degree of num 1 <
+    degree of den 2). HA: y = 0.
+    First derivative: f'(x) = (1 − x²)/(x² + 1)². Critical points at x = ±1.
+      f increasing on (−1, 1), decreasing outside.
+      Local max at (1, 1/2), local min at (−1, −1/2).
+    Second derivative: f''(x) = 2x(x² − 3)/(x² + 1)³. Inflection points at
+    x = 0, ±√3.
+    Sketch: an odd function with a peak at (1, 1/2) and a trough at (−1, −1/2),
+    crossing the origin, approaching y = 0 on both sides.
+
+  The horizontal asymptote y = 0 is part of the "skeleton" of this sketch.
+  Without it, the far ends of the graph would be undetermined.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. LIMITS AT INFINITY AND IMPROPER INTEGRALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Limits at infinity are essential for improper integrals of the form ∫_a^∞ f(x) dx.
+
+  Definition: ∫_a^∞ f(x) dx = lim(t→∞) ∫_a^t f(x) dx.
+
+  The integral converges if the limit exists (and is finite); diverges
+  otherwise.
+
+For a function with a nonzero horizontal asymptote (lim(x→∞) f(x) = L ≠ 0), the improper integral ∫_a^∞ f(x) dx diverges, because the integrand doesn't decay it keeps contributing an amount approximately L per unit of x.
+
+  Example: ∫_1^∞ 1 dx diverges (f(x) = 1, HA y = 1). The "area under the
+  curve" grows like t → ∞.
+
+For a function with horizontal asymptote y = 0, whether the integral converges depends on the *rate of decay*:
+
+  ∫_1^∞ 1/x^p dx converges iff p > 1.
+
+All these functions have HA y = 0, but only p > 1 gives convergence. The
+asymptote value is 0, but the rate of approach to 0 matters.
+
+  ∫_1^∞ e^(−x) dx = 1 (converges decay is fast enough).
+  ∫_1^∞ 1/√x dx = ∞ (diverges decays too slowly, even though limit is 0).
+
+The role of limits at infinity in integrals: they determine convergence, but
+the *rate* of convergence (how fast the limit is approached) is what
+determines whether the integral of the function converges. The HA tells
+you the eventual level; the integral asks about the total accumulation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. LIMITS AT INFINITY AND DIFFERENTIAL EQUATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In differential equations, limits at infinity describe the *long-term behaviour* of solutions.
+
+  Example: dy/dt = k(y − L) (Newton's cooling / exponential approach).
+
+    Solution: y(t) = L + (y₀ − L)e^(kt).
+
+    As t → ∞:
+      If k < 0: e^(kt) → 0, so y(t) → L. Stable equilibrium at y = L.
+      If k > 0: e^(kt) → ∞, so y(t) diverges from L. Unstable.
+
+  Example: logistic growth dP/dt = rP(1 − P/K).
+
+    Solution: P(t) = K/(1 + Ae^(−rt)).
+
+    As t → ∞: P(t) → K (the carrying capacity). The HA y = K is the stable
+    equilibrium.
+
+  Example: dy/dt = sin y.
+
+    Equilibria at y = nπ. As t → ∞, solutions approach the nearest even
+    multiple of π (stable) or diverge from odd multiples (unstable).
+
+The general principle: for autonomous first-order ODEs y' = g(y), the
+equilibria are the roots g(y) = 0, and stable equilibria are the horizontal
+asymptotes that solutions approach as t → ∞. Limits at infinity (in t)
+are how this is stated.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. THE SYSTEMATIC PROCEDURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+To evaluate lim(x→±∞) f(x), follow these steps:
+
+  Step 1 Identify the function type.
+    Polynomial, rational, exponential, logarithmic, trigonometric, radical,
+    or a combination?
+
+  Step 2 Look for the dominant term on each side of any quotient or
+           difference.
+    Use the growth-rate hierarchy (§13): constant < log < polynomial <
+    exponential.
+
+  Step 3 Simplify algebraically if needed.
+    Divide by the highest power; multiply by the conjugate if radicals;
+    factor out the dominant term.
+
+  Step 4 Apply the standard limits (§4).
+    1/x^n → 0, e^x → ∞, e^(−x) → 0, arctan → ±π/2, etc.
+
+  Step 5 Compute both limits independently.
+    lim(x→∞) and lim(x→−∞) are separate. Compute each.
+
+  Step 6 Interpret.
+    If lim(x→∞) f(x) = L, then y = L is a horizontal asymptote (right).
+    Same for the left side.
+
+  Step 7 For rational functions, use the shortcut.
+    Compare degrees; if deg(num) < deg(den): limit 0. If equal: ratio of
+    leading coefficients. If greater: no finite limit (check sign per §8).
+
+The procedure works for all function types the key is identifying the
+dominant behaviour on each side.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+21. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Treating ∞ as a number.
+    "Plugging in ∞" is not a valid operation. ∞ is not in ℝ; it is shorthand
+    for "grows without bound." The limit is a statement about *approach*, not
+    an evaluation at "x = ∞."
+
+  Mistake 2: Confusing limits at infinity with infinite limits.
+    lim(x→∞) 1/x = 0 (limit at infinity: input grows, output → 0).
+    lim(x→0⁺) 1/x = ∞ (infinite limit: input → 0, output grows).
+    These are different objects describing different features of the graph.
+
+  Mistake 3: Forgetting to check both sides independently.
+    lim(x→∞) and lim(x→−∞) are independent. One may exist while the other
+    doesn't; or they may differ. f(x) = e^x has HA y = 0 on the left only.
+
+  Mistake 4: Ignoring sign at x → −∞ for odd degrees.
+    lim(x→−∞) x³ = −∞, not +∞. The sign of an odd power flips at −∞.
+    Rational functions with odd-degree dominance have signs that differ at
+    the two ends (see §7).
+
+  Mistake 5: Applying the degree comparison without checking the sign.
+    For deg(P) > deg(Q), the limit is not simply "∞" it is ±∞ depending
+    on the sign of leading coefficients and the parity of the degree
+    difference. Compute carefully.
+
+  Mistake 6: Forgetting that √(x²) = |x|.
+    For x → −∞, √(x²) = −x (not x). This affects limits involving √(x² + ...)
+    and must be handled explicitly.
+
+  Mistake 7: Dividing by a power that isn't the highest.
+    When using the divide-by-highest-power technique, divide by the HIGHEST
+    power in the denominator. Dividing by a lower power leaves some terms
+    still growing.
+
+  Mistake 8: Assuming a horizontal asymptote is a barrier.
+    A function can cross its HA at finite x. The HA describes end behaviour,
+    not a wall the graph cannot cross. (See horizontal-asymptotes topic.)
+
+  Mistake 9: Concluding "limit doesn't exist" when the limit is infinite.
+    lim(x→∞) x² = ∞ is an extended real limit. It is not "no limit" it's a
+    divergent limit with infinite value. Saying "the limit is ∞" is correct.
+    Saying "the limit doesn't exist" is technically true in the *finite* sense
+    but misses the infinite-limit information.
+
+  Mistake 10: Assuming all limits at infinity exist.
+    Oscillating functions like sin x do not have a limit at infinity (the
+    limit does not exist, even as an extended value). Distinguish "diverges
+    to ∞" from "does not exist due to oscillation."
+
+  Mistake 11: Forgetting the domain.
+    lim(x→∞) ln x = ∞ (well-defined). lim(x→−∞) ln x does not make sense
+    (ln is undefined for x ≤ 0). Limits at infinity require the function to
+    be defined for arbitrarily large |x| otherwise the limit is over an
+    empty domain.
+
+  Mistake 12: Misidentifying the dominant term.
+    In x^100 + e^x, e^x is dominant (exponential beats polynomial). In
+    x^100 + ln x, x^100 is dominant (polynomial beats log). The growth-rate
+    hierarchy (§13) determines which term wins.
+
+  Mistake 13: Forgetting that the horizontal asymptote is determined by
+              the *limit*, not by "the function getting close to a value."
+    The function must approach the value *as x → ±∞*; being near a value
+    for some finite x is not an asymptote.
+
+  Mistake 14: In rational limits, ignoring whether the limit is at +∞ or −∞
+              when degrees are *unequal* with odd difference.
+    For deg(P) = deg(Q) + 1 with leading coefficient 1, the limit at +∞ and
+    at −∞ have opposite signs (as with f(x) = x). Do not assume the two
+    limits are the same.
+
+  Mistake 15: Forgetting to simplify before applying limits.
+    (x² − 1)/(x − 1) simplifies to x + 1 (for x ≠ 1). The limit at infinity
+    is the same either way (∞), but the simplification makes the asymptotic
+    behaviour (oblique asymptote y = x + 1) clearer.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+22. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITIONS
+    lim(x→∞) f(x) = L:  for every ε > 0, there exists M with x > M ⇒ |f(x) − L| < ε.
+    lim(x→−∞) f(x) = L: for every ε > 0, there exists M with x < M ⇒ |f(x) − L| < ε.
+    The two limits are independent (compute each separately).
+
+  RATIONAL FUNCTIONS (P/Q)
+    deg(P) < deg(Q):     limit = 0.
+    deg(P) = deg(Q):     limit = (leading coeff of P)/(leading coeff of Q).
+    deg(P) = deg(Q) + 1: limit = ±∞ (oblique asymptote if deg difference 1).
+    deg(P) ≥ deg(Q) + 2: limit = ±∞ (no linear asymptote).
+    Sign at −∞ depends on parity of degree difference (§7).
+
+  STANDARD LIMITS (memorize)
+    lim(x→±∞) 1/xⁿ = 0  (n > 0).
+    lim(x→∞) e^x = ∞, lim(x→−∞) e^x = 0.
+    lim(x→∞) e^(−x) = 0, lim(x→−∞) e^(−x) = ∞.
+    lim(x→∞) ln x = ∞.
+    lim(x→∞) arctan x = π/2, lim(x→−∞) arctan x = −π/2.
+    lim(x→∞) tanh x = 1, lim(x→−∞) tanh x = −1.
+    lim(x→∞) e^(−x²) = 0 (both sides).
+    lim(x→∞) sin(x)/x = 0.
+    lim(x→∞) sin x = does not exist (oscillation).
+
+  GROWTH-RATE HIERARCHY
+    Constant ≪ log ≪ polynomial ≪ exponential ≪ factorial.
+    Concretely: lim(x→∞) x^p/e^x = 0; lim(x→∞) (ln x)/x^p = 0; lim(x→∞) e^x/x^p = ∞.
+
+  TECHNIQUES
+    Divide by highest power in denominator.
+    Multiply by conjugate (for radicals).
+    Factor dominant terms.
+    Use standard limits.
+
+  HORIZONTAL ASYMPTOTES
+    y = L is an HA iff lim(x→+∞) f(x) = L or lim(x→−∞) f(x) = L (finite).
+    0 HAs: no finite limit on either side.
+    1 HA:  finite limit on one or both sides, same value.
+    2 HAs: finite limits on both sides, different values.
+
+  END BEHAVIOUR CLASSIFICATION
+    A: Same finite limit both sides 1 HA.
+    B: Different finite limits 2 HAs.
+    C: Finite one side, infinite other 1 HA.
+    D: Infinite both sides 0 HAs.
+    E: No limit (oscillation) 0 HAs.
+
+  PROCEDURE
+    1. Identify function type.
+    2. Find dominant terms.
+    3. Simplify (divide, conjugate, factor).
+    4. Apply standard limits.
+    5. Compute both sides independently.
+    6. Interpret as HA if finite.
+
+  CONNECTIONS
+    Horizontal asymptotes: y = L from lim(x→±∞) f(x) = L.
+    Curve sketching: HAs are the far-end features.
+    Improper integrals: convergence depends on decay rate, not just HA value.
+    Differential equations: HAs are equilibria; stable equilibria are limits.
+    Growth-rate analysis: exponential > polynomial > log at infinity.
+
+  WORKED EXAMPLES (summary)
+    lim(x→∞) (3x + 1)/(x + 2) = 3 (same degree).
+    lim(x→∞) (5x + 2)/(x² + 3) = 0 (den dominates).
+    lim(x→∞) (2x⁴ + 3x)/(x² + 1) = ∞ (num dominates).
+    lim(x→−∞) x³ = −∞ (odd power at −∞).
+    lim(x→−∞) x² = ∞ (even power at −∞).
+    lim(x→∞) (2x² + 3)/(x² + 5x) = 2 (same degree).
+    lim(x→∞) (e^x + x^10)/(e^x + 1) = 1 (exponential dominates polynomial).
+    lim(x→∞) (ln x)/x = 0 (polynomial beats log).
+    lim(x→∞) x/e^x = 0 (exponential beats polynomial).
+    lim(x→±∞) 1/x = 0 (basic reciprocal).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+23. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Limits at infinity describe the long-term behaviour of a function what
+  happens to the output as the input grows without bound. They are the
+  mathematical representation of end behaviour, and their geometric
+  counterpart is the horizontal asymptote.
+
+The five operational truths:
+
+  1. x → ∞ is a process, not a value.
+       Infinity is not a number; "x → ∞" means x grows without bound. The
+       limit is a statement about approach, not evaluation. The ε-M definition
+       formalises this: for every ε, there is a threshold M beyond which the
+       function stays within ε of L.
+
+  2. Limits at infinity and infinite limits are different.
+       lim(x→∞) f(x) = L describes input divergence, output convergence.
+       lim(x→a) f(x) = ∞ describes input convergence, output divergence.
+       The notation distinguishes them (the arrow under x vs. the = ∞ on the
+       right). They correspond to horizontal asymptotes vs. vertical
+       asymptotes.
+
+  3. Rational functions are governed by degree comparison.
+       For P(x)/Q(x) as x → ±∞:
+         deg(P) < deg(Q):  limit 0.
+         deg(P) = deg(Q):  limit = ratio of leading coefficients.
+         deg(P) > deg(Q):  limit diverges (sign depends on parity and leading
+                           coefficients §7).
+       This shortcut works because higher-degree terms dominate at infinity.
+
+  4. Non-rational functions require the growth-rate hierarchy.
+       At infinity, exponential > polynomial > log. The dominant term
+       determines the limit. For ratios, divide by the dominant denominator
+       term; the others vanish. For differences with radicals, use conjugate
+       multiplication.
+
+  5. The two limits are independent.
+       lim(x→∞) and lim(x→−∞) are computed separately. A function may have
+       0, 1, or 2 horizontal asymptotes depending on which limits exist and
+       whether they agree. Never assume one side from the other always
+       compute both.
+
+The connection to the rest of calculus:
+
+  Limits at infinity are the foundation of asymptotic analysis the study
+  of how functions behave at the extremes.
+
+    • Horizontal asymptotes: the geometric interpretation of the limits.
+    • Curve sketching: the far-end features of the graph.
+    • Improper integrals: convergence requires decay to zero; the HA must be
+      zero, and the decay rate must be fast enough.
+    • Differential equations: stable equilibria are the limits of solutions
+      as t → ∞.
+    • Growth-rate analysis: the hierarchy (log < poly < exp) classifies
+      relative growth and underlies big-O notation, algorithmic complexity,
+      and asymptotic approximations.
+    • Taylor and Laurent series: convergence at infinity is a limit statement.
+
+  The single most important formula:
+    lim(x→∞) 1/xⁿ = 0 for n > 0.
+  Every rational limit at infinity is a reduction to this, and the degree
+  comparison is a shorthand for the reduction.
+
+  The single most important idea:
+    Limits at infinity describe where a function goes in the long run. The
+    horizontal asymptote is the geometric picture; the limit is the analytic
+    content. Compute each side independently, look for the dominant term,
+    and the answer follows.
   `,
   examples: [
-    "lim(x→∞) (2 + 1/x) = 2",
-    "lim(x→∞) (3x + 1)/(x + 2) = 3",
-    "lim(x→∞) (4x² + 3x - 1)/(2x² + 7x + 5) = 2",
-    "lim(x→∞) (5x + 2)/(x² + 3) = 0",
-    "lim(x→∞) (x³ + 2)/(x² + 1) = ∞",
-    "lim(x→-∞) x³ = -∞, lim(x→-∞) x² = ∞",
-    "lim(x→∞) e⁻ˣ = 0",
+    "lim(x→∞) (2 + 1/x) = 2 (standard reciprocal vanishes)",
+    "lim(x→∞) 1/x = 0; lim(x→−∞) 1/x = 0 (the basic reciprocal limit)",
+    "lim(x→±∞) 1/x² = 0; lim(x→±∞) 1/xⁿ = 0 for any n > 0",
+    "lim(x→∞) (3x + 1)/(x + 2) = 3 (same degree, ratio of leading coefficients)",
+    "lim(x→∞) (4x² + 3x − 1)/(2x² + 7x + 5) = 2 (same degree 2)",
+    "lim(x→∞) (5x + 2)/(x² + 3) = 0 (deg num < deg den)",
+    "lim(x→∞) (3x² + 5)/(x⁴ + 2x + 1) = 0 (deg num 2 < deg den 4)",
+    "lim(x→∞) (7x³ − 4x + 1)/(2x³ + 5x² − 9) = 7/2 (same degree 3)",
+    "lim(x→∞) (x³ + 2)/(x² + 1) = ∞ (num dominates); oblique asymptote y = x",
+    "lim(x→∞) (2x⁴ + 3x)/(x² + 1) = ∞ (num dominates, degree diff 2)",
+    "lim(x→∞) (6x² − 4x + 7)/(3x² + 8x − 2) = 2 (same degree)",
+    "lim(x→∞) (8x⁴ + 3x² − 7x + 10)/(2x⁴ − 5x³ + 9) = 4 (leading-coefficient ratio)",
+    "lim(x→−∞) x³ = −∞ (odd power at negative infinity)",
+    "lim(x→−∞) x² = ∞ (even power at negative infinity)",
+    "lim(x→−∞) (3x² + 1)/(5x² − 7) = 3/5 (same degree, no parity sign flip)",
+    "lim(x→−∞) √(x² + x)/x = −1 (careful with sign of x < 0)",
+    "lim(x→∞) √(x² + x) − x = 1/2 (conjugate multiplication)",
+    "lim(x→∞) x sin(1/x) = 1 (substitute u = 1/x)",
+    "lim(x→∞) (e^x + e^(−x))/(e^x − e^(−x)) = 1 = lim(x→∞) tanh x",
+    "lim(x→−∞) tanh x = −1 (different HA on left)",
+    "lim(x→∞) e^x = ∞; lim(x→−∞) e^x = 0 (exponential growth only on right; HA y = 0 left)",
+    "lim(x→∞) e^(−x) = 0; lim(x→−∞) e^(−x) = ∞ (exponential decay only on right)",
+    "lim(x→∞) arctan x = π/2; lim(x→−∞) arctan x = −π/2 (two distinct HAs)",
+    "lim(x→∞) e^(−x²) = 0 (both sides; bell-shaped decay)",
+    "lim(x→∞) ln x = ∞ (no HA for log)",
+    "lim(x→∞) (ln x)/x = 0 (polynomial beats log)",
+    "lim(x→∞) x/e^x = 0 (exponential beats polynomial)",
+    "lim(x→∞) e^x/x^10 = ∞ (exponential beats polynomial, the other way)",
+    "lim(x→∞) sin x does not exist (oscillation; no HA)",
+    "lim(x→∞) sin(x)/x = 0 (bounded × decaying)",
+    "lim(x→∞) sin(1/x) = 0 (composition: 1/x → 0, sin continuous)",
+    "lim(x→∞) (2x² + 3)/(x² + 5x) = 2 (same degree)",
+    "lim(x→∞) (e^x + x^10)/(e^x + 1) = 1 (exponential dominates polynomial)",
+    "lim(x→∞) (ln x + x²)/(2x² − x) = 1/2 (leading-term ratio)",
+    "lim(x→∞) √(x⁴ + x³)/(2x² + 3) = 1/2 (leading terms after dividing by x²)",
+    "lim(x→∞) x/(√(x² + 1) + x) = 1/2 (divide by x)",
+    "Two-sided vs. one-sided: lim(x→∞) e^x = ∞ (no finite limit); lim(x→−∞) e^x = 0 (HA y = 0)",
+    "End behaviour type A: same limit both sides f(x) = (x² + 1)/(x² − 4) has HA y = 1",
+    "End behaviour type B: different limits f(x) = arctan x has HA y = π/2 (right) and y = −π/2 (left)",
+    "End behaviour type C: finite one side only f(x) = e^x has HA y = 0 on the left",
+    "End behaviour type D: infinite both sides f(x) = x² (no HA)",
+    "End behaviour type E: no limit (oscillation) f(x) = sin x (no HA)",
+    "Common error: treating ∞ as a number to plug in it is a process, not a value",
+    "Common error: confusing limits at infinity (input grows) with infinite limits (output grows)",
+    "Common error: forgetting to check both sides independently one side may differ or fail",
+    "Common error: applying degree comparison without checking the sign at −∞ for odd-degree-difference cases",
+    "Common error: forgetting √(x²) = |x| sign flip at x → −∞",
+    "Common error: dividing by the wrong power in the divide-by-highest technique",
+    "Common error: assuming the HA is a barrier the graph cannot cross graphs can cross their HAs",
+    "Common error: misidentifying the dominant term (exponential always beats polynomial; polynomial always beats log)",
+    "Common error: calling an infinite limit 'does not exist' it's more accurate to say it diverges to ±∞",
+    "Procedure: identify type → dominant term → simplify (divide/conjugate/factor) → apply standard limits → compute both sides → interpret as HA if finite",
+    "Application to integrals: ∫_1^∞ 1/x^p dx converges iff p > 1 all these have HA y = 0, but only fast decay converges",
+    "Application to ODEs: stable equilibria (e.g. logistic carrying capacity) appear as lim(t→∞) y(t) = K",
   ],
 };
 

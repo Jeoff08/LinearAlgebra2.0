@@ -49,6 +49,8 @@ export interface StudentAvailableQuiz {
   designatedSubject?: string;
   quizNumber?: number;
   period?: "prelim" | "midterm" | "semi-final" | "final";
+  deadlineAt?: string | null;
+  durationMinutes?: number | null;
 }
 
 export interface QuizItem {
@@ -66,6 +68,8 @@ export interface QuizItem {
   questionType?: QuizQuestionType;
   pointsPerItem: number;
   allowReview?: boolean;
+  deadlineAt?: string | null;
+  durationMinutes?: number | null;
 }
 
 export interface QuizAnswerRecord {
@@ -174,7 +178,7 @@ export interface StudentSubmissionItem {
 export interface CalculatorCardMeta {
   id: string;
   title: string;
-  category: "linear-algebra" | "calculus-1" | "calculus-2";
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4";
   categoryLabel: string;
   formula: string;
   description: string;

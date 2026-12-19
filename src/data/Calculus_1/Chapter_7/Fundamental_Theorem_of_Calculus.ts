@@ -1,546 +1,716 @@
-// filename: fundamental-theorem-of-calculus.ts
+// filename: fundamental-theorem-of-calculus-calculus.ts
 
 const topic = {
-  id: "fundamental-theorem-of-calculus",
-  title: "Fundamental Theorem of Calculus",
+  id: "fundamental-theorem-of-calculus-calculus",
+  title: "Fundamental Theorem of Calculus A Calculus Perspective",
   summary:
-    "One of the most important ideas in calculus, establishing the powerful relationship between differentiation and integration as inverse processes, with two major parts.",
+    "The Fundamental Theorem of Calculus (FTC) links the two branches of calculus by making differentiation and integration inverse operations. Part 1 states that the accumulation function F(x) = ∫ from a to x f(t) dt is differentiable with F'(x) = f(x). Part 2 states that ∫ from a to b f(x) dx = F(b) − F(a) for any antiderivative F. Together they convert the limit of Riemann sums into an endpoint difference, making every definite integral computable by antidifferentiation, and they justify the net-change theorem, the area interpretation of the integral, the integration-by-substitution rule, and the entire solution theory of elementary differential equations. This treatment develops both parts, their proofs, the dummy-variable convention, the chain-rule and Leibniz extensions for variable limits, the continuity hypotheses, the applications (area, displacement, work, net change), the standard pitfalls, and the structural role of the FTC as the bridge between differential and integral calculus.",
   details: `
-The Fundamental Theorem of Calculus (FTC) is one of the most important ideas in all of Calculus. It establishes the powerful relationship between:
-  Differentiation
-and:
-  Integration
+The Fundamental Theorem of Calculus (FTC) is the central theorem of single-variable calculus. It says that the two operations that define the subject differentiation (rates of change) and integration (accumulation) are inverse to one another. This is not merely an analogy: it is a precise, two-part theorem, and every computational technique in integral calculus rests on it.
 
-These two operations may seem different:
-  • Differentiation studies rates of change and slopes.
-  • Integration studies accumulation, total change, and area.
-
-However, the Fundamental Theorem of Calculus shows that they are actually inverse processes.
-
-The main idea is:
-  Differentiation and Integration undo each other
-
-The theorem has two major parts:
-  • Fundamental Theorem of Calculus Part 1
-  • Fundamental Theorem of Calculus Part 2
+  • FTC Part 1:  F(x) = ∫ from a to x f(t) dt  ⇒  F'(x) = f(x).
+  • FTC Part 2:  ∫ from a to b f(x) dx = F(b) − F(a),   where F' = f.
+  • Payoff:      the limit of Riemann sums becomes an endpoint difference;
+                 every definite integral becomes an antidifferentiation;
+                 accumulation and rate of change become inverse operations.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHY IS IT CALLED "FUNDAMENTAL"?
+1. WHY "FUNDAMENTAL" THE BRIDGE BETWEEN TWO BRANCHES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Fundamental Theorem of Calculus is called "fundamental" because it bridges the two major branches of calculus: differential calculus (concerned with rates of change and slopes) and integral calculus (concerned with accumulation and area). Before this theorem was discovered, mathematicians treated these as separate disciplines. The FTC reveals that differentiation and integration are inverse operations they undo each other. This connection is not just a theoretical curiosity; it has profound practical implications. It allows us to compute areas and accumulated quantities using antiderivatives, which is far simpler than using the limit definition of the definite integral. The theorem also provides the theoretical foundation for solving differential equations and for understanding the relationship between position, velocity, and acceleration in physics. Without the FTC, calculus would be a collection of disconnected techniques rather than a unified framework. Its discovery by Newton and Leibniz was a turning point in mathematics, enabling the development of modern science and engineering. The FTC is the cornerstone of integral calculus and is essential for anyone studying mathematics, physics, or engineering.
+Differential calculus is about rates of change:
 
-Before Calculus, mathematicians had separate methods for:
-  • Finding slopes and rates of change
-  • Finding areas and accumulated quantities
+  • Tangent slopes, derivatives, velocities, marginal quantities.
 
-The Fundamental Theorem of Calculus connects these two ideas.
+Integral calculus is about accumulation:
 
-It shows:
-  Area Accumulation ↔ Rate of Change
+  • Areas, total change, accumulated quantity, Riemann sums.
 
-This connection allows us to calculate complicated areas using antiderivatives instead of adding infinitely many rectangles manually.
+Before the FTC, these were studied by different techniques. Areas were computed by exhaustion (Archimedes) or by limits of sums; rates of change were computed by tangent-slope arguments. The FTC unifies them:
 
-For example, instead of evaluating:
-  lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx
+  Rate of change of the accumulation of f  =  f itself.
 
-we can often simply find an antiderivative and evaluate it at the endpoints.
+Equivalently:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Accumulation of the rate of change of F  =  net change in F.
 
-2. FUNDAMENTAL THEOREM OF CALCULUS PART 1
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+These two statements are the two parts of the theorem, and they are precisely the two directions of the inverse relationship between differentiation and integration.
 
-Part 1 of the Fundamental Theorem of Calculus establishes that differentiation and integration are inverse operations in a very specific way. It states that if we define a function F(x) as the definite integral of f(t) from a fixed point a to a variable upper limit x, then the derivative of F is exactly f(x). In other words, the process of accumulating area (integration) and then differentiating that accumulated area returns the original function. This is a profound result because it shows that integration and differentiation are not just related but are exact inverses under these conditions. The theorem requires that f be continuous on the interval, ensuring that the integral is well-behaved. Part 1 is often used to prove Part 2 and is also used in its own right to differentiate functions defined by integrals. This is particularly useful when the integrand is complex or when the upper limit is a function of x. Understanding Part 1 is essential for grasping the deeper meaning of the FTC and for applying it in more advanced contexts.
+The word "fundamental" is not hyperbole. Without the FTC:
 
-The Statement:
-  Suppose F(x) = ∫ₐˣ f(t) dt.
+  • Every definite integral would require computing a limit of Riemann sums.
+  • There would be no systematic connection between antiderivatives and areas.
+  • Differential equations would have no general solution method based on
+    antidifferentiation.
 
-  If f is continuous, then:
-    F'(x) = f(x)
-
-This is one of the most beautiful results in Calculus.
-
-It says that if you create a function by accumulating area under another function, then differentiating the accumulated area gives you back the original function.
+With the FTC, the entire computational apparatus of integral calculus becomes available: reverse power rule, substitution, integration by parts, partial fractions, trigonometric integrals, and every table entry in every calculus textbook. All of it is built on the FTC.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. UNDERSTANDING PART 1
+2. FTC PART 1 THE ACCUMULATION FUNCTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To understand Part 1, consider the function F(x) = ∫ₐˣ f(t) dt. This function represents the net signed area under the curve f(t) from a to x. As x varies, the accumulated area changes. The derivative F'(x) measures the rate at which this accumulated area changes as x increases. Intuitively, when x moves a small distance Δx to the right, the area increases by approximately f(x)Δx (the height of the curve at x times the width). Therefore, the rate of change of the area is f(x), so F'(x) = f(x). This intuitive reasoning is made rigorous by the definition of the derivative and the properties of the integral. Part 1 tells us that the accumulation function F(x) is an antiderivative of f(x). This means that integration (accumulation) and differentiation are inverse operations: if you integrate f and then differentiate the result, you get f back. This is a direct analogue to how multiplication and division are inverses.
+Statement:
 
-Consider:
-  F(x) = ∫ₐˣ f(t) dt
+  Let f be continuous on an interval containing a. Define
 
-This means that F(x) represents the accumulated area from a to x.
+    F(x) = ∫ from a to x f(t) dt.
 
-Notice that the upper limit is a variable.
+  Then F is differentiable on that interval, and
 
-As x changes, the accumulated area changes.
+    F'(x) = f(x).
 
-The theorem says:
-  d/dx (∫ₐˣ f(t) dt) = f(x)
+The function F is called the *accumulation function*: it returns the signed area under f from a to x. Part 1 says the derivative of this accumulated area is the height of the curve at the current upper limit x.
 
-Therefore:
-  Derivative of Accumulated Area = Original Function
+Geometric interpretation:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • F(x) is the area under f from a to x.
+  • When x increases by a small amount dx, the added area is approximately
+    a thin vertical strip of height f(x) and width dx.
+  • The added area is f(x) dx, so the rate of change of the area is f(x).
+  • Hence F'(x) = f(x).
 
-4. EXAMPLE 1: PART 1
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is the content of Part 1 in one sentence: *the rate at which accumulated area grows is the height of the curve at the leading edge*.
 
-Let's apply Part 1 to a concrete example. Suppose F(x) = ∫₀ˣ t² dt. According to the theorem, the derivative of F with respect to x is simply the integrand evaluated at x, which is x². We do not need to compute the integral explicitly. This is a powerful shortcut: instead of finding the antiderivative t³/3 and then differentiating, we can directly apply the FTC. This demonstrates the inverse relationship: the derivative of the integral of f is f. This example also illustrates why the variable inside the integral is a dummy variable it does not affect the final result. The FTC Part 1 is often used in problems where the upper limit of integration is a variable, and it provides a quick way to find derivatives of functions defined by integrals.
+The hypothesis "f is continuous" matters:
 
-Suppose:
-  F(x) = ∫₀ˣ t² dt
+  • If f has a jump at x, the accumulation function can fail to be differentiable there.
+  • If f is unbounded near x, the accumulation function can fail to be continuous there.
+  • Continuity ensures that F is differentiable and F'(x) = f(x) exactly.
 
-According to the Fundamental Theorem of Calculus:
-  F'(x) = x²
+The proof idea (from the definition of the derivative and the properties of the definite integral):
 
-We do not need to evaluate the integral first.
+  F'(x) = lim(h→0) [F(x + h) − F(x)] / h
+        = lim(h→0) [∫ from a to x+h f − ∫ from a to x f] / h
+        = lim(h→0) [∫ from x to x+h f] / h
+        = lim(h→0) [f(cₕ) · h] / h     (Mean Value Theorem for Integrals, with cₕ between x and x + h)
+        = lim(h→0) f(cₕ)
+        = f(x)                          (continuity of f).
 
-Therefore:
-  d/dx (∫₀ˣ t² dt) = x²
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. WHY DO WE USE t INSIDE THE INTEGRAL?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When writing an integral with a variable upper limit, we use a different letter (such as t, u, or z) for the integration variable to avoid confusion with the upper limit x. The variable inside the integral is called a "dummy variable" because it is a placeholder that does not appear in the final answer. The value of the integral depends only on the limits of integration (a and x) and the function f, not on the particular letter used inside. For example, ∫₀ˣ t² dt, ∫₀ˣ u² du, and ∫₀ˣ z² dz all represent the same function of x. This is analogous to how the variable in a sum Σᵢ f(i) is a dummy index. Using a dummy variable is a matter of convention that prevents confusion and makes the notation clearer. It is important to understand this concept because it appears frequently in calculus, especially when dealing with functions defined by integrals and when applying the chain rule in conjunction with the FTC.
-
-Consider:
-  F(x) = ∫₀ˣ t² dt
-
-We use t because x is already being used as the upper limit.
-
-The variable t is called a dummy variable.
-
-It can be replaced with another letter:
-  ∫₀ˣ u² du
-or:
-  ∫₀ˣ z² dz
-
-All of these represent the same accumulated value:
-  ∫₀ˣ t² dt = ∫₀ˣ u² du
-
-The variable inside the integral is temporary. The final answer depends on the limits.
+The Mean Value Theorem for Integrals is the key step: it says that the average value of f on [x, x + h] is achieved at some cₕ in that interval, so ∫ from x to x+h f = f(cₕ) h. As h → 0, cₕ → x, and continuity gives f(cₕ) → f(x).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. EXAMPLE 2: PART 1
+3. EXAMPLES OF FTC PART 1
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Another example of Part 1: Suppose G(x) = ∫₂ˣ (3t² + 4) dt. The derivative is simply the integrand evaluated at x, which is 3x² + 4. Again, we do not need to compute the integral first. This shows that the FTC Part 1 works for any continuous integrand, not just polynomials. The lower limit of integration (2 in this case) does not affect the derivative; only the upper limit matters because it is the variable. This is because the derivative of a constant (the lower limit) is zero. This property makes the theorem very versatile and easy to apply. It is a common exam question to test understanding of Part 1 by asking for the derivative of a function defined by an integral.
+The theorem lets us differentiate accumulation functions without evaluating the integral:
 
-Suppose:
-  G(x) = ∫₂ˣ (3t² + 4) dt
+  d/dx ∫ from 0 to x t² dt = x².
 
-Using FTC Part 1:
-  G'(x) = 3x² + 4
+  d/dx ∫ from 2 to x (3t² + 4) dt = 3x² + 4.
 
-Again, the derivative cancels the integration.
+  d/dx ∫ from −1 to x sin(t) dt = sin x.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d/dx ∫ from 0 to x e^(−t²) dt = e^(−x²).
+  (This is the key example where the antiderivative has no elementary closed form
+  the FTC still gives the derivative, because no antiderivative is needed.)
 
-7. VISUAL MEANING OF PART 1
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d/dx ∫ from 0 to x √(1 + t³) dt = √(1 + x³).
 
-The visual interpretation of Part 1 is that the derivative of the area under a curve is the height of the curve itself. Imagine the region under f(t) from a to x. As x increases by a small amount Δx, the area increases by approximately f(x)Δx, which is the area of a thin vertical rectangle at the right edge. The rate of change of the area is therefore f(x). This is exactly what Part 1 states: F'(x) = f(x). This geometric insight makes the theorem intuitive: the faster the curve rises, the faster the accumulated area grows. Conversely, if the curve is flat (f(x) = 0), the area does not change. This connection between the shape of a curve and the accumulation of area under it is a cornerstone of calculus and is essential for understanding the relationship between a function and its integral. It also explains why integration is used to find areas: integration accumulates the height of the curve over an interval.
+The lower limit of integration does not affect the derivative, because the derivative of a constant is zero. Only the upper limit, which is the variable, contributes.
 
-Imagine that:
-  F(x) = ∫ₐˣ f(t) dt
+The dummy variable:
 
-represents the total accumulated area from a to x.
+  The variable t inside the integral is a placeholder. It can be renamed:
 
-As x moves slightly to the right, a small additional area is added.
+    ∫ from a to x f(t) dt = ∫ from a to x f(u) du = ∫ from a to x f(z) dz.
 
-The rate at which the area changes is approximately the height of the curve:
-  f(x)
+  The result is a function of x only. The dummy variable must be different from
+  the upper limit x (otherwise the notation would be ambiguous), but it can be
+  any other letter. In the derivative formula, the dummy variable disappears:
 
-Therefore:
-  F'(x) = f(x)
+    d/dx ∫ from a to x f(t) dt = f(x).
 
-This is the deep connection between accumulation and instantaneous rate of change.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. FUNDAMENTAL THEOREM OF CALCULUS PART 2
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Part 2 of the Fundamental Theorem of Calculus is the Evaluation Theorem. It states that if F is any antiderivative of f on [a, b], then the definite integral of f from a to b is equal to F(b) - F(a). This is the practical tool that allows us to evaluate definite integrals without using Riemann sums. Instead of approximating the area under a curve with many rectangles and taking a limit, we find an antiderivative of the integrand and evaluate it at the endpoints. This is a tremendous simplification and is the reason why integration is so powerful. Part 2 is derived from Part 1: since the accumulation function A(x) = ∫ₐˣ f(t) dt is an antiderivative of f, any other antiderivative F differs from A by a constant. Evaluating F(b) - F(a) gives A(b) - A(a) = ∫ₐᵇ f(t) dt. This connection between the two parts is what makes the FTC so elegant and useful.
-
-The Statement:
-  Suppose F'(x) = f(x).
-
-  Then:
-    ∫ₐᵇ f(x) dx = F(b) - F(a)
-
-This allows us to evaluate definite integrals using antiderivatives.
-
-This is commonly called the Evaluation Theorem.
+  The x on the right is the upper limit, not the dummy variable.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. UNDERSTANDING PART 2
+4. FTC PART 2 THE EVALUATION THEOREM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Part 2 provides a practical method for evaluating definite integrals. Without it, we would have to compute the limit of Riemann sums for every integral, which is often difficult or impossible. With Part 2, we simply find an antiderivative of the integrand, evaluate it at the upper and lower limits, and subtract. The key steps are: (1) find an antiderivative F of f (i.e., a function whose derivative is f); (2) compute F(b); (3) compute F(a); (4) subtract F(a) from F(b). The constant of integration C cancels out because it is present in both F(b) and F(a). This is why we do not include +C when evaluating definite integrals. Part 2 is used extensively in physics, engineering, and economics to compute quantities such as displacement, work, area, and total accumulated value. It is one of the most frequently used results in applied mathematics.
+Statement:
 
-Suppose we want to calculate:
-  ∫ₐᵇ f(x) dx
+  Let f be continuous on [a, b], and let F be any antiderivative of f on [a, b]
+  (so F'(x) = f(x) for x in [a, b]). Then
 
-Without the Fundamental Theorem of Calculus, we might need to use Riemann sums:
-  Σᵢ₌₁ⁿ f(xᵢ) Δx
+    ∫ from a to b f(x) dx = F(b) − F(a).
 
-and then take the limit:
-  n → ∞
+This is the evaluation theorem: the definite integral is the net change in any antiderivative between the endpoints.
 
-But FTC Part 2 gives us a shortcut.
+Bracket notation:
 
-Step 1: Find an antiderivative
-  Find F(x) such that F'(x) = f(x).
+  [F(x)] from a to b = F(b) − F(a).
 
-Step 2: Evaluate the upper limit
-  F(b)
+The order is upper-limit value minus lower-limit value.
 
-Step 3: Evaluate the lower limit
-  F(a)
+Why the constant of integration cancels:
 
-Step 4: Subtract
-  F(b) - F(a)
+  If F is an antiderivative, so is F + C. Then
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    (F + C)(b) − (F + C)(a) = F(b) + C − F(a) − C = F(b) − F(a).
 
-10. EXAMPLE 3: USING FTC PART 2
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The constant cancels in the subtraction. Therefore any antiderivative gives
+  the same definite integral, and the +C is omitted in definite-integral
+  computations.
 
-Let's apply Part 2 to evaluate ∫₁⁴ x² dx. The antiderivative of x² is x³/3. Evaluating at the upper limit gives 4³/3 = 64/3. Evaluating at the lower limit gives 1³/3 = 1/3. Subtracting gives 64/3 - 1/3 = 63/3 = 21. This is much faster and simpler than computing the Riemann sum. The result, 21, is the exact area under the curve y = x² from x = 1 to x = 4. This example demonstrates the power of the FTC: a complex area problem is reduced to a simple arithmetic calculation. The FTC is the reason why integration is so widely used in science and engineering: it provides a direct and efficient way to compute accumulated quantities.
+The proof from Part 1:
 
-Evaluate:
-  ∫₁⁴ x² dx
+  Define A(x) = ∫ from a to x f(t) dt. By Part 1, A'(x) = f(x), so A is an
+  antiderivative of f. If F is any antiderivative of f, then A and F differ by
+  a constant: A(x) = F(x) + K for some constant K. Evaluating:
 
-Step 1: Find the antiderivative
-  ∫ x² dx = x³/3
+    A(b) − A(a) = [F(b) + K] − [F(a) + K] = F(b) − F(a).
 
-Therefore:
-  F(x) = x³/3
+  But A(b) = ∫ from a to b f and A(a) = ∫ from a to a f = 0. So
 
-Step 2: Apply the theorem
-  ∫₁⁴ x² dx = [x³/3]₁⁴
+    ∫ from a to b f = F(b) − F(a).
 
-Step 3: Substitute the upper limit
-  4³/3 = 64/3
-
-Step 4: Substitute the lower limit
-  1³/3 = 1/3
-
-Step 5: Subtract
-  64/3 - 1/3 = 63/3 = 21
-
-Therefore:
-  ∫₁⁴ x² dx = 21
+This is the derivation of Part 2 from Part 1. Part 1 is the structural statement (the accumulation function is an antiderivative); Part 2 is the computational consequence (any antiderivative evaluates the definite integral).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. THE BRACKET NOTATION
+5. EXAMPLES OF FTC PART 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Bracket notation is a convenient shorthand for evaluating definite integrals. When we write [F(x)]ₐᵇ, it means F(b) - F(a). This notation is used to simplify the expression and make the evaluation process clear. It also emphasizes that we are evaluating the antiderivative at the two limits. The order is important: upper limit first, then lower limit. This is a standard notation in calculus and is used in textbooks and exams. Being comfortable with bracket notation is essential for efficiently solving definite integral problems. It also helps in avoiding errors when applying the FTC.
+  ∫ from 1 to 4 x² dx = [x³/3] from 1 to 4 = 64/3 − 1/3 = 63/3 = 21.
 
-A definite integral is often written using brackets:
-  [F(x)]ₐᵇ
+  ∫ from 0 to 3 (2x + 3) dx = [x² + 3x] from 0 to 3 = (9 + 9) − 0 = 18.
 
-This means:
-  F(b) - F(a)
+  ∫ from 0 to 2 x² dx = [x³/3] from 0 to 2 = 8/3 − 0 = 8/3.
 
-For example:
-  [x³/3]₁⁴
+  ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = ln e − ln 1 = 1.
 
-means:
-  4³/3 - 1³/3
+  ∫ from 0 to π/2 cos x dx = [sin x] from 0 to π/2 = 1 − 0 = 1.
 
-Always remember:
-  Upper Limit - Lower Limit
+  ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ∫ from 0 to 1 1/(1 + x²) dx = [arctan x] from 0 to 1 = π/4 − 0 = π/4.
 
-12. EXAMPLE 4: POLYNOMIAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Each computation is a three-step procedure:
 
-Let's evaluate the definite integral of a linear function using the FTC. For ∫₀³ (2x + 3) dx, the antiderivative is x² + 3x. Evaluating at 3 gives 9 + 9 = 18; evaluating at 0 gives 0. The difference is 18. This example shows that the FTC works for any polynomial, and the process is the same: find the antiderivative, evaluate at the limits, and subtract. This is a straightforward application of Part 2 and is typical of the problems encountered in introductory calculus courses. The result, 18, represents the net signed area under the line y = 2x + 3 from x = 0 to x = 3.
+  Step 1 Find an antiderivative F of the integrand.
+  Step 2 Evaluate F at the upper limit b and at the lower limit a.
+  Step 3 Subtract F(a) from F(b).
 
-Evaluate:
-  ∫₀³ (2x + 3) dx
-
-Step 1: Find the antiderivative
-  ∫ (2x + 3) dx = x² + 3x
-
-Step 2: Apply the limits
-  [x² + 3x]₀³
-
-Step 3: Substitute
-  (3² + 3(3)) - (0² + 3(0))
-  = (9 + 9) - 0
-  = 18
-
-Therefore:
-  ∫₀³ (2x + 3) dx = 18
+The FTC converts a limit of Riemann sums into this three-step algebraic procedure. This is the entire reason integration is computable: every integral reduces to an antidifferentiation plus an endpoint subtraction.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. CONNECTION BETWEEN PART 1 AND PART 2
+6. THE CONNECTION BETWEEN THE TWO PARTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Part 1 and Part 2 of the FTC are two sides of the same coin. Part 1 tells us that integration (accumulation) followed by differentiation gives back the original function. Part 2 tells us that differentiation (finding an antiderivative) followed by integration (evaluating the definite integral) gives the net change. Together, they establish that differentiation and integration are inverse operations. This duality is the essence of the FTC and is what makes it so powerful. In practice, Part 1 is used to differentiate functions defined by integrals, while Part 2 is used to evaluate definite integrals. Both parts are essential for solving problems in calculus and its applications. Understanding the connection between them helps in seeing the unity of the subject and in appreciating why the FTC is considered one of the most important theorems in mathematics.
+The two parts are two directions of the same inverse relationship:
 
-The two parts of the Fundamental Theorem of Calculus are closely connected.
+  Part 1 integrate, then differentiate:
+    Start with f, form A(x) = ∫ from a to x f, differentiate.
+    Result: A'(x) = f(x). Integration followed by differentiation returns f.
 
-Part 1:
-  Start with integration:
-    F(x) = ∫ₐˣ f(t) dt
+  Part 2 differentiate, then integrate:
+    Start with F (whose derivative is f), integrate its derivative from a to b.
+    Result: ∫ from a to b F'(x) dx = F(b) − F(a). Differentiation followed by
+    integration returns the net change in F.
 
-  Differentiate:
-    F'(x) = f(x)
+Together:
 
-  Integration followed by differentiation returns the original function.
+  d/dx ∫ f = f          (Part 1)
+  ∫ F' = F(b) − F(a)    (Part 2)
 
-Part 2:
-  Start with a function f(x).
+These are the two halves of the inverse relationship:
 
-  Find an antiderivative F(x).
+  Differentiation undoes integration (Part 1).
+  Integration undoes differentiation, up to the net change (Part 2).
 
-  Then:
-    ∫ₐᵇ f(x) dx = F(b) - F(a)
-
-  Differentiation and integration work together to calculate accumulated quantities.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-14. A SIMPLE ANALOGY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A useful way to think about the FTC is to compare differentiation and integration to other inverse operations. Just as addition and subtraction are inverse operations (they undo each other), and multiplication and division are inverse operations, differentiation and integration are inverse operations. If you differentiate a function and then integrate the result, you get back the original function (up to a constant). Conversely, if you integrate a function and then differentiate the result, you get back the original function. This analogy helps in understanding why the FTC is so important: it establishes that the two major branches of calculus are fundamentally connected. It also provides a way to check your work: if you integrate a function and differentiate the result, you should get the original function, and vice versa.
-
-Think of differentiation and integration as opposite operations.
-
-Similar to:
-  Addition ↔ Subtraction
-or:
-  Multiplication ↔ Division
-
-we have:
-  Differentiation ↔ Integration
-
-For example:
-  d/dx (x³) = 3x²
-
-Therefore:
-  ∫ 3x² dx = x³ + C
-
-Differentiation and integration reverse each other.
+Part 1 is the structural theorem (the accumulation function is an antiderivative). Part 2 is the computational theorem (any antiderivative evaluates the integral). Part 1 proves Part 2; Part 2 makes Part 1 computable.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. FTC PART 1 WITH A MORE COMPLICATED UPPER LIMIT
+7. VARIABLE UPPER LIMIT THE CHAIN-RULE EXTENSION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When the upper limit of integration is not simply x but a function of x, such as x², we must use the chain rule in conjunction with FTC Part 1. The general formula is: d/dx [∫ₐ^(g(x)) f(t) dt] = f(g(x)) · g'(x). This is a direct application of the chain rule because the integrand is evaluated at the inner function g(x), and then multiplied by the derivative of the inner function. This extension is essential for differentiating functions defined by integrals with variable upper limits that are not just x. It is a common type of problem in calculus and is often tested in exams. The key is to recognize that the upper limit is a function of x and to apply the chain rule correctly. Neglecting the chain rule is a frequent error, so it is important to practice this type of problem.
+When the upper limit is a function g(x) rather than x, the derivative picks up an extra factor from the chain rule:
 
-Suppose:
-  F(x) = ∫₀^(x²) t³ dt
+  d/dx ∫ from a to g(x) f(t) dt = f(g(x)) · g'(x).
 
-The upper limit is not simply x. It is x².
+The inner function g(x) appears in two places:
 
-We use the Fundamental Theorem of Calculus together with the Chain Rule.
+  • As the argument of f: the integrand is evaluated at the current upper limit.
+  • As a factor: the derivative of the upper limit multiplies the result.
 
-First:
-  d/dx (∫₀^(x²) t³ dt)
+Derivation: let u = g(x). Then the accumulation function A(u) = ∫ from a to u f(t) dt satisfies A'(u) = f(u) (Part 1). By the chain rule,
 
-Using FTC Part 1:
-  = (x²)³
+  d/dx A(g(x)) = A'(g(x)) · g'(x) = f(g(x)) · g'(x).
 
-Then multiply by the derivative of the upper limit:
-  d/dx (x²) = 2x
+Examples:
 
-Therefore:
-  F'(x) = 2x(x²)³
+  d/dx ∫ from 0 to x² t³ dt = (x²)³ · 2x = 2x⁷.
 
-Simplify:
-  F'(x) = 2x⁷
+  d/dx ∫ from 0 to sin x t dt = (sin x) · cos x = sin x cos x.
 
-This is an important extension of FTC Part 1.
+  d/dx ∫ from 1 to √x cos t dt = cos(√x) · 1/(2√x) = cos(√x)/(2√x).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d/dx ∫ from 0 to e^x ln t dt = ln(e^x) · e^x = x e^x.
 
-16. EXAMPLE WITH BOTH LIMITS CHANGING
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-In some problems, both the upper and lower limits of integration are functions of x. To find the derivative in such cases, we use the Leibniz rule for variable limits: d/dx [∫_(u(x))^(v(x)) f(t) dt] = f(v(x)) · v'(x) - f(u(x)) · u'(x). This formula is a direct consequence of the FTC and the chain rule. It states that the derivative of the integral is the integrand evaluated at the upper limit times the derivative of the upper limit, minus the integrand evaluated at the lower limit times the derivative of the lower limit. This is a powerful tool for differentiating functions defined by integrals with moving boundaries. It is used in advanced calculus and in applications such as physics and engineering. Understanding this formula is important for solving problems involving variable limits.
-
-Suppose:
-  H(x) = ∫ₓ^(x²) t² dt
-
-Both limits depend on x.
-
-The derivative is:
-  H'(x) = (x²)²(2x) - x²(1)
-
-Simplify:
-  H'(x) = 2x⁵ - x²
-
-The general rule is:
-  d/dx ∫_(u(x))^(v(x)) f(t) dt = f(v(x))v'(x) - f(u(x))u'(x)
-
-This is sometimes called the Leibniz Rule for variable limits.
+The chain-rule extension is the standard form used in exam problems. Forgetting the g'(x) factor is the most common error.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. FTC AND AREA
+8. BOTH LIMITS VARIABLE THE LEIBNIZ RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-One of the most important applications of the FTC is finding the area under a curve. The definite integral ∫ₐᵇ f(x) dx gives the net signed area between the curve y = f(x) and the x-axis from x = a to x = b. If f(x) ≥ 0 on [a, b], this integral gives the total geometric area of the region. The FTC allows us to compute this area by finding an antiderivative and evaluating it at the endpoints. This is a dramatic simplification compared to using Riemann sums. The ability to compute areas accurately and efficiently is why integration is so widely used in geometry, physics, and engineering. The FTC not only computes areas but also provides a conceptual bridge between the geometric notion of area and the algebraic operation of integration.
+When both limits are functions of x, the derivative is
 
-One major application of the Fundamental Theorem of Calculus is finding area.
+  d/dx ∫ from u(x) to v(x) f(t) dt = f(v(x)) · v'(x) − f(u(x)) · u'(x).
 
-If f(x) ≥ 0 on [a, b], then:
-  A = ∫ₐᵇ f(x) dx
+The derivation uses the additivity of the integral:
 
-Using FTC Part 2:
-  A = F(b) - F(a)
+  ∫ from u(x) to v(x) f = ∫ from a to v(x) f − ∫ from a to u(x) f,
 
-This means that instead of manually adding infinitely many tiny rectangles, we can calculate the exact area using an antiderivative.
+  and then differentiates each term with the chain-rule extension:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d/dx ∫ from a to v(x) f = f(v(x)) v'(x),
+  d/dx ∫ from a to u(x) f = f(u(x)) u'(x).
 
-18. EXAMPLE: AREA UNDER A CURVE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Subtracting gives the Leibniz rule.
 
-Let's use the FTC to find the area under the curve y = x² from x = 0 to x = 2. The area is given by ∫₀² x² dx. The antiderivative is x³/3. Evaluating at the limits gives 2³/3 - 0³/3 = 8/3. Therefore, the area is 8/3 square units. This is a classic example that demonstrates the power of the FTC: a curved region that would be difficult to measure geometrically is computed with a simple antiderivative. This example is often used to introduce the concept of the definite integral and to show how calculus extends the idea of area beyond simple geometric shapes. The result, 8/3, is exact and can be verified by numerical approximation using Riemann sums.
+Examples:
 
-Find the area under:
-  y = x²
+  H(x) = ∫ from x to x² t² dt.
+  H'(x) = (x²)² · 2x − x² · 1 = 2x⁵ − x².
 
-from:
-  x = 0 to x = 2
+  G(x) = ∫ from sin x to cos x e^t dt.
+  G'(x) = e^(cos x) · (−sin x) − e^(sin x) · cos x
+       = −sin x · e^(cos x) − cos x · e^(sin x).
 
-Set up the integral:
-  A = ∫₀² x² dx
+  F(x) = ∫ from 0 to x² √(1 + t³) dt.
+  F'(x) = √(1 + (x²)³) · 2x = 2x√(1 + x⁶).
 
-Find the antiderivative:
-  F(x) = x³/3
-
-Apply FTC:
-  A = [x³/3]₀² = 8/3 - 0
-
-Therefore:
-  A = 8/3 square units
+The Leibniz rule is the most general form of the FTC derivative statement. The standard Part 1 and the chain-rule extension are special cases (with a fixed lower limit and v(x) = x).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. IMPORTANT CONDITIONS
+9. CONTINUITY HYPOTHESES AND THEIR ROLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Fundamental Theorem of Calculus is valid under certain conditions. For Part 1, the function f must be continuous on the interval [a, b]. This ensures that the integral exists and that the accumulation function is differentiable. For Part 2, f must also be continuous on [a, b], and F must be an antiderivative of f on that interval. Continuity is a sufficient condition for the FTC to hold; however, the theorem can be extended to functions that are integrable (such as those with a finite number of discontinuities) under certain conditions. In most introductory calculus courses, the functions we encounter polynomials, trigonometric functions, exponentials, and logarithms are continuous on their domains, so the FTC applies without issue. Understanding the conditions is important for knowing when the theorem can be applied and for avoiding potential pitfalls when dealing with functions that are not continuous.
+The standard FTC requires f continuous:
 
-The Fundamental Theorem of Calculus works under appropriate conditions.
+  • Part 1 requires f continuous so that the accumulation function is
+    differentiable and F'(x) = f(x).
+  • Part 2 requires f continuous so that the integrand is integrable and the
+    antiderivative exists in the standard sense.
 
-For the standard version:
-  f(x) should be continuous on the interval [a, b].
+Continuity is a *sufficient* condition, not a necessary one. Extensions exist:
 
-Continuity means that the graph has no breaks, holes, or jumps within the interval.
+  • If f is integrable (in the Riemann sense) and continuous at x, then
+    Part 1 holds at that x. (At isolated discontinuities, the accumulation
+    function may fail to be differentiable, but the theorem can be salvaged
+    by the Lebesgue differentiation theorem.)
+  • If f has a finite number of jump discontinuities, the integral can be
+    computed piecewise, and Part 2 holds on each continuous piece.
 
-For most introductory Calculus problems, functions such as:
-  x², x³, sin x, cos x, eˣ
+In an elementary calculus course, the functions encountered polynomials, rationals on their domains, exponentials, logarithms, trigonometric and inverse trigonometric functions are continuous on their domains, so the FTC applies without modification.
 
-are continuous on their normal domains.
+When continuity fails, the standard FTC may still apply piecewise, or may fail. The following example illustrates the subtlety:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(t) = { 0, t < 0 ; 1, t ≥ 0 }  (Heaviside step function)
 
-20. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  A(x) = ∫ from −1 to x f(t) dt:
+    for x < 0: A(x) = 0;
+    for x ≥ 0: A(x) = x.
 
-There are several common errors students make when applying the FTC. One is forgetting to subtract the lower limit: the correct evaluation is F(b) - F(a), not just F(b). Another is reversing the order of subtraction: F(b) - F(a) is correct, not F(a) - F(b). Students sometimes include the constant of integration +C in the evaluation of a definite integral, but it cancels out, so it is not needed. When differentiating an integral with a variable upper limit that is a function of x, students often forget the chain rule and omit the derivative of the upper limit. Finally, confusing Part 1 and Part 2 is a common issue: Part 1 is about differentiating an integral, while Part 2 is about evaluating an integral using an antiderivative. Being aware of these mistakes will help you avoid them and apply the FTC correctly.
+  A'(x) = 0 for x < 0; A'(x) = 1 for x > 0; A'(0) does not exist.
 
-Mistake 1: Forgetting the Lower Limit
-  Remember: F(b) - F(a)
-  Do not stop after calculating F(b).
-  You must subtract F(a).
+  So A is continuous everywhere but not differentiable at 0, and A'(x) ≠ f(x)
+  at 0. Part 1 fails at the discontinuity of f, as expected.
 
-Mistake 2: Reversing the Order
-  The correct order is: Upper - Lower
-  Not: Lower - Upper
-
-Mistake 3: Adding +C to a Definite Integral
-  For an indefinite integral:
-    ∫ f(x) dx = F(x) + C
-  But for a definite integral:
-    ∫ₐᵇ f(x) dx
-  we do not normally include +C, because it cancels:
-    [F(x) + C]ₐᵇ = (F(b) + C) - (F(a) + C) = F(b) - F(a)
-
-Mistake 4: Forgetting the Chain Rule
-  For:
-    d/dx [∫₀^(x²) f(t) dt]
-  the answer is not simply f(x²).
-  You must multiply by d/dx (x²).
-  Therefore: f(x²)(2x)
+The continuity hypothesis is therefore not a technicality it is exactly what ensures F'(x) = f(x) at every point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. SUMMARY TABLE
+10. THE FTC IN PHYSICS AND GEOMETRY NET CHANGE AND AREA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes the key forms of the FTC. Part 1 states that the derivative of an integral with a variable upper limit is the integrand evaluated at that limit. Part 2 states that a definite integral can be evaluated using an antiderivative. The table also includes the extensions for variable upper limits (chain rule) and for both limits varying (Leibniz rule). This table serves as a quick reference for solving problems and for understanding the different applications of the FTC. It is a useful study aid for students learning calculus.
+The FTC has two main interpretations:
 
-  Part                 Formula                                                         Main Idea
-  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  FTC Part 1        d/dx ∫ₐˣ f(t) dt = f(x)                                        Derivative of accumulation
-  FTC Part 2        ∫ₐᵇ f(x) dx = F(b) - F(a)                                      Evaluate integral using antiderivative
-  Variable upper    d/dx ∫ₐ^(g(x)) f(t) dt = f(g(x))g'(x)                          FTC + Chain Rule
-  Both limits       d/dx ∫_(u(x))^(v(x)) f(t) dt = f(v)v' - f(u)u'                 Rate of change with moving boundaries
+  NET CHANGE (physics, applications):
+    ∫ from a to b F'(t) dt = F(b) − F(a).
+    The definite integral of a rate of change gives the net change in the
+    quantity. This is the physical content of the FTC.
+
+    • Velocity integrated gives displacement: ∫ v(t) dt = s(b) − s(a).
+    • Marginal cost integrated gives incremental cost: ∫ MC(x) dx = C(b) − C(a).
+    • Marginal profit integrated gives net change in profit.
+    • Force integrated over distance gives work: W = ∫ F(x) dx.
+    • Power integrated over time gives energy: E = ∫ P(t) dt.
+    • Rate of population growth integrated gives population change.
+
+  AREA (geometry):
+    ∫ from a to b f(x) dx is the signed area between f and the x-axis.
+    When f ≥ 0, it is the geometric area. The FTC converts the area
+    computation (a limit of Riemann sums) into an endpoint difference of an
+    antiderivative.
+
+Both interpretations are the same theorem. The "net change" and "area" readings are two ways of describing ∫ from a to b f(x) dx.
+
+Worked example displacement versus distance:
+
+  v(t) = t on [0, 2]:
+    Displacement = ∫ from 0 to 2 t dt = 2 (net change in position).
+    Distance = ∫ from 0 to 2 |t| dt = 2 (no sign change, so displacement
+    and distance coincide).
+
+  v(t) = t on [−1, 1]:
+    Displacement = ∫ from −1 to 1 t dt = 0 (the object returns to start).
+    Distance = ∫ from −1 to 1 |t| dt = 1 (the object moved 1 unit total).
+
+  The FTC gives the displacement directly (Part 2 applied to t²/2). The distance
+  requires splitting at v = 0 and taking absolute values of the pieces a
+  consequence of the signed-area interpretation of the integral.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. QUICK SUMMARY
+11. THE FTC AND INTEGRATION TECHNIQUES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Fundamental Theorem of Calculus connects the two major branches of Calculus:
-  Derivatives ↔ Integrals
+Every integration technique is an application of the FTC in combination with a differentiation rule:
 
-Part 1:
-  d/dx (∫ₐˣ f(t) dt) = f(x)
+  • Substitution:
+      ∫ f(g(x)) g'(x) dx = ∫ f(u) du,   u = g(x), du = g'(x) dx.
+      This is the chain rule (FTC Part 1 plus the chain rule) read backwards.
 
-  It tells us that differentiating an accumulated integral returns the original function.
+  • Integration by parts:
+      ∫ u dv = uv − ∫ v du.
+      This is the product rule (FTC Part 1 plus the product rule) read backwards.
 
-Part 2:
-  ∫ₐᵇ f(x) dx = F(b) - F(a)
+  • Partial fractions:
+      ∫ P(x)/Q(x) dx = sum of simpler integrals (ln terms, arctan terms).
+      This is the reverse of combining rational functions over a common denominator.
 
-  where F'(x) = f(x).
+  • Trigonometric integrals:
+      ∫ sin^m x cos^n x dx via identities and substitution.
+      The reverse of differentiating trigonometric powers.
 
-  It allows us to calculate definite integrals quickly using antiderivatives.
+  • Trigonometric substitution:
+      ∫ √(a² − x²) dx via x = a sin θ.
+      The chain rule in reverse.
+
+  • Inverse trigonometric integrals:
+      ∫ dx/(1 + x²) = arctan x, via the derivative of arctan.
+
+Every one of these is the FTC applied to an antiderivative that is recognized from a differentiation rule. The FTC is the bridge between the differentiation table and the integration table:
+
+  Every derivative rule ⟶ a corresponding integration technique.
+
+  d/dx (x^n) = n x^(n-1)        ⟶  ∫ x^n dx = x^(n+1)/(n+1) + C
+  d/dx (sin x) = cos x          ⟶  ∫ cos x dx = sin x + C
+  d/dx (e^x) = e^x              ⟶  ∫ e^x dx = e^x + C
+  d/dx (ln x) = 1/x             ⟶  ∫ (1/x) dx = ln|x| + C
+  Chain rule                     ⟶  integration by substitution
+  Product rule                   ⟶  integration by parts
+
+The FTC is what makes each of these reverse directions valid: the antiderivative is *guaranteed* to exist (by Part 1, for continuous f), and the definite integral is *guaranteed* to equal the endpoint difference (by Part 2).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. THE MAIN IDEA
+12. THE FTC AND DIFFERENTIAL EQUATIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Fundamental Theorem of Calculus is the central theorem of calculus because it reveals the deep connection between differentiation and integration. Integration accumulates quantities, while differentiation measures their rate of change. The FTC proves that these two processes are inverse operations: differentiation undoes integration, and integration undoes differentiation. This connection is not just a theoretical curiosity; it is the basis for evaluating definite integrals and for solving a wide range of problems in science and engineering. The theorem allows us to compute areas, volumes, work, and other accumulated quantities using antiderivatives, which is far simpler than using the limit definition. Understanding the FTC is essential for anyone studying calculus, as it is the foundation for much of the subject.
+The FTC is the theoretical foundation for solving differential equations by antidifferentiation.
 
-Integration accumulates quantities, while differentiation measures their rate of change.
+  The simplest first-order equation:
+    dy/dx = f(x)  ⇒  y = ∫ f(x) dx = F(x) + C.
+  Here the FTC guarantees that the indefinite integral F(x) + C is the complete
+  solution family, and that the definite integral ∫ from a to x f(t) dt is a
+  particular solution (the accumulation function).
 
-The Fundamental Theorem of Calculus proves that these two processes are deeply connected and, in many situations, act as inverse operations. This theorem is the foundation for evaluating definite integrals and is one of the central ideas that makes Calculus so powerful.
+  Initial value problems:
+    dy/dx = f(x),  y(x₀) = y₀  ⇒  y(x) = y₀ + ∫ from x₀ to x f(t) dt.
+  The FTC expresses the solution directly as an accumulation integral.
+
+  Separable equations:
+    dy/dx = g(x)h(y)  ⇒  ∫ dy/h(y) = ∫ g(x) dx.
+  The FTC justifies integrating both sides as antiderivatives.
+
+  General linear first-order equations:
+    y' + P(x) y = Q(x)  ⇒  y = e^(−∫P dx) [ ∫ Q e^(∫P dx) dx + C ].
+  Each antiderivative in the solution is evaluated by the FTC.
+
+The FTC is therefore not only the theorem that evaluates definite integrals; it is the theorem that makes differential equations solvable by integration. Without it, the general solution of dy/dx = f(x) would have no theoretical justification as an antiderivative family.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting the lower limit in Part 2.
+    ∫ from a to b f = F(b) − F(a), not just F(b). The subtraction is essential.
+
+  Mistake 2: Reversing the subtraction.
+    F(b) − F(a) is correct; F(a) − F(b) is the negative of the answer.
+
+  Mistake 3: Adding +C to a definite integral.
+    The constant cancels in F(b) − F(a), so it should not appear in the
+    final answer. It appears only in indefinite integrals.
+
+  Mistake 4: Forgetting the chain rule in the variable-upper-limit extension.
+    d/dx ∫ from a to g(x) f(t) dt = f(g(x)) g'(x), not just f(g(x)).
+
+  Mistake 5: Using the wrong variable in the derivative of an accumulation.
+    d/dx ∫ from a to x f(t) dt = f(x), not f(t). The dummy variable t is
+    replaced by the upper limit x.
+
+  Mistake 6: Confusing the two parts.
+    Part 1: differentiate an accumulation → get the integrand.
+    Part 2: integrate an antiderivative → get the endpoint difference.
+    They are inverse directions, not interchangeable.
+
+  Mistake 7: Forgetting the Leibniz rule for both limits variable.
+    d/dx ∫ from u(x) to v(x) f(t) dt = f(v(x)) v'(x) − f(u(x)) u'(x),
+    not f(v(x)) v'(x) − f(u(x)) (missing the u'(x) factor on the lower limit).
+
+  Mistake 8: Applying the FTC to a discontinuous integrand without checking.
+    The standard FTC requires f continuous. At a jump, the accumulation
+    function may fail to be differentiable, and Part 1 fails there.
+
+  Mistake 9: Miscomputing the sign of the lower-limit term.
+    In the Leibniz rule, the lower-limit term is subtracted, so it carries a
+    minus sign: −f(u(x)) u'(x). Dropping the minus sign is a common error.
+
+  Mistake 10: Thinking the FTC gives the only way to compute definite integrals.
+    Numerical methods (trapezoidal, midpoint, Simpson) approximate definite
+    integrals when no antiderivative is available. The FTC is the exact
+    method when an antiderivative exists.
+
+  Mistake 11: Forgetting that F must be an antiderivative on the whole interval.
+    If F' = f only on part of [a, b], Part 2 cannot be applied across the
+    whole interval; split at the points where the antiderivative breaks down.
+
+  Mistake 12: Confusing the accumulation function with the integral value.
+    A(x) = ∫ from a to x f(t) dt is a function of x.
+    ∫ from a to b f(x) dx is a number. The FTC Part 1 is about A(x); Part 2
+    is about the number.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Part 1:
+
+  d/dx ∫ from 0 to x t² dt = x².
+
+  d/dx ∫ from 2 to x (3t² + 4) dt = 3x² + 4.
+
+  d/dx ∫ from −1 to x sin(t) dt = sin x.
+
+Problem 2 Part 1 with chain rule:
+
+  d/dx ∫ from 0 to x² t³ dt = (x²)³ · 2x = 2x⁷.
+
+  d/dx ∫ from 1 to √x cos(t) dt = cos(√x) · 1/(2√x) = cos(√x)/(2√x).
+
+Problem 3 Part 1 with both limits variable (Leibniz rule):
+
+  d/dx ∫ from x to x² t² dt = (x²)² · 2x − x² · 1 = 2x⁵ − x².
+
+  d/dx ∫ from sin x to cos x e^t dt = e^(cos x)(−sin x) − e^(sin x)(cos x).
+
+Problem 4 Part 2 (polynomial):
+
+  ∫ from 1 to 4 x² dx = [x³/3] from 1 to 4 = 64/3 − 1/3 = 21.
+
+  ∫ from 0 to 3 (2x + 3) dx = [x² + 3x] from 0 to 3 = 18.
+
+Problem 5 Part 2 (transcendental):
+
+  ∫ from 0 to π/2 cos x dx = [sin x] from 0 to π/2 = 1.
+
+  ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1.
+
+  ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1.
+
+  ∫ from 0 to 1 1/(1 + x²) dx = [arctan x] from 0 to 1 = π/4.
+
+Problem 6 Part 2 (area):
+
+  Area under y = x² from 0 to 2:
+
+    A = ∫ from 0 to 2 x² dx = [x³/3] from 0 to 2 = 8/3.
+
+  Area under y = sin x from 0 to π:
+
+    A = ∫ from 0 to π sin x dx = [−cos x] from 0 to π = −(−1) − (−1) = 2.
+
+Problem 7 Net change interpretation:
+
+  Velocity v(t) = 3t² + 2, initial position s(0) = 0. Find s(3):
+
+    s(3) = s(0) + ∫ from 0 to 3 v(t) dt = 0 + [t³ + 2t] from 0 to 3 = 27 + 6 = 33.
+
+  The FTC says: position at time t is initial position plus the integral of velocity.
+  This is the net-change theorem applied to position and velocity.
+
+Problem 8 The FTC with no elementary antiderivative:
+
+  The integral ∫ from 0 to 1 e^(−x²) dx has no elementary closed form. The FTC
+  still guarantees the integral exists and equals F(1) − F(0) for F(x) = ∫ from
+  0 to x e^(−t²) dt. The accumulation function F is well-defined and differentiable
+  (by Part 1), even though F has no elementary formula. The FTC's existence
+  guarantee is independent of whether an antiderivative can be written down.
+
+These examples cover every skill in the topic: Part 1 with fixed and variable lower limits, Part 1 with the chain rule, the Leibniz rule for both limits variable, Part 2 for polynomials and transcendental functions, the area interpretation, the net-change interpretation, and the existence interpretation when no elementary antiderivative exists.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  FTC PART 1
+    d/dx ∫ from a to x f(t) dt = f(x),   f continuous.
+
+  FTC PART 2 (EVALUATION THEOREM)
+    ∫ from a to b f(x) dx = F(b) − F(a),   F' = f, f continuous.
+
+  BRACKET NOTATION
+    [F(x)] from a to b = F(b) − F(a).
+
+  CHAIN-RULE EXTENSION
+    d/dx ∫ from a to g(x) f(t) dt = f(g(x)) g'(x).
+
+  LEIBNIZ RULE (BOTH LIMITS VARIABLE)
+    d/dx ∫ from u(x) to v(x) f(t) dt = f(v(x)) v'(x) − f(u(x)) u'(x).
+
+  NET-CHANGE INTERPRETATION
+    ∫ from a to b F'(t) dt = F(b) − F(a).
+    The integral of a rate of change equals the net change in the quantity.
+
+  AREA INTERPRETATION
+    ∫ from a to b f(x) dx is the signed area between f and the x-axis.
+    When f ≥ 0, it is the geometric area.
+
+  EXAMPLE COMPUTATIONS
+    ∫ from 1 to 4 x² dx = 21.
+    ∫ from 0 to 3 (2x + 3) dx = 18.
+    ∫ from 0 to 2 x² dx = 8/3.
+    ∫ from 0 to π/2 cos x dx = 1.
+    ∫ from 0 to 1 e^x dx = e − 1.
+    ∫ from 1 to e (1/x) dx = 1.
+    ∫ from 0 to 1 1/(1 + x²) dx = π/4.
+
+  EXAMPLE DERIVATIVE COMPUTATIONS (PART 1)
+    d/dx ∫ from 0 to x t² dt = x².
+    d/dx ∫ from 2 to x (3t² + 4) dt = 3x² + 4.
+    d/dx ∫ from 0 to x² t³ dt = 2x⁷.
+    d/dx ∫ from x to x² t² dt = 2x⁵ − x².
+
+  HYPOTHESES
+    f continuous on the interval.
+    F an antiderivative of f on the interval (for Part 2).
+
+  KEY APPLICATIONS
+    Area under a curve.
+    Displacement = ∫ v(t) dt.
+    Work = ∫ F(x) dx.
+    Net change = ∫ rate dt.
+    Solution of dy/dx = f(x): y = y₀ + ∫ from x₀ to x f(t) dt.
+
+  CONNECTION TO INTEGRATION TECHNIQUES
+    Substitution = chain rule + FTC.
+    Integration by parts = product rule + FTC.
+    Partial fractions, trig substitution, inverse trig integrals = differentiation
+    rules + FTC.
+
+  COMMON MISTAKES
+    Forgetting F(a); reversing the subtraction; adding +C to a definite integral;
+    forgetting g'(x) in the chain extension; forgetting u'(x) in the Leibniz rule;
+    confusing Part 1 and Part 2; applying the FTC to discontinuous integrands;
+    miscomputing the sign of the lower-limit term.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The FTC says that differentiation and integration are inverse operations,
+  in both directions: differentiating an accumulation recovers the integrand
+  (Part 1), and integrating a derivative recovers the net change (Part 2).
+
+The five operational truths:
+
+  1. Part 1 makes the accumulation function an antiderivative.
+       F(x) = ∫ from a to x f(t) dt is differentiable with F'(x) = f(x).
+       The rate of growth of accumulated area is the height of the curve.
+       This is the structural statement that continuous functions have
+       antiderivatives constructively, as accumulation integrals.
+
+  2. Part 2 makes any antiderivative evaluate the definite integral.
+       ∫ from a to b f(x) dx = F(b) − F(a). The constant of integration cancels
+       in the subtraction. This is the computational theorem that makes every
+       definite integral an antidifferentiation plus an endpoint subtraction.
+
+  3. The two parts are the two directions of the inverse relationship.
+       Part 1: integration followed by differentiation returns f.
+       Part 2: differentiation followed by integration returns the net change
+       in F. Together they unify the two branches of calculus.
+
+  4. The theorem extends to variable limits via the chain rule and Leibniz rule.
+       d/dx ∫ from a to g(x) f = f(g(x)) g'(x) is the chain-rule extension;
+       d/dx ∫ from u(x) to v(x) f = f(v(x)) v'(x) − f(u(x)) u'(x) is the
+       Leibniz rule. Both follow from Part 1 by the chain rule and additivity.
+
+  5. Every integration technique is the FTC plus a differentiation rule.
+       Substitution, integration by parts, partial fractions, trigonometric
+       substitution, and inverse-trigonometric integrals are all the FTC applied
+       to antiderivatives that are recognized from the corresponding
+       differentiation rules. The FTC is the reason the integration table is
+       the differentiation table read backwards.
+
+The FTC is the central theorem of single-variable calculus because it is the
+precise statement that the two defining operations of the subject computing
+rates of change and computing accumulated quantities are inverse to each other.
+Without it, calculus would be two separate disciplines. With it, every derivative
+rule becomes an integration technique, every rate-of-change problem becomes an
+accumulation problem, and every differential equation becomes an exercise in
+antidifferentiation. Master both parts, the chain-rule extension, and the
+Leibniz rule, and the entire computational apparatus of integral calculus follows
+from the differentiation rules that precede it.
   `,
   examples: [
-    "FTC Part 1: d/dx ∫₀ˣ t² dt = x²",
-    "FTC Part 1: d/dx ∫₂ˣ (3t²+4) dt = 3x²+4",
-    "FTC Part 2: ∫₁⁴ x² dx = [x³/3]₁⁴ = 21",
-    "FTC Part 2: ∫₀³ (2x+3) dx = [x²+3x]₀³ = 18",
-    "Variable upper limit: d/dx ∫₀^(x²) t³ dt = 2x⁷",
-    "Both limits: d/dx ∫ₓ^(x²) t² dt = 2x⁵ - x²",
-    "Area under y=x² from 0 to 2: A = ∫₀² x² dx = 8/3",
+    "FTC Part 1: d/dx ∫ from 0 to x t² dt = x² (differentiate accumulation without evaluating the integral)",
+    "FTC Part 1: d/dx ∫ from 2 to x (3t² + 4) dt = 3x² + 4 (lower limit does not affect the derivative)",
+    "FTC Part 1: d/dx ∫ from 0 to x e^(−t²) dt = e^(−x²) (no elementary antiderivative needed)",
+    "FTC Part 1 chain rule: d/dx ∫ from 0 to x² t³ dt = (x²)³ · 2x = 2x⁷",
+    "FTC Part 1 chain rule: d/dx ∫ from 0 to sin x t dt = sin x cos x",
+    "FTC Part 1 chain rule: d/dx ∫ from 1 to √x cos t dt = cos(√x)/(2√x)",
+    "Leibniz rule: d/dx ∫ from x to x² t² dt = (x²)²(2x) − x²(1) = 2x⁵ − x²",
+    "Leibniz rule: d/dx ∫ from sin x to cos x e^t dt = e^(cos x)(−sin x) − e^(sin x)(cos x)",
+    "FTC Part 2: ∫ from 1 to 4 x² dx = [x³/3] from 1 to 4 = 64/3 − 1/3 = 21",
+    "FTC Part 2: ∫ from 0 to 3 (2x + 3) dx = [x² + 3x] from 0 to 3 = 18",
+    "FTC Part 2: ∫ from 0 to 2 x² dx = [x³/3] from 0 to 2 = 8/3 (area under parabola)",
+    "FTC Part 2: ∫ from 0 to π/2 cos x dx = [sin x] from 0 to π/2 = 1",
+    "FTC Part 2: ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1",
+    "FTC Part 2: ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1",
+    "FTC Part 2: ∫ from 0 to 1 1/(1 + x²) dx = [arctan x] from 0 to 1 = π/4",
+    "FTC Part 2: ∫ from 0 to π sin x dx = [−cos x] from 0 to π = 2",
+    "Net change: s(3) = s(0) + ∫ from 0 to 3 (3t² + 2) dt = 0 + [t³ + 2t] from 0 to 3 = 33",
+    "Net change: displacement = ∫ v(t) dt; distance = ∫ |v(t)| dt",
+    "Dummy variable: ∫ from a to x f(t) dt = ∫ from a to x f(u) du = ∫ from a to x f(z) dz",
+    "Dummy variable in derivative: d/dx ∫ from a to x f(t) dt = f(x), not f(t)",
+    "Continuity hypothesis: the Heaviside function shows Part 1 can fail at a discontinuity",
+    "Constant cancels: [F(x) + C] from a to b = (F(b) + C) − (F(a) + C) = F(b) − F(a)",
+    "Connection: Part 1 proves Part 2 via A(x) = ∫ from a to x f, A' = f, A(b) − A(a) = F(b) − F(a)",
+    "Integration technique: substitution = chain rule + FTC",
+    "Integration technique: integration by parts = product rule + FTC",
+    "Integration technique: inverse trig integral ∫ dx/(1 + x²) = arctan x = FTC applied to arctan'",
+    "Initial value problem: dy/dx = f(x), y(x₀) = y₀ ⇒ y(x) = y₀ + ∫ from x₀ to x f(t) dt (FTC)",
+    "Existence: ∫ from 0 to 1 e^(−x²) dx exists even though no elementary antiderivative exists (Part 1 guarantees the accumulation function)",
+    "Common error: forgetting F(a) the answer is F(b) − F(a), not just F(b)",
+    "Common error: reversing the subtraction F(b) − F(a), not F(a) − F(b)",
+    "Common error: adding +C to a definite integral the constant cancels",
+    "Common error: forgetting g'(x) in the chain-rule extension",
+    "Common error: forgetting u'(x) in the Leibniz rule for the lower limit",
+    "Common error: using f(t) instead of f(x) in the derivative of an accumulation",
   ],
 };
 

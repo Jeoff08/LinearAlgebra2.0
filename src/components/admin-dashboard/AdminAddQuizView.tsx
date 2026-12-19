@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Wand2,
@@ -27,6 +27,8 @@ import {
   Trash2,
   GraduationCap,
   BookOpen,
+  Calendar,
+  Clock,
 } from "lucide-react";
 import type {
   QuizItem,
@@ -42,8 +44,8 @@ interface AdminAddQuizViewProps {
   isPublishedQuizzesDrawerOpen: boolean;
   setIsPublishedQuizzesDrawerOpen: (open: boolean) => void;
   quizzes: QuizItem[];
-  generatorCategory: "linear-algebra" | "calculus-1" | "calculus-2";
-  setGeneratorCategory: (cat: "linear-algebra" | "calculus-1" | "calculus-2") => void;
+  generatorCategory: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4";
+  setGeneratorCategory: (cat: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4") => void;
   selectedTopicIds: string[];
   setSelectedTopicIds: React.Dispatch<React.SetStateAction<string[]>>;
   availableGeneratorTopics: any[];
@@ -89,6 +91,12 @@ interface AdminAddQuizViewProps {
   setSelectedSubjectId?: (id: string) => void;
   selectedGradingPeriod?: "prelim" | "midterm" | "semi-final" | "final";
   setSelectedGradingPeriod?: (p: "prelim" | "midterm" | "semi-final" | "final") => void;
+  quizDeadlineDate?: string;
+  setQuizDeadlineDate?: (d: string) => void;
+  quizDeadlineTime?: string;
+  setQuizDeadlineTime?: (t: string) => void;
+  quizDurationMinutes?: number | "";
+  setQuizDurationMinutes?: (m: number | "") => void;
 }
 
 export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
@@ -141,14 +149,33 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
   setSelectedSubjectId,
   selectedGradingPeriod = "prelim",
   setSelectedGradingPeriod,
+  quizDeadlineDate = "",
+  setQuizDeadlineDate,
+  quizDeadlineTime = "",
+  setQuizDeadlineTime,
+  quizDurationMinutes = "",
+  setQuizDurationMinutes,
 }) => {
   // Determine allowed category when a subject is selected
   const activeSubject = availableSubjects.find((s) => s.id === selectedSubjectId);
   const activeSubjectCode = (activeSubject?.subjectCode || "").toUpperCase();
   const isCalculusSubject = activeSubjectCode.includes("101") || activeSubjectCode.includes("102");
   const isLinearAlgebraSubject = activeSubjectCode.includes("103");
+  const isGec4Subject = activeSubjectCode.includes("GEC");
+  const quizContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const mainEl = quizContainerRef.current?.closest("main");
+    if (mainEl) {
+      mainEl.scrollTo({ top: 0, behavior: "auto" });
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [generatorStep, isGeneratingQuiz]);
+
   return (
-    <div className="p-6 sm:p-8 flex flex-col gap-6 max-w-[1440px] w-full mx-auto pb-24">
+    <div ref={quizContainerRef} className="p-6 sm:p-8 flex flex-col gap-6 max-w-[1440px] w-full mx-auto pb-24">
       {/* Top Banner */}
       <div className="bg-white border border-[#EAEBED] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -180,29 +207,6 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                 1
               </span>
               <span>1. Choose Topics & Format</span>
-            </button>
-
-            <div className="w-6 h-0.5 bg-gray-200 hidden sm:block" />
-
-            <button
-              type="button"
-              disabled={newQuizQuestionDrafts.length === 0}
-              onClick={() => setGeneratorStep(2)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                generatorStep === 2
-                  ? "bg-[#166534] text-white shadow-xs"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              }`}
-            >
-              <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
-                2
-              </span>
-              <span>2. Review Answers & Publish</span>
-              {newQuizQuestionDrafts.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">
-                  {newQuizQuestionDrafts.length}
-                </span>
-              )}
             </button>
           </div>
 
@@ -346,7 +350,7 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 max-w-xl gap-3.5 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 max-w-3xl gap-3.5 pt-1">
                 {/* Card 1: Linear Algebra */}
                 <button
                   type="button"
@@ -414,6 +418,41 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                   </h4>
                   <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
                     Limits, derivatives, integrals, series, and analytic geometry.
+                  </p>
+                </button>
+
+                {/* Card 3: GEC 4 */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGeneratorCategory("gec-4");
+                  }}
+                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                    generatorCategory === "gec-4"
+                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                      <BookOpen className="w-5 h-5" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isGec4Subject && (
+                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                          Recommended
+                        </span>
+                      )}
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                        104 Topics
+                      </span>
+                    </div>
+                  </div>
+                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                    GEC 4
+                  </h4>
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                    Sets, logic, number theory, finance, probability, statistics, geometry, and graphs.
                   </p>
                 </button>
               </div>
@@ -675,6 +714,116 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                       }}
                       className="w-20 px-3 py-1.5 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl text-xs font-bold text-gray-800 dark:text-slate-100 text-center focus:outline-none focus:ring-2 focus:ring-[#166534] focus:bg-white dark:focus:bg-slate-700 transition"
                     />
+                  </div>
+                </div>
+              </div>
+
+              {/* Optional Deadline & Time Limit Duration */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-gray-50/80 dark:bg-slate-800/50 border border-gray-200/80 dark:border-slate-700 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold text-[#374151] dark:text-slate-200 uppercase tracking-wide flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#166534] dark:text-emerald-400" />
+                      <span>Deadline &amp; Time Limit Duration (Optional)</span>
+                    </h4>
+                    <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
+                      Set a submission deadline (closes automatically for students who haven&apos;t taken it) and/or a quiz duration, or leave blank for no limit.
+                    </p>
+                  </div>
+                  {(quizDeadlineDate || quizDeadlineTime || quizDurationMinutes !== "") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuizDeadlineDate && setQuizDeadlineDate("");
+                        setQuizDeadlineTime && setQuizDeadlineTime("");
+                        setQuizDurationMinutes && setQuizDurationMinutes("");
+                      }}
+                      className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                    >
+                      Clear Schedule &amp; Limit
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Deadline Date & Time */}
+                  <div className="space-y-2">
+                    <label className="block text-[11px] font-bold text-gray-600 dark:text-slate-300">
+                      Submission Deadline (Date &amp; Time)
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="date"
+                        value={quizDeadlineDate}
+                        onChange={(e) =>
+                          setQuizDeadlineDate && setQuizDeadlineDate(e.target.value)
+                        }
+                        className="px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl text-xs font-semibold text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                      />
+                      <input
+                        type="time"
+                        value={quizDeadlineTime}
+                        onChange={(e) =>
+                          setQuizDeadlineTime && setQuizDeadlineTime(e.target.value)
+                        }
+                        className="px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl text-xs font-semibold text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Time Limit Duration */}
+                  <div className="space-y-2">
+                    <label className="block text-[11px] font-bold text-gray-600 dark:text-slate-300 flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-[#166534] dark:text-emerald-400" />
+                      <span>Quiz Duration (Minutes)</span>
+                    </label>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setQuizDurationMinutes && setQuizDurationMinutes("")
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                          quizDurationMinutes === ""
+                            ? "bg-[#166534] text-white border-[#166534]"
+                            : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        No Limit
+                      </button>
+                      {[15, 30, 45, 60, 90].map((mins) => (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() =>
+                            setQuizDurationMinutes && setQuizDurationMinutes(mins)
+                          }
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                            quizDurationMinutes === mins
+                              ? "bg-[#166534] text-white border-[#166534]"
+                              : "bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700"
+                          }`}
+                        >
+                          {mins}m
+                        </button>
+                      ))}
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="Custom (min)"
+                        value={quizDurationMinutes}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/[^0-9]/g, "");
+                          if (!setQuizDurationMinutes) return;
+                          if (val === "") {
+                            setQuizDurationMinutes("");
+                          } else {
+                            setQuizDurationMinutes(Math.min(600, parseInt(val, 10)));
+                          }
+                        }}
+                        className="w-24 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-lg text-[11px] font-bold text-gray-800 dark:text-slate-100 text-center focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

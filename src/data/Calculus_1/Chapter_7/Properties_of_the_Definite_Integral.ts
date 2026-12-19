@@ -1,452 +1,751 @@
-// filename: properties-of-the-definite-integral.ts
+// filename: properties-of-the-definite-integral-calculus.ts
 
 const topic = {
-  id: "properties-of-the-definite-integral",
-  title: "Properties of the Definite Integral",
+  id: "properties-of-the-definite-integral-calculus",
+  title: "Properties of the Definite Integral A Calculus Perspective",
   summary:
-    "Rules that make integrals easier to understand, simplify, and evaluate, including zero width, reversing limits, additivity, constant multiple, sum, difference, and symmetry properties.",
+    "The definite integral satisfies a collection of structural properties zero width, reversal, additivity, linearity, constant rule, comparison, positivity, boundedness, absolute-value inequality, and even/odd symmetry. In calculus, these properties are the algebraic rules that make integrals computable and interpretable: linearity is the integral-level statement of the sum and constant multiple rules; additivity makes splitting at discontinuities, zeros, and intersections rigorous; the comparison and boundedness properties are the foundation of the Mean Value Theorem for Integrals and of all integral estimates; the absolute-value inequality is the integral analogue of the triangle inequality; and the even/odd symmetry properties turn many definite integrals into a single half-integral or zero. This treatment develops each property, its proof from the Riemann-sum definition or from the Fundamental Theorem, its interaction with the other properties, its role in estimation and inequality, and the standard applications.",
   details: `
-The properties of the definite integral are important rules that make integrals easier to understand, simplify, and evaluate.
+The definite integral satisfies a small collection of structural properties. In introductory calculus these properties are introduced as computational shortcuts; in a calculus course they are the algebraic rules that make the integral a well-behaved operator. Every property follows from the Riemann-sum definition (or, equivalently, from the Fundamental Theorem of Calculus), and every property has a calculus use: linearity drives term-by-term integration, additivity drives splitting at breaks and crossings, comparison drives estimation and the Mean Value Theorem for Integrals, the absolute-value inequality drives error bounds, and symmetry drives shortcuts for even and odd functions.
 
-Recall the general form of a definite integral:
-  ∫ₐᵇ f(x) dx
-
-where:
-  f(x) is the integrand
-  a is the lower limit
-  b is the upper limit
-  dx indicates that the variable of integration is x
-
-A definite integral represents the net accumulation or signed area of a function over an interval.
-
-The properties below allow us to manipulate definite integrals without changing their mathematical meaning.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. INTEGRAL WITH EQUAL LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-If the upper and lower limits of integration are the same, the definite integral is always zero. This property follows directly from the definition of the definite integral as the net signed area under a curve. When the interval has zero width (from a to a), there is no region over which to accumulate area, regardless of the function's values. No matter how complicated the function is, the integral over a single point is zero. This property is often used in conjunction with other properties, such as splitting intervals or evaluating integrals with variable limits. It is a simple but important rule that serves as a foundation for more complex manipulations.
-
-If the upper and lower limits are the same:
-  ∫ₐᵃ f(x) dx = 0
-
-Why?
-  There is no interval between a and a.
-  The width of the interval is a - a = 0.
-  Since there is no horizontal distance, there is no accumulated area.
-
-Example:
-  ∫₃³ (x² + 1) dx = 0
-
-Therefore:
-  0
-
-No matter what the function is, if both limits are equal, the definite integral is always zero.
+  • Zero width:       ∫ from a to a f = 0.
+  • Reversal:        ∫ from b to a f = −∫ from a to b f.
+  • Additivity:      ∫ from a to b f = ∫ from a to c f + ∫ from c to b f.
+  • Linearity:       ∫ from a to b (αf + βg) = α∫ from a to b f + β∫ from a to b g.
+  • Constant:        ∫ from a to b c dx = c(b − a).
+  • Comparison:      f ≥ g on [a, b]  ⇒  ∫ f ≥ ∫ g.
+  • Positivity:      f ≥ 0 on [a, b]  ⇒  ∫ f ≥ 0.
+  • Negativity:      f ≤ 0 on [a, b]  ⇒  ∫ f ≤ 0.
+  • Boundedness:     m ≤ f ≤ M  ⇒  m(b − a) ≤ ∫ f ≤ M(b − a).
+  • Absolute value:  |∫ f| ≤ ∫ |f|.
+  • Even symmetry:   ∫ from −a to a f = 2∫ from 0 to a f  (f even).
+  • Odd symmetry:    ∫ from −a to a f = 0               (f odd).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. REVERSING THE LIMITS OF INTEGRATION
+1. THE RIEMANN-SUM ORIGIN OF ALL THE PROPERTIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Reversing the limits of integration changes the sign of the definite integral. This property reflects the orientation of the interval: integration from a to b accumulates area in one direction, while integrating from b to a accumulates in the opposite direction. The Fundamental Theorem of Calculus confirms this property, as evaluating F(b) - F(a) and F(a) - F(b) are negatives of each other. This property is useful when an integral is given with limits in a non-standard order, or when simplifying expressions involving definite integrals with reversed limits. It also plays a role in the additive property of intervals, as we can combine integrals over adjacent intervals.
+Every property of the definite integral is a statement about the limit of Riemann sums. The Riemann sum for a partition of [a, b] into n subintervals of width Δx = (b − a)/n is
 
-If we reverse the limits, the sign changes:
-  ∫ₐᵇ f(x) dx = -∫ᵇₐ f(x) dx
+  Sₙ = Σ from i=1 to n f(xᵢ*) Δx.
 
-Equivalently:
-  ∫ᵇₐ f(x) dx = -∫ₐᵇ f(x) dx
+Each property follows from the corresponding property of finite sums, taken to the limit:
 
-Why?
-  A definite integral has a direction.
-  Normally: a → b
-  When we reverse the direction: b → a
-  the accumulated value changes sign.
+  • Linearity of sums:     Σ(αf + βg) Δx = α Σf Δx + β Σg Δx.
+  • Additivity of sums:    splitting the partition at c gives Σ over [a, c] + Σ over [c, b].
+  • Comparison of sums:    if f ≥ g, each term f(xᵢ*) Δx ≥ g(xᵢ*) Δx, so the sums are ordered.
+  • Positivity:            if f ≥ 0, every term is non-negative, so the sum is non-negative.
+  • Boundedness:           if m ≤ f ≤ M, each term is between m Δx and M Δx, so the sum is
+                           between m(b − a) and M(b − a).
+  • Absolute value:        |Σ f Δx| ≤ Σ |f| Δx by the triangle inequality for finite sums.
+  • Even/odd symmetry:     the partition of [−a, a] pairs x with −x, and the symmetry of f
+                           determines whether the paired terms add or cancel.
 
-Example:
-  Suppose ∫₁⁴ x dx = 15/2
+The limit of each side as n → ∞ (or max Δx → 0) gives the corresponding integral property. This is why the properties are "structural": they are inherited from the algebra of finite sums through the limiting process.
 
-Then:
-  ∫₄¹ x dx = -15/2
+The alternative viewpoint, via the Fundamental Theorem, gives the same properties from the endpoint-difference formula:
 
-Therefore:
-  ∫₄¹ x dx = -15/2
+  ∫ from a to b f = F(b) − F(a)   (F' = f).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Reversal:    F(a) − F(b) = −(F(b) − F(a)).
+  • Additivity:  F(c) − F(a) + F(b) − F(c) = F(b) − F(a).
+  • Linearity:   if F' = f and G' = g, then (αF + βG)' = αf + βg, so the
+                 antiderivative of αf + βg is αF + βG, and the endpoint
+                 difference is α(F(b) − F(a)) + β(G(b) − G(a)).
+  • Constant:    ∫ c dx = [cx] from a to b = c(b − a).
 
-3. ADDITIVE PROPERTY OVER AN INTERVAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The additive property states that the integral over a whole interval can be split into the sum of integrals over subintervals. If a < c < b, then the integral from a to b equals the integral from a to c plus the integral from c to b. This property reflects the fact that accumulation over the entire interval is the sum of accumulations over its parts. It is extremely useful for breaking down complicated integrals into simpler pieces, especially when the integrand changes behavior at some point (such as a piecewise function) or when the function crosses the x-axis and we need to compute geometric area. It also forms the basis for many numerical integration techniques and is a key step in deriving the Fundamental Theorem of Calculus.
-
-Suppose a < c < b.
-
-Then:
-  ∫ₐᵇ f(x) dx = ∫ₐᶜ f(x) dx + ∫꜀ᵇ f(x) dx
-
-This means that we can divide an interval into smaller parts.
-
-Visual Idea:
-  The total accumulation from a to b can be divided into:
-    a → c and c → b
-
-Therefore:
-  Whole Interval = First Part + Second Part
-
-Example:
-  ∫₀⁵ x² dx
-
-can be split at x = 2:
-  ∫₀⁵ x² dx = ∫₀² x² dx + ∫₂⁵ x² dx
-
-The total accumulated value remains the same.
-
-This property is especially useful when:
-  • A function changes behavior
-  • A graph crosses the x-axis
-  • Different formulas are used on different intervals
-  • The problem is piecewise
+Both viewpoints (Riemann sums and FTC) give the same properties. The Riemann-sum viewpoint explains why the properties hold for any integrable function; the FTC viewpoint explains why they hold for continuous functions and shows how each property is reflected in the antiderivative.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. CONSTANT MULTIPLE RULE
+2. ZERO WIDTH AND REVERSAL THE ORIENTATION PROPERTIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A constant factor can be pulled out of a definite integral. If c is a constant, then ∫ₐᵇ c f(x) dx = c ∫ₐᵇ f(x) dx. This property follows from the linearity of integration and is a direct consequence of the Riemann sum definition: multiplying each rectangle's height by a constant multiplies the sum by that constant. This rule is frequently used to simplify integrals, especially when the constant is large or when it helps to isolate the variable part of the integrand. It is one of the basic operations in integration and is used in almost every definite integral evaluation.
+ZERO WIDTH:
 
-A constant can be moved outside the integral:
-  ∫ₐᵇ c f(x) dx = c ∫ₐᵇ f(x) dx
+  ∫ from a to a f(x) dx = 0.
 
-where c is a constant.
+The interval has length zero, so there is nothing to accumulate. In the Riemann-sum definition, every partition of [a, a] is the trivial partition with one point a and Δx = 0, so every term is zero. In the FTC definition, the endpoint difference is F(a) − F(a) = 0.
 
-Example:
-  ∫₀³ 5x² dx
+REVERSAL:
 
-Move 5 outside:
-  5∫₀³ x² dx
+  ∫ from b to a f(x) dx = −∫ from a to b f(x) dx.
 
-Evaluate:
-  5[x³/3]₀³ = 5(9) = 45
+Reversing the limits reverses the orientation of the interval. In the Riemann sum, the width Δx = (a − b)/n is negative when b > a, and the sum changes sign. In the FTC definition, the endpoint difference becomes F(a) − F(b) = −(F(b) − F(a)).
 
-This works because integration represents repeated addition or accumulation. Multiplying every small piece by a constant is equivalent to multiplying the final total by that constant.
+Consequences:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Combining zero width and reversal:
+      ∫ from a to a f = −∫ from a to a f  ⇒  ∫ from a to a f = 0.
+    (Consistency check.)
 
-5. SUM RULE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Antisymmetry of the integral as a function of the interval:
+      I(a, b) = ∫ from a to b f satisfies I(a, b) = −I(b, a).
 
-The integral of a sum of functions is the sum of their integrals. This property is another expression of the linearity of integration. It allows us to integrate complex expressions term by term, which is particularly useful when dealing with polynomials or sums of known functions. For example, integrating x² + 3x from 0 to 2 is the same as integrating x² and 3x separately and adding the results. This rule, combined with the constant multiple rule, enables the integration of any linear combination of functions. It is a fundamental property that greatly simplifies the evaluation of definite integrals.
-
-The integral of a sum equals the sum of the integrals:
-  ∫ₐᵇ [f(x) + g(x)] dx = ∫ₐᵇ f(x) dx + ∫ₐᵇ g(x) dx
-
-Example:
-  ∫₀² (x² + 3x) dx
-
-Separate the terms:
-  = ∫₀² x² dx + ∫₀² 3x dx
-
-Evaluate:
-  = [x³/3]₀² + [3x²/2]₀²
-  = 8/3 + 6
-  = 26/3
+  • The reversal property is what makes the FTC formula F(b) − F(a) valid for
+    either sign of (b − a). It also allows a definite integral to be evaluated
+    with limits in either order, with the sign adjusted.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. DIFFERENCE RULE
+3. ADDITIVITY SPLITTING THE INTERVAL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The integral of a difference of functions is the difference of their integrals. This property follows directly from the sum rule and the constant multiple rule (with c = -1). It allows us to handle subtraction in integrands by integrating each function separately and subtracting the results. For example, ∫₀² (x² - x) dx = ∫₀² x² dx - ∫₀² x dx. This rule is used extensively in problems where the integrand is a polynomial or a combination of functions, and it simplifies the process of integration by breaking down complex expressions into simpler components.
+ADDITIVITY:
 
-The integral of a difference equals the difference of the integrals:
-  ∫ₐᵇ [f(x) - g(x)] dx = ∫ₐᵇ f(x) dx - ∫ₐᵇ g(x) dx
+  For any c between a and b,
+    ∫ from a to b f(x) dx = ∫ from a to c f(x) dx + ∫ from c to b f(x) dx.
 
-Example:
-  ∫₀² (x² - x) dx
+In fact, the identity holds for any real a, b, c, provided f is integrable on the
+intervals involved. (This is an extension of the basic statement, and it follows
+from the reversal and zero-width properties.)
 
-Separate:
-  = ∫₀² x² dx - ∫₀² x dx
+The additivity property is the formal justification for:
 
-Evaluate:
-  = 8/3 - 2
-  = 2/3
+  • Splitting a definite integral at a point where the integrand changes
+    formula (piecewise functions).
+  • Splitting at a zero of f when computing geometric area (the total area is
+    the sum of the absolute values of the signed areas of the pieces).
+  • Splitting at a crossing point of two curves when computing the area
+    between them.
+  • Splitting at a discontinuity or singularity of the integrand, when the
+    integral exists only on each piece separately (improper integrals).
+  • Deriving the FTC from the Riemann-sum definition (the accumulation function
+    A(x) satisfies A(b) − A(a) = (A(b) − A(c)) + (A(c) − A(a)) for any c).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example piecewise integrand:
 
-7. LINEARITY PROPERTY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = { x,     0 ≤ x ≤ 1
+         { 2 − x, 1 ≤ x ≤ 2
 
-The constant multiple rule, sum rule, and difference rule can be combined into a single general property called linearity. This property states that the integral of a linear combination of functions is the corresponding linear combination of their integrals. In other words, integration is a linear operator. This means we can break down integrals of expressions like c f(x) + d g(x) into c times the integral of f plus d times the integral of g. This is one of the most powerful and frequently used properties of definite integrals. It allows us to integrate any function that can be expressed as a sum of simpler functions with constant coefficients. It is essential for solving problems in calculus and its applications.
+  ∫ from 0 to 2 f dx = ∫ from 0 to 1 x dx + ∫ from 1 to 2 (2 − x) dx
+                    = 1/2 + 1/2 = 1.
 
-The constant multiple rule, sum rule, and difference rule can be combined into one major property called linearity.
+Worked example geometric area:
 
-  ∫ₐᵇ [c f(x) + d g(x)] dx = c ∫ₐᵇ f(x) dx + d ∫ₐᵇ g(x) dx
+  f(x) = x on [−1, 1].
+  Signed:  ∫ from −1 to 1 x dx = 0.
+  Geometric: |∫ from −1 to 0 x dx| + |∫ from 0 to 1 x dx| = 1/2 + 1/2 = 1.
 
-where c and d are constants.
-
-Example:
-  Evaluate: ∫₀² (3x² + 4x - 5) dx
-
-Separate the integral:
-  = 3∫₀² x² dx + 4∫₀² x dx - 5∫₀² 1 dx
-
-Now evaluate each part:
-  3(8/3) + 4(2) - 5(2)
-  = 8 + 8 - 10
-  = 6
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. INTEGRAL OF A CONSTANT FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The integral of a constant function c over [a, b] is simply c times the length of the interval. This follows from the definition of the definite integral as the area under the curve y = c, which is a rectangle with height c and width b - a. This is a special case of the constant multiple rule with f(x) = 1. It is a fundamental formula that is used frequently in integration, especially when constants appear in integrands. For example, ∫₂⁶ 4 dx = 4(6 - 2) = 16. This property is also useful for checking the reasonableness of integral evaluations and for solving problems involving constant rates of change.
-
-If f(x) = c, where c is a constant, then:
-  ∫ₐᵇ c dx = c(b - a)
-
-Why?
-  The graph y = c forms a rectangle.
-  The rectangle has:
-    Height = c
-    Width = b - a
-  Therefore: Area = c(b - a)
-
-Example:
-  ∫₂⁶ 4 dx
-
-Using the formula:
-  4(6 - 2) = 4(4) = 16
+The additivity property is what makes "split at the zero" a rigorous step, not
+just an informal one.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. COMPARISON PROPERTY
+4. LINEARITY CONSTANT MULTIPLE, SUM, DIFFERENCE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-If f(x) ≥ g(x) for all x in [a, b], then the integral of f is greater than or equal to the integral of g. This property is intuitive: if one function is always above another, the accumulated area under the higher function must be at least as large. This property is often used to prove inequalities involving integrals and to establish bounds on integrals. It is a direct consequence of the definition of the integral as a limit of sums: if each rectangle height for f is at least as large as the corresponding height for g, then the sum for f is at least as large. This property is a key tool in analysis and is used in many applications.
+The three linearity properties:
 
-Suppose f(x) ≥ g(x) for every value of x in [a, b].
+  CONSTANT MULTIPLE:
+    ∫ from a to b c·f(x) dx = c · ∫ from a to b f(x) dx.
 
-Then:
-  ∫ₐᵇ f(x) dx ≥ ∫ₐᵇ g(x) dx
+  SUM:
+    ∫ from a to b [f(x) + g(x)] dx = ∫ from a to b f(x) dx + ∫ from a to b g(x) dx.
 
-Meaning:
-  If one function is always above another function on the same interval, then its accumulated value is greater than or equal to the accumulated value of the lower function.
+  DIFFERENCE:
+    ∫ from a to b [f(x) − g(x)] dx = ∫ from a to b f(x) dx − ∫ from a to b g(x) dx.
 
-Example:
-  Suppose x² + 2 ≥ x².
+Combined (the general linearity statement):
 
-Then:
-  ∫₀³ (x² + 2) dx ≥ ∫₀³ x² dx
+  ∫ from a to b [αf(x) + βg(x)] dx = α∫ from a to b f(x) dx + β∫ from a to b g(x) dx,
+  for any constants α, β.
 
-The first function is always 2 units higher, so its integral must also be larger.
+Linearity says that the definite integral is a linear operator: it commutes with
+finite linear combinations of integrands.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Calculus consequences:
 
-10. POSITIVE FUNCTION PROPERTY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Term-by-term integration of polynomials and any finite linear combination
+    of integrable functions.
+  • Linearity of the antiderivative: if F' = f and G' = g, then
+    (αF + βG)' = αf + βg, so ∫ (αf + βg) = α∫ f + β∫ g.
+  • Linearity of the accumulation function:
+    A(x) = ∫ from a to x (αf + βg) = αA_f(x) + βA_g(x), and differentiating
+    gives A'(x) = αf(x) + βg(x), confirming the linearity of the derivative.
+  • Linearity of the Riemann sum: each rectangle's contribution is linear in
+    the integrand, so the limit is linear in the integrand.
 
-If f(x) ≥ 0 for all x in [a, b], then ∫ₐᵇ f(x) dx ≥ 0. This is a special case of the comparison property with g(x) = 0. It confirms that the signed area under a non-negative curve is non-negative. This property is essential for understanding that definite integrals can represent physical quantities such as area, volume, and total accumulation, which are inherently non-negative. It also plays a role in probability and statistics, where integrals of non-negative functions represent probabilities.
+Worked example linearity:
 
-If f(x) ≥ 0 on the interval [a, b], then:
-  ∫ₐᵇ f(x) dx ≥ 0
+  ∫ from 0 to 2 (3x² + 4x − 5) dx
+    = 3∫ from 0 to 2 x² dx + 4∫ from 0 to 2 x dx − 5∫ from 0 to 2 1 dx
+    = 3(8/3) + 4(2) − 5(2)
+    = 8 + 8 − 10
+    = 6.
 
-This makes sense because a function above the x-axis contributes positive signed area.
+Worked example constant multiple:
 
-Example:
-  Since x² ≥ 0 for every real number:
-    ∫₋₂² x² dx ≥ 0
+  ∫ from 0 to 3 5x² dx = 5∫ from 0 to 3 x² dx = 5 · 9 = 45.
 
-In fact:
-  ∫₋₂² x² dx = [x³/3]₋₂² = 16/3
-
-which is positive.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-11. NEGATIVE FUNCTION PROPERTY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-If f(x) ≤ 0 for all x in [a, b], then ∫ₐᵇ f(x) dx ≤ 0. This is the counterpart to the positive function property. It states that the integral of a non-positive function is non-positive. This makes sense because the signed area under a curve that lies entirely below the x-axis is negative. This property is important for understanding signed area and for interpreting definite integrals in physical contexts where quantities can be negative, such as displacement or net change.
-
-If f(x) ≤ 0 on [a, b], then:
-  ∫ₐᵇ f(x) dx ≤ 0
-
-A function below the x-axis contributes negative signed area.
-
-Example:
-  Suppose f(x) = -x².
-
-Since -x² ≤ 0, we know:
-  ∫₀³ -x² dx ≤ 0
-
-Evaluate:
-  -[x³/3]₀³ = -9
-
-Therefore:
-  -9
+Linearity is the property that makes the definite integral computable for any
+linear combination of elementary functions. It is used in virtually every
+definite-integral computation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. BOUNDING PROPERTY
+5. THE CONSTANT RULE INTEGRAL OF A CONSTANT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-If m ≤ f(x) ≤ M for all x in [a, b], then m(b - a) ≤ ∫ₐᵇ f(x) dx ≤ M(b - a). This property gives upper and lower bounds for the definite integral. It states that the integral lies between the areas of two rectangles: one with height equal to the minimum value m and one with height equal to the maximum value M. This is a useful tool for estimating integrals without computing them exactly, especially when the exact antiderivative is difficult to find. It is also used in proofs of the Mean Value Theorem for Integrals.
+CONSTANT RULE:
 
-Suppose m ≤ f(x) ≤ M for all x in [a, b].
+  ∫ from a to b c dx = c(b − a).
 
-Then:
-  m(b - a) ≤ ∫ₐᵇ f(x) dx ≤ M(b - a)
+Geometrically, the graph of y = c is a horizontal line, and the region under it
+from a to b is a rectangle of height c and width b − a, so the area is c(b − a).
 
-This property gives us a lower and upper bound for an integral.
+Algebraically, this is a special case of the constant multiple rule with f = 1,
+since ∫ from a to b 1 dx = b − a (the width of the interval).
 
-Meaning:
-  If the function is always between two values m and M, then the integral must also fall between the areas of two rectangles.
+Worked examples:
 
-Example:
+  ∫ from 2 to 6 4 dx = 4(6 − 2) = 16.
+  ∫ from −1 to 3 7 dx = 7(3 − (−1)) = 7 · 4 = 28.
+  ∫ from 0 to 1 (−3) dx = −3(1 − 0) = −3.
+
+The constant rule is the simplest definite integral, and it is the baseline
+against which the other rules are checked. It is also the formula that appears
+in every Riemann-sum derivation of a constant integrand.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. COMPARISON, POSITIVITY, AND NEGATIVITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COMPARISON:
+
+  If f(x) ≥ g(x) for all x in [a, b], then ∫ from a to b f(x) dx ≥ ∫ from a to b g(x) dx.
+
+POSITIVITY:
+
+  If f(x) ≥ 0 for all x in [a, b], then ∫ from a to b f(x) dx ≥ 0.
+  (This is the comparison property with g = 0.)
+
+NEGATIVITY:
+
+  If f(x) ≤ 0 for all x in [a, b], then ∫ from a to b f(x) dx ≤ 0.
+  (This is the comparison property with f = 0, or the positivity property
+  applied to −f.)
+
+Why they hold: each rectangle of the Riemann sum inherits the inequality of the
+integrand, so the sums are ordered, and the limit preserves the order.
+
+Worked examples:
+
+  Since x² + 2 ≥ x² for all x, ∫ from 0 to 3 (x² + 2) dx ≥ ∫ from 0 to 3 x² dx.
+  (Directly: 15 + 6 = 21 ≥ 9. ✔)
+
+  Since x² ≥ 0 on ℝ, ∫ from −2 to 2 x² dx = 16/3 ≥ 0. ✔
+
+  Since −x² ≤ 0 on ℝ, ∫ from 0 to 3 (−x²) dx = −9 ≤ 0. ✔
+
+Calculus use:
+
+  • Establishing inequalities between integrals without evaluating them.
+  • Bounding an integral whose exact value is unknown by comparing it to a
+    simpler integral with a known value.
+  • Proving that a quantity defined by an integral is non-negative (e.g., area,
+    probability, energy), when the integrand is non-negative.
+  • The comparison property is used in the proof of the Mean Value Theorem for
+    Integrals (the average value lies between the min and max integrals).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7. BOUNDEDNESS RECTANGLE BOUNDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BOUNDEDNESS:
+
+  If m ≤ f(x) ≤ M for all x in [a, b], then
+    m(b − a) ≤ ∫ from a to b f(x) dx ≤ M(b − a).
+
+This is the integral analogue of the comparison property applied to the constant
+functions m and M. It says that the integral is bounded between the areas of two
+rectangles: one of height m and one of height M, both of width b − a.
+
+Geometric picture:
+
+  • The graph of f lies between the horizontal lines y = m and y = M.
+  • The integral lies between the rectangles of heights m and M.
+  • The exact area is somewhere in between.
+
+Worked example bounding:
+
   Suppose 2 ≤ f(x) ≤ 5 on [1, 4].
+  Then 2(4 − 1) ≤ ∫ from 1 to 4 f(x) dx ≤ 5(4 − 1),
+  i.e., 6 ≤ ∫ from 1 to 4 f(x) dx ≤ 15.
 
-Then:
-  2(4 - 1) ≤ ∫₁⁴ f(x) dx ≤ 5(4 - 1)
+Worked example estimating an integral:
 
-Therefore:
-  6 ≤ ∫₁⁴ f(x) dx ≤ 15
+  Estimate ∫ from 0 to 1 e^(−x²) dx using the bounds of e^(−x²) on [0, 1].
+  The minimum is e^(−1) ≈ 0.368 (at x = 1), the maximum is 1 (at x = 0).
+  So 0.368 · 1 ≤ ∫ from 0 to 1 e^(−x²) dx ≤ 1 · 1,
+  i.e., 0.368 ≤ ∫ ≤ 1. (The actual value is ≈ 0.747.)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Calculus use:
 
-13. ABSOLUTE VALUE PROPERTY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The absolute value of a definite integral is less than or equal to the integral of the absolute value of the function. This is a direct consequence of the triangle inequality and the fact that the integral sums signed areas. It is an important inequality in analysis and is used in many proofs and applications. For example, it allows us to bound the size of an integral by integrating the absolute value of the function. This property is particularly useful when dealing with functions that can be negative, as it provides a way to control the magnitude of the integral.
-
-One important inequality is:
-  |∫ₐᵇ f(x) dx| ≤ ∫ₐᵇ |f(x)| dx
-
-Meaning:
-  The absolute value of the total signed accumulation cannot be greater than the total accumulation of the absolute values.
-
-This happens because positive and negative areas can cancel each other.
-
-Example:
-  Suppose part of the graph is above the x-axis and another part is below it.
-
-  The definite integral might be:
-    2 + (-2) = 0
-
-  However, the total geometric area is:
-    2 + 2 = 4
-
-Therefore:
-  Signed area ≠ Total geometric area
-
-in many situations.
+  • Bounding integrals that cannot be evaluated exactly.
+  • Proving the Mean Value Theorem for Integrals: the average value lies
+    between m and M, and the IVT then guarantees that f attains it.
+  • Estimating integrals numerically: the bounds provide a guaranteed range.
+  • Proving convergence of improper integrals: comparison and boundedness
+    together establish whether an integral has a finite limit.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. SYMMETRY: EVEN FUNCTIONS
+8. THE ABSOLUTE-VALUE INEQUALITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Even functions are symmetric about the y-axis, satisfying f(-x) = f(x). For such functions, the integral over a symmetric interval [-a, a] is twice the integral from 0 to a. This property follows from the symmetry of the graph and the fact that the area on the left side equals the area on the right side. This is a powerful simplification because it reduces the interval of integration by half and avoids evaluating the integral on the negative side. It is frequently used to evaluate integrals of even functions, such as x², cos x, and |x|. Recognizing even symmetry can save a significant amount of work.
+ABSOLUTE-VALUE INEQUALITY:
 
-A function is even if:
-  f(-x) = f(x)
+  |∫ from a to b f(x) dx| ≤ ∫ from a to b |f(x)| dx.
 
-Its graph is symmetric about the y-axis.
+The inequality says that the magnitude of the net signed area is at most the total
+geometric area. Positive and negative contributions can cancel in the signed
+integral, but they add in the integral of the absolute value.
 
-For an even function:
-  ∫₋ₐᵃ f(x) dx = 2∫₀ᵃ f(x) dx
+The proof (from the Riemann sum):
 
-Example:
-  f(x) = x²
+  For each subinterval, |f(xᵢ*) Δx| = |f(xᵢ*)| Δx. By the triangle inequality
+  for finite sums,
+    |Σ f(xᵢ*) Δx| ≤ Σ |f(xᵢ*) Δx| = Σ |f(xᵢ*)| Δx.
+  Taking the limit gives the integral inequality.
 
-Since (-x)² = x², the function is even.
+The inequality is the integral analogue of the triangle inequality |a + b| ≤ |a| + |b|.
+It is used throughout analysis, in error bounds, and in proofs of convergence of
+series and integrals.
 
-Therefore:
-  ∫₋₃³ x² dx = 2∫₀³ x² dx
+Worked example cancellation:
 
-Calculate:
-  2[x³/3]₀³ = 2(9) = 18
+  f(x) = x on [−1, 1].
+  Signed:    ∫ from −1 to 1 x dx = 0.
+  Absolute:  ∫ from −1 to 1 |x| dx = 1.
+  So |0| ≤ 1, as the inequality states.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example error bound:
 
-15. SYMMETRY: ODD FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For f(x) = sin x on [0, 2π]:
+    Signed:    ∫ from 0 to 2π sin x dx = 0.
+    Absolute:  ∫ from 0 to 2π |sin x| dx = 4.
+    So |0| = 0 ≤ 4.
 
-Odd functions are symmetric about the origin, satisfying f(-x) = -f(x). For such functions, the integral over a symmetric interval [-a, a] is always zero. This is because the positive area on the right side of the y-axis is exactly canceled by the negative area on the left side. This property is a powerful tool for evaluating integrals of odd functions, such as x³, sin x, and tan x, over symmetric intervals. Recognizing odd symmetry can instantly reduce the integral to zero, saving time and effort. This is one of the most useful symmetry properties in calculus.
+Calculus use:
 
-A function is odd if:
-  f(-x) = -f(x)
-
-Its graph has rotational symmetry about the origin.
-
-For an odd function:
-  ∫₋ₐᵃ f(x) dx = 0
-
-Example:
-  f(x) = x³
-
-Check:
-  f(-x) = (-x)³ = -x³
-
-Therefore, x³ is odd.
-
-Thus:
-  ∫₋₂² x³ dx = 0
-
-The negative accumulation on the left side cancels the positive accumulation on the right side.
+  • Bounding the error in numerical integration: |∫ f − approximation| ≤ ...
+  • Proving absolute convergence of improper integrals: if ∫|f| converges,
+    then ∫f converges, by the absolute-value inequality.
+  • Establishing that two integrals are close when their integrands are close:
+    |∫ f − ∫ g| = |∫ (f − g)| ≤ ∫ |f − g|.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. SUMMARY TABLE OF PROPERTIES
+9. SYMMETRY EVEN FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes all the key properties of the definite integral. It is a valuable reference for solving problems and for understanding the behavior of integrals. The properties are organized by category: basic properties (equal limits, reverse limits), algebraic properties (constant multiple, sum, difference, linearity), interval properties (additive over intervals), bounding properties (comparison, positive function, negative function, bounding), and symmetry properties (even and odd functions). Memorizing and understanding these properties is essential for success in calculus.
+EVEN FUNCTION:
 
-  Property                Formula
-  ────────────────────────────────────────────────────────────────────────────────────
-  Equal limits            ∫ₐᵃ f(x) dx = 0
-  Reverse limits          ∫ₐᵇ f(x) dx = -∫ᵇₐ f(x) dx
-  Add intervals           ∫ₐᵇ f(x) dx = ∫ₐᶜ f(x) dx + ∫꜀ᵇ f(x) dx
-  Constant multiple       ∫ₐᵇ c f(x) dx = c ∫ₐᵇ f(x) dx
-  Sum                     ∫ₐᵇ (f + g) dx = ∫ₐᵇ f dx + ∫ₐᵇ g dx
-  Difference              ∫ₐᵇ (f - g) dx = ∫ₐᵇ f dx - ∫ₐᵇ g dx
-  Constant                ∫ₐᵇ c dx = c(b - a)
-  Comparison              f ≥ g ⇒ ∫ f ≥ ∫ g
-  Positive function       f ≥ 0 ⇒ ∫ f ≥ 0
-  Negative function       f ≤ 0 ⇒ ∫ f ≤ 0
-  Even function           ∫₋ₐᵃ f(x) dx = 2∫₀ᵃ f(x) dx
-  Odd function            ∫₋ₐᵃ f(x) dx = 0
+  A function is even if f(−x) = f(x) for all x in the domain.
+  Graphically, even functions are symmetric about the y-axis.
+
+  For an even function on a symmetric interval [−a, a]:
+    ∫ from −a to a f(x) dx = 2 ∫ from 0 to a f(x) dx.
+
+Why: the partition of [−a, a] can be paired symmetrically. For each x in [0, a],
+the point −x is also in [−a, a], and the values of f at x and at −x are equal.
+The Riemann sum over the negative half equals the Riemann sum over the positive
+half, so the total is twice the integral on [0, a].
+
+Worked examples:
+
+  f(x) = x² (even):  ∫ from −3 to 3 x² dx = 2∫ from 0 to 3 x² dx = 2(9) = 18.
+  f(x) = cos x (even):  ∫ from −π to π cos x dx = 2∫ from 0 to π cos x dx = 2(0) = 0.
+  f(x) = |x| (even):  ∫ from −1 to 1 |x| dx = 2∫ from 0 to 1 x dx = 2(1/2) = 1.
+
+Calculus use:
+
+  • The half-interval formula saves half the work.
+  • It is the geometric content of the even symmetry of the graph.
+  • It is used in Fourier analysis (even functions have cosine series).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. THE MAIN IDEA
+10. SYMMETRY ODD FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The properties of definite integrals are essential tools for simplifying, evaluating, and understanding integrals. The linearity properties allow us to break down complex integrands into simpler parts and to factor out constants. The additive property over intervals lets us split integrals at convenient points. The comparison and bounding properties provide estimates and bounds. Symmetry properties reduce the work for even and odd functions. Together, these properties form a toolkit that makes integration manageable and powerful. They are used in countless applications, from computing areas and volumes to solving differential equations and analyzing physical systems. Mastering these properties is a key step in becoming proficient in calculus.
+ODD FUNCTION:
 
-The properties of definite integrals allow us to simplify, break apart, compare, and evaluate accumulated quantities.
+  A function is odd if f(−x) = −f(x) for all x in the domain.
+  Graphically, odd functions are symmetric about the origin.
 
-The most important group of rules is called linearity:
-  ∫ₐᵇ [c f(x) + d g(x)] dx = c ∫ₐᵇ f(x) dx + d ∫ₐᵇ g(x) dx
+  For an odd function on a symmetric interval [−a, a]:
+    ∫ from −a to a f(x) dx = 0.
 
-Another important idea is the ability to split intervals:
-  ∫ₐᵇ f(x) dx = ∫ₐᶜ f(x) dx + ∫꜀ᵇ f(x) dx
+Why: the partition of [−a, a] can be paired symmetrically. The values of f at −x
+and at x are opposites, so the Riemann sum over [−a, 0] is the negative of the
+Riemann sum over [0, a]. They cancel, so the total integral is zero.
 
-Finally, remember that definite integrals represent signed accumulation:
-  • Above the x-axis → Positive
-  • Below the x-axis → Negative
-  • Equal positive and negative contributions → May cancel to zero
+Worked examples:
 
-Understanding these properties makes solving definite integral problems much easier and prepares you for more advanced topics such as the Fundamental Theorem of Calculus, applications of integration, area between curves, volumes, and differential equations.
+  f(x) = x³ (odd):    ∫ from −2 to 2 x³ dx = 0.
+  f(x) = sin x (odd):  ∫ from −π to π sin x dx = 0.
+  f(x) = tan x (odd):  ∫ from −π/4 to π/4 tan x dx = 0.
+
+Calculus use:
+
+  • The odd symmetry property instantly gives the integral as zero.
+  • It is the geometric content of the odd symmetry of the graph.
+  • It is used in Fourier analysis (odd functions have sine series).
+  • It is used in quantum mechanics (expectation values of odd operators in
+    symmetric states vanish).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. HOW THE PROPERTIES INTERACT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The properties are not independent they combine to give powerful shortcuts.
+Some standard combinations:
+
+  • Additivity + reversal:
+      ∫ from b to a f = −∫ from a to b f = −(∫ from a to c f + ∫ from c to b f).
+      This extends additivity to intervals that overlap or are out of order.
+
+  • Additivity + symmetry:
+      For an even f on [−a, a], ∫ from −a to a f = 2∫ from 0 to a f. For an odd
+      f, ∫ from −a to a f = 0. These follow from additivity combined with the
+      even/odd properties.
+
+  • Linearity + comparison:
+      If f ≥ g on [a, b], then ∫ (f − g) ≥ 0, so ∫ f ≥ ∫ g. The combination
+      turns comparison into a statement about the integral of a non-negative
+      function.
+
+  • Linearity + boundedness:
+      The bounds m(b − a) ≤ ∫ f ≤ M(b − a) are the comparison of f to the
+      constant functions m and M, combined with the constant rule.
+
+  • Absolute value + additivity:
+      |∫ from a to b f| ≤ ∫ from a to b |f|, and if f changes sign at c, the
+      signed integral is ∫ from a to c f + ∫ from c to b f, while the
+      absolute-value integral is the sum of the two absolute values on each side.
+
+  • Even/odd + substitution:
+      The even/odd rules are often combined with the substitution x → −x to
+      simplify integrals on symmetric intervals, and with trigonometric
+      identities to compute integrals of products of even and odd functions.
+
+These combinations are the standard toolkit of definite-integral computation.
+They are used together in almost every nontrivial definite-integral problem.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. PROPERTIES AND THE FUNDAMENTAL THEOREM OF CALCULUS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The properties of the definite integral are compatible with the Fundamental Theorem
+of Calculus and are often used in its proof:
+
+  • Part 1: the accumulation function A(x) = ∫ from a to x f(t) dt satisfies
+    A(x + h) − A(x) = ∫ from x to x+h f(t) dt (additivity), and the Mean Value
+    Theorem for Integrals then gives A(x + h) − A(x) = f(cₕ) h, so
+    A'(x) = lim(h→0) f(cₕ) = f(x).
+
+  • Part 2: from Part 1, A is an antiderivative of f. For any other
+    antiderivative F, F = A + K (by the kernel of differentiation), and
+    F(b) − F(a) = A(b) − A(a) = ∫ from a to b f − 0 = ∫ from a to b f
+    (using zero width and additivity).
+
+The properties are therefore not only computational conveniences they are the
+structural facts that make the FTC provable. The mean value theorem for integrals,
+which itself relies on comparison and boundedness, is the key step in proving
+that the accumulation function is an antiderivative.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Zero width:
+
+  ∫ from 3 to 3 (x² + 1) dx = 0.  (Zero-width property.)
+
+Problem 2 Reversal:
+
+  Suppose ∫ from 1 to 4 x dx = 15/2. Then ∫ from 4 to 1 x dx = −15/2.
+  (Reversal property.)
+
+Problem 3 Additivity:
+
+  ∫ from 0 to 5 x² dx = ∫ from 0 to 2 x² dx + ∫ from 2 to 5 x² dx.
+
+  Direct: [x³/3] from 0 to 5 = 125/3.
+  Split: 8/3 + [x³/3] from 2 to 5 = 8/3 + (125/3 − 8/3) = 8/3 + 117/3 = 125/3. ✔
+
+Problem 4 Linearity:
+
+  ∫ from 0 to 2 (3x² + 4x − 5) dx
+    = 3∫ from 0 to 2 x² dx + 4∫ from 0 to 2 x dx − 5∫ from 0 to 2 1 dx
+    = 3(8/3) + 4(2) − 5(2) = 8 + 8 − 10 = 6.
+
+Problem 5 Constant:
+
+  ∫ from 2 to 6 4 dx = 4(6 − 2) = 16.
+
+Problem 6 Comparison:
+
+  Since x² + 2 ≥ x² on [0, 3],
+    ∫ from 0 to 3 (x² + 2) dx ≥ ∫ from 0 to 3 x² dx.
+  Check: 9 + 6 = 15 ≥ 9. ✔
+
+Problem 7 Boundedness:
+
+  Suppose 2 ≤ f(x) ≤ 5 on [1, 4].
+  Then 2(3) ≤ ∫ from 1 to 4 f dx ≤ 5(3), i.e., 6 ≤ ∫ ≤ 15.
+
+Problem 8 Absolute value:
+
+  |∫ from 0 to 2π sin x dx| ≤ ∫ from 0 to 2π |sin x| dx.
+  Left: |0| = 0. Right: 4. So 0 ≤ 4. ✔
+
+Problem 9 Even symmetry:
+
+  ∫ from −3 to 3 x² dx = 2∫ from 0 to 3 x² dx = 2(9) = 18.
+
+Problem 10 Odd symmetry:
+
+  ∫ from −2 to 2 x³ dx = 0.  (x³ is odd.)
+
+Problem 11 Combination:
+
+  ∫ from −1 to 1 (x³ + x²) dx
+    = ∫ from −1 to 1 x³ dx + ∫ from −1 to 1 x² dx   (linearity)
+    = 0 + 2∫ from 0 to 1 x² dx                       (odd + even)
+    = 2(1/3) = 2/3.
+
+Problem 12 Geometric area:
+
+  ∫ from −2 to 2 |x| dx = 2∫ from 0 to 2 x dx = 2(2) = 4.
+  (|x| is even, so use the even rule.)
+
+Problem 13 Geometric area with sign change:
+
+  f(x) = x² − 1 on [−2, 2].
+  Zeros at x = ±1.
+  Signed integral: ∫ from −2 to 2 (x² − 1) dx = [x³/3 − x] from −2 to 2 = 4/3.
+  Geometric area:
+    |∫ from −2 to −1 (x² − 1) dx| + |∫ from −1 to 1 (x² − 1) dx| + |∫ from 1 to 2 (x² − 1) dx|
+    = |2/3| + |−4/3| + |2/3| = 8/3.
+  Note: the signed integral (4/3) is not the geometric area (8/3) because f
+  is negative on (−1, 1). The additivity property is used to split at the zeros,
+  and the absolute-value property is used to sum the absolute values of the
+  pieces.
+
+These examples cover every property and several combinations. The last example
+shows why the properties must be used together: additivity to split, positivity/
+negativity to determine sign, absolute value to get geometric area.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Reversing the limits without changing the sign.
+    ∫ from b to a f = −∫ from a to b f. Forgetting the minus sign gives the
+    negative of the correct answer.
+
+  Mistake 2: Forgetting the constant rule's interval length.
+    ∫ from a to b c dx = c(b − a), not c·b − a or c·b.
+
+  Mistake 3: Applying the comparison property with the wrong direction.
+    f ≥ g ⇒ ∫ f ≥ ∫ g. Reversing the inequality is a sign error.
+
+  Mistake 4: Using the absolute-value inequality as an equality.
+    |∫ f| ≤ ∫ |f| is an inequality. Equality holds only when f has constant sign
+    on [a, b] (or when the integrand is a.e. non-negative or a.e. non-positive).
+    Treating it as an equality gives wrong bounds.
+
+  Mistake 5: Applying the even/odd rules on a non-symmetric interval.
+    ∫ from −a to a f = 2∫ from 0 to a f requires the interval to be symmetric.
+    For a general interval [a, b], the symmetry rules do not apply directly.
+
+  Mistake 6: Forgetting that the even/odd rules require the function to be
+  even or odd.
+    Not every symmetric-looking function is even or odd. Check f(−x) = f(x)
+    (even) or f(−x) = −f(x) (odd) explicitly.
+
+  Mistake 7: Splitting an integral at a point outside the interval.
+    Additivity requires the split point c to be in [a, b]. Splitting at a point
+    outside gives ∫ from a to b f = ∫ from a to c f + ∫ from c to b f only if
+    c is between a and b; for c outside, use reversal to bring it back into the
+    interval.
+
+  Mistake 8: Misusing linearity with products or quotients.
+    ∫ (f · g) ≠ ∫ f · ∫ g. Linearity applies to sums and constant multiples,
+    not to products or quotients.
+
+  Mistake 9: Forgetting the sign of the integral for a function below the axis.
+    ∫ from a to b f < 0 when f < 0 on [a, b]. The integral is signed, not
+    geometric.
+
+  Mistake 10: Using the boundedness property without continuity.
+    The bounds m(b − a) ≤ ∫ f ≤ M(b − a) require m and M to be the actual
+    minimum and maximum of f on [a, b]. For discontinuous f, m and M may not
+    exist (use inf and sup instead, with the appropriate care).
+
+  Mistake 11: Forgetting that additivity extends to any c.
+    The identity ∫ from a to b f = ∫ from a to c f + ∫ from c to b f holds for
+    any c, not just c between a and b. But the interpretation as "first part +
+    second part" is clearest when c is between a and b.
+
+  Mistake 12: Forgetting the sign of f when computing geometric area.
+    The geometric area is ∫ |f|, not ∫ f. If f changes sign, split at the zeros
+    and take absolute values of each piece.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ORIENTATION
+    Zero width:        ∫ from a to a f = 0.
+    Reversal:          ∫ from b to a f = −∫ from a to b f.
+
+  ADDITIVITY
+    ∫ from a to b f = ∫ from a to c f + ∫ from c to b f.
+    (Holds for any real a, b, c.)
+
+  LINEARITY
+    Constant multiple: ∫ from a to b c f = c ∫ from a to b f.
+    Sum:               ∫ from a to b (f + g) = ∫ from a to b f + ∫ from a to b g.
+    Difference:        ∫ from a to b (f − g) = ∫ from a to b f − ∫ from a to b g.
+    General:           ∫ from a to b (αf + βg) = α∫ from a to b f + β∫ from a to b g.
+
+  CONSTANT
+    ∫ from a to b c dx = c(b − a).
+
+  COMPARISON AND BOUNDS
+    Comparison:        f ≥ g on [a, b] ⇒ ∫ from a to b f ≥ ∫ from a to b g.
+    Positivity:        f ≥ 0 on [a, b] ⇒ ∫ from a to b f ≥ 0.
+    Negativity:        f ≤ 0 on [a, b] ⇒ ∫ from a to b f ≤ 0.
+    Boundedness:       m ≤ f ≤ M on [a, b] ⇒ m(b − a) ≤ ∫ from a to b f ≤ M(b − a).
+
+  ABSOLUTE VALUE
+    |∫ from a to b f| ≤ ∫ from a to b |f|.
+
+  SYMMETRY
+    Even:              f(−x) = f(x) ⇒ ∫ from −a to a f = 2∫ from 0 to a f.
+    Odd:               f(−x) = −f(x) ⇒ ∫ from −a to a f = 0.
+
+  COMBINED SHORTCUTS
+    Piecewise integrand: split at the break point (additivity).
+    Sign-changing integrand: split at the zeros and sum |pieces| for geometric
+      area, or sum pieces with signs for signed area.
+    Between curves: split at the intersection points (additivity), use
+      "top minus bottom" on each piece.
+    Symmetric interval: use the even/odd rules to reduce or eliminate the integral.
+    Estimating: use comparison and boundedness to bracket the integral.
+
+  RELATION TO THE FUNDAMENTAL THEOREM
+    Additivity + MVTI are the key steps in proving FTC Part 1:
+      A(x + h) − A(x) = ∫ from x to x+h f = f(cₕ) h, so A'(x) = f(x).
+    Reversal + zero width + additivity give the endpoint formula:
+      ∫ from a to b f = F(b) − F(a).
+
+  COMMON MISTAKES
+    Reversing the limits without flipping the sign.
+    Forgetting the interval length in the constant rule.
+    Reversing the direction of the comparison inequality.
+    Treating |∫ f| ≤ ∫ |f| as an equality.
+    Applying even/odd rules on non-symmetric intervals.
+    Forgetting to check whether a function is actually even or odd.
+    Splitting outside the interval without using reversal.
+    Using linearity with products or quotients.
+    Forgetting the sign of the integral for a function below the axis.
+    Using the boundedness property without checking the bounds.
+    Forgetting the sign of f when computing geometric area.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The definite integral is a linear, additive, order-preserving operator on
+  intervals. Its properties are the algebraic and order rules that make it
+  computable and interpretable.
+
+The five operational truths:
+
+  1. The integral respects orientation and additivity.
+       Reversing the limits flips the sign; splitting the interval adds the
+       pieces. These two rules make the integral a well-defined signed
+       accumulation with the right algebraic behaviour under changes of
+       interval.
+
+  2. The integral is linear.
+       ∫(αf + βg) = α∫f + β∫g. Linearity is the integral-level statement of
+       the linearity of the Riemann sum and of the linearity of the
+       antiderivative. It is what makes term-by-term integration valid for
+       every linear combination of integrable functions.
+
+  3. The integral respects order.
+       f ≥ g ⇒ ∫f ≥ ∫g; f ≥ 0 ⇒ ∫f ≥ 0; f ≤ 0 ⇒ ∫f ≤ 0; m ≤ f ≤ M ⇒
+       m(b − a) ≤ ∫f ≤ M(b − a). These order properties are the basis of
+       every integral estimate and of the Mean Value Theorem for Integrals.
+
+  4. The absolute-value inequality bounds the signed integral by the geometric
+     integral.
+       |∫f| ≤ ∫|f|. The signed integral can cancel; the absolute-value integral
+       cannot. This inequality is the integral analogue of the triangle inequality
+       and is the standard tool for error bounds and absolute convergence.
+
+  5. Symmetry gives instant shortcuts on symmetric intervals.
+       Even f: ∫ from −a to a f = 2∫ from 0 to a f.
+       Odd f:  ∫ from −a to a f = 0.
+     The even/odd rules turn many integrals into a single half-integral or zero,
+     saving work and exposing the symmetry of the integrand.
+
+The properties of the definite integral are not a list to memorise. They are the
+structural facts that make the integral a well-behaved mathematical object:
+linear, additive, order-preserving, and symmetric under the natural symmetries
+of the integrand. Once these are understood, every definite-integral problem
+becomes a systematic application of the right property split at the breaks,
+apply linearity to the terms, use the comparison or boundedness to estimate,
+use the absolute-value inequality to bound, and use the even/odd rules to
+exploit symmetry. The properties are the grammar of the definite integral.
   `,
   examples: [
-    "∫₃³ (x² + 1) dx = 0",
-    "∫₄¹ x dx = -15/2 when ∫₁⁴ x dx = 15/2",
-    "∫₀⁵ x² dx = ∫₀² x² dx + ∫₂⁵ x² dx",
-    "∫₀³ 5x² dx = 5∫₀³ x² dx = 45",
-    "∫₀² (x² + 3x) dx = 8/3 + 6 = 26/3",
-    "∫₋₂² x² dx = 2∫₀² x² dx = 16/3 (even function)",
-    "∫₋₂² x³ dx = 0 (odd function)",
+    "Zero width: ∫ from 3 to 3 (x² + 1) dx = 0",
+    "Reversal: if ∫ from 1 to 4 x dx = 15/2, then ∫ from 4 to 1 x dx = −15/2",
+    "Additivity: ∫ from 0 to 5 x² dx = ∫ from 0 to 2 x² dx + ∫ from 2 to 5 x² dx = 125/3",
+    "Constant multiple: ∫ from 0 to 3 5x² dx = 5∫ from 0 to 3 x² dx = 5 · 9 = 45",
+    "Sum: ∫ from 0 to 2 (x² + 3x) dx = ∫ from 0 to 2 x² dx + ∫ from 0 to 2 3x dx = 8/3 + 6 = 26/3",
+    "Difference: ∫ from 0 to 2 (x² − x) dx = 8/3 − 2 = 2/3",
+    "Linearity: ∫ from 0 to 2 (3x² + 4x − 5) dx = 3(8/3) + 4(2) − 5(2) = 6",
+    "Constant rule: ∫ from 2 to 6 4 dx = 4(6 − 2) = 16",
+    "Constant rule: ∫ from −1 to 3 7 dx = 7(3 − (−1)) = 28",
+    "Comparison: x² + 2 ≥ x² on [0, 3] ⇒ ∫ from 0 to 3 (x² + 2) dx ≥ ∫ from 0 to 3 x² dx (15 ≥ 9)",
+    "Positivity: x² ≥ 0 on ℝ ⇒ ∫ from −2 to 2 x² dx = 16/3 ≥ 0",
+    "Negativity: −x² ≤ 0 on ℝ ⇒ ∫ from 0 to 3 (−x²) dx = −9 ≤ 0",
+    "Boundedness: 2 ≤ f(x) ≤ 5 on [1, 4] ⇒ 6 ≤ ∫ from 1 to 4 f dx ≤ 15",
+    "Boundedness estimate: e^(−1) ≤ ∫ from 0 to 1 e^(−x²) dx ≤ 1",
+    "Absolute value: |∫ from 0 to 2π sin x dx| = 0 ≤ ∫ from 0 to 2π |sin x| dx = 4",
+    "Absolute value: |∫ from −1 to 1 x dx| = 0 ≤ ∫ from −1 to 1 |x| dx = 1",
+    "Even: ∫ from −3 to 3 x² dx = 2∫ from 0 to 3 x² dx = 18",
+    "Even: ∫ from −π to π cos x dx = 2∫ from 0 to π cos x dx = 0 (still 0 because cos integrates to 0 on [0, π]... actually 2(sin π − sin 0) = 0)",
+    "Even: ∫ from −1 to 1 |x| dx = 2∫ from 0 to 1 x dx = 1",
+    "Odd: ∫ from −2 to 2 x³ dx = 0",
+    "Odd: ∫ from −π to π sin x dx = 0",
+    "Combination: ∫ from −1 to 1 (x³ + x²) dx = 0 + 2∫ from 0 to 1 x² dx = 2/3",
+    "Geometric area of x² − 1 on [−2, 2]: split at x = ±1, sum |pieces| = 2/3 + 4/3 + 2/3 = 8/3",
+    "Geometric area vs signed: ∫ from −2 to 2 (x² − 1) dx = 4/3 (signed), ∫ from −2 to 2 |x² − 1| dx = 8/3 (geometric)",
+    "FTC proof connection: A(x + h) − A(x) = ∫ from x to x+h f = f(cₕ)h (additivity + MVTI), so A'(x) = f(x)",
+    "FTC endpoint formula: ∫ from a to b f = F(b) − F(a) follows from additivity, zero width, and the kernel of differentiation",
+    "Common error: reversing limits without flipping sign ∫ from b to a f = −∫ from a to b f, not +∫",
+    "Common error: treating |∫f| ≤ ∫|f| as equality the inequality can be strict when f changes sign",
+    "Common error: applying even/odd rules on non-symmetric intervals symmetry requires [−a, a]",
+    "Common error: using linearity with products ∫(f·g) ≠ ∫f · ∫g",
+    "Common error: forgetting the interval length in the constant rule ∫ c dx = c(b − a), not c·b",
   ],
 };
 

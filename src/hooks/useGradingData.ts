@@ -2,9 +2,9 @@
 // Grading Data Persistence — localStorage with Supabase-ready design
 // =====================================================================
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import type { SubjectGradingRecord, GradingPeriod, GradingStudent } from "../types/grading";
-import { createDefaultSubjectRecord, createQuizActivity, deduplicateAndReconcileRecords } from "../types/grading";
+import { createDefaultSubjectRecord, createQuizActivity, deduplicateAndReconcileRecords, compactGradingRecord } from "../types/grading";
 import { setScore } from "../utils/gradingEngine";
 import { supabase } from "../lib/supabase";
 import { removeAttendanceForSubject, clearAllAttendanceRecords } from "../utils/attendanceManager";
@@ -184,7 +184,9 @@ function loadFromStorage(): SubjectGradingRecord[] {
  */
 function saveToStorage(records: SubjectGradingRecord[]): void {
   try {
-    const valid = records.filter((r) => Boolean(r?.subject?.id));
+    const valid = records
+      .filter((r) => Boolean(r?.subject?.id))
+      .map((r) => compactGradingRecord(r));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -214,6 +216,7 @@ export function useGradingData() {
     return loaded.length > 0 && loaded[0]?.subject?.id ? loaded[0].subject.id : null;
   });
   const [activePeriod, setActivePeriod] = useState<GradingPeriod>("prelim");
+  const lastSyncedPayloadsRef = useRef<Map<string, string>>(new Map());
 
   const setActiveSubjectId = useCallback((id: string | null) => {
     setActiveSubjectIdState(id);
@@ -265,27 +268,35 @@ export function useGradingData() {
       } else {
         const syncToSupabase = async () => {
           try {
-            const rows = records
-              .filter((rec) => Boolean(rec?.subject?.id))
-              .map((rec) => ({
-                id: rec.subject.id,
-                subject_id: rec.subject.id,
-                subject_code: rec.subject.subjectCode || "",
-                offer_number: rec.subject.offerNumber || "",
-                grades_published: Boolean(rec.subject.gradesPublished),
-                data: rec,
+            const changedRows: any[] = [];
+            for (const rawRec of records) {
+              if (!rawRec?.subject?.id) continue;
+              const compactRec = compactGradingRecord(rawRec);
+              const serialized = JSON.stringify(compactRec);
+              if (lastSyncedPayloadsRef.current.get(compactRec.subject.id) === serialized) {
+                continue;
+              }
+              lastSyncedPayloadsRef.current.set(compactRec.subject.id, serialized);
+              changedRows.push({
+                id: compactRec.subject.id,
+                subject_id: compactRec.subject.id,
+                subject_code: compactRec.subject.subjectCode || "",
+                offer_number: compactRec.subject.offerNumber || "",
+                grades_published: Boolean(compactRec.subject.gradesPublished),
+                data: compactRec,
                 updated_at: new Date().toISOString(),
-              }));
+              });
+            }
 
-            if (rows.length > 0) {
-              await activeClient.from("grading_records").upsert(rows, { onConflict: "id" });
+            if (changedRows.length > 0) {
+              await activeClient.from("grading_records").upsert(changedRows, { onConflict: "id" });
             }
           } catch (err) {
             console.warn("Could not sync grading records to Supabase:", err);
           }
         };
 
-        const timer = setTimeout(syncToSupabase, 800);
+        const timer = setTimeout(syncToSupabase, 1000);
         return () => clearTimeout(timer);
       }
     }

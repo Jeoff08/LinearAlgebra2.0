@@ -1,427 +1,643 @@
-// filename: the-circle.ts
+// filename: the-circle-calculus.ts
 
 const topic = {
-  id: "the-circle",
-  title: "The Circle",
+  id: "the-circle-calculus",
+  title: "The Circle A Calculus Perspective",
   summary:
-    "A set of all points on a plane that are the same distance from a fixed point called the center, with standard equation (x-h)² + (y-k)² = r², and applications in geometry and calculus.",
+    "A circle is the set of all points equidistant from a fixed center, with standard equation (x-h)² + (y-k)² = r². In calculus, circles become the first implicit curve: implicit differentiation gives tangent slopes dy/dx = -(x-h)/(y-k), vertical/horizontal tangent points follow from the geometry, the circle's upper and lower halves are differentiable functions on open arcs, arc length and area connect the algebraic equation to integral formulas, and the circle underlies trigonometric parametrization, related rates, and curvature.",
   details: `
-A circle is one of the most important shapes in mathematics and geometry. It is a set of all points on a plane that are the same distance from one fixed point called the center. In simple terms, imagine placing a pencil at one fixed point and keeping the distance between the pencil and the center constant while rotating it around the center. The path created by the pencil forms a circle. A circle appears in many real-life objects, such as wheels, clocks, coins, plates, gears, and circular tracks. In mathematics, circles are studied using geometry and algebra. On the coordinate plane, we can represent a circle using an equation and analyse its center, radius, position, and other properties. Understanding the circle is fundamental because it appears in numerous fields, from basic geometry to advanced calculus, physics, and engineering.
+A circle is the set of all points in a plane that are the same distance r from a fixed center (h, k). In Algebra, the circle is studied as a conic section with a standard equation. In Calculus, the circle becomes the prototype of an implicit curve a relation that is not a function globally, but which can still be differentiated, integrated, and analysed. It is where implicit differentiation is first used, where tangent lines first have vertical and horizontal cases, where arc length and area are first computed from a non-polynomial curve, and where the trigonometric parametrization (cos t, sin t) makes its first appearance. This expanded treatment traces the geometry of the circle into the calculus machinery it makes possible.
 
-"image": "src/assets/108.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. PARTS OF A CIRCLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-To understand a circle, we first need to know its important parts. Every circle has a center, which is the fixed point in the middle from which all points on the circle are equidistant. The distance from the center to any point on the circle is called the radius, denoted by r. The diameter is a line segment that passes through the center and connects two points on the circle; it is twice the radius (d = 2r). The circumference is the total distance around the circle, given by C = 2πr, and the area is the space enclosed by the circle, A = πr². These measurements are interconnected: knowing the radius allows us to compute the diameter, circumference, and area. These parts are not just definitions; they are essential for solving geometric problems and for understanding the circle's properties in coordinate geometry. For example, if you know the radius, you can immediately determine the size of the circle and its relationship to other geometric figures.
-
-Center:
-  The center is the fixed point in the middle of the circle.
-  Every point on the circle is the same distance from the center.
-  For example, if the center is (0, 0) and the radius is 5, then every point on the circle is exactly 5 units away from the origin.
-
-Radius:
-  The radius is the distance from the center of the circle to any point on the circle.
-  It is usually represented by r.
-  All radii of the same circle have the same length.
-  For example, if r = 5, then every point on the circle is exactly 5 units away from the center.
-
-Diameter:
-  The diameter is a line segment that passes through the center and connects two points on the circle.
-  The diameter is twice the radius:
-    d = 2r
-  For example, if r = 5, then:
-    d = 2(5) = 10
-
-Circumference:
-  The circumference is the distance around the circle.
-  It is similar to the perimeter of a polygon.
-  The formula is:
-    C = 2πr
-  Since the diameter is d = 2r, the circumference can also be written as:
-    C = πd
-
-Area:
-  The area of a circle represents the amount of space inside the circle.
-  The formula is:
-    A = πr²
-  For example, if the radius is r = 4, then:
-    A = π(4)² = 16π
-  Therefore:
-    A = 16π square units
+  • Standard form:   (x - h)² + (y - k)² = r²
+  • General form:    x² + y² + Dx + Ey + F = 0
+  • Implicit curve:  not a function globally; upper/lower arcs are functions.
+  • Calculus:        implicit differentiation, tangent and normal lines, arc length,
+                     area, parametrization, related rates, curvature.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. THE EQUATION OF A CIRCLE
+1. THE CIRCLE AS AN EQUATION THE DERIVATION RECAST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A circle can be represented using an equation on the coordinate plane, which allows us to describe it algebraically. The standard equation of a circle is (x - h)² + (y - k)² = r², where (h, k) is the center and r is the radius. This equation is derived directly from the Distance Formula, which states that the distance between two points (x₁, y₁) and (x₂, y₂) is √((x₂ - x₁)² + (y₂ - y₁)²). For a circle, every point (x, y) on the circle is exactly r units away from the center (h, k). Applying the Distance Formula gives r = √((x - h)² + (y - k)²), and squaring both sides yields the standard equation. This algebraic representation is powerful because it allows us to find the center and radius from an equation, graph the circle, and perform analytic geometry. Moreover, it connects coordinate geometry with algebra, making it a cornerstone of pre‑calculus and calculus studies. Understanding this equation is essential for solving problems involving tangents, intersections, and transformations of circles.
+The standard equation follows directly from the Distance Formula:
 
-The standard equation of a circle is:
-  (x - h)² + (y - k)² = r²
+  For every point (x, y) on the circle,
+    distance from (x, y) to (h, k) = r.
+  By the Distance Formula,
+    √((x - h)² + (y - k)²) = r.
+  Squaring both sides:
+    (x - h)² + (y - k)² = r².
 
-where:
-  (h, k) is the center of the circle.
-  r is the radius.
-  (x, y) represents any point on the circle.
+This is a "distance = constant" equation. In calculus, any curve of the form
+"distance from a fixed point = constant" has two crucial properties:
 
-This equation comes from the Distance Formula.
+  (i)  It is smooth (no corners) everywhere.
+  (ii) Its tangent slope varies continuously along the curve, but its *rate of
+       change of slope* its curvature is constant, equal to 1/r.
 
-Remember that every point on a circle has the same distance from the center.
+The circle is the unique plane curve whose curvature is constant. That fact is
+the geometric seed of the curvature formula in differential calculus of curves.
 
-Suppose the center is (h, k) and a point on the circle is (x, y).
+Centered at the origin (h = k = 0):
 
-The distance between these points must equal the radius.
-
-Using the Distance Formula:
-  r = √((x - h)² + (y - k)²)
-
-Squaring both sides gives:
-  r² = (x - h)² + (y - k)²
-
-Therefore:
-  (x - h)² + (y - k)² = r²
-
-This equation tells us exactly why a circle has its shape: every point (x, y) must remain the same distance r from the center.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. CIRCLE CENTERED AT THE ORIGIN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The simplest form of a circle has its center at the origin (0, 0). When h = 0 and k = 0, the standard equation simplifies to x² + y² = r². This is the most basic circle equation, and it is often used as a starting point for studying circles. For example, a circle with radius 5 centered at the origin has the equation x² + y² = 25. Points like (5, 0), (-5, 0), (0, 5), and (0, -5) all satisfy this equation. This symmetry about both axes and the origin makes the circle easy to graph and analyse. Understanding this special case is important because many problems involve circles centered at the origin, especially in physics and engineering where symmetry simplifies calculations. Moreover, this equation is the foundation for the more general form when the center is shifted. By mastering the origin‑centered circle, you build intuition for the effect of translations on the equation and the graph.
-
-The simplest form of a circle has its center at the origin:
-  (0, 0)
-
-The equation becomes:
   x² + y² = r²
 
-This happens because h = 0 and k = 0.
-
-Therefore:
-  (x - 0)² + (y - 0)² = r²
-
-which simplifies to:
-  x² + y² = r²
-
-Example:
-  Suppose a circle has:
-    Center: (0, 0)
-    Radius: 5
-
-  Using:
-    x² + y² = r²
-
-  Substitute r = 5:
-    x² + y² = 25
-
-  Therefore, the equation of the circle is:
-    x² + y² = 25
-
-  Points such as:
-    (5, 0), (-5, 0), (0, 5), and (0, -5)
-
-  all satisfy the equation.
-
-  For example:
-    (5)² + (0)² = 25
-
-  Therefore, (5, 0) lies on the circle.
+This is the simplest implicit curve and the one where implicit differentiation
+is first introduced.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. CIRCLE WITH A DIFFERENT CENTER
+2. THE CIRCLE IS NOT A FUNCTION BUT ITS ARCS ARE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When the center is not at the origin, we use the full standard form (x - h)² + (y - k)² = r². For example, a circle centered at (3, 2) with radius 4 has the equation (x - 3)² + (y - 2)² = 16. The terms (x - h) and (y - k) represent the horizontal and vertical distances from any point (x, y) to the center. This form shows that the circle is simply a translation of the origin‑centered circle by h units horizontally and k units vertically. Being able to write the equation for any center and radius is crucial for solving problems involving circles that are not at the origin, such as those in coordinate geometry and real‑world applications like satellite orbits or circular tracks. It also helps in understanding how transformations affect the graph of a circle, which is a key skill in pre‑calculus and calculus.
+Solving x² + y² = r² for y gives two branches:
 
-Now consider a circle with:
-  Center: (3, 2)
-  Radius: 4
+  Upper arc:   y =  √(r² - x²),   x ∈ (-r, r)
+  Lower arc:   y = -√(r² - x²),   x ∈ (-r, r)
 
-Using the standard equation:
-  (x - h)² + (y - k)² = r²
+The full circle fails the Vertical Line Test (each x in (-r, r) gives two y-values),
+so it is not a function of x. But each arc is a function. This matters for calculus
+because differentiability and integration must be done piecewise on each arc, or
+on the whole circle using implicit methods.
 
-Substitute:
-  h = 3
-  k = 2
-  r = 4
+The domain of each arc is the open interval (-r, r):
 
-The equation becomes:
-  (x - 3)² + (y - 2)² = 16
-
-Therefore:
-  (x - 3)² + (y - 2)² = 16
-
-This equation represents a circle centered at (3, 2) with a radius of 4.
+  • At x = ±r, the square root is zero, and the tangent is vertical.
+    The derivative dy/dx = ∓x/√(r² - x²) → ±∞ as x → ±r.
+  • The arcs are differentiable on (-r, r), continuous on [-r, r].
+  • This is exactly the pattern of the Mean Value Theorem and the Extreme
+    Value Theorem: continuity on the closed interval, differentiability on the
+    open interval.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. FINDING THE CENTER AND RADIUS FROM AN EQUATION
+3. IMPLICIT DIFFERENTIATION OF THE CIRCLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Given an equation in standard form, we can read off the center and radius directly. For instance, in (x - 4)² + (y + 2)² = 9, we compare it to (x - h)² + (y - k)² = r². The x‑part gives h = 4, the y‑part gives k = -2 because y + 2 = y - (-2), and r² = 9 gives r = 3. This ability to extract the center and radius from the equation is essential for graphing the circle and for understanding its position relative to other geometric objects. It is also useful in solving problems that require knowing the circle's location, such as finding distances between centers or determining if a point lies on the circle. Practicing this skill builds fluency with the standard form and prepares you for converting between different forms of the circle equation.
+The circle x² + y² = r² is the canonical first exercise in implicit differentiation.
+Differentiate both sides with respect to x:
 
-Suppose we are given:
-  (x - 4)² + (y + 2)² = 9
+  d/dx [x² + y²] = d/dx [r²]
+  2x + 2y · (dy/dx) = 0
+  2y · (dy/dx) = -2x
+  dy/dx = -x/y,   provided y ≠ 0.
 
-We compare this equation with:
-  (x - h)² + (y - k)² = r²
+Key points:
 
-For the x-part:
-  x - 4 → h = 4
+  • The derivative depends on BOTH x and y. This is the essential feature of
+    implicit differentiation: the slope at a point on the circle depends on
+    the *point*, not just on the x-coordinate.
 
-For the y-part:
-  y + 2 = y - (-2) → k = -2
+  • The formula is undefined when y = 0. Those are the points (r, 0) and (-r, 0),
+    where the tangent line is vertical.
 
-Finally:
-  r² = 9 → r = 3
+  • The formula is zero when x = 0. Those are the points (0, r) and (0, -r),
+    where the tangent line is horizontal.
 
-Therefore:
-  Center = (4, -2)
-and:
-  Radius = 3
+For a circle centered at (h, k), differentiating (x - h)² + (y - k)² = r² gives
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  dy/dx = -(x - h)/(y - k),   provided y ≠ k.
 
-6. HOW TO GRAPH A CIRCLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The same geometric interpretation holds: horizontal tangent where x = h
+(top and bottom of the circle), vertical tangent where y = k (right and left).
 
-Graphing a circle from its equation is straightforward once you know the center and radius. Start by plotting the center (h, k). Then, from the center, move r units right, left, up, and down to locate four points on the circle. These points are (h + r, k), (h - r, k), (h, k + r), and (h, k - r). Connect these points with a smooth, round curve, making sure that every point on the curve is exactly r units from the center. This method gives a good approximation of the circle. For example, for (x - 2)² + (y - 1)² = 9, the center is (2, 1) and radius is 3, so the points are (5, 1), (-1, 1), (2, 4), and (2, -2). Drawing the circle through these points helps visualise the equation and confirms that all points satisfy the distance condition. This graphing technique is widely used in coordinate geometry and is a foundational skill for interpreting equations visually.
-
-Suppose we have:
-  (x - 2)² + (y - 1)² = 9
-
-Step 1: Find the Center
-  Compare with (x - h)² + (y - k)² = r²
-  Therefore:
-    h = 2
-    k = 1
-  The center is:
-    (2, 1)
-
-Step 2: Find the Radius
-  Since r² = 9, then r = 3.
-
-Step 3: Plot the Center
-  Plot (2, 1) on the coordinate plane.
-
-Step 4: Move the Radius in Different Directions
-  From the center, move 3 units:
-    • Right → (5, 1)
-    • Left → (-1, 1)
-    • Up → (2, 4)
-    • Down → (2, -2)
-
-  This gives four important points.
-
-Step 5: Draw the Circle
-  Connect these points with a smooth circular curve.
-
-"image": "src/assets/48.png",
-
-Every point on the curve is exactly 3 units away from the center.
+This is the point where the circle teaches the essential calculus lesson:
+a relation that is not a function can still have a well-defined tangent slope
+almost everywhere, via implicit differentiation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. GENERAL FORM OF A CIRCLE
+4. TANGENT AND NORMAL LINES TO A CIRCLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A circle can also be written in general form: x² + y² + Dx + Ey + F = 0. This form is often the result of expanding the standard form and collecting terms. While the general form is useful for certain algebraic manipulations, it does not immediately reveal the center or radius. To find them, we must convert it to standard form by completing the square. For example, x² + y² - 6x + 4y - 12 = 0 can be converted to (x - 3)² + (y + 2)² = 25, giving center (3, -2) and radius 5. The general form is commonly encountered when working with equations derived from geometric constraints or when performing operations like intersection of circles. Being able to convert between the two forms is an essential algebra skill that deepens understanding of the circle's geometric properties.
+Tangent line at a point (x₀, y₀) on the circle x² + y² = r²:
 
-A circle can also be written in general form:
-  x² + y² + Dx + Ey + F = 0
+  Slope:     m = -x₀/y₀,   provided y₀ ≠ 0.
+  Equation:  y - y₀ = (-x₀/y₀)(x - x₀)
+  Simplify:  x₀ x + y₀ y = r².
 
-For example:
-  x² + y² - 6x + 4y - 12 = 0
+The simplified form x₀ x + y₀ y = r² is a beautiful result: the tangent at (x₀, y₀)
+is linear, and its coefficients are just the coordinates of the point of tangency.
+This formula is a cornerstone of analytic geometry and is proved most cleanly by
+implicit differentiation.
 
-This form does not immediately show the center and radius.
+Normal line at (x₀, y₀):
 
-To find them, we usually use a process called completing the square.
+  Slope:     m_normal = y₀/x₀,   (the negative reciprocal, provided x₀ ≠ 0).
+  Equation:  y - y₀ = (y₀/x₀)(x - x₀)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The normal line through a point on the circle always passes through the center.
+This is a geometric fact: the radius to the point of tangency is perpendicular
+to the tangent line. In calculus, this fact generalises to the "normal line
+passes through the center of curvature" idea.
 
-8. EXAMPLE: CONVERTING GENERAL FORM TO STANDARD FORM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Special points:
 
-Converting from general to standard form is a key skill. Consider x² + y² - 6x + 4y - 12 = 0. We first move the constant to the right side, then group the x and y terms. Complete the square for x² - 6x by taking half of -6, which is -3, and squaring it to get 9; add 9 to both sides. For y² + 4y, half of 4 is 2, square to get 4; add 4 to both sides. This yields (x² - 6x + 9) + (y² + 4y + 4) = 12 + 9 + 4 = 25. Factoring gives (x - 3)² + (y + 2)² = 25. This transformation reveals that the circle has center (3, -2) and radius 5. This process is not just a mechanical exercise; it reinforces the relationship between the algebraic expression and the geometric circle, and it is widely used in calculus when dealing with conic sections and in solving systems of equations.
+  • At (r, 0) or (-r, 0): y₀ = 0, so the tangent is vertical, x = ±r, and the
+    normal is horizontal, y = 0 the x-axis.
 
-Consider:
-  x² + y² - 6x + 4y - 12 = 0
-
-Step 1: Move the Constant
-  x² - 6x + y² + 4y = 12
-
-Step 2: Group the x and y Terms
-  (x² - 6x) + (y² + 4y) = 12
-
-Step 3: Complete the Square
-  For x² - 6x:
-    Take half of -6: -3
-    Square it: 9
-
-  For y² + 4y:
-    Take half of 4: 2
-    Square it: 4
-
-  Add both values to both sides:
-    x² - 6x + 9 + y² + 4y + 4 = 12 + 9 + 4
-
-Step 4: Factor
-  (x - 3)² + (y + 2)² = 25
-
-Therefore, the standard form is:
-  (x - 3)² + (y + 2)² = 25
-
-From this equation:
-  Center = (3, -2)
-and:
-  Radius = 5
-
-"image": "src/assets/49.png",
+  • At (0, r) or (0, -r): x₀ = 0, so the tangent is horizontal, y = ±r, and
+    the normal is vertical, x = 0 the y-axis.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. IMPORTANT CHARACTERISTICS OF A CIRCLE
+5. VERTICAL AND HORIZONTAL TANGENTS WHERE dy/dx BREAKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A circle has several important characteristics that define its geometric nature. First, all points on the circle are equidistant from the center, which is the defining property. Second, a circle is highly symmetrical: it is symmetric about any line through its center, which means it has infinite lines of symmetry. It is also rotationally symmetric: rotating the circle about its center by any angle maps it onto itself. Third, a circle has no corners or edges; it is a smooth, continuous curve. Fourth, the ratio of the circumference to the diameter is constant and equal to π. These properties make the circle unique among geometric shapes and underpin many of its applications in physics and engineering. Understanding these characteristics helps in solving problems involving tangents, inscribed angles, and areas, and also in recognising when a shape is approximately circular.
+The formula dy/dx = -x/y shows precisely where the derivative behaves unusually:
 
-All Points Are the Same Distance from the Center:
-  This is the main definition of a circle.
-  If the radius is 5, every point on the circle must be exactly 5 units away from the center.
+  Horizontal tangent:  dy/dx = 0  ⇔  x = 0  ⇔  the points (0, r) and (0, -r).
+  Vertical tangent:    dy/dx undefined (y = 0)  ⇔  the points (r, 0) and (-r, 0).
 
-A Circle Is Symmetrical:
-  A circle is symmetrical around its center.
-  If a circle is centered at (0, 0), then it is symmetrical about:
-    • The x-axis
-    • The y-axis
-    • The origin
+At the vertical-tangent points, the circle has *infinite* slope. The derivative
+does not exist there in the usual sense, but the tangent line does it is the
+vertical line x = r (or x = -r). This is the cleanest first example of a curve
+that has a well-defined tangent line at every point but a derivative that fails
+to exist at two points.
 
-A Circle Has No Corners:
-  Unlike polygons, a circle has no sides or corners.
-  It is a continuous curved shape.
+In the arc functions y = ±√(r² - x²), this shows up as:
 
-"image": "src/assets/50.png",
+  dy/dx = ∓x / √(r² - x²)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. CIRCLES AND FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-An important concept is that a complete circle is not a function of x. This is because a function requires that each input x corresponds to exactly one output y. However, for a circle like x² + y² = 25, solving for y gives y = ±√(25 - x²). For a given x (e.g., x = 0), we get two y‑values: 5 and -5. This violates the definition of a function. The vertical line test confirms this: any vertical line passing through the circle at x = 0 intersects at two points. However, the upper half (y ≥ 0) and the lower half (y ≤ 0) are each functions because they satisfy the vertical line test. This distinction is important in calculus when we need to differentiate or integrate portions of a circle. Treating a circle as a relation rather than a function allows us to use implicit differentiation to find slopes of tangents, which is a common technique in calculus.
-
-Consider:
-  x² + y² = 25
-
-Solving for y:
-  y = ±√(25 - x²)
-
-For some x-values, there are two possible y-values.
-
-For example, if x = 0, then:
-  y = ±5
-
-This gives two points:
-  (0, 5) and (0, -5)
-
-Because one x-value can produce two different y-values, the circle fails the Vertical Line Test.
-
-Therefore:
-  A complete circle is not a function.
-
-"image": "src/assets/51.png",
-
-However, the upper half and lower half of a circle can each be treated separately as functions.
+As x → ±r, the denominator → 0, so dy/dx → ±∞. The arcs are differentiable on
+(-r, r) but have vertical tangents at the endpoints of that open interval.
+This is exactly why differentiability is stated on an open interval: the closed
+interval [−r, r] includes the vertical-tangent points, where the two-sided
+derivative does not exist.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. CONNECTION TO CALCULUS
+6. THE CIRCLE AND THE TRIGONOMETRIC PARAMETRIZATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Circles are also important in Calculus. When studying a circle, Calculus can help us analyse slopes of tangent lines, rates of change, maximum and minimum points, areas, arc lengths, and motion along circular paths. Consider the equation x² + y² = r². We can use implicit differentiation to find the slope of the tangent line at any point. Differentiating both sides with respect to x gives 2x + 2y(dy/dx) = 0, which yields dy/dx = -x/y. This formula gives the slope of the tangent at any point (x, y) on the circle (provided y ≠ 0). This is a classic example of how implicit differentiation is used to handle relations that are not functions. Furthermore, circles appear in optimisation problems (e.g., finding the largest rectangle that fits in a circle) and in integrals for computing areas of circular segments. Understanding the circle from a calculus perspective enriches both geometry and analysis.
+The single most important calculus representation of the circle is the
+trigonometric parametrization:
 
-Circles are also important in Calculus.
+  x(t) = h + r cos t
+  y(t) = k + r sin t,   t ∈ [0, 2π]
 
-When studying a circle, Calculus can help us analyze:
-  • Slopes of tangent lines
-  • Rates of change
-  • Maximum and minimum points
-  • Areas
-  • Arc lengths
-  • Motion along circular paths
+For the unit circle (h = k = 0, r = 1):
+  x(t) = cos t,  y(t) = sin t
 
-Consider:
-  x² + y² = r²
+Why this matters:
 
-This equation contains both x and y. In Calculus, we can use implicit differentiation to find the slope of the tangent line.
+  • It converts the implicit circle into a pair of explicit, smooth functions
+    of a single parameter t. Derivatives are now ordinary derivatives:
 
-Differentiate both sides:
-  d/dx (x² + y²) = d/dx (r²)
+      dx/dt = -r sin t,   dy/dt = r cos t
 
-This gives:
-  2x + 2y(dy/dx) = 0
+  • The speed along the curve is constant:
 
-Solving for dy/dx gives:
-  dy/dx = -x/y
+      √((dx/dt)² + (dy/dt)²) = √(r² sin² t + r² cos² t) = r.
 
-This equation tells us the slope of the tangent line at any point on the circle where y ≠ 0.
+    Constant speed is a special feature of the circle a consequence of its
+    constant curvature.
 
-This demonstrates how geometry and Calculus are connected.
+  • The tangent slope as a function of t is
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      dy/dx = (dy/dt) / (dx/dt) = (r cos t) / (-r sin t) = -cot t.
 
-12. REAL-LIFE APPLICATIONS OF CIRCLES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Compare with the implicit formula dy/dx = -x/y = -cos t / sin t = -cot t.
+    The two formulas agree, as they must.
 
-Circles are used in many fields. In engineering, circles are fundamental when designing wheels, gears, pipes, and rotating machinery, where circular shapes ensure smooth motion and even distribution of forces. In architecture, circular structures like domes, arches, and columns rely on circle geometry for both aesthetics and structural integrity. In computer graphics, circles are used for rendering shapes, detecting collisions (using bounding circles), and creating smooth animations. In physics, circular motion is a key concept when studying objects orbiting a planet, rotating on an axis, or moving in a circular path under a central force. In navigation, circular regions are used to represent areas within a certain radius, such as the range of a radio signal or the distance to a destination. These applications show that the circle is not just a theoretical concept but a practical tool that appears in everyday technology and science.
+  • The parametrization is the gateway to circular motion in physics:
+      s(t) = r(cos t, sin t)   position
+      v(t) = r(-sin t, cos t)  velocity (tangent to the circle)
+      a(t) = -r(cos t, sin t)  acceleration (toward the center centripetal)
 
-Engineering:
-  Engineers use circles when designing wheels, gears, pipes, and rotating machines.
+    Acceleration is the negative of the position vector, so it points toward
+    the center with magnitude r. This is circular motion in one line.
 
-Architecture:
-  Circular structures and curved designs often involve circle equations.
-
-Computer Graphics:
-  Circles are used when creating shapes, animations, and collision systems.
-
-Physics:
-  Circular motion is important when studying objects moving around a fixed point.
-
-Navigation:
-  Circular regions can be used to represent areas within a certain distance from a location.
+The trigonometric parametrization is the origin of the trigonometric functions
+as functions on the circle, and it is where the derivatives of sin and cos first
+acquire their geometric meaning.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. QUICK REFERENCE TABLE
+7. ARC LENGTH OF A CIRCLE THE INTEGRAL FORMULA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/52.png",
+The arc length formula from the Distance Formula topic is
+
+  L = ∫ from a to b √(1 + (dy/dx)²) dx
+
+For the upper arc y = √(r² - x²):
+
+  dy/dx = -x / √(r² - x²)
+  (dy/dx)² = x² / (r² - x²)
+  1 + (dy/dx)² = 1 + x²/(r² - x²) = r²/(r² - x²)
+
+So:
+  L = ∫ from -r to r √(r²/(r² - x²)) dx = r ∫ from -r to r dx/√(r² - x²)
+
+The integral ∫ dx/√(r² - x²) is arcsin(x/r), so:
+
+  L = r [arcsin(x/r)] from -r to r = r [arcsin(1) - arcsin(-1)]
+    = r [π/2 - (-π/2)] = rπ.
+
+This is the upper semicircle. Doubling gives the full circumference:
+
+  C = 2πr.
+
+The point: the familiar formula C = 2πr is actually an integral formula. It comes
+from integrating ds = √(1 + (dy/dx)²) dx along the arc, which in turn comes
+from the Distance Formula applied infinitesimally. The circle is where the
+arc-length formula first works out to a clean answer.
+
+With the trigonometric parametrization, the computation is even cleaner:
+
+  L = ∫ from 0 to 2π √((dx/dt)² + (dy/dt)²) dt
+    = ∫ from 0 to 2π √(r² sin² t + r² cos² t) dt
+    = ∫ from 0 to 2π r dt
+    = 2πr.
+
+The speed is constant, so the integral is trivial. This is exactly the advantage
+of the parametrization: it makes the arc-length integral a one-line computation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. THE BIG IDEA
+8. AREA OF A CIRCLE THE INTEGRAL FORMULA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A circle is the set of all points that are the same distance from a fixed point called the center. The most important parts of a circle are its center, radius, diameter, circumference, and area. The standard equation of a circle is (x - h)² + (y - k)² = r², where (h, k) is the center and r is the radius. This equation can be expanded to general form x² + y² + Dx + Ey + F = 0, and conversion between the two forms is done by completing the square. Circles are not functions because they fail the vertical line test, but their upper and lower halves can be treated as functions. In calculus, circles are studied using implicit differentiation to find tangent slopes, and they appear in many applications from engineering to physics. The most important idea to remember is that a circle consists of all points that are exactly the same distance from its center. Understanding circles is important because they connect geometry, algebra, graphs, and calculus, especially when studying tangent lines, derivatives, areas, and motion.
+The familiar area formula A = πr² is also an integral. Using the upper arc:
 
-The most important idea to remember is:
+  A = 2 ∫ from -r to r √(r² - x²) dx
 
-  A circle consists of all points that are exactly the same distance from its center.
+The integral ∫ √(r² - x²) dx is a standard trigonometric-substitution integral:
 
-Understanding circles is important because they connect geometry, algebra, graphs, and Calculus, especially when studying tangent lines, derivatives, areas, and motion.
+  Let x = r sin θ,  dx = r cos θ dθ,  √(r² - x²) = r cos θ.
+  Then ∫ √(r² - x²) dx = ∫ r² cos² θ dθ.
+
+With the limits x = -r → θ = -π/2, and x = r → θ = π/2:
+
+  A = 2 ∫ from -π/2 to π/2 r² cos² θ dθ
+    = 2r² ∫ from -π/2 to π/2 cos² θ dθ
+    = 2r² · (π/2)
+    = πr².
+
+The point: the area formula is an integral, and the trigonometric substitution
+that computes it is one of the standard techniques of calculus. The circle is
+where this substitution is first introduced.
+
+Using the parametric form and Green's theorem (advanced), the area can also be
+written as a line integral:
+
+  A = (1/2) ∮ (x dy - y dx)
+
+For x = r cos t, y = r sin t, this gives
+
+  A = (1/2) ∫ from 0 to 2π [r cos t · r cos t - r sin t · (-r sin t)] dt
+    = (1/2) ∫ from 0 to 2π r² dt
+    = πr².
+
+The circle is the simplest curve for which Green's theorem produces a clean,
+familiar answer.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. CURVATURE THE CIRCLE AS THE CONSTANT-CURVATURE CURVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The curvature κ of a curve at a point measures how sharply the curve is turning:
+
+  κ = |y''| / (1 + (y')²)^(3/2)
+
+For the upper arc y = √(r² - x²):
+
+  y' = -x / √(r² - x²)
+  y'' = -r² / (r² - x²)^(3/2)
+
+Substituting into the curvature formula gives, after simplification:
+
+  κ = 1/r.
+
+The curvature of a circle is the SAME at every point and equals the reciprocal
+of its radius. This is the geometric meaning of the radius: a small circle curves
+sharply (large κ), a large circle curves gently (small κ). A straight line is
+the limiting case r → ∞, with κ = 0.
+
+The circle is the unique plane curve of constant curvature. Every differential
+geometry course begins by using the circle as the reference for what "curvature"
+means the osculating circle at a point of an arbitrary curve is the circle
+that best matches the curve's curvature there, and its radius is 1/κ.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. RELATED RATES ON A CIRCLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The circle is the standard setting for related-rates problems: two quantities
+change together, constrained by the circle's equation.
+
+  Example 1 area growing as radius grows:
+    A = πr².
+    dA/dt = 2πr · (dr/dt).
+    If dr/dt is constant, dA/dt is proportional to r the area grows faster
+    when the circle is larger.
+
+  Example 2 a point moving on the circle:
+    x² + y² = r².
+    Differentiate with respect to t:
+      2x(dx/dt) + 2y(dy/dt) = 0
+      x(dx/dt) + y(dy/dt) = 0.
+    This says the velocity vector (dx/dt, dy/dt) is perpendicular to the position
+    vector (x, y) a fact that is obvious from the parametrization but which
+    the implicit relation gives directly.
+
+  Example 3 ladder sliding against a circle:
+    A ladder of fixed length L touches a circular obstacle; the rate at which
+    one end moves determines the rate at which the other end moves. The
+    constraint is an implicit circle equation, and the method is implicit
+    differentiation with respect to time.
+
+Related rates are the applied face of implicit differentiation, and the circle
+is where implicit differentiation is first learned. The two topics are inseparable.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE CIRCLE AS A CONIC AND CONNECTIONS TO OTHER CURVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The circle belongs to the family of conic sections:
+
+  Circle:       x² + y² = r²                     (a = b, no cross term)
+  Ellipse:      x²/a² + y²/b² = 1                (a ≠ b)
+  Parabola:     y = ax² + bx + c                 (or x = ay² + by + c)
+  Hyperbola:    x²/a² - y²/b² = 1
+
+The circle is the special case of the ellipse where the two axes are equal. This
+matters in calculus because:
+
+  • The ellipse generalises the circle, and its implicit differentiation is
+    structurally identical:
+      x²/a² + y²/b² = 1  ⇒  2x/a² + 2y/b² · y' = 0  ⇒  y' = -(b²/a²)(x/y).
+
+  • When a = b = r, this reduces to y' = -x/y the circle formula. The circle
+    is the simplest conic to differentiate, and its formula is the template for
+    the others.
+
+  • In polar coordinates, the circle centered at the origin is simply r = R
+    (constant). Circles are the simplest curves in polar coordinates, just as
+    lines are the simplest in Cartesian coordinates. This dual simplicity is
+    why the circle is where polar-coordinate calculus is first introduced.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. GREEN'S THEOREM, POLAR AREA, AND THE CIRCLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In polar coordinates (r, θ), the area element is dA = (1/2) r² dθ, and the
+area of a region is
+
+  A = (1/2) ∫ from α to β r(θ)² dθ.
+
+For a circle of radius R centered at the origin, r(θ) = R for all θ:
+
+  A = (1/2) ∫ from 0 to 2π R² dθ = (1/2) R² · 2π = πR².
+
+The polar area formula is derived from Green's theorem, which itself generalises
+the circle area computation. The circle is where the polar-coordinate area
+formula is first checked, and where the area element dA = (1/2) r² dθ is
+first made intuitive.
+
+The circle is also the reference shape for the polar-coordinate line element:
+
+  ds = √(dr² + r² dθ²).
+
+For a circle (dr = 0), this reduces to ds = R dθ, and the arc length is
+∫ R dθ = R Δθ the arc length formula in its simplest form.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE FULL CALCULUS PIPELINE ON A CIRCLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem:  Consider the circle x² + y² = 25 and the point (3, 4) on it.
+Complete every standard calculus task.
+
+  Step 1 Verify the point is on the circle:
+    3² + 4² = 9 + 16 = 25.  ✔
+
+  Step 2 Implicit derivative at the point:
+    dy/dx = -x/y = -3/4.
+    The tangent slope at (3, 4) is -3/4.
+
+  Step 3 Tangent line (point-slope form):
+    y - 4 = (-3/4)(x - 3)
+    4y - 16 = -3x + 9
+    3x + 4y = 25.
+    This matches the tangent formula x₀ x + y₀ y = r², with (x₀, y₀) = (3, 4), r² = 25.
+
+  Step 4 Normal line (perpendicular slope):
+    m_normal = 4/3.
+    y - 4 = (4/3)(x - 3)
+    3y - 12 = 4x - 12
+    4x - 3y = 0.
+    The normal passes through the origin (the center) as expected.
+
+  Step 5 Vertical and horizontal tangent points:
+    Horizontal: x = 0 ⇒ (0, 5) and (0, -5),  slope 0.
+    Vertical:   y = 0 ⇒ (5, 0) and (-5, 0),  slope undefined.
+
+  Step 6 Upper arc as a function:
+    y = √(25 - x²),  x ∈ (-5, 5).
+    dy/dx = -x / √(25 - x²).
+    At x = 3: -3/√16 = -3/4.  ✔  (consistent with the implicit result)
+
+  Step 7 Arc length of the upper semicircle:
+    L = ∫ from -5 to 5 √(1 + (dy/dx)²) dx
+      = 5 ∫ from -5 to 5 dx / √(25 - x²)
+      = 5 [arcsin(x/5)] from -5 to 5
+      = 5 [arcsin(1) - arcsin(-1)] = 5π.
+    Full circle: C = 10π = 2π(5).  ✔
+
+  Step 8 Area of the circle:
+    A = 2 ∫ from -5 to 5 √(25 - x²) dx = 25π.
+    Check: A = πr² = π · 5² = 25π.  ✔
+
+  Step 9 Curvature of the circle:
+    κ = 1/r = 1/5 at every point.
+
+  Step 10 Parametrize:
+    x(t) = 5 cos t,  y(t) = 5 sin t,  t ∈ [0, 2π].
+    Velocity: (-5 sin t, 5 cos t),  speed = 5 (constant).
+    Acceleration: (-5 cos t, -5 sin t) = -position, pointing toward the center.
+
+  Every major idea in differential and integral calculus on curves implicit
+  differentiation, tangent and normal lines, arc length, area, curvature,
+  parametrization, related rates is exhibited in this single example.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. OPTIMIZATION ON THE CIRCLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A classic optimization problem uses the circle as a constraint:
+
+  Problem:  Find the point on the circle x² + y² = r² that is closest to or
+            farthest from a given point (or that maximises a given function).
+
+  Approach:  Use the parametrization x = r cos t, y = r sin t. The problem
+             becomes an unconstrained optimization in the single variable t.
+
+  Example:  Maximize the sum S = x + y on x² + y² = r².
+    S(t) = r cos t + r sin t
+    S'(t) = -r sin t + r cos t = 0
+      ⇒ sin t = cos t
+      ⇒ t = π/4 or t = 5π/4.
+    S(π/4) = r(√2/2 + √2/2) = r√2   (maximum)
+    S(5π/4) = -r√2                   (minimum)
+
+  The point (r/√2, r/√2) is the maximum-sum point; the opposite point is the
+  minimum-sum point. The solution exploits the parametrization, which reduces a
+  two-variable constrained problem to a one-variable unconstrained problem.
+
+  Lagrange multipliers:  Alternatively, maximize f(x, y) = x + y subject to
+  g(x, y) = x² + y² - r² = 0 via ∇f = λ∇g:
+    (1, 1) = λ(2x, 2y)  ⇒  x = y = 1/(2λ).
+  Substituting into the constraint: 2x² = r²  ⇒  x = y = ±r/√2 the same result.
+  The circle is the standard first example for Lagrange multipliers.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  GEOMETRY
+  Standard equation:       (x - h)² + (y - k)² = r²
+  Centered at origin:      x² + y² = r²
+  General form:            x² + y² + Dx + Ey + F = 0
+  Center from general:     (-D/2, -E/2)
+  Radius from general:     √((D/2)² + (E/2)² - F)
+  Circumference:           C = 2πr
+  Area:                    A = πr²
+  Diameter:                d = 2r
+
+  IMPLICIT DIFFERENTIATION
+  dy/dx = -x/y                       (centered at origin)
+  dy/dx = -(x - h)/(y - k)           (center at (h, k))
+  Tangent line:            x₀x + y₀y = r²   (at point (x₀, y₀) on x² + y² = r²)
+  Horizontal tangent:      x = h  (top and bottom of circle)
+  Vertical tangent:        y = k  (right and left of circle)
+
+  ARC FUNCTIONS
+  Upper arc:               y =  √(r² - x²),   x ∈ (-r, r)
+  Lower arc:               y = -√(r² - x²),   x ∈ (-r, r)
+  Derivative:              dy/dx = ∓x / √(r² - x²)   (upper: minus; lower: plus)
+  Vertical tangent:        at x = ±r  (open-interval endpoints)
+
+  PARAMETRIZATION
+  Standard:                x(t) = h + r cos t,  y(t) = k + r sin t,   t ∈ [0, 2π]
+  Velocity:                (dx/dt, dy/dt) = (-r sin t, r cos t)
+  Speed:                   √((dx/dt)² + (dy/dt)²) = r  (constant)
+  Acceleration:            (-r cos t, -r sin t) = -position (centripetal)
+  Slope via t:             dy/dx = (dy/dt)/(dx/dt) = -cot t
+
+  ARC LENGTH
+  General formula:         L = ∫ √(1 + (dy/dx)²) dx
+  For the circle:          C = 2πr  (computed from the integral)
+  Parametric form:         L = ∫ √((dx/dt)² + (dy/dt)²) dt  = 2πr
+  Semicircle:              L = πr
+
+  AREA
+  General formula:         A = 2 ∫ from -r to r √(r² - x²) dx
+  Trigonometric sub:       x = r sin θ  ⇒  A = πr²
+  Polar area:              A = (1/2) ∫ from 0 to 2π r² dθ = πr²
+  Green's theorem:         A = (1/2) ∮ (x dy - y dx) = πr²
+
+  CURVATURE
+  κ = |y''| / (1 + (y')²)^(3/2)
+  For a circle:            κ = 1/r  (constant)
+  Osculating circle:       radius = 1/κ, matches curvature at a point
+
+  POLAR COORDINATES
+  Circle centered at origin:   r = R (constant)
+  Line element:                ds = √(dr² + r² dθ²)
+  Area element:                dA = (1/2) r² dθ
+
+  MOTION AND RELATED RATES
+  Position on circle:      s(t) = (r cos t, r sin t)
+  Velocity:                s'(t) = (-r sin t, r cos t)
+  Acceleration:            s''(t) = -s(t)   (centripetal, magnitude r)
+  Constraint:              x² + y² = r²   ⇒  x(dx/dt) + y(dy/dt) = 0
+                           (velocity perpendicular to position)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A circle is the set of all points at a fixed distance from a center.
+  In calculus, it is the prototype of an implicit curve and the reference
+  for constant curvature.
+
+The five operational truths:
+
+  1. The circle is not a function, but it is differentiable almost everywhere.
+       The upper and lower arcs are functions on (-r, r), and the full circle
+       can be differentiated implicitly:
+         x² + y² = r²  ⇒  dy/dx = -x/y,   y ≠ 0.
+     This is the first and most important example of implicit differentiation.
+     The lesson: differentiability does not require being a function globally;
+     it requires being smooth locally.
+
+  2. Tangent and normal lines are determined by the point.
+       Tangent at (x₀, y₀):  x₀ x + y₀ y = r².
+       Normal at (x₀, y₀) passes through the center.
+     The tangent is perpendicular to the radius at every point, which is the
+     geometric face of the derivative's sign change around the circle.
+
+  3. Vertical and horizontal tangents locate the endpoints of the arcs.
+       Horizontal:  x = h (top and bottom).
+       Vertical:    y = k (left and right).
+     The derivative dy/dx = -(x - h)/(y - k) is zero at the top/bottom and
+     undefined at the left/right. The open-interval domain of each arc
+     excludes the vertical-tangent points.
+
+  4. The parametrization (cos t, sin t) is the calculus-native description.
+       It converts the implicit circle into two smooth functions of t, gives
+       constant speed r, and yields the tangent slope dy/dx = -cot t in agreement
+       with the implicit formula. It is the origin of trigonometric functions
+       as functions on the circle and the source of all of circular motion.
+
+  5. The familiar formulas for circumference and area are integrals.
+       C = 2πr = ∫ √(1 + (y')²) dx  (arc-length integral)
+       A = πr²  = 2 ∫ √(r² - x²) dx  (area integral)
+     The circle is where the arc-length and area formulas are first evaluated,
+     and where trigonometric substitution is first used. The curvature κ = 1/r
+     is the third constant of the circle: constant curvature is what makes the
+     formulas come out clean.
+
+Master the calculus of the circle, and you have the template for every conic:
+implicit differentiation, tangent and normal lines, parametrization, arc length,
+area, curvature, and related rates. The circle is not a special case to memorise it is the reference case from which the others follow.
   `,
   examples: [
-    "Circle centered at (0,0) with r = 5 → x² + y² = 25",
-    "Circle centered at (3,2) with r = 4 → (x-3)² + (y-2)² = 16",
-    "From (x-4)² + (y+2)² = 9 → center (4,-2), radius 3",
-    "General form: x² + y² - 6x + 4y - 12 = 0 → center (3,-2), radius 5",
-    "Circumference: C = 2πr",
-    "Area: A = πr²",
-    "Implicit differentiation: dy/dx = -x/y for x² + y² = r²",
+    "x² + y² = 25 is a circle centered at origin with r = 5",
+    "(x - 3)² + (y - 2)² = 16 is a circle centered at (3, 2) with r = 4",
+    "Implicit derivative: x² + y² = r² ⇒ dy/dx = -x/y (for y ≠ 0)",
+    "Tangent slope at (3, 4) on x² + y² = 25: dy/dx = -3/4",
+    "Tangent line formula: x₀x + y₀y = r²; at (3, 4) with r = 5: 3x + 4y = 25",
+    "Normal line at (3, 4) on x² + y² = 25: slope 4/3, passes through the origin",
+    "Horizontal tangents at (0, r) and (0, -r); vertical tangents at (r, 0) and (-r, 0)",
+    "Upper arc y = √(r² - x²), x ∈ (-r, r); derivative dy/dx = -x/√(r² - x²), vertical at x = ±r",
+    "Parametrization: x(t) = r cos t, y(t) = r sin t, t ∈ [0, 2π]",
+    "Velocity: (-r sin t, r cos t); speed = r (constant)",
+    "Acceleration: -position vector, toward center (centripetal motion)",
+    "Slope via parametrization: dy/dx = (dy/dt)/(dx/dt) = -cot t, matches -x/y = -cos t/sin t",
+    "Arc length of full circle: L = ∫ from 0 to 2π r dt = 2πr (constant speed)",
+    "Arc length of upper semicircle via Cartesian: L = r ∫ from -r to r dx/√(r² - x²) = rπ",
+    "Area via integral: A = 2 ∫ from -r to r √(r² - x²) dx = πr² (trig sub x = r sin θ)",
+    "Polar area of circle: A = (1/2) ∫ from 0 to 2π r² dθ = πr²",
+    "Green's theorem area: A = (1/2) ∮ (x dy - y dx) = πr² for the circle",
+    "Curvature of circle: κ = 1/r (constant at every point); straight line is r → ∞, κ = 0",
+    "Related rates: A = πr² ⇒ dA/dt = 2πr(dr/dt); area grows faster at larger r",
+    "Related rates on circle: x² + y² = r² ⇒ x(dx/dt) + y(dy/dt) = 0 (velocity ⟂ position)",
+    "Optimization on circle: maximize x + y subject to x² + y² = r² ⇒ point (r/√2, r/√2), max = r√2",
+    "Lagrange multipliers on circle: ∇(x+y) = λ∇(x²+y²-r²) gives x = y = r/√2 the same optimum",
+    "Ellipse generalisation: x²/a² + y²/b² = 1 ⇒ dy/dx = -(b²/a²)(x/y); circle case a = b = r gives -x/y",
+    "Polar form: circle centered at origin is r = R (constant); line element ds = √(dr² + r²dθ²) = R dθ",
+    "Full worked pipeline: x²+y²=25 at (3,4) verify point, implicit slope -3/4, tangent 3x+4y=25, normal 4x-3y=0, arc length 5π, area 25π, curvature 1/5, parametrization (5cos t, 5sin t)",
   ],
 };
 

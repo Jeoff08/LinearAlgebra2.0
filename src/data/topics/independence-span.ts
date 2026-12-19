@@ -9,6 +9,35 @@ These concepts are closely connected to basis, dimension, vector spaces, rank, a
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+0. LINEAR COMBINATIONS: THE BUILDING BLOCK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Both span and linear independence are defined in terms of linear combinations, so it is worth fixing that idea first.
+
+Given vectors v₁, v₂, ..., vₖ in a vector space and scalars c₁, c₂, ..., cₖ, the expression
+
+  c₁v₁ + c₂v₂ + ... + cₖvₖ
+
+is called a linear combination of v₁, ..., vₖ. The scalars cᵢ are its coefficients.
+
+Every subsequent idea is a question about linear combinations:
+
+  • Span: which vectors are linear combinations of the given set?
+  • Independence: when is 0 a linear combination in more than the trivial way?
+  • Basis: a set that spans and is independent at the same time.
+
+Example:
+
+  v₁ = [1]    v₂ = [2]
+       [2]         [1]
+
+  3v₁ - v₂ = 3[1] - [2] = [1]
+              [2]   [1]   [5]
+
+  So [1, 5]ᵀ is a linear combination of v₁ and v₂.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 1. SPAN
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -64,6 +93,26 @@ Therefore:
 
   span{ [1], [3] } = ℝ²
         [2]  [1]
+
+────────────────────────────────────────────────────────────────────────────────
+
+Properties of span
+
+  • 0 is always in span(S). Taking all coefficients equal to zero gives 0.
+  • span(S) is closed under addition: if u and v are in span(S), so is u + v.
+  • span(S) is closed under scalar multiplication: if u is in span(S), so is cu.
+  • Adding a vector that is already in span(S) does not enlarge the span:
+      span(S ∪ {w}) = span(S)   if w ∈ span(S).
+  • span(S) is the smallest subspace containing S. Every subspace that contains S
+    also contains span(S).
+  • span(∅) = {0}. The span of the empty set is defined to be the zero subspace.
+
+A useful way to test membership: b ∈ span{v₁, ..., vₖ} exactly when the system
+
+  c₁v₁ + ... + cₖvₖ = b
+
+has a solution. Put the vᵢ into the columns of a matrix and row-reduce; if the augmented
+matrix is consistent, b is in the span.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -139,6 +188,28 @@ Therefore:
 
   v₁, v₂ are linearly dependent
 
+────────────────────────────────────────────────────────────────────────────────
+
+Equivalent descriptions of dependence
+
+A set {v₁, ..., vₖ} is linearly dependent if and only if any of the following holds:
+
+  • There exists a nontrivial solution to c₁v₁ + ... + cₖvₖ = 0.
+  • At least one of the vectors can be written as a linear combination of the others.
+  • Some vⱼ lies in span{v₁, ..., vⱼ₋₁, vⱼ₊₁, ..., vₖ}.
+  • The set contains more vectors than the dimension of the ambient space.
+  • The set contains the zero vector. A single zero vector is always dependent, because
+    1 · 0 = 0 is a nontrivial relation.
+
+Careful with the wording: a set containing the zero vector is dependent, and any set
+containing a dependent subset is dependent. Dependence is "contagious upward."
+
+Single-vector and two-vector cases, which are worth memorising:
+
+  • A single vector {v} is independent if and only if v ≠ 0.
+  • Two vectors {v₁, v₂} are dependent if and only if one is a scalar multiple of the
+    other. Equivalently, they are independent if and only if they are not parallel.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 3. THE DIFFERENCE BETWEEN SPAN AND LINEAR INDEPENDENCE
@@ -171,6 +242,16 @@ They are:
   • They span only a line in ℝ²
 
 So, having more vectors does not necessarily mean having more independent directions.
+
+The four possible combinations, with examples in ℝ²:
+
+  Independent + spans ℝ²        → {[1,0]ᵀ, [0,1]ᵀ}                a basis
+  Independent + does not span   → {[1,0]ᵀ}                        only a line
+  Dependent   + spans ℝ²        → {[1,0]ᵀ, [0,1]ᵀ, [1,1]ᵀ}        redundant but covering
+  Dependent   + does not span   → {[1,2]ᵀ, [2,4]ᵀ}                only a line
+
+Only the first case is a basis. In particular, a spanning set can be dependent (it is just
+too big), and an independent set need not span. The two properties are logically separate.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -222,6 +303,47 @@ Therefore:
   { [1], [3] } is a basis for ℝ²
     [2]  [1]
 
+────────────────────────────────────────────────────────────────────────────────
+
+Why independence plus the right count implies spanning
+
+In an n-dimensional space, any set of n linearly independent vectors automatically spans.
+This is a consequence of the "at most n independent vectors" rule in section 7 combined
+with the Steinitz exchange idea: if the set did not span, some vector outside its span
+could be added to get n + 1 independent vectors, which is impossible.
+
+For subspaces, the analogous statement is: in a d-dimensional subspace, any d independent
+vectors form a basis for that subspace. So for a finite-dimensional space, checking
+"independent and has exactly dim(V) vectors" is enough to conclude "basis."
+
+Bases are not unique. For ℝ², all of these are valid bases:
+
+  {[1,0]ᵀ, [0,1]ᵀ}     the standard basis
+  {[1,1]ᵀ, [1,-1]ᵀ}    a rotated basis
+  {[1,2]ᵀ, [3,1]ᵀ}     the example above
+
+What is unique is the number of vectors in a basis. That number is the dimension.
+
+Coordinates in a basis
+
+If B = {b₁, ..., bₙ} is a basis of a vector space V, every v ∈ V has a unique expansion
+
+  v = c₁b₁ + c₂b₂ + ... + cₙbₙ
+
+and the scalars (c₁, ..., cₙ) are the coordinates of v in the basis B. Uniqueness of the
+coordinates is exactly what linear independence buys you. To find the coordinates, solve
+the system with the bᵢ as columns and v as the right-hand side.
+
+Example: in the basis B = {[1,1]ᵀ, [1,-1]ᵀ}, the vector v = [3,1]ᵀ has coordinates
+
+  c₁[1] + c₂[ 1] = [3]
+    [1]     [-1]   [1]
+
+  Adding:     c₁ + c₂ = 3,   c₁ - c₂ = 1
+  Solving:    c₁ = 2,        c₂ = 1
+
+so the coordinates of [3,1]ᵀ in B are (2, 1). Check: 2[1,1]ᵀ + 1[1,-1]ᵀ = [3,1]ᵀ.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 5. LINEAR INDEPENDENCE AND SYSTEMS OF EQUATIONS
@@ -235,7 +357,7 @@ Suppose we have:
 
   • If the only solution is x = 0, then the columns of A are linearly independent.
 
-  • If there are infinitely many solutions, then the columns are linearly dependent.
+  • If there are infinitely many solutions, then the columns of A are linearly dependent.
 
 Example:
 
@@ -251,6 +373,43 @@ There are infinitely many solutions because x = -2y.
 Therefore, the columns of A are linearly dependent.
 
 This gives us another practical way to test linear independence.
+
+────────────────────────────────────────────────────────────────────────────────
+
+The matrix formulation, stated precisely
+
+Let v₁, ..., vₖ be vectors in ℝᵐ, and form the m×k matrix A whose columns are these vectors:
+
+  A = [ v₁  v₂  ...  vₖ ]
+
+Then the definition of linear independence says:
+
+  {v₁, ..., vₖ} is linearly independent
+    ⇔ the only solution of A c = 0 is c = 0
+    ⇔ Null(A) = {0}
+    ⇔ the columns of A are linearly independent
+    ⇔ rank(A) = k
+    ⇔ the RREF of A has a pivot in every column (k pivots)
+
+And:
+
+  {v₁, ..., vₖ} is linearly dependent
+    ⇔ A c = 0 has a nontrivial solution
+    ⇔ Null(A) ≠ {0}
+    ⇔ rank(A) < k
+
+For square n×n A, additional equivalent conditions for the columns to be independent:
+
+  • det(A) ≠ 0, i.e. A is invertible.
+  • A x = b has a unique solution for every b.
+  • The columns of A form a basis of ℝⁿ.
+
+So the independence of a square matrix's columns, its invertibility, and the "every b has a
+solution" property are three faces of the same fact.
+
+A caution about "pivot in every column": this is a statement about the columns of A, not
+about the rows. A 3×2 matrix with independent columns has a pivot in each of the 2 columns
+but only 2 of 3 rows. Independent columns only force the rank to equal k, not to equal m.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -275,6 +434,23 @@ Span can also be understood geometrically.
 
 Therefore, the number of independent directions determines the dimension of the space being spanned.
 
+A table of geometric intuition:
+
+  Ambient   # vectors   if independent       if dependent
+  -------   ---------   -----------------    ---------------------------------
+  ℝ²        1           a line               a point (if the vector is 0)
+  ℝ²        2           the whole plane      a line (one is a multiple of the other)
+  ℝ²        3+          cannot be independent; the span is at most the plane
+  ℝ³        1           a line               the origin
+  ℝ³        2           a plane              a line
+  ℝ³        3           all of ℝ³            a plane
+  ℝ³        4+          cannot be independent; the span is at most ℝ³
+
+The general principle: adding a dependent vector leaves the span unchanged, adding an
+independent vector raises the dimension of the span by exactly 1. This is why "span
+dimension = number of independent vectors in the set," a fact formalised in the rank
+statement of section 8.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 7. MAXIMUM NUMBER OF LINEARLY INDEPENDENT VECTORS
@@ -291,6 +467,28 @@ An n-dimensional vector space cannot contain more than n linearly independent ve
 If you have more than n vectors in ℝⁿ, they must be linearly dependent.
 
 For example, if we have four vectors in ℝ³, at least one of them must be expressible as a combination of the others.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Why "more than n vectors in ℝⁿ implies dependence"
+
+This is really a statement about square matrices. Suppose you had n + 1 independent vectors
+in ℝⁿ. Form the n × (n + 1) matrix A whose columns are those vectors. The system A c = 0
+has n equations in n + 1 unknowns, so at least one free variable exists and there is a
+nontrivial solution c ≠ 0. That nontrivial solution is a linear dependency among the
+columns, contradicting independence. Therefore there cannot be n + 1 independent vectors
+in ℝⁿ.
+
+The practical consequence is the fundamental bound
+
+  rank(A) ≤ min(m, n)
+
+for any m×n matrix A, which you will meet again in the rank-nullity discussion.
+
+A corollary that is easy to forget: a set with fewer than n vectors can still fail to
+span ℝⁿ. Independence is a constraint on the number of vectors from above; spanning is a
+constraint from below. To span ℝⁿ you need at least n vectors; to be independent in ℝⁿ
+you can have at most n vectors. Both at once forces exactly n vectors, and that is a basis.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -323,9 +521,142 @@ This is an important connection:
 
   Rank = Number of linearly independent directions
 
+────────────────────────────────────────────────────────────────────────────────
+
+Rank facts worth collecting in one place
+
+For an m×n matrix A:
+
+  • rank(A) = dim Col(A) = dim Row(A).
+  • rank(A) = number of pivots in any row-echelon form of A.
+  • rank(A) = number of nonzero rows in the RREF of A.
+  • rank(A) ≤ min(m, n).
+  • rank(A) + nullity(A) = n, where nullity(A) = dim Null(A).
+  • rank(A) = rank(Aᵀ) = rank(AᵀA) = rank(AAᵀ).
+  • rank(A + B) ≤ rank(A) + rank(B).
+  • rank(AB) ≤ min(rank(A), rank(B)).
+  • If A is invertible, rank(AB) = rank(B) and rank(CA) = rank(C).
+
+Special cases, tied directly back to independence:
+
+  Full column rank (rank = n):
+    The columns of A are linearly independent.
+    Null(A) = {0}.
+    A x = b has at most one solution for every b.
+
+  Full row rank (rank = m):
+    The rows of A are linearly independent.
+    Null(Aᵀ) = {0}.
+    A x = b has at least one solution for every b.
+
+  Full rank (m = n and rank = n):
+    A is invertible; columns and rows are both independent bases of ℝⁿ.
+
+So "columns are independent" and "the matrix has full column rank" are two ways of saying
+the same thing. This is exactly the bridge between linear independence and the rank
+material in the fundamental subspaces topic.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. APPLICATIONS
+9. A SYSTEMATIC INDEPENDENCE TEST WITH A WORKED EXAMPLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Given vectors v₁, ..., vₖ in ℝᵐ, the practical algorithm is:
+
+  1. Form the m×k matrix A with the vectors as columns.
+  2. Row-reduce A to its RREF.
+  3. Count the pivots.
+     • k pivots (one in every column) → the vectors are independent.
+     • fewer than k pivots → the vectors are dependent.
+  4. If you also want the dependency relation, express each non-pivot column as a linear
+     combination of the pivot columns using the RREF.
+
+Worked example. Determine whether these three vectors in ℝ³ are independent:
+
+  v₁ = [1]   v₂ = [2]   v₃ = [3]
+       [2]        [4]        [6]
+       [1]        [0]        [1]
+
+Form the matrix and row-reduce:
+
+  A = [1  2  3]
+      [2  4  6]
+      [1  0  1]
+
+  R₂ → R₂ - 2R₁:   [0  0  0]
+  R₃ → R₃ - R₁:    [0 -2 -2]
+  Divide R₃ by -2: [0  1  1]
+  R₁ → R₁ - 2R₃:   [1  0  1]
+
+  RREF = [1  0  1]
+         [0  1  1]
+         [0  0  0]
+
+Only two pivots. Since 2 < 3, the three vectors are linearly dependent.
+
+The RREF also tells you the dependency. The third column is (1, 1, 0) in RREF, so the
+original third column is
+
+  v₃ = 1 · v₁ + 1 · v₂
+
+Check: [1,2,1]ᵀ + [2,4,0]ᵀ = [3,6,1]ᵀ. Correct.
+
+So the set {v₁, v₂, v₃} is dependent, with the explicit relation v₁ + v₂ - v₃ = 0.
+
+And the independent part {v₁, v₂} does span the same subspace as {v₁, v₂, v₃}, since v₃
+is already in span{v₁, v₂}. The span has dimension 2, even though we started with three
+vectors. That is the sense in which dependent vectors "add nothing new."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. COMMON PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Confusing span with independence. Span is about coverage; independence is about
+    redundancy. A set can have one property without the other.
+  • Thinking "more vectors means more span." Adding a dependent vector does not change
+    the span at all.
+  • Checking independence by inspecting the vectors "by eye." This fails in dimensions
+    higher than two. Use the matrix test in section 9.
+  • Forgetting that a set containing the zero vector is automatically dependent.
+  • Assuming that "no two vectors are parallel" implies independence. Pairwise
+    non-parallel in ℝ³ does not prevent a third vector from being a combination of the
+    other two.
+  • Assuming that "independent" means "spans." An independent set in ℝ³ with two
+    vectors spans only a plane.
+  • Assuming that "spans" means "independent." The three standard basis vectors plus one
+    extra vector span ℝ³ but are dependent.
+  • Confusing "the columns of A are independent" with "the columns of A span ℝᵐ." These
+    are full-column-rank and full-row-rank respectively, and they are different
+    conditions when m ≠ n.
+  • Treating "linear independence of a set" as a property of individual vectors. It is
+    a property of the whole set. Removing a vector can make the remainder independent,
+    and adding one can make it dependent.
+  • Forgetting that span(S) is always the smallest subspace containing S, so span(S) is a
+    subspace even if S is not.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. SELF-CHECK DIAGNOSTIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You have understood this topic if you can:
+
+  1. State the definition of span and give an example where span(S) ≠ span(S ∪ {w}).
+  2. State the definition of linear independence in the form c₁v₁ + ... + cₖvₖ = 0.
+  3. Explain why a set containing 0 is dependent.
+  4. Test three explicit vectors in ℝ³ for independence by row reduction.
+  5. Extract a dependency relation from the RREF when the set is dependent.
+  6. Explain why n + 1 vectors in ℝⁿ must be dependent.
+  7. Explain why n independent vectors in ℝⁿ automatically span.
+  8. State the relationship between independence of the columns of A and rank(A).
+  9. Give an example of an independent set that does not span, and a spanning set that
+     is not independent.
+ 10. Define a basis and verify that a given pair of vectors is a basis of ℝ².
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. APPLICATIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Linear Independence and Span are used throughout mathematics, science, and technology. In computer graphics, vectors that span a coordinate system are used to represent transformations and objects. In machine learning, independent features are preferred because they avoid multicollinearity and improve model interpretability. Data scientists use span to understand the effective dimensionality of datasets and to reduce redundant information via techniques like SVD. Engineers rely on independence when analysing forces, currents, and other physical quantities to ensure that equations are not over‑constrained. In physics, independent vectors represent the degrees of freedom of a system. These concepts are also essential for understanding basis, dimension, rank, null space, eigenvectors, and linear transformations.
@@ -393,6 +724,11 @@ Key Points:
 
   • Span tells you what you can build with the vectors
   • Linear Independence tells you whether the vectors are giving you unique directions or redundant information
+  • Adding a dependent vector does not change the span
+  • In ℝⁿ, at most n vectors can be independent, and at least n are needed to span
+  • A basis is exactly n independent vectors in ℝⁿ, or more generally dim(V) independent vectors in V
+  • The columns of an m×k matrix A are independent if and only if rank(A) = k
+  • Coordinates in a basis are unique, which is the payoff of independence
 
 Understanding these two concepts provides the foundation for studying basis, dimension, rank, null space, eigenvectors, diagonalization, and other advanced topics in Linear Algebra.
   `,
@@ -407,6 +743,14 @@ Understanding these two concepts provides the foundation for studying basis, dim
     "A x = 0 has infinitely many solutions → columns are linearly dependent",
     "ℝ² can have at most 2 linearly independent vectors",
     "Find span{[1,0],[0,1]} = R^2",
+    "A linear combination: 3v₁ - v₂ = 3[1,2]ᵀ - [2,1]ᵀ = [1,5]ᵀ",
+    "Any set containing the zero vector is linearly dependent",
+    "Test [1,2,1]ᵀ, [2,4,0]ᵀ, [3,6,1]ᵀ for independence → dependent, v₁ + v₂ = v₃",
+    "Columns of A are independent ⇔ rank(A) = number of columns ⇔ Null(A) = {0}",
+    "Spanning set can be dependent; independent set need not span",
+    "In ℝⁿ, need at least n vectors to span and at most n to be independent",
+    "Coordinates of [3,1]ᵀ in basis {[1,1]ᵀ, [1,-1]ᵀ} are (2, 1)",
+    "Full column rank: independent columns; full row rank: spanning rows",
   ],
 };
 

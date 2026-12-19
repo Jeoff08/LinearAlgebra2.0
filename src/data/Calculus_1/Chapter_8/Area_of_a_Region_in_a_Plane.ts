@@ -1,312 +1,573 @@
-// filename: area-of-a-region-in-a-plane.ts
+// filename: area-of-a-region-in-a-plane-calculus.ts
 
 const topic = {
-  id: "area-of-a-region-in-a-plane",
-  title: "Area of a Region in a Plane",
+  id: "area-of-a-region-in-a-plane-calculus",
+  title: "Area of a Region in a Plane A Calculus Perspective",
   summary:
-    "Using definite integrals to calculate the amount of two-dimensional space enclosed by one or more curves or boundaries, including area under curves and between curves.",
+    "The area of a planar region is the definite integral of the distance between its bounding curves. In calculus, every area problem area under one curve, area between two curves, area bounded by curves crossing the axes, area computed with horizontal slices, area in polar coordinates reduces to the same framework: identify the region, find the bounding curves, choose the slice orientation, integrate the distance between the boundaries, and sum the pieces if the boundaries change order. This treatment develops the unified framework, the vertical and horizontal slice formulas, the signed-vs-geometric distinction, the splitting-at-crossings technique, the area-under-one-curve and area-between-two-curves cases as special cases, the symmetry shortcuts, the applications (work, probability, economics, geometry), and the standard pitfalls.",
   details: `
-The area of a region in a plane is the amount of two-dimensional space enclosed by one or more curves or boundaries. In calculus, we use definite integrals to calculate areas of regions with curved boundaries.
+The area of a region in a plane is the two-dimensional measure of the space enclosed by its boundary. In geometry, the boundary is made of straight segments or simple curves, and the area is computed from formulas (rectangle, triangle, circle). In calculus, the boundary is made of arbitrary curves, and the area is computed by the definite integral. Every area problem in calculus is a special case of the same framework:
 
-For simple shapes such as rectangles and triangles, geometry formulas are enough. However, when the boundaries are curves such as:
-  y = x², y = sin x, y = √x
+  1. Identify the region and its bounding curves.
+  2. Find the intersection points that determine the limits.
+  3. Choose the slice orientation (vertical or horizontal).
+  4. Determine which curve is the upper/right boundary and which is the lower/left.
+  5. Integrate the distance between the boundaries over the interval.
+  6. If the boundaries change order, split at the crossing points and sum the pieces.
 
-ordinary geometry formulas may not work. Calculus allows us to divide the region into many tiny pieces, calculate their areas, and add them together.
+The two formulas that encode this framework are:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Vertical slices:    A = ∫ from a to b [top(x) − bottom(x)] dx.
+  Horizontal slices:  A = ∫ from c to d [right(y) − left(y)] dy.
 
-1. BASIC IDEA OF AREA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Every other area formula area under a positive curve, area under a sign-changing curve, area between two curves, area bounded by curves crossing each other is a special case or a direct application of these two formulas, with the appropriate handling of signs and crossings.
 
-The fundamental concept of area in calculus is based on the idea of partitioning a region into infinitely many infinitesimally thin rectangles and summing their areas. This approach extends the geometric notion of area to regions bounded by curves that cannot be measured with simple formulas. By using the definite integral, we can compute the exact area of such regions without having to count squares or use approximations. The key insight is that the area under a curve y = f(x) from x = a to x = b is given by the integral of f(x) over that interval, provided the function is non-negative. This is because the integral accumulates the heights of the function at each point, multiplied by the infinitesimal width dx. The visual representation of this process dividing the region into thin vertical slices helps in understanding why the integral gives the area. This idea is the foundation of integral calculus and is essential for solving problems in physics, engineering, and geometry where curved boundaries are involved.
-
-Suppose we want to find the area under the curve:
-  y = f(x)
-
-from x = a to x = b.
-
-If f(x) ≥ 0, the area is:
-  A = ∫ₐᵇ f(x) dx
-
-This represents the area between:
-  • the curve y = f(x)
-  • the x-axis
-  • the vertical line x = a
-  • the vertical line x = b
-
-"image": "src/assets/2.png",
-
-The region underneath the curve is divided into infinitely many tiny rectangles. The definite integral adds all those tiny areas together.
+  • Area under one curve:        special case with bottom = 0 (the x-axis).
+  • Area between two curves:      general case with two explicit boundary curves.
+  • Signed vs geometric:          the integral gives signed area; geometric area requires |·| and splitting.
+  • Symmetry:                     even/odd shortcuts reduce the integral on symmetric intervals.
+  • General regions:              split at every point where the boundary order changes.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. AREA UNDER A CURVE
+1. THE FUNDAMENTAL IDEA PARTITION, APPROXIMATE, INTEGRATE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The area under a curve is one of the most fundamental applications of the definite integral. When a function f(x) is continuous and non-negative on the interval [a, b], the definite integral ∫ₐᵇ f(x) dx gives the exact area between the curve and the x-axis. This formula works because the integral is defined as the limit of Riemann sums, where we approximate the region with rectangles and then take the limit as the number of rectangles approaches infinity. This process yields the exact area, not just an approximation. The area under a curve has many real-world interpretations, such as the distance traveled given a velocity function, the total accumulation of a quantity over time, or the work done by a variable force. Understanding how to compute this area is essential for applying calculus to practical problems. The example of f(x) = x² from 0 to 2 shows how straightforward the computation can be once the antiderivative is known, highlighting the power of the Fundamental Theorem of Calculus.
+The area of any planar region is defined by a limiting process:
 
-Consider:
-  f(x) = x²
+  1. PARTITION the region into thin slices (vertical or horizontal).
+  2. APPROXIMATE each slice by a rectangle whose height (or width) is the
+     distance between the bounding curves at that point.
+  3. SUM the rectangle areas to get a Riemann sum.
+  4. INTEGRATE (take the limit as the slice width goes to zero) to get the exact area.
 
-Find the area under the curve from x = 0 to x = 2.
+For vertical slices, the height of the rectangle at x is the vertical distance between the upper and lower boundaries:
 
-Using the area formula:
-  A = ∫₀² x² dx
+  height(x) = top(x) − bottom(x),
 
-Find the antiderivative:
-  ∫ x² dx = x³/3
+and the area of the slice is height(x) · dx. Summing and taking the limit:
 
-Evaluate:
-  A = [x³/3]₀²
-  A = 2³/3 - 0³/3
-  A = 8/3
+  A = ∫ from a to b [top(x) − bottom(x)] dx.
 
-Therefore:
-  A = 8/3 square units
+For horizontal slices, the width of the rectangle at y is the horizontal distance between the right and left boundaries:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  width(y) = right(y) − left(y),
 
-3. AREA BETWEEN TWO CURVES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+and the area of the slice is width(y) · dy. Summing and taking the limit:
 
-One of the most powerful applications of integration is finding the area between two curves. When we have two functions f(x) and g(x) with f(x) ≥ g(x) on an interval [a, b], the area of the region between them is given by ∫ₐᵇ [f(x) - g(x)] dx. This formula works by subtracting the area under the lower curve from the area under the upper curve, leaving only the area between them. Visually, we are summing the vertical distances between the curves over the interval. This method is widely used in geometry, physics, and economics to find areas of regions bounded by non-linear boundaries. The key is to correctly identify which function is on top and which is on the bottom. If the functions intersect, the limits of integration are the x-coordinates of the intersection points. This approach generalizes to regions bounded by more than two curves, where we may need to split the interval into multiple integrals.
+  A = ∫ from c to d [right(y) − left(y)] dy.
 
-Suppose we have:
-  y = f(x)
-and:
-  y = g(x)
-
-If f(x) is above g(x), then the area between them is:
-  A = ∫ₐᵇ [f(x) - g(x)] dx
-
-Important Rule:
-  Area = Top Function - Bottom Function
-
-The upper curve determines the top boundary, while the lower curve determines the bottom boundary.
+The two formulas are the same idea in two orientations. The choice between them is a matter of convenience: use whichever orientation makes the boundaries easier to describe and the integral easier to evaluate.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. EXAMPLE: AREA BETWEEN TWO CURVES
+2. AREA UNDER ONE CURVE THE SIMPLEST CASE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's work through a complete example of finding the area between two curves. We want to find the area between the parabola y = x² and the line y = 2x. First, we find where they intersect by setting x² = 2x, which gives x = 0 and x = 2. These are the limits of integration. Next, we determine which function is on top. For x between 0 and 2, the line y = 2x is above the parabola y = x², so the top function is 2x and the bottom is x². The area is then ∫₀² (2x - x²) dx. The antiderivative is x² - x³/3, and evaluating from 0 to 2 gives (4 - 8/3) - 0 = 4/3. Therefore, the area between the curves is 4/3 square units. This example illustrates the entire process: find intersection points, determine the top and bottom functions, set up the integral, and evaluate. It also shows that the result is positive, as expected for a geometric area. This type of problem is common in calculus and serves as a building block for more complex area problems.
+The simplest area problem is the area under a single curve y = f(x) from x = a to x = b, above the x-axis. This is the special case of the area-between-two-curves formula with the bottom boundary being the x-axis (g(x) = 0):
 
-Find the area between:
-  y = x²
-and:
-  y = 2x
+  A = ∫ from a to b [f(x) − 0] dx = ∫ from a to b f(x) dx,
 
-Step 1: Find the Points of Intersection
-  Set the equations equal:
-    x² = 2x
+provided f(x) ≥ 0 on [a, b].
 
-  Move everything to one side:
-    x² - 2x = 0
+  Worked example f(x) = x² on [0, 2]:
 
-  Factor:
-    x(x - 2) = 0
+    A = ∫ from 0 to 2 x² dx = [x³/3] from 0 to 2 = 8/3.
 
-  Therefore:
-    x = 0 and x = 2
+  Worked example f(x) = sin x on [0, π]:
 
-  These are the limits of integration.
+    A = ∫ from 0 to π sin x dx = [−cos x] from 0 to π = 2.
 
-Step 2: Determine Which Function Is on Top
-  Compare:
-    y = 2x and y = x²
+  Worked example f(x) = e^x on [0, 1]:
 
-  Between x = 0 and x = 2, the line y = 2x is above the parabola y = x².
+    A = ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1.
 
-  Therefore:
-    A = ∫₀² (2x - x²) dx
+The area-under-one-curve formula is the prototype. Every other area formula generalizes it by replacing the x-axis with another boundary curve or by orienting the slices horizontally.
 
-Step 3: Integrate
-  A = ∫₀² (2x - x²) dx
+When f is not non-negative on [a, b], the integral gives the signed area (positive where f > 0, negative where f < 0). To get the geometric area, use the absolute value and split at the zeros of f:
 
-  The antiderivative is:
-    A = [x² - x³/3]₀²
+  A = ∫ from a to b |f(x)| dx,
 
-  Substitute the limits:
-    A = (4 - 8/3) - 0
-    A = 12/3 - 8/3
-    A = 4/3
+  or equivalently, split at the zeros of f on [a, b] and sum the absolute values of the integrals on each piece.
 
-  Therefore, the area between the curves is:
-    4/3 square units
+This is the first and most important instance of the signed-vs-geometric distinction that runs through all area problems.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. AREA USING HORIZONTAL RECTANGLES
+3. AREA BETWEEN TWO CURVES THE GENERAL CASE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In some situations, it is more convenient to integrate with respect to y rather than x. This is particularly useful when the region is bounded by functions that are easier to express as x = f(y) or when the region's boundaries are horizontal rather than vertical. When using horizontal slices, we divide the region into thin horizontal rectangles. Each rectangle has height dy and width equal to the horizontal distance between the right and left boundaries. The total area is then the integral of this width with respect to y over the appropriate interval. The formula becomes A = ∫꜀ᵈ [Right Function - Left Function] dy. This is the analog of the vertical slice formula but with the roles of x and y swapped. Choosing between vertical and horizontal integration often depends on the shape of the region and the complexity of the functions. In some cases, one method may require a single integral while the other requires splitting into multiple parts. Being comfortable with both approaches allows you to select the most efficient method for each problem.
+When the region is bounded above by y = f(x) and below by y = g(x), the area is
 
-Sometimes it is easier to integrate with respect to y instead of x.
+  A = ∫ from a to b [f(x) − g(x)] dx,
 
-In this case, the formula becomes:
-  A = ∫꜀ᵈ [Right Function - Left Function] dy
+provided f(x) ≥ g(x) on [a, b]. The integrand is the vertical distance between the curves, and the limits are the intersection x-values (or given limits).
 
-Important Rule:
-  When integrating with respect to y:
-    Area = Right - Left
+Worked example y = 2x above y = x² on [0, 2]:
 
-This is similar to vertical integration:
-  • With dx: Top - Bottom
-  • With dy: Right - Left
+  Intersection: 2x = x²  ⇒  x(x − 2) = 0  ⇒  x = 0, 2.
+  A = ∫ from 0 to 2 (2x − x²) dx = [x² − x³/3] from 0 to 2 = 4 − 8/3 = 4/3.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example y = x + 2 above y = x² on [−1, 2]:
 
-6. CHOOSING BETWEEN dx AND dy
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Intersection: x + 2 = x²  ⇒  x² − x − 2 = 0  ⇒  x = −1, 2.
+  A = ∫ from −1 to 2 (x + 2 − x²) dx = [x²/2 + 2x − x³/3] from −1 to 2 = 9/2.
 
-Choosing the correct variable of integration is a strategic decision that can significantly simplify the problem. In general, use vertical slices (dx) when the region can be described by functions y = f(x) and the top and bottom boundaries are clearly defined by these functions. This is the most common approach because functions are often given in terms of x. Use horizontal slices (dy) when the region is better described by functions x = f(y) or when the left and right boundaries are simpler to express in terms of y. The choice also depends on the number of integrals required: if vertical slicing would require splitting the region into multiple parts due to changing top/bottom functions, but horizontal slicing would not, then horizontal is preferable. A good way to decide is to sketch the region and visualize the slices. The goal is to minimize the complexity of the integration while ensuring the area is computed correctly. With practice, you will develop an intuition for which method to use. This flexibility is a key skill in calculus and is essential for solving a wide range of area problems.
+Worked example y = 4 − x² above y = x² on [−√2, √2]:
 
-When solving area problems, you need to decide whether to use vertical or horizontal rectangles.
+  Intersection: 4 − x² = x²  ⇒  x² = 2  ⇒  x = ±√2.
+  A = ∫ from −√2 to √2 (4 − 2x²) dx = [4x − 2x³/3] from −√2 to √2 = 16√2/3.
+  (Or by symmetry: A = 2 ∫ from 0 to √2 (4 − 2x²) dx.)
 
-Vertical Rectangles:
-  Use dx.
-  Formula: A = ∫ₐᵇ [Top - Bottom] dx
-
-Horizontal Rectangles:
-  Use dy.
-  Formula: A = ∫꜀ᵈ [Right - Left] dy
-
-Choose the method that makes the problem easier and avoids splitting the region into too many separate integrals.
+The area-between-two-curves formula is the general case: the area under one curve is the special case g(x) = 0, and the area between two curves that cross requires splitting at the crossings.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. REGIONS CROSSING THE X-AXIS
+4. HORIZONTAL SLICES THE dy FORMULA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A crucial distinction in calculus is between the signed area given by a definite integral and the geometric area of a region. The definite integral ∫ₐᵇ f(x) dx gives the net signed area, where portions of the graph above the x-axis contribute positively and portions below contribute negatively. This can result in a positive, negative, or zero value, even when the geometric area is non-zero. To find the total geometric area of a region that crosses the x-axis, we must take the absolute value of the function or split the integral at the points where the function crosses the axis. For example, the integral of f(x) = -x from 0 to 2 is -2, but the geometric area is 2. By using the absolute value or splitting the integral, we ensure that all contributions are positive, giving the true area. This distinction is important in applications where the physical quantity being measured is always non-negative, such as the area of a surface or the distance traveled. Always check whether the function changes sign on the interval and adjust the integral accordingly.
+When the region is bounded on the right by x = f(y) and on the left by x = g(y), or when vertical slicing would require splitting into many pieces, horizontal slicing is preferred:
 
-A very important distinction must be made between a definite integral and an area.
+  A = ∫ from c to d [right(y) − left(y)] dy.
 
-Consider a function below the x-axis.
+The limits are the y-values of the intersection points (or given limits). The integrand is the horizontal distance between the curves.
 
-For example:
-  f(x) = -x
+Worked example x = 2y on the right, x = y² on the left, for y in [0, 2]:
 
-from x = 0 to x = 2.
+  Intersection: 2y = y²  ⇒  y(y − 2) = 0  ⇒  y = 0, 2.
+  A = ∫ from 0 to 2 (2y − y²) dy = [y² − y³/3] from 0 to 2 = 4/3.
 
-The definite integral is:
-  ∫₀² -x dx
+Worked example x = y + 2 on the right, x = y² on the left, for y in [−1, 2]:
 
-which gives:
-  -2
+  Intersection: y + 2 = y²  ⇒  y² − y − 2 = 0  ⇒  y = −1, 2.
+  A = ∫ from −1 to 2 (y + 2 − y²) dy = [y²/2 + 2y − y³/3] from −1 to 2 = 9/2.
 
-However, area cannot be negative.
+The horizontal-slice formula is the same as the vertical-slice formula with x and y interchanged. The choice between them is purely a matter of convenience: whichever orientation makes the boundaries easier to express and the integral easier to evaluate is the better choice.
 
-Therefore, the actual area is:
-  2 square units
-
-To find total area when a function crosses the x-axis, we use:
-  A = ∫ₐᵇ |f(x)| dx
-
-or split the integral at the points where the function crosses the axis.
+When the region is bounded by curves that are not functions of y (e.g., a circle), horizontal slicing may require splitting the curve into pieces. In such cases, vertical slicing may be preferred, or the region may be handled by converting to parametric or polar form (a more advanced topic).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. GENERAL STEPS FOR FINDING THE AREA OF A REGION
+5. SPLITTING AT CROSSINGS THE GENERAL RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Solving area problems in calculus involves a systematic approach that can be applied to a wide variety of regions. The first step is to understand the geometry of the region by analyzing the curves and identifying the boundaries. A sketch is extremely helpful at this stage. Next, find all intersection points of the bounding curves, as these typically define the limits of integration. Then, choose whether to use vertical or horizontal slices based on the form of the functions and the shape of the region. For vertical slices, determine the top and bottom functions; for horizontal slices, determine the right and left functions. Set up the integral with the appropriate difference and limits. Integrate to find the antiderivative, apply the limits, and compute the result. If the region consists of multiple parts, split the integral accordingly and sum the results. Finally, ensure the answer is positive and expressed in square units. Following this procedure consistently helps in solving problems accurately and efficiently, and it provides a clear structure for presenting solutions.
+When the bounding curves cross inside the interval of interest, the top/bottom (or right/left) order changes at each crossing. The integral of the difference over the whole interval gives the *signed* area, not the geometric area. To get the geometric area:
 
-When solving area problems, follow these steps:
+  Step 1 Find all crossings in the interval.
+  Step 2 Split the interval at each crossing.
+  Step 3 On each subinterval, identify which curve is on top (or right).
+  Step 4 Integrate the difference "top minus bottom" (or "right minus left")
+            on each subinterval.
+  Step 5 Sum the results.
 
-Step 1: Draw or Analyze the Region
-  Understand the curves and identify the boundaries.
-  Ask:
-    • What curve is on top?
-    • What curve is on the bottom?
-    • Where do the curves intersect?
-    • Should I use dx or dy?
+The general formula:
 
-Step 2: Find the Intersection Points
-  Set the equations equal: f(x) = g(x)
-  Solve for the values of x or y.
-  These values usually become the limits of integration.
+  A = Σ over subintervals of ∫ [top − bottom] dx.
 
-Step 3: Choose the Correct Formula
-  For vertical slices:
-    A = ∫ₐᵇ [Top - Bottom] dx
+This is the same principle as splitting at the zeros for a single curve. The area between two curves is the sum of the absolute areas of the pieces, which is the integral of the absolute difference:
 
-  For horizontal slices:
-    A = ∫꜀ᵈ [Right - Left] dy
+  A = ∫ from a to b |f(x) − g(x)| dx.
 
-Step 4: Set Up the Integral
-  Substitute the correct functions and limits.
-  Example: A = ∫₀² (2x - x²) dx
+Worked example y = x³ and y = x on [−1, 1]:
 
-Step 5: Evaluate the Integral
-  Find the antiderivative and apply the limits.
+  Crossings: x³ = x  ⇒  x = −1, 0, 1.
+  On (−1, 0): x > x³ (the line is on top).
+  On (0, 1): x > x³ (the line is on top).
+  Signed integral: ∫ from −1 to 1 (x³ − x) dx = 0.
+  Geometric area: ∫ from −1 to 1 |x − x³| dx
+    = ∫ from −1 to 0 (x − x³) dx + ∫ from 0 to 1 (x − x³) dx
+    = 1/4 + 1/4 = 1/2.
 
-Step 6: Write the Answer in Square Units
-  Area always has squared units.
-  Examples: cm², m², ft²
+Worked example y = sin x and y = cos x on [0, π/2]:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Crossing: x = π/4.
+  On (0, π/4): cos > sin.
+  On (π/4, π/2): sin > cos.
+  A = ∫ from 0 to π/4 (cos − sin) dx + ∫ from π/4 to π/2 (sin − cos) dx
+    = (√2 − 1) + (√2 − 1) = 2√2 − 2.
 
-9. IMPORTANT FORMULAS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This section summarizes the key formulas for finding the area of a region in a plane. These formulas are the foundation for solving area problems in calculus. The area under a curve is given by the definite integral of the function over the interval, provided the function is non-negative. The area between two curves is the integral of the difference between the top and bottom functions (or right and left functions, depending on the orientation). For regions that cross the x-axis, the total area is found by integrating the absolute value of the function. These formulas are derived from the definition of the definite integral as the limit of Riemann sums and are applicable to any region with continuous boundaries. Memorizing these formulas is useful, but understanding their derivation and when to apply each is more important. In practice, you will often adapt these formulas to fit the specific geometry of the region.
-
-  Area Under a Curve:
-    A = ∫ₐᵇ f(x) dx
-    when f(x) ≥ 0.
-
-  Area Between Two Curves Using dx:
-    A = ∫ₐᵇ [f(x) - g(x)] dx
-    where f(x) = top function, g(x) = bottom function.
-
-  Area Between Two Curves Using dy:
-    A = ∫꜀ᵈ [Right - Left] dy
-
-  Total Area:
-    A = ∫ₐᵇ |f(x)| dx
+The splitting rule is what makes area a well-defined geometric quantity. Without it, the integral of the difference gives a signed value that can undercount or overcount the region.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. KEY CONCEPTS TO REMEMBER
+6. SIGNED AREA VERSUS GEOMETRIC AREA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The area of a region in a plane is one of the most fundamental and widely applicable concepts in calculus. It connects the geometric notion of area to the algebraic operation of integration. To compute area correctly, you must understand the geometry of the region, find the correct limits of integration, and choose the appropriate orientation (vertical or horizontal slices). Always verify which function is on top or to the right by testing a point within the interval. If the boundaries change, split the integral. Remember that the definite integral gives signed area, so for total geometric area, take absolute values or split at crossings. The final answer must be positive and expressed in square units. Mastering these concepts will allow you to solve a wide range of area problems in calculus and its applications, from basic geometry to advanced physics and engineering. Practice with various examples will build your confidence and skill.
+The definite integral of a function gives the *signed* area: positive where the function is positive, negative where it is negative. The *geometric* area of the region is always non-negative. The two coincide only when the function has constant sign on the interval.
 
-  • Area measures the space inside a region.
-  • Definite integrals can calculate areas with curved boundaries.
-  • When integrating with respect to x: Top - Bottom
-  • When integrating with respect to y: Right - Left
-  • Always find the intersection points first.
-  • A definite integral can be negative, but area is always positive.
-  • If a graph crosses an axis, you may need to split the integral.
-  • The final answer should always be expressed in square units.
+  Signed area:    ∫ from a to b f(x) dx.
+  Geometric area: ∫ from a to b |f(x)| dx (split at the zeros of f).
+
+For the area between two curves:
+
+  Signed area:    ∫ from a to b [f(x) − g(x)] dx.
+  Geometric area: ∫ from a to b |f(x) − g(x)| dx (split at the crossings).
+
+The distinction is essential in applications:
+
+  • If the problem asks for "the area of the region," the answer is the
+    geometric area.
+  • If the problem asks for "the integral" or "the net change," the answer is
+    the signed area.
+
+The signed area is the right tool for net-change problems (displacement, net
+profit, net savings). The geometric area is the right tool for area problems
+(region bounded by curves, surface area, total distance).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. SIMPLE SUMMARY
+7. SYMMETRY SHORTCUTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The topic Area of a Region in a Plane teaches us how to use definite integrals to measure regions bounded by curves, lines, or axes. The main strategy is to divide the region into infinitely many tiny rectangles and add their areas using integration. The most important rule is: Area = Top - Bottom when integrating with respect to x, and Area = Right - Left when integrating with respect to y. By following the systematic procedure understanding the region, finding intersections, choosing the integration variable, setting up the integral, and evaluating you can compute the area of any bounded region. This skill is essential for applications in physics, engineering, economics, and many other fields where quantities accumulate over a two-dimensional region.
+Symmetry reduces the integration interval and often simplifies the computation:
 
-The topic Area of a Region in a Plane teaches us how to use definite integrals to measure regions bounded by curves, lines, or axes. The main strategy is to divide the region into infinitely many tiny rectangles and add their areas using integration.
+  • Even function on a symmetric interval:
+      ∫ from −a to a f(x) dx = 2 ∫ from 0 to a f(x) dx.
 
-The most important rule is:
-  Area = Top - Bottom
+  • Odd function on a symmetric interval:
+      ∫ from −a to a f(x) dx = 0.
 
-when integrating with respect to x, and:
-  Area = Right - Left
+  • Region symmetric about the y-axis (between two curves):
+      If the region is symmetric about the y-axis, A = 2 ∫ from 0 to a
+      [top − bottom] dx, where a is the half-width of the region.
 
-when integrating with respect to y.
+  • Region symmetric about the x-axis (bounded by y = f(x) and y = −f(x)):
+      A = 2 ∫ from a to b f(x) dx   (for f ≥ 0).
+
+Worked example y = x² and y = 4 − x²:
+
+  The region is symmetric about the y-axis.
+  A = 2 ∫ from 0 to √2 (4 − 2x²) dx = 2[4x − 2x³/3] from 0 to √2 = 16√2/3.
+
+Symmetry shortcuts are especially useful when the integral is otherwise tedious, and they are a standard feature of exam problems involving symmetric regions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. AREA OF A REGION BOUNDED BY SEVERAL CURVES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When the region is bounded by more than two curves, the general framework still applies:
+
+  Step 1 Find all intersection points of the bounding curves.
+  Step 2 Identify the region (sketch it).
+  Step 3 Split the region into pieces such that on each piece, there is a
+            clear top and bottom (or right and left) curve.
+  Step 4 Integrate the difference on each piece.
+  Step 5 Sum the results.
+
+Worked example region bounded by y = x², y = 2 − x, and y = 0:
+
+  Intersection of y = x² and y = 2 − x: x² = 2 − x ⇒ x² + x − 2 = 0 ⇒ x = 1, −2.
+  The region is bounded on the left by x = −2 (where y = x² meets y = 0 at the
+  origin? No: y = x² meets y = 0 at x = 0, not x = −2. Let me check:
+    y = 2 − x meets y = 0 at x = 2.
+    y = x² meets y = 0 at x = 0.
+    y = x² and y = 2 − x meet at x = 1 (and x = −2, but that's outside the
+    region bounded by y = 0).
+  So the region is bounded by:
+    y = x² from x = 0 to x = 1 (lower boundary: y = 0),
+    y = 2 − x from x = 1 to x = 2 (lower boundary: y = 0).
+  A = ∫ from 0 to 1 x² dx + ∫ from 1 to 2 (2 − x) dx
+    = 1/3 + 1/2 = 5/6.
+
+This example shows the general procedure: split at the intersection points, identify the region on each piece, and integrate.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. APPLICATIONS OF AREA THE UNIVERSAL FRAMEWORK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The area-of-a-region framework applies to every "accumulate a difference" problem:
+
+  • GEOMETRY:
+      Area between curves, area bounded by curves, area of a region defined by
+      inequalities.
+
+  • PHYSICS:
+      Work: W = ∫ from a to b F(x) dx (area under the force-displacement graph).
+      Displacement: ∫ v(t) dt (signed area under the velocity-time graph).
+      Distance: ∫ |v(t)| dt (geometric area under the velocity-time graph).
+
+  • PROBABILITY:
+      P(a ≤ X ≤ b) = ∫ from a to b f(x) dx (area under the probability density).
+
+  • ECONOMICS:
+      Consumer surplus: ∫ from 0 to q* [D(q) − p*] dq (area between the demand
+      curve and the price line).
+      Producer surplus: ∫ from 0 to q* [p* − S(q)] dq (area between the price
+      line and the supply curve).
+      Gini coefficient: twice the area between the Lorenz curve and the line
+      of perfect equality.
+
+  • BIOLOGY:
+      Cardiac output: area under the concentration-time curve.
+
+Each application is the same framework: identify the two boundaries (or the boundary and the axis), choose the slice orientation, integrate the distance, and handle signs and crossings. The geometry is universal.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Area under one curve:
+
+  f(x) = x² on [0, 2].
+  A = ∫ from 0 to 2 x² dx = [x³/3] from 0 to 2 = 8/3.
+
+Problem 2 Area under a trigonometric curve:
+
+  f(x) = sin x on [0, π].
+  A = ∫ from 0 to π sin x dx = [−cos x] from 0 to π = 2.
+
+Problem 3 Area between two curves:
+
+  y = 2x and y = x² on [0, 2].
+  Intersection: x = 0, 2.
+  A = ∫ from 0 to 2 (2x − x²) dx = 4/3.
+
+Problem 4 Area with horizontal slices:
+
+  x = 2y and x = y² for y in [0, 2].
+  Intersection: y = 0, 2.
+  A = ∫ from 0 to 2 (2y − y²) dy = 4/3.
+
+Problem 5 Signed vs geometric:
+
+  f(x) = −x on [0, 2].
+  Signed: ∫ from 0 to 2 (−x) dx = −2.
+  Geometric: |−2| = 2.
+
+Problem 6 Function crossing the axis:
+
+  f(x) = x on [−1, 1].
+  Signed: ∫ from −1 to 1 x dx = 0.
+  Geometric: |∫ from −1 to 0 x dx| + |∫ from 0 to 1 x dx| = 1/2 + 1/2 = 1.
+
+Problem 7 Curves crossing:
+
+  y = x³ and y = x on [−1, 1].
+  Signed: 0.  Geometric: 1/2 (split at x = 0).
+
+Problem 8 Symmetry:
+
+  y = x² and y = 4 − x².
+  A = 2 ∫ from 0 to √2 (4 − 2x²) dx = 16√2/3.
+
+Problem 9 Several curves:
+
+  Region bounded by y = x², y = 2 − x, and y = 0.
+  A = ∫ from 0 to 1 x² dx + ∫ from 1 to 2 (2 − x) dx = 1/3 + 1/2 = 5/6.
+
+Problem 10 Economics application:
+
+  Demand: D(q) = 100 − 2q, supply: S(q) = 20 + 2q.
+  Equilibrium: q* = 20, p* = 60.
+  Consumer surplus: ∫ from 0 to 20 (100 − 2q − 60) dq = 400.
+  Producer surplus: ∫ from 0 to 20 (60 − 20 − 2q) dq = 400.
+
+These examples cover the full range: area under one curve, area under a trigonometric curve, area between two curves, horizontal slices, signed vs geometric, functions crossing the axis, curves crossing each other, symmetry, several curves, and an economics application. The framework is the same throughout: identify the boundaries, choose the orientation, integrate the distance, and handle signs and crossings.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Confusing signed area with geometric area.
+    ∫ f is signed; ∫ |f| is geometric. When f changes sign, they differ.
+
+  Mistake 2: Subtracting in the wrong order.
+    Top minus bottom, not bottom minus top. The wrong order gives the negative
+    of the correct area.
+
+  Mistake 3: Not finding intersection points.
+    The limits of integration must be the x-coordinates (or y-coordinates) of
+    the boundaries. Guessing or using the wrong limits gives the wrong answer.
+
+  Mistake 4: Assuming the first-listed function is on top.
+    Test a sample point in the interval, or read the graph.
+
+  Mistake 5: Not splitting at crossings.
+    If the curves cross, the integral of the difference gives the signed area,
+    not the geometric area. Split at each crossing.
+
+  Mistake 6: Using the wrong variable of integration.
+    If the curves are given as x = f(y), integrate with respect to y. Mixing
+    x-limits with dy (or vice versa) is a sign of incomplete setup.
+
+  Mistake 7: Forgetting square units.
+    Area is measured in square units (cm², m², etc.).
+
+  Mistake 8: Misapplying symmetry.
+    The shortcuts require the region to be symmetric about the axis. Not all
+    symmetric-looking regions are.
+
+  Mistake 9: Using a single integral when the region requires splitting.
+    If the top/bottom (or right/left) order changes inside the interval, the
+    region must be split at the crossing points.
+
+  Mistake 10: Forgetting to check whether the integral gives a positive result.
+    A negative answer for a geometric area signals a reversed subtraction, a
+    missing split, or an arithmetic error.
+
+  Mistake 11: Assuming all curves are functions of x.
+    Some curves are better described as x = f(y) or as parametric curves.
+    Choose the orientation that matches the description.
+
+  Mistake 12: Using the wrong antiderivative for the difference.
+    The antiderivative of f − g is F − G, where F' = f and G' = g. Do not
+    integrate f and g over different intervals.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  GENERAL FRAMEWORK
+    1. Identify the region and its boundaries.
+    2. Find the intersection points (limits).
+    3. Choose the slice orientation (dx or dy).
+    4. Identify top/bottom (or right/left).
+    5. Integrate the distance between the boundaries.
+    6. Split and sum if the boundaries change order.
+
+  VERTICAL SLICES (dx)
+    A = ∫ from a to b [top(x) − bottom(x)] dx.
+
+  HORIZONTAL SLICES (dy)
+    A = ∫ from c to d [right(y) − left(y)] dy.
+
+  AREA UNDER ONE CURVE
+    A = ∫ from a to b f(x) dx   (for f ≥ 0).
+    A = ∫ from a to b |f(x)| dx  (for general f; split at zeros).
+
+  AREA BETWEEN TWO CURVES
+    A = ∫ from a to b [f(x) − g(x)] dx   (for f ≥ g).
+    A = ∫ from a to b |f(x) − g(x)| dx  (for crossing curves; split at crossings).
+
+  SIGNED VS GEOMETRIC
+    Signed:    ∫ from a to b f(x) dx.
+    Geometric: ∫ from a to b |f(x)| dx.
+
+  SYMMETRY
+    Even f on [−a, a]:  ∫ from −a to a f = 2∫ from 0 to a f.
+    Odd f on [−a, a]:   ∫ from −a to a f = 0.
+    Symmetric region:   A = 2∫ over half the region.
+
+  SPLITTING AT CROSSINGS
+    A = Σ over subintervals of ∫ [top − bottom] dx.
+    Each crossing is a split point.
+
+  WORKED EXAMPLE RESULTS
+    f(x) = x² on [0, 2]:       A = 8/3.
+    f(x) = sin x on [0, π]:    A = 2.
+    y = 2x, y = x² on [0, 2]:  A = 4/3.
+    x = 2y, x = y² on [0, 2]:  A = 4/3.
+    f(x) = −x on [0, 2]:       signed −2, geometric 2.
+    y = x³, y = x on [−1, 1]:  signed 0, geometric 1/2.
+    y = x², y = 4 − x²:        A = 16√2/3.
+    Region bounded by y = x², y = 2 − x, y = 0: A = 5/6.
+    Consumer surplus (D = 100 − 2q, S = 20 + 2q, q* = 20, p* = 60): CS = 400.
+
+  APPLICATIONS
+    Work, displacement, distance, probability, consumer surplus, producer
+    surplus, Gini coefficient, cardiac output, and any "accumulate a difference"
+    problem.
+
+  COMMON MISTAKES
+    Confusing signed and geometric area; subtracting in the wrong order; not
+    finding intersections; assuming the top function; not splitting at crossings;
+    wrong variable of integration; forgetting square units; misapplying symmetry;
+    not checking positivity; assuming all curves are functions of x; using the
+    wrong antiderivative.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The area of a region in a plane is the definite integral of the distance
+  between its bounding curves. Every area problem in calculus area under one
+  curve, area between two curves, area bounded by crossing curves, area computed
+  with horizontal slices is a special case of the same framework: identify the
+  boundaries, choose the orientation, integrate the distance, and split at the
+  crossings.
+
+The five operational truths:
+
+  1. Every area is a definite integral of a distance.
+       Area under one curve: ∫ f dx (distance from f to the x-axis).
+       Area between two curves: ∫ [top − bottom] dx (distance between the curves).
+       Area with horizontal slices: ∫ [right − left] dy (horizontal distance).
+       The integrand is always a distance between two boundaries.
+
+  2. The intersection points determine the limits.
+       Solve the boundary equations for their intersection points, and use those
+       values as the limits of integration. If the problem gives the limits
+       explicitly, the intersection finding is skipped, but the order check is
+       still required.
+
+  3. The order of subtraction matters.
+       Top minus bottom (or right minus left) gives a positive area. Bottom
+       minus top (or left minus right) gives the negative of the correct area.
+       Test a sample point to determine the order, or read the geometry of the
+       graph.
+
+  4. The integral gives signed area; geometric area requires absolute values
+     and splitting.
+       ∫ f is signed; ∫ |f| is geometric. For area between crossing curves,
+       split at each crossing and take the absolute value of the difference on
+       each piece. The geometric area is always non-negative.
+
+  5. The framework is universal.
+       The same procedure identify boundaries, choose orientation, integrate
+       the distance, split at crossings applies to work, displacement,
+       distance, probability, consumer surplus, producer surplus, Gini
+       coefficient, and any "accumulate a difference" problem. The geometry is
+       the same; only the interpretation of the boundaries and the integrand
+       changes.
+
+The area of a region in a plane is the first genuinely geometric application of
+the definite integral. It is also the model for every accumulation-of-difference
+problem in applied calculus. Master the general framework intersection finding,
+orientation choice, top-minus-bottom ordering, splitting at crossings, and the
+signed-versus-geometric distinction and every area problem becomes a
+systematic exercise in setting up the right integral and evaluating it.
   `,
   examples: [
-    "Area under f(x) = x² from 0 to 2 → A = ∫₀² x² dx = 8/3",
-    "Area between y = 2x and y = x² → A = ∫₀² (2x - x²) dx = 4/3",
-    "Area below x-axis: f(x) = -x from 0 to 2 → geometric area = 2",
-    "Vertical slices: A = ∫ₐᵇ [Top - Bottom] dx",
-    "Horizontal slices: A = ∫꜀ᵈ [Right - Left] dy",
-    "Total area: A = ∫ₐᵇ |f(x)| dx",
-    "Always find intersection points first",
+    "Area under f(x) = x² on [0, 2]: A = ∫ from 0 to 2 x² dx = 8/3",
+    "Area under f(x) = sin x on [0, π]: A = ∫ from 0 to π sin x dx = 2",
+    "Area under f(x) = e^x on [0, 1]: A = ∫ from 0 to 1 e^x dx = e − 1",
+    "Area between y = 2x and y = x² on [0, 2]: A = ∫ from 0 to 2 (2x − x²) dx = 4/3",
+    "Area between y = x + 2 and y = x² on [−1, 2]: A = 9/2",
+    "Area between y = 4 − x² and y = x² on [−√2, √2]: A = 16√2/3 (or by symmetry: 2∫ from 0 to √2 (4 − 2x²) dx)",
+    "Horizontal slices for x = 2y and x = y² on [0, 2]: A = ∫ from 0 to 2 (2y − y²) dy = 4/3",
+    "Horizontal slices for x = y + 2 and x = y² on [−1, 2]: A = 9/2",
+    "Signed vs geometric for f(x) = −x on [0, 2]: signed = −2; geometric = 2",
+    "Signed vs geometric for f(x) = x on [−1, 1]: signed = 0; geometric = 1 (split at x = 0)",
+    "Crossing curves y = x³ and y = x on [−1, 1]: signed = 0; geometric = 1/2 (split at x = 0)",
+    "Crossing curves y = sin x and y = cos x on [0, π/2]: A = 2√2 − 2 (split at x = π/4)",
+    "Symmetric region y = x² and y = 4 − x²: A = 2∫ from 0 to √2 (4 − 2x²) dx = 16√2/3",
+    "Region bounded by y = x², y = 2 − x, y = 0: A = ∫ from 0 to 1 x² dx + ∫ from 1 to 2 (2 − x) dx = 1/3 + 1/2 = 5/6",
+    "Consumer surplus: D = 100 − 2q, S = 20 + 2q, equilibrium q* = 20, p* = 60: CS = 400",
+    "Producer surplus: PS = 400; total surplus = 800",
+    "Work: W = ∫ from a to b F(x) dx (area under the force-displacement graph)",
+    "Displacement: ∫ v(t) dt (signed area under velocity-time); distance: ∫ |v(t)| dt (geometric area)",
+    "Probability: P(a ≤ X ≤ b) = ∫ from a to b f(x) dx (area under the density curve)",
+    "Gini coefficient: twice the area between the Lorenz curve and the line y = x",
+    "Vertical slice formula: A = ∫ from a to b [top − bottom] dx",
+    "Horizontal slice formula: A = ∫ from c to d [right − left] dy",
+    "Total geometric area: A = ∫ from a to b |f(x)| dx (split at zeros of f)",
+    "Splitting at crossings: A = Σ over subintervals of ∫ [top − bottom] dx",
+    "Symmetry: even f on [−a, a] ⇒ ∫ from −a to a f = 2∫ from 0 to a f; odd f ⇒ ∫ from −a to a f = 0",
+    "Common error: confusing signed and geometric area ∫f is signed, ∫|f| is geometric",
+    "Common error: subtracting bottom minus top gives the negative of the correct area",
+    "Common error: not finding intersection points the limits must be the boundary coordinates",
+    "Common error: assuming the first-listed function is on top test a sample point",
+    "Common error: not splitting at crossings the integral of the difference gives signed area",
+    "Common error: using x-limits with a dy integral the limits must match the integration variable",
+    "Common error: forgetting square units area is measured in square units",
+    "Common error: misapplying the symmetry shortcut the region must be symmetric about the axis",
+    "Common error: not checking that the answer is positive for a geometric area",
   ],
 };
 

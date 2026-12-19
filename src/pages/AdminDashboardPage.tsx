@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from "react";
 import gsap from "gsap";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { supabase } from "../lib/supabase";
 import { isSameStudentName } from "../utils/studentMatching";
-import { deduplicateAndReconcileRecords } from "../types/grading";
+import { deduplicateAndReconcileRecords, compactGradingRecord } from "../types/grading";
 import { getStudentEnrolledSubject, getSubjectDisplayName } from "../utils/attendanceManager";
 import quizLoaderLogo from "../assets/Logo(2).png";
 import {
@@ -25,6 +25,7 @@ import {
 import { TOPICS as LINEAR_ALGEBRA_TOPICS_RAW } from "../data/topics/index";
 import { ALL_CALCULUS_TOPICS } from "../data/calculus-topics";
 import { ALL_CALCULUS_2_TOPICS } from "../data/calculus-2-topics";
+import { ALL_GEC_4_TOPICS } from "../data/gec4-topics";
 import { extractFirstImage } from "../components/TopicContentRenderer";
 import { getCustomTopics } from "../utils/customTopicsManager";
 
@@ -46,18 +47,39 @@ import { AdminDashboardHeader } from "../components/admin-dashboard/AdminDashboa
 import { AdminOverviewView } from "../components/admin-dashboard/AdminOverviewView";
 import { AdminStudentOverviewView } from "../components/admin-dashboard/AdminStudentOverviewView";
 import { AdminStudentQuizzesView } from "../components/admin-dashboard/AdminStudentQuizzesView";
-import { AdminAddQuizView } from "../components/admin-dashboard/AdminAddQuizView";
 import { AdminPublishedQuizzesView } from "../components/admin-dashboard/AdminPublishedQuizzesView";
 import { AdminQuizResultsView } from "../components/admin-dashboard/AdminQuizResultsView";
-import { AdminHistoryQuizzesView } from "../components/admin-dashboard/AdminHistoryQuizzesView";
-import { AdminViewStudentsView } from "../components/admin-dashboard/AdminViewStudentsView";
 import { AdminQuizPreviewModal } from "../components/admin-dashboard/AdminQuizPreviewModal";
 import { AdminMoveBlockModal } from "../components/admin-dashboard/AdminMoveBlockModal";
 import { AdminReviewSubmissionModal } from "../components/admin-dashboard/AdminReviewSubmissionModal";
-import { CalculatorsView } from "../components/dashboard/CalculatorsView";
-import { TopicsView } from "../components/dashboard/TopicsView";
-import { GradingManagementView } from "../components/admin-dashboard/GradingManagementView";
-import { AdminAttendanceView } from "../components/admin-dashboard/AdminAttendanceView";
+
+const CalculatorsView = lazy(() =>
+  import("../components/dashboard/CalculatorsView").then((m) => ({ default: m.CalculatorsView }))
+);
+const TopicsView = lazy(() =>
+  import("../components/dashboard/TopicsView").then((m) => ({ default: m.TopicsView }))
+);
+const AdminAddQuizView = lazy(() =>
+  import("../components/admin-dashboard/AdminAddQuizView").then((m) => ({ default: m.AdminAddQuizView }))
+);
+const AdminViewStudentsView = lazy(() =>
+  import("../components/admin-dashboard/AdminViewStudentsView").then((m) => ({ default: m.AdminViewStudentsView }))
+);
+const GradingManagementView = lazy(() =>
+  import("../components/admin-dashboard/GradingManagementView").then((m) => ({ default: m.GradingManagementView }))
+);
+const AdminAttendanceView = lazy(() =>
+  import("../components/admin-dashboard/AdminAttendanceView").then((m) => ({ default: m.AdminAttendanceView }))
+);
+
+const LazyViewFallback = () => (
+  <div className="p-8 flex items-center justify-center min-h-[320px]">
+    <div className="flex items-center gap-3 text-xs font-bold text-[#166534] dark:text-emerald-400">
+      <div className="w-5 h-5 rounded-full border-2 border-[#166534] dark:border-emerald-400 border-t-transparent animate-spin" />
+      <span>Loading view...</span>
+    </div>
+  </div>
+);
 // useGradingData is only used inside GradingManagementView - NOT here
 
 function createEmptyQuestions(
@@ -350,7 +372,6 @@ export default function AdminDashboardPage() {
     | "add-quiz"
     | "published-quizzes"
     | "quiz-results"
-    | "history-quizzes"
     | "view-students"
     | "attendance"
     | "grading"
@@ -362,6 +383,9 @@ export default function AdminDashboardPage() {
   // Lightweight read-only subject list from localStorage + cloud (keeps in sync with Grading Sheet)
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>("");
   const [selectedGradingPeriod, setSelectedGradingPeriod] = useState<"prelim" | "midterm" | "semi-final" | "final">("prelim");
+  const [quizDeadlineDate, setQuizDeadlineDate] = useState<string>("");
+  const [quizDeadlineTime, setQuizDeadlineTime] = useState<string>("");
+  const [quizDurationMinutes, setQuizDurationMinutes] = useState<number | "">("");
   const [subjectListVersion, setSubjectListVersion] = useState<number>(0);
 
   const availableSubjects = useMemo(() => {
@@ -448,7 +472,7 @@ export default function AdminDashboardPage() {
     "linear-algebra" | "calculus-1" | "calculus-2"
   >("linear-algebra");
   const [calcCategoryFilter, setCalcCategoryFilter] = useState<
-    "all" | "linear-algebra" | "calculus-1" | "calculus-2"
+    "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4"
   >("linear-algebra");
   const [activeCalculator, setActiveCalculator] =
     useState<CalculatorCardMeta | null>(null);
@@ -515,6 +539,9 @@ export default function AdminDashboardPage() {
     } else if (code.includes("103")) {
       setGeneratorCategory("linear-algebra");
       setSelectedTopicIds([]);
+    } else if (code.includes("GEC")) {
+      setGeneratorCategory("gec-4");
+      setSelectedTopicIds([]);
     }
   }, [selectedSubjectId, availableSubjects]);
   const [newQuizTitle, setNewQuizTitle] = useState("");
@@ -528,7 +555,7 @@ export default function AdminDashboardPage() {
 
   // Smart Quiz Generator States
   const [generatorCategory, setGeneratorCategory] = useState<
-    "linear-algebra" | "calculus-1" | "calculus-2"
+    "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4"
   >("linear-algebra");
   const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>([]);
   const [generatorQuestionType, setGeneratorQuestionType] =
@@ -794,7 +821,7 @@ export default function AdminDashboardPage() {
       } catch {}
     }
     setIsNotificationsOpen(false);
-    handleNavClick("history-quizzes");
+    handleNavClick("quiz-results");
   };
 
   const [selectedSubmissionForReview, setSelectedSubmissionForReview] =
@@ -812,19 +839,23 @@ export default function AdminDashboardPage() {
   const allCombinedCalculators = useMemo<CalculatorCardMeta[]>(() => {
     const list: CalculatorCardMeta[] = [...LINEAR_ALGEBRA_ALL_CALCULATORS];
 
-    // Calculus 1 and Calculus 2 calculators from CALCULATOR_DEFINITIONS
+    // Calculus 1, Calculus 2, and GEC 4 calculators from CALCULATOR_DEFINITIONS
     if (Array.isArray(CALCULATOR_DEFINITIONS)) {
       CALCULATOR_DEFINITIONS.forEach((def) => {
-        const isCalc1 = def.category === "Calculus 1";
+        const cat =
+          def.category === "Calculus 1"
+            ? "calculus-1"
+            : def.category === "GEC 4"
+            ? "gec-4"
+            : "calculus-2";
         list.push({
           id: `calc-${def.id}`,
           title: def.name,
-          category: isCalc1 ? "calculus-1" : "calculus-2",
+          category: cat,
           categoryLabel: def.category,
           formula: def.example,
-          image: def.image,
           description: def.description,
-          badge: def.badge || (isCalc1 ? "Calculus 1" : "Calculus 2"),
+          badge: def.badge || def.category,
           type: "calculus",
           calculusDefId: def.id,
         });
@@ -927,7 +958,30 @@ export default function AdminDashboardPage() {
       });
     }
 
-    // 4. Custom & PDF-Imported Topics
+    // 4. GEC 4 Topics
+    if (Array.isArray(ALL_GEC_4_TOPICS)) {
+      ALL_GEC_4_TOPICS.forEach((t) => {
+        if (t && t.title) {
+          list.push({
+            id: t.id,
+            title: t.title,
+            category: "gec-4",
+            categoryLabel: "GEC 4",
+            chapter: t.subCategoryLabel || `Chapter ${t.chapterNumber}`,
+            chapterNumber: t.chapterNumber,
+            summary:
+              t.summary ||
+              "Mathematical concepts, reasoning, and real-world applications.",
+            details:
+              t.details || "Clear definitions, formulas, and worked examples.",
+            examples: Array.isArray(t.examples) ? t.examples : [],
+            image: (t as any).image || extractFirstImage(t.details) || undefined,
+          });
+        }
+      });
+    }
+
+    // 5. Custom & PDF-Imported Topics
     const customList = getCustomTopics();
     if (Array.isArray(customList) && customList.length > 0) {
       customList.forEach((t) => {
@@ -1240,6 +1294,16 @@ export default function AdminDashboardPage() {
           const assignedQuizNumber = typeof q.quiz_number === "number" && q.quiz_number > 0
             ? q.quiz_number
             : undefined;
+          const storedDeadline = localStorage.getItem(`quiz_deadline_${q.id}`);
+          const assignedDeadline = q.deadline_at || storedDeadline || null;
+          const storedDur = localStorage.getItem(`quiz_duration_${q.id}`);
+          const parsedDur = storedDur ? parseInt(storedDur, 10) : NaN;
+          const assignedDuration =
+            typeof q.duration_minutes === "number" && q.duration_minutes > 0
+              ? q.duration_minutes
+              : !isNaN(parsedDur) && parsedDur > 0
+              ? parsedDur
+              : null;
 
           return {
             id: q.id,
@@ -1248,6 +1312,8 @@ export default function AdminDashboardPage() {
             subject: assignedSubject,
             period: assignedPeriod,
             quizNumber: assignedQuizNumber,
+            deadlineAt: assignedDeadline,
+            durationMinutes: assignedDuration,
             questionsCount: qDrafts.length,
             questions: qDrafts,
             attempts: attemptsCount,
@@ -1918,6 +1984,8 @@ export default function AdminDashboardPage() {
         const catLabel =
           generatorCategory === "linear-algebra"
             ? "Linear Algebra"
+            : generatorCategory === "gec-4"
+            ? "GEC 4"
             : "Calculus 1 & 2";
 
         const getTypeLabel = (t: QuizQuestionType) =>
@@ -2117,6 +2185,23 @@ export default function AdminDashboardPage() {
         const maxExistingNum = Math.max(0, ...existingForSubjectAndPeriod.map((q) => q.quizNumber || 0));
         const continuousQuizNumber = Math.min(10, Math.max(maxExistingNum, targetPeriodFilledSlots) + 1);
 
+        // Compute optional deadline ISO timestamp and optional duration minutes
+        let deadlineAtIso: string | null = null;
+        if (quizDeadlineDate || quizDeadlineTime) {
+          const datePart =
+            quizDeadlineDate ||
+            new Date().toISOString().split("T")[0];
+          const timePart = quizDeadlineTime || "23:59";
+          const combined = new Date(`${datePart}T${timePart}`);
+          if (!isNaN(combined.getTime())) {
+            deadlineAtIso = combined.toISOString();
+          }
+        }
+        const durationVal =
+          typeof quizDurationMinutes === "number" && quizDurationMinutes > 0
+            ? quizDurationMinutes
+            : null;
+
         // Attempt insert with subject_id, period, and quiz_number (if columns exist) or fallback
         const baseQuizPayload: any = {
           title: newQuizTitle.trim(),
@@ -2125,6 +2210,8 @@ export default function AdminDashboardPage() {
           points_per_item: typeof generatorPointsPerItem === "number" && generatorPointsPerItem > 0 ? generatorPointsPerItem : 1,
           period: currentPeriodKey,
           quiz_number: continuousQuizNumber,
+          ...(deadlineAtIso ? { deadline_at: deadlineAtIso } : {}),
+          ...(durationVal ? { duration_minutes: durationVal } : {}),
         };
 
         let quizData: any = null;
@@ -2201,6 +2288,16 @@ export default function AdminDashboardPage() {
         // Also save continuous numbering & subject locally
         localStorage.setItem(`quiz_period_${quizData.id}`, currentPeriodKey);
         localStorage.setItem(`quiz_number_${quizData.id}`, String(continuousQuizNumber));
+        if (deadlineAtIso) {
+          localStorage.setItem(`quiz_deadline_${quizData.id}`, deadlineAtIso);
+        } else {
+          localStorage.removeItem(`quiz_deadline_${quizData.id}`);
+        }
+        if (durationVal) {
+          localStorage.setItem(`quiz_duration_${quizData.id}`, String(durationVal));
+        } else {
+          localStorage.removeItem(`quiz_duration_${quizData.id}`);
+        }
         if (selectedSubjectId) {
           localStorage.setItem(`quiz_subject_${quizData.id}`, selectedSubjectId);
           if (selectedSub) {
@@ -2280,15 +2377,16 @@ export default function AdminDashboardPage() {
                 window.dispatchEvent(new CustomEvent("mathworkspace-quiz-submitted"));
                 window.dispatchEvent(new CustomEvent("grading_data_updated", { detail: { records } }));
 
-                // Sync to Supabase grading_records table immediately
+                // Sync to Supabase grading_records table immediately (compacted to KB)
                 if (supabase) {
+                  const compactRec = compactGradingRecord(targetRec);
                   await supabase.from("grading_records").upsert({
-                    id: targetRec.subject.id,
-                    subject_id: targetRec.subject.id,
-                    subject_code: targetRec.subject.subjectCode || "",
-                    offer_number: targetRec.subject.offerNumber || "",
-                    grades_published: Boolean(targetRec.subject.gradesPublished),
-                    data: targetRec,
+                    id: compactRec.subject.id,
+                    subject_id: compactRec.subject.id,
+                    subject_code: compactRec.subject.subjectCode || "",
+                    offer_number: compactRec.subject.offerNumber || "",
+                    grades_published: Boolean(compactRec.subject.gradesPublished),
+                    data: compactRec,
                     updated_at: new Date().toISOString(),
                   }, { onConflict: "id" });
                 }
@@ -2299,6 +2397,17 @@ export default function AdminDashboardPage() {
           console.warn("Could not pre-set max score on quiz publish:", gSyncErr);
         }
       } else {
+        let localDeadlineIso: string | null = null;
+        if (quizDeadlineDate || quizDeadlineTime) {
+          const datePart = quizDeadlineDate || new Date().toISOString().split("T")[0];
+          const timePart = quizDeadlineTime || "23:59";
+          const combined = new Date(`${datePart}T${timePart}`);
+          if (!isNaN(combined.getTime())) localDeadlineIso = combined.toISOString();
+        }
+        const localDurationVal =
+          typeof quizDurationMinutes === "number" && quizDurationMinutes > 0
+            ? quizDurationMinutes
+            : null;
         const count = validDrafts.length || 1;
         const newQuiz: QuizItem = {
           id: Date.now().toString(),
@@ -2312,8 +2421,12 @@ export default function AdminDashboardPage() {
           averageScore: 0,
           createdAt: "Just now",
           questionType: generatorQuestionType,
+          deadlineAt: localDeadlineIso,
+          durationMinutes: localDurationVal,
         };
         setQuizzes((prev) => [newQuiz, ...prev]);
+        if (localDeadlineIso) localStorage.setItem(`quiz_deadline_${newQuiz.id}`, localDeadlineIso);
+        if (localDurationVal) localStorage.setItem(`quiz_duration_${newQuiz.id}`, String(localDurationVal));
         if (selectedSubjectId) {
           localStorage.setItem(`quiz_subject_${newQuiz.id}`, selectedSubjectId);
           if (selectedSub) {
@@ -2325,6 +2438,9 @@ export default function AdminDashboardPage() {
       }
 
       setSelectedSubjectId("");
+      setQuizDeadlineDate("");
+      setQuizDeadlineTime("");
+      setQuizDurationMinutes("");
       setNewQuizTitle("");
       setGeneratorStep(1);
       setNewQuizQuestions("5");
@@ -2525,87 +2641,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // History Archiving & Deletion State & Handlers
-  const [historyTab, setHistoryTab] = useState<"active" | "archived">("active");
-  const [archivedSearchQuery, setArchivedSearchQuery] = useState("");
-  const [archivedActivityIds, setArchivedActivityIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("admin_archived_history_ids");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const handleArchiveActivity = (id: string) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to archive this submission? It will be moved from Active History and organized under Archived by Month & Year."
-      )
-    ) {
-      return;
-    }
-    setArchivedActivityIds((prev) => {
-      const updated = prev.includes(id) ? prev : [...prev, id];
-      try {
-        localStorage.setItem("admin_archived_history_ids", JSON.stringify(updated));
-      } catch (err) {
-        console.error("LocalStorage save error:", err);
-      }
-      return updated;
-    });
-  };
-
-  const handleRestoreActivity = (id: string) => {
-    if (
-      !window.confirm(
-        "Restore this submission back to the Active History list?"
-      )
-    ) {
-      return;
-    }
-    setArchivedActivityIds((prev) => {
-      const updated = prev.filter((item) => item !== id);
-      try {
-        localStorage.setItem("admin_archived_history_ids", JSON.stringify(updated));
-      } catch (err) {
-        console.error("LocalStorage save error:", err);
-      }
-      return updated;
-    });
-  };
-
-  const handleDeleteActivity = async (id: string) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to permanently delete this submission record? This action cannot be undone."
-      )
-    ) {
-      return;
-    }
-
-    try {
-      if (supabase) {
-        const { error } = await supabase.from("quiz_attempts").delete().eq("id", id);
-        if (error) console.warn("Supabase attempt delete note:", error.message);
-      }
-    } catch (err) {
-      console.error("Error deleting attempt:", err);
-    }
-
-    setActivities((prev) => prev.filter((a) => a.id !== id));
-    setStudentSubmissions((prev) => prev.filter((s) => s.id !== id));
-    setArchivedActivityIds((prev) => {
-      const updated = prev.filter((item) => item !== id);
-      try {
-        localStorage.setItem("admin_archived_history_ids", JSON.stringify(updated));
-      } catch (err) {
-        console.error("LocalStorage save error:", err);
-      }
-      return updated;
-    });
-  };
-
   // Move / change student to another block
   const handleOpenMoveBlockModal = (student: StudentItem) => {
     setEditingBlockStudent(student);
@@ -2750,18 +2785,21 @@ export default function AdminDashboardPage() {
               window.dispatchEvent(new CustomEvent("grading_data_updated"));
               window.dispatchEvent(new Event("storage"));
 
-              // Sync updated records to Supabase grading_records
+              // Sync updated records to Supabase grading_records (compacted to KB)
               if (supabase) {
                 const activeClient = supabase;
-                const rows = updated.map((rec: any) => ({
-                  id: rec.subject.id,
-                  subject_id: rec.subject.id,
-                  subject_code: rec.subject.subjectCode || "",
-                  offer_number: rec.subject.offerNumber || "",
-                  grades_published: Boolean(rec.subject.gradesPublished),
-                  data: rec,
-                  updated_at: new Date().toISOString(),
-                }));
+                const rows = updated.map((rec: any) => {
+                  const compactRec = compactGradingRecord(rec);
+                  return {
+                    id: compactRec.subject.id,
+                    subject_id: compactRec.subject.id,
+                    subject_code: compactRec.subject.subjectCode || "",
+                    offer_number: compactRec.subject.offerNumber || "",
+                    grades_published: Boolean(compactRec.subject.gradesPublished),
+                    data: compactRec,
+                    updated_at: new Date().toISOString(),
+                  };
+                });
                 activeClient.from("grading_records").upsert(rows, { onConflict: "id" }).then(() => {});
               }
             }
@@ -2899,39 +2937,44 @@ export default function AdminDashboardPage() {
             {/* VIEW B: CALCULATORS HUB */}
             {activeNav === "calculators" && (
               <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
-                <CalculatorsView
-                  activeCalculator={activeCalculator}
-                  setActiveCalculator={setActiveCalculator}
-                  calcCategoryFilter={calcCategoryFilter}
-                  setCalcCategoryFilter={setCalcCategoryFilter}
-                  calcSearchQuery={calcSearchQuery}
-                  setCalcSearchQuery={setCalcSearchQuery}
-                />
+                <Suspense fallback={<LazyViewFallback />}>
+                  <CalculatorsView
+                    activeCalculator={activeCalculator}
+                    setActiveCalculator={setActiveCalculator}
+                    calcCategoryFilter={calcCategoryFilter}
+                    setCalcCategoryFilter={setCalcCategoryFilter}
+                    calcSearchQuery={calcSearchQuery}
+                    setCalcSearchQuery={setCalcSearchQuery}
+                  />
+                </Suspense>
               </div>
             )}
 
             {/* VIEW C: TOPICS CURRICULUM */}
             {activeNav === "topics" && (
               <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
-                <TopicsView
-                  activeTopic={activeTopic}
-                  setActiveTopic={setActiveTopic}
-                  topicCategoryFilter={topicCategoryFilter}
-                  setTopicCategoryFilter={setTopicCategoryFilter}
-                  selectedChapterFilter={selectedChapterFilter}
-                  setSelectedChapterFilter={setSelectedChapterFilter}
-                  topicSearchQuery={topicSearchQuery}
-                  setTopicSearchQuery={setTopicSearchQuery}
-                  isTopicCalculatorOpen={isTopicCalculatorOpen}
-                  setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
-                  isAdmin={true}
-                />
+                <Suspense fallback={<LazyViewFallback />}>
+                  <TopicsView
+                    activeTopic={activeTopic}
+                    setActiveTopic={setActiveTopic}
+                    topicCategoryFilter={topicCategoryFilter}
+                    setTopicCategoryFilter={setTopicCategoryFilter}
+                    selectedChapterFilter={selectedChapterFilter}
+                    setSelectedChapterFilter={setSelectedChapterFilter}
+                    topicSearchQuery={topicSearchQuery}
+                    setTopicSearchQuery={setTopicSearchQuery}
+                    isTopicCalculatorOpen={isTopicCalculatorOpen}
+                    setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+                    isAdmin={true}
+                  />
+                </Suspense>
               </div>
             )}
 
             {/* VIEW D: ADD QUIZ GENERATOR & MANAGEMENT */}
             {activeNav === "add-quiz" && (
-              <AdminAddQuizView
+              <Suspense fallback={<LazyViewFallback />}>
+                <AdminAddQuizView
                 generatorStep={generatorStep}
                 setGeneratorStep={setGeneratorStep}
                 newQuizQuestionDrafts={newQuizQuestionDrafts}
@@ -2981,7 +3024,14 @@ export default function AdminDashboardPage() {
                 setSelectedSubjectId={setSelectedSubjectId}
                 selectedGradingPeriod={selectedGradingPeriod}
                 setSelectedGradingPeriod={setSelectedGradingPeriod}
+                quizDeadlineDate={quizDeadlineDate}
+                setQuizDeadlineDate={setQuizDeadlineDate}
+                quizDeadlineTime={quizDeadlineTime}
+                setQuizDeadlineTime={setQuizDeadlineTime}
+                quizDurationMinutes={quizDurationMinutes}
+                setQuizDurationMinutes={setQuizDurationMinutes}
               />
+              </Suspense>
             )}
 
             {/* VIEW: PUBLISHED QUIZZES MANAGEMENT */}
@@ -3022,51 +3072,42 @@ export default function AdminDashboardPage() {
               />
             )}
 
-            {/* VIEW F: HISTORY QUIZZES VIEW */}
-            {activeNav === "history-quizzes" && (
-              <AdminHistoryQuizzesView
-                activities={activities}
-                archivedActivityIds={archivedActivityIds}
-                historyTab={historyTab}
-                setHistoryTab={setHistoryTab}
-                archivedSearchQuery={archivedSearchQuery}
-                setArchivedSearchQuery={setArchivedSearchQuery}
-                handleArchiveActivity={handleArchiveActivity}
-                handleDeleteActivity={handleDeleteActivity}
-                handleRestoreActivity={handleRestoreActivity}
-              />
-            )}
-
             {/* VIEW G: VIEW STUDENTS DIRECTORY */}
             {activeNav === "view-students" && (
-              <AdminViewStudentsView
-                students={students}
-                isBlockCustomizationMode={isBlockCustomizationMode}
-                setIsBlockCustomizationMode={setIsBlockCustomizationMode}
-                studentSearchQuery={studentSearchQuery}
-                setStudentSearchQuery={setStudentSearchQuery}
-                availableBlocks={availableBlocks}
-                selectedStudentBlockFilter={selectedStudentBlockFilter}
-                setSelectedStudentBlockFilter={setSelectedStudentBlockFilter}
-                isLoadingQuizzes={isLoadingQuizzes}
-                filteredStudents={filteredStudents}
-                onlineStudentKeys={onlineStudentKeys}
-                handleOpenMoveBlockModal={handleOpenMoveBlockModal}
-                handleDeleteStudent={handleDeleteStudentAccount}
-              />
+              <Suspense fallback={<LazyViewFallback />}>
+                <AdminViewStudentsView
+                  students={students}
+                  isBlockCustomizationMode={isBlockCustomizationMode}
+                  setIsBlockCustomizationMode={setIsBlockCustomizationMode}
+                  studentSearchQuery={studentSearchQuery}
+                  setStudentSearchQuery={setStudentSearchQuery}
+                  availableBlocks={availableBlocks}
+                  selectedStudentBlockFilter={selectedStudentBlockFilter}
+                  setSelectedStudentBlockFilter={setSelectedStudentBlockFilter}
+                  isLoadingQuizzes={isLoadingQuizzes}
+                  filteredStudents={filteredStudents}
+                  onlineStudentKeys={onlineStudentKeys}
+                  handleOpenMoveBlockModal={handleOpenMoveBlockModal}
+                  handleDeleteStudent={handleDeleteStudentAccount}
+                />
+              </Suspense>
             )}
 
             {/* VIEW H: STUDENT GRADING MANAGEMENT SYSTEM */}
             {activeNav === "grading" && (
-              <GradingManagementView />
+              <Suspense fallback={<LazyViewFallback />}>
+                <GradingManagementView />
+              </Suspense>
             )}
 
             {/* VIEW I: STUDENT ATTENDANCE MANAGEMENT SYSTEM */}
             {activeNav === "attendance" && (
-              <AdminAttendanceView
-                students={students}
-                availableSubjects={availableSubjects}
-              />
+              <Suspense fallback={<LazyViewFallback />}>
+                <AdminAttendanceView
+                  students={students}
+                  availableSubjects={availableSubjects}
+                />
+              </Suspense>
             )}
           </AnimatePresence>
         </main>

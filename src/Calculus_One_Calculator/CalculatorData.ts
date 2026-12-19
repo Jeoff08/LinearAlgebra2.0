@@ -60,13 +60,18 @@ import { solveSequences } from '../Solver/SequencesSolver';
 import { solveInfiniteSeries } from '../Solver/InfiniteSeriesSolver';
 import { solvePowerSeries } from '../Solver/PowerSeriesSolver';
 import { solveTaylorMaclaurin } from '../Solver/TaylorMaclaurinSeriesSolver';
+import {
+  GEC4_CALCULATOR_DEFINITIONS,
+  GEC4_SOLVER_REGISTRY,
+  getGec4DefinitionForTopic,
+} from './Gec4CalculatorData';
 
 
 export interface CalculatorDefinition {
   id: string;
   name: string;
   description: string;
-  category: 'Calculus 1' | 'Calculus 2';
+  category: 'Calculus 1' | 'Calculus 2' | 'GEC 4';
   categoryLabel: string;
   solverType: string;
   example: string;
@@ -86,7 +91,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Chapter 1',
     solverType: 'absolute-value',
     example: '|x - 3| = 5',
-    image: 'src/assets_2.1/1.png',
+    "image": "",
     placeholder: 'Enter absolute value problem, e.g. |x - 3| = 5, |x| < 4, or |-8|',
     badge: 'ch 1: foundations',
     icon: Target,
@@ -99,7 +104,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Chapter 1',
     solverType: 'distance-midpoint',
     example: '(1, 2) and (4, 6)',
-    image: 'src/assets_2.1/2.png',
+    "image": "",
     placeholder: 'Enter two coordinate points, e.g. (1, 2) and (4, 6) or (-3, 5), (2, -7)',
     badge: 'ch 1: foundations',
     icon: Compass,
@@ -112,7 +117,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Chapter 1',
     solverType: 'line-equation',
     example: '(1, 2) and (3, 6)',
-    image: 'src/assets_2.1/3.png',
+    "image": "",
     placeholder: 'Enter two points or an equation, e.g. (1, 2) and (3, 6) or 2x + 3y = 6',
     badge: 'ch 1: foundations',
     icon: TrendingUp,
@@ -125,7 +130,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Chapter 1',
     solverType: 'circle-equation',
     example: 'center (2, -3) and radius 5',
-    image: 'src/assets_2.1/4.png',
+    "image": "",
     placeholder: 'Enter center/radius or circle equation, e.g. center (2, -3) and radius 5 or (x - 1)^2 + (y + 2)^2 = 16',
     badge: 'ch 1: foundations',
     icon: Circle,
@@ -140,7 +145,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Limits',
     solverType: 'limit',
     example: '(x^2 - 1)/(x - 1) as x -> 1',
-    image: 'src/assets_2.1/5.png',
+    "image": "",
     placeholder: 'Enter expression and limit point, e.g. (x^2 - 1)/(x - 1) as x -> 1 or sin(x)/x as x -> 0',
     badge: 'limits',
     icon: Compass,
@@ -153,7 +158,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Limits',
     solverType: 'continuity',
     example: '(x^2 - 4)/(x - 2) at x = 2',
-    image: 'src/assets_2.1/6.png',
+    "image": "",
     placeholder: 'Enter function and point, e.g. (x^2 - 4)/(x - 2) at x = 2',
     badge: 'continuity',
     icon: Activity,
@@ -166,7 +171,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'derivative',
     example: 'x^3 + 4x^2 - 7x + 2',
-    image: 'src/assets_2.1/7.png',
+    "image": "",
     placeholder: 'Enter mathematical function f(x), e.g. x^3 + 4x^2 - 7x + 2 or 3sin(x) + e^x',
     badge: 'derivatives',
     icon: TrendingUp,
@@ -179,7 +184,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'product-rule',
     example: '(x^2 + 1) * sin(x)',
-    image: 'src/assets_2.1/8.png',
+    "image": "",
     placeholder: 'Enter product u(x) * v(x), e.g. (x^2 + 1) * sin(x) or x^3 * e^x',
     badge: 'product rule',
     icon: Layers,
@@ -192,7 +197,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'quotient-rule',
     example: '(x^2 + 1) / (x - 3)',
-    image: 'src/assets_2.1/9.png',
+    "image": "",
     placeholder: 'Enter rational function u(x) / v(x), e.g. (x^2 + 1) / (x - 3) or sin(x) / x',
     badge: 'quotient rule',
     icon: Hash,
@@ -205,7 +210,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'chain-rule',
     example: '(3x^2 + 5)^4',
-    image: 'src/assets_2.1/10.png',
+    "image": "",
     placeholder: 'Enter composite function, e.g. (3x^2 + 5)^4, sin(2x + 1), or e^(x^2)',
     badge: 'chain rule',
     icon: GitBranch,
@@ -218,7 +223,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'implicit-differentiation',
     example: 'x^2 + y^2 = 25',
-    image: 'src/assets_2.1/11.png',
+    "image": "",
     placeholder: 'Enter implicit equation in x and y, e.g. x^2 + y^2 = 25 or x^3 + y^3 = 6*x*y',
     badge: 'implicit',
     icon: Sparkles,
@@ -231,7 +236,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Derivatives',
     solverType: 'higher-order-derivatives',
     example: 'x^5 - 4x^3 + 2x, order = 3',
-    image: 'src/assets_2.1/12.png',
+    "image": "",
     placeholder: 'Enter function and order, e.g. x^5 - 4x^3 + 2x, order = 3',
     badge: 'higher order',
     icon: Repeat,
@@ -244,7 +249,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Applications',
     solverType: 'related-rates',
     example: 'ladder: length=10, x=6, dx/dt=2',
-    image: 'src/assets_2.1/13.png',
+    "image": "",
     placeholder: 'Enter scenario, e.g. ladder: length=10, x=6, dx/dt=2 or sphere: radius=5, dr/dt=2',
     badge: 'related rates',
     icon: Sliders,
@@ -257,7 +262,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Curve Sketching',
     solverType: 'critical-points',
     example: 'x^3 - 3x^2 - 9x + 5',
-    image: 'src/assets_2.1/14.png',
+    "image": "",
     placeholder: 'Enter function f(x), e.g. x^3 - 3x^2 - 9x + 5 or 2x^3 - 9x^2 + 12x',
     badge: 'critical points',
     icon: Target,
@@ -270,7 +275,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Curve Sketching',
     solverType: 'increasing-decreasing',
     example: 'x^3 - 3x^2',
-    image: 'src/assets_2.1/15.png',
+    "image": "",
     placeholder: 'Enter function f(x), e.g. x^3 - 3x^2 or 2x^3 - 6x^2 + 2',
     badge: 'intervals',
     icon: BarChart2,
@@ -283,7 +288,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Curve Sketching',
     solverType: 'concavity',
     example: 'x^3 - 6x^2 + 9x',
-    image: 'src/assets_2.1/16.png',
+    "image": "",
     placeholder: 'Enter function f(x), e.g. x^3 - 6x^2 + 9x or x^4 - 4x^3',
     badge: 'concavity',
     icon: PieChart,
@@ -296,7 +301,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Applications',
     solverType: 'optimization',
     example: 'box: length=20, width=12',
-    image: 'src/assets_2.1/17.png',
+    "image": "",
     placeholder: 'Enter problem, e.g. box: length=20, width=12 or -x^2 + 4x + 1, [0, 4]',
     badge: 'optimization',
     icon: Maximize2,
@@ -309,7 +314,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Curve Sketching',
     solverType: 'curve-analysis',
     example: 'x^3 - 3x',
-    image: 'src/assets_2.1/18.png',
+    "image": "",
     placeholder: 'Enter function f(x), e.g. x^3 - 3x or x^4 - 4x^2',
     badge: 'curve analysis',
     icon: Shapes,
@@ -322,7 +327,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Integrals',
     solverType: 'antiderivative',
     example: '4x^5 + 3x^2 - 7x + 6',
-    image: 'src/assets_2.1/19.png',
+    "image": "",
     placeholder: 'Enter integrand f(x), e.g. 4x^5 + 3x^2 - 7x + 6 or 3sin(x) + e^x',
     badge: 'antiderivatives',
     icon: BookOpen,
@@ -335,7 +340,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Integrals',
     solverType: 'definite-integral',
     example: 'x^2 from 0 to 3',
-    image: 'src/assets_2.1/20.png',
+    "image": "",
     placeholder: 'Enter integrand and bounds, e.g. x^2 from 0 to 3 or 3x^2 - 2x + 1, [1, 4]',
     badge: 'definite integrals',
     icon: Calculator,
@@ -348,7 +353,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 1 · Integrals',
     solverType: 'fundamental-theorem',
     example: 'd/dx ∫[0 to x] sin(t) dt',
-    image: 'src/assets_2.1/21.png',
+    "image": "",
     placeholder: 'Enter FTC problem, e.g. d/dx ∫[0 to x] sin(t) dt or d/dx ∫[1 to x^2] sqrt(t + 1) dt',
     badge: 'FTC',
     icon: Zap,
@@ -364,7 +369,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'substitution',
     example: '2x * (x^2 + 1)^4',
-    image: 'src/assets_2.2/1.png',
+    "image": "",
     placeholder: 'Enter integrand, e.g. 2x * (x^2 + 1)^4 or x * e^(x^2)',
     badge: 'u-sub',
     icon: RefreshCw,
@@ -377,7 +382,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Applications of Integration',
     solverType: 'area-between-curves',
     example: '2x - x^2, x^2',
-    image: 'src/assets_2.2/2.png',
+    "image": "",
     placeholder: 'Enter two curves, e.g. 2x - x^2, x^2 or f(x) = x^2, g(x) = 4',
     badge: 'area',
     icon: Shapes,
@@ -390,7 +395,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Applications of Integration',
     solverType: 'volume',
     example: 'y = sqrt(x), [0, 4], about x-axis',
-    image: 'src/assets_2.2/3.png',
+    "image": "",
     placeholder: 'Enter function, bounds, and axis, e.g. y = sqrt(x), [0, 4], about x-axis',
     badge: 'volume',
     icon: Box,
@@ -403,7 +408,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'integration-by-parts',
     example: 'x * e^x',
-    image: 'src/assets_2.2/4.png',
+    "image": "",
     placeholder: 'Enter product integrand, e.g. x * e^x, x * sin(x), or ln(x)',
     badge: 'by parts',
     icon: Layers,
@@ -416,7 +421,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'trigonometric-integration',
     example: 'sin(x)^3',
-    image: 'src/assets_2.2/5.png',
+    "image": "",
     placeholder: 'Enter trig powers, e.g. sin(x)^3 or sin(x)^2 * cos(x)^3 or cos(x)^2',
     badge: 'trig integrals',
     icon: RotateCw,
@@ -429,7 +434,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'trigonometric-substitution',
     example: '1 / sqrt(9 - x^2)',
-    image: 'src/assets_2.2/6.png',
+    "image": "",
     placeholder: 'Enter radical integrand, e.g. 1 / sqrt(9 - x^2) or 1 / (x^2 + 4)',
     badge: 'trig sub',
     icon: Circle,
@@ -442,7 +447,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'partial-fractions',
     example: '1 / (x^2 - 1)',
-    image: 'src/assets_2.2/7.png',
+    "image": "",
     placeholder: 'Enter rational fraction, e.g. 1 / (x^2 - 1) or (5x - 3) / (x^2 - 2x - 3)',
     badge: 'partial fractions',
     icon: GitBranch,
@@ -455,7 +460,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Integration Techniques',
     solverType: 'improper-integral',
     example: '1 / x^2, [1, inf]',
-    image: 'src/assets_2.2/8.png',
+    "image": "",
     placeholder: 'Enter improper integral, e.g. 1 / x^2, [1, inf] or e^(-x), [0, infinity]',
     badge: 'improper',
     icon: Compass,
@@ -468,7 +473,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Series & Sequences',
     solverType: 'sequences',
     example: 'a_n = (2n + 1) / (3n + 5)',
-    image: 'src/assets_2.2/9.png',
+    "image": "",
     placeholder: 'Enter sequence formula a_n, e.g. a_n = (2n + 1) / (3n + 5) or a_n = (-1)^n / n',
     badge: 'sequences',
     icon: Sigma,
@@ -481,7 +486,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Series & Sequences',
     solverType: 'infinite-series',
     example: 'sum (1/2)^n',
-    image: 'src/assets_2.2/10.png',
+    "image": "",
     placeholder: 'Enter infinite series, e.g. sum (1/2)^n, sum 1 / n^2, or sum (-1)^n / n',
     badge: 'series tests',
     icon: Sigma,
@@ -494,7 +499,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Series & Sequences',
     solverType: 'power-series',
     example: 'sum x^n / n',
-    image: 'src/assets_2.2/11.png',
+    "image": "",
     placeholder: 'Enter power series, e.g. sum x^n / n or sum (x - 2)^n / (n * 3^n)',
     badge: 'power series',
     icon: Activity,
@@ -507,7 +512,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Series & Sequences',
     solverType: 'taylor-maclaurin',
     example: 'e^x at x = 0, n = 4',
-    image: 'src/assets_2.2/12.png',
+    "image": "",
     placeholder: 'Enter function, center, and degree, e.g. e^x at x = 0, n = 4 or sin(x) at x = 0, n = 5',
     badge: 'taylor series',
     icon: Sparkles,
@@ -524,7 +529,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Chapter 9',
     solverType: 'logarithmic-exponential',
     example: 'ln(x^2 + 1) + e^(3x)',
-    image: 'src/assets_2.2/13.png',
+    "image": "",
     placeholder: 'Enter logarithmic or exponential expression, e.g. ln(x^2 + 1) or e^(3x)',
     badge: 'log & exp',
     icon: TrendingUp,
@@ -537,7 +542,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Chapter 9',
     solverType: 'growth-decay',
     example: '100 * e^(0.05 * t)',
-    image: 'src/assets_2.2/14.png',
+    "image": "",
     placeholder: 'Enter growth/decay model, e.g. y = 100 * e^(0.05t) or half-life 5730',
     badge: 'growth & decay',
     icon: Activity,
@@ -550,7 +555,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     categoryLabel: 'Calculus 2 · Chapter 10',
     solverType: 'trigonometric',
     example: 'sin(x)^2 + cos(x)^2',
-    image: 'src/assets_2.2/15.png',
+    "image": "",
     placeholder: 'Enter trigonometric expression or identity, e.g. sin(2x) or tan(x) * cos(x)',
     badge: 'trigonometric',
     icon: RotateCw,
@@ -565,6 +570,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'arcsin(x)',
     placeholder: 'Enter inverse trig function, e.g. arcsin(x), arctan(2x), or arccos(x/2)',
     badge: 'inverse trig',
+    "image": "",
     icon: RotateCw,
   },
   {
@@ -577,6 +583,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: '1 / (x^2 + 4)',
     placeholder: 'Enter integrand, e.g. 1 / (x^2 + 4) or 1 / sqrt(9 - x^2)',
     badge: 'inverse trig integral',
+    "image": "",
     icon: BookOpen,
   },
   {
@@ -589,6 +596,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: '2x * (x^2 + 1)^3',
     placeholder: 'Enter integrand, e.g. 2x * (x^2 + 1)^3 or x / sqrt(x + 1)',
     badge: 'integration techniques',
+    "image": "",
     icon: RefreshCw,
   },
   {
@@ -601,6 +609,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: '1 / (1 + x^2) from 0 to 1',
     placeholder: 'Enter integral and bounds, e.g. 1/(1+x^2) from 0 to 1 or sin(x)/x, [1, 3]',
     badge: 'numerical integration',
+    "image": "",
     icon: Calculator,
   },
   {
@@ -613,6 +622,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'cosh(x)^2 - sinh(x)^2',
     placeholder: 'Enter hyperbolic expression, e.g. sinh(2x), cosh(x)^2 - sinh(x)^2, or tanh(x)',
     badge: 'hyperbolic',
+    "image": "",
     icon: Activity,
   },
   {
@@ -625,6 +635,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'arsinh(x)',
     placeholder: 'Enter inverse hyperbolic function, e.g. arsinh(x) or artanh(x/2)',
     badge: 'inverse hyperbolic',
+    "image": "",
     icon: Activity,
   },
   {
@@ -637,6 +648,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: '(3, pi/4)',
     placeholder: 'Enter polar or Cartesian coordinates, e.g. (3, pi/4) or (2, -2)',
     badge: 'polar coordinate',
+    "image": "",
     icon: Compass,
   },
   {
@@ -649,6 +661,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'r = 2 * (1 + cos(theta))',
     placeholder: 'Enter polar equation r(theta), e.g. r = 2*(1 + cos(theta)) or r = 4*sin(2*theta)',
     badge: 'polar graphing',
+    "image": "",
     icon: Shapes,
   },
   {
@@ -661,6 +674,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'r = 2 * sin(theta)',
     placeholder: 'Enter polar curve r(theta), e.g. r = 2*sin(theta) or r = 1 + cos(theta)',
     badge: 'polar derivative',
+    "image": "",
     icon: TrendingUp,
   },
   {
@@ -673,6 +687,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'r = 2 * (1 + cos(theta)), [0, 2*pi]',
     placeholder: 'Enter polar curve and bounds, e.g. r = 2*(1+cos(theta)), [0, 2*pi]',
     badge: 'polar area',
+    "image": "",
     icon: PieChart,
   },
   {
@@ -685,6 +700,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'y^2 = 4*x',
     placeholder: 'Enter conic equation, e.g. y^2 = 4x, x^2/16 + y^2/9 = 1, or x^2/9 - y^2/16 = 1',
     badge: 'conic section',
+    "image": "",
     icon: Shapes,
   },
   {
@@ -697,6 +713,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'x^2 + 2*x*y + y^2 - 8*x + 8*y = 0',
     placeholder: 'Enter general second-degree equation Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0',
     badge: 'transformation',
+    "image": "",
     icon: RefreshCw,
   },
   {
@@ -709,6 +726,7 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'sin(x) / x as x -> 0',
     placeholder: 'Enter indeterminate limit expression, e.g. sin(x)/x as x -> 0 or (e^x - 1)/x as x -> 0',
     badge: 'l\'hopital',
+    "image": "",
     icon: Zap,
   },
   {
@@ -721,8 +739,10 @@ export const CALCULATOR_DEFINITIONS: CalculatorDefinition[] = [
     example: 'sum 1 / (n^2 + 1)',
     placeholder: 'Enter infinite series, e.g. sum 1/(n^2+1), sum (-1)^n / sqrt(n), or sum n! / n^n',
     badge: 'convergence tests',
+    "image": "",
     icon: Sigma,
   },
+  ...GEC4_CALCULATOR_DEFINITIONS,
 ];
 
 /** Clean mapping between solverType and actual solver function */
@@ -785,6 +805,9 @@ export const SOLVER_REGISTRY: Record<string, SolverFunction> = {
   'taylor-series': solveTaylorMaclaurin,
   'maclaurin-series': solveTaylorMaclaurin,
   'volume-revolution': solveVolume,
+
+  // GEC 4 Solvers (42 calculators)
+  ...GEC4_SOLVER_REGISTRY,
 };
 
 export function getSolver(solverType: string): SolverFunction | undefined {
@@ -800,6 +823,9 @@ export interface TopicQueryItem {
 }
 
 export function getCalculusDefinitionForTopic(topic: TopicQueryItem): CalculatorDefinition {
+  if (topic.category === "gec-4") {
+    return getGec4DefinitionForTopic(topic);
+  }
   const low = (topic.id + " " + topic.title + " " + (topic.summary || "")).toLowerCase();
   const ch = topic.chapterNumber || 1;
 

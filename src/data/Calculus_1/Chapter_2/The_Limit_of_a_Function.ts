@@ -1,424 +1,671 @@
-// filename: the-limit-of-a-function.ts
+// filename: the-limit-of-a-function-calculus.ts
 
 const topic = {
-  id: "the-limit-of-a-function",
-  title: "The Limit of a Function",
+  id: "the-limit-of-a-function-calculus",
+  title: "The Limit of a Function A Calculus Perspective",
   summary:
-    "A fundamental concept in calculus describing what value a function approaches as the input approaches a certain number, with notation lim(x→a) f(x) = L.",
+    "A limit describes the value f(x) approaches as x approaches a. In calculus, the limit is the foundational object: the formal ε–δ definition makes 'approaches' rigorous, the limit laws make computation algebraic, one-sided limits test existence, indeterminate forms require algebraic and trigonometric techniques, the squeeze theorem handles oscillation, and the limit is the definition of both the derivative (limit of a difference quotient) and the integral (limit of Riemann sums). This treatment develops the formal definition, the limit laws, the technique toolkit, the sequential characterization, and the role of limits as the foundation of all of calculus.",
   details: `
-The limit of a function is one of the most important ideas in Calculus. Before studying derivatives, continuity, and integrals, we first need to understand what a limit means. A limit describes what value a function is approaching as the input approaches a certain number. The important word is approaching. A limit does not always depend on the exact value of the function at a particular point. Instead, it focuses on what happens to the function as we get closer and closer to that point. The notation for a limit is lim(x→a) f(x) = L, which is read as "the limit of f(x), as x approaches a, is L." This means that as x gets closer and closer to a, the value of f(x) gets closer and closer to L. Limits allow us to analyse behaviour near points of interest, even when the function is not defined at those points.
+The limit of a function is the foundational concept of calculus. In Algebra, it is introduced informally as "what f(x) approaches as x approaches a." In Calculus, it is the precise object that defines continuity, the derivative, and the integral. This expanded treatment traces the limit from its intuitive meaning into the formal ε–δ definition, the algebra of limit laws, the technique toolkit for indeterminate forms, the squeeze theorem, the sequential characterization, and the central role of limits as the definitions of both differentiation and integration.
 
-"image": "src/assets/82.png",
-
-The notation for a limit is:
-  lim(x→a) f(x) = L
-
-This is read as:
-  "The limit of f(x), as x approaches a, is L."
-
-This means that as x gets closer and closer to a, the value of f(x) gets closer and closer to L.
+  • Notation:     lim(x→a) f(x) = L
+  • Meaning:      as x approaches a, f(x) approaches L.
+  • Formal form:  ∀ε > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ |f(x) - L| < ε.
+  • Key facts:    the limit is independent of f(a); one-sided limits must agree.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. UNDERSTANDING THE IDEA OF A LIMIT
+1. THE FORMAL ε–δ DEFINITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To understand the limit concept, consider a simple linear function. Suppose we have f(x) = 2x + 1 and we want to find what happens as x approaches 3. We can choose values of x that are very close to 3, both slightly less and slightly greater. As we evaluate the function at these nearby points, we observe that the outputs get closer and closer to 7. This is the essence of a limit: we are not asking what the function equals exactly at x = 3 (which would be 7 anyway), but rather what value the function is heading toward as x gets arbitrarily close to 3. This idea of "approaching" is fundamental because it allows us to study behaviour at points where a function might not be defined or where we are interested in trends. Limits are the first step toward understanding more advanced calculus concepts like derivatives and integrals.
+The informal statement "f(x) approaches L as x approaches a" is made rigorous by the ε–δ definition:
 
-Suppose we have:
-  f(x) = 2x + 1
+  lim(x→a) f(x) = L  ⇔  for every ε > 0 there exists δ > 0 such that
+                          0 < |x - a| < δ  ⇒  |f(x) - L| < ε.
 
-We want to find:
-  lim(x→3) (2x + 1)
+Reading the definition piece by piece:
 
-As x gets closer to 3, we calculate values of the function.
+  • "for every ε > 0"        no matter how small a vertical tolerance we demand,
+  • "there exists δ > 0"     we can find a horizontal tolerance,
+  • "such that 0 < |x - a| < δ"  for every x in the punctured δ-neighborhood of a,
+  • "|f(x) - L| < ε"         the output is within ε of L.
 
-"image": "src/assets/83.png",
+The two absolute values are the key:
+  • |x - a| is the distance from x to a (in the input space).
+  • |f(x) - L| is the distance from f(x) to L (in the output space).
 
-As x approaches 3, the function approaches 7.
+The limit statement says: *every* target neighborhood of L (radius ε) can be achieved by restricting x to some source neighborhood of a (radius δ). This is a *quantified* statement the order of quantifiers matters:
 
-Therefore:
-  lim(x→3) (2x + 1) = 7
+  Correct:  ∀ε > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ |f(x) - L| < ε.
+  Wrong:    ∃δ > 0 ∀ε > 0: 0 < |x - a| < δ ⇒ |f(x) - L| < ε.
 
-We can see that the closer x gets to 3, the closer the output gets to 7.
+The correct order says δ may depend on ε. The wrong order would require a single δ to work for every ε impossible for any nontrivial function.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The punctured neighborhood (0 < |x - a|) is essential: the definition deliberately excludes x = a. The limit is a statement about behaviour *near* a, not *at* a. This is why the limit can exist even when f(a) is undefined (holes) or equals a different value (removable discontinuities).
 
-2. LIMIT NOTATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example prove lim(x→3) (2x + 1) = 7:
 
-The notation for a limit is precise and communicates exactly what is being studied. The symbol lim stands for "limit" and is followed by x→a, which indicates that the input x is approaching the value a. The function f(x) follows, and the result L is the value that the function approaches. This notation is a shorthand for a more elaborate description: for values of x sufficiently close to a (but not necessarily equal to a), the values of f(x) become arbitrarily close to L. Understanding this notation is essential because it is used throughout calculus to express limits of all kinds, from simple polynomials to complex transcendental functions. The notation also helps us distinguish between left‑hand limits, right‑hand limits, and two‑sided limits, which are crucial for determining whether a limit exists at all. Mastering this notation is the first step toward fluency in calculus.
+  Need: for every ε > 0, find δ > 0 such that 0 < |x - 3| < δ ⇒ |(2x + 1) - 7| < ε.
+  Simplify:  |(2x + 1) - 7| = |2x - 6| = 2|x - 3|.
+  Want:      2|x - 3| < ε  ⇔  |x - 3| < ε/2.
+  Choose:    δ = ε/2.
+  Then 0 < |x - 3| < δ = ε/2 ⇒ 2|x - 3| < ε ⇒ |f(x) - 7| < ε.  ∎
 
-The general notation is:
-  lim(x→a) f(x) = L
+Worked example prove lim(x→2) x² = 4:
 
-Let's understand each part.
+  Need: for every ε > 0, find δ > 0 such that 0 < |x - 2| < δ ⇒ |x² - 4| < ε.
+  Factor:   |x² - 4| = |x - 2||x + 2|.
+  The factor |x + 2| is not constant, so we bound it first.
+  If |x - 2| < 1, then |x + 2| = |x - 2 + 4| ≤ |x - 2| + 4 < 5.
+  So for such x, |x² - 4| < 5|x - 2|.
+  Want:     5|x - 2| < ε  ⇔  |x - 2| < ε/5.
+  Choose:   δ = min(1, ε/5).
+  Then 0 < |x - 2| < δ ⇒ |x - 2| < 1 (so |x + 2| < 5) and |x - 2| < ε/5
+                       ⇒ |x² - 4| < 5 · ε/5 = ε.  ∎
 
-lim:
-  This means we are finding the limit.
-
-x→a:
-  This means that x is approaching the number a.
-
-f(x):
-  This represents the function we are studying.
-
-L:
-  This is the value that the function is approaching.
-
-Therefore:
-  lim(x→a) f(x) = L
-
-means:
-  As x gets closer and closer to a, f(x) gets closer and closer to L.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. APPROACHING FROM BOTH SIDES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When finding a limit, we usually examine what happens as x approaches a number from both directions: from the left (values less than a) and from the right (values greater than a). These are called the left‑hand limit and the right‑hand limit. For a two‑sided limit to exist, the function must approach the same value from both sides. If the left‑hand and right‑hand limits differ, then the two‑sided limit does not exist. This is a crucial check for many functions, especially piecewise functions, which may have different rules on different intervals. By examining both sides, we can determine whether the function has a well‑defined limiting behaviour at that point. This concept is foundational for continuity, differentiability, and many other calculus topics.
-
-These are called:
-  • Left-hand limit
-  • Right-hand limit
-
-For a limit to exist:
-  Left-hand limit = Right-hand limit
+The "bound the extra factor" technique is standard: when the expression factors into |x - a| times something, bound the something on a preliminary neighborhood, then choose δ as the minimum of that neighborhood size and the resulting ε-expression.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. LEFT-HAND LIMIT
+2. THE LIMIT IS INDEPENDENT OF f(a)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A left-hand limit means that x approaches a number from values smaller than that number. The notation is lim(x→a⁻) f(x), where the superscript minus sign indicates that we consider only x < a. This is not subtraction; it is a directional indicator. For example, to find the left‑hand limit at x = 3, we would use values like 2.9, 2.99, 2.999, which get closer to 3 from the left. The left‑hand limit is important when the function's rule changes at a (as in piecewise functions) or when the function is only defined on one side. It tells us what value the function is approaching as we come from smaller numbers. If the left‑hand limit equals the right‑hand limit, the two‑sided limit exists; if not, the limit does not exist.
+The punctured neighborhood in the definition means the value f(a) plays no role in the limit:
 
-A left-hand limit means that x approaches a number from values smaller than that number.
+  lim(x→a) f(x) depends only on f on a punctured neighborhood of a.
 
-The notation is:
-  lim(x→a⁻) f(x)
+Three cases illustrate the independence:
 
-The minus sign does not mean subtraction. It means that x approaches a from the left side.
+  • f(a) is undefined (hole):
+      f(x) = (x² - 4)/(x - 2) at x = 2.
+      f(2) = 0/0 undefined.
+      But lim(x→2) f(x) = 4 (via factoring).
+      The limit exists even though f(2) does not.
 
-For example:
-  x = 2.9, 2.99, 2.999
+  • f(a) is defined but differs from the limit (removable discontinuity):
+      f(x) = { 3, x ≠ 2 ; 7, x = 2 } at x = 2.
+      f(2) = 7, but lim(x→2) f(x) = 3.
+      The limit exists and differs from the function value.
 
-These values are getting closer to 3 from the left.
+  • f(a) equals the limit (continuous):
+      f(x) = x² at x = 2.
+      f(2) = 4 = lim(x→2) x².
+      The limit equals the function value this is continuity.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. RIGHT-HAND LIMIT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A right-hand limit means that x approaches a number from values greater than that number. The notation is lim(x→a⁺) f(x), where the superscript plus sign indicates that we consider only x > a. Similar to the left‑hand limit, the plus sign is a directional marker, not an arithmetic operator. To find the right‑hand limit at x = 3, we would use values like 3.1, 3.01, 3.001, which approach 3 from the right. The right‑hand limit is essential when the function is defined differently for x > a or when there is a domain restriction that prevents approaching from the left (e.g., the function is only defined for x ≥ a). Together, the left‑hand and right‑hand limits give a complete picture of the function's behaviour near a point.
-
-The notation is:
-  lim(x→a⁺) f(x)
-
-The plus sign does not mean addition. It means that x approaches a from the right side.
-
-For example:
-  x = 3.1, 3.01, 3.001
-
-These values are getting closer to 3 from the right.
+This independence is why the limit is the correct tool for defining the derivative: the derivative at a involves the difference quotient [f(a + h) - f(a)]/h, which is undefined at h = 0. The limit as h → 0 analyses the behaviour near h = 0 without requiring evaluation at h = 0.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. WHEN DOES A LIMIT EXIST?
+3. ONE-SIDED LIMITS AND THE EXISTENCE THEOREM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A limit exists if the function approaches the same value from both the left and the right. Mathematically, this means lim(x→a⁻) f(x) = lim(x→a⁺) f(x). If both one‑sided limits are equal to the same number L, then the two‑sided limit exists and equals L. If they are different, or if either does not exist, then the two‑sided limit does not exist. For example, for f(x) = x² at x = 2, both one‑sided limits are 4, so the limit exists and equals 4. This condition is the basis for determining whether a function has a well‑defined limiting behaviour at a point. It is also a key part of the definition of continuity, which requires the limit to equal the function value.
+One-sided limits are defined with one-sided ε–δ conditions:
 
-Mathematically:
-  lim(x→a⁻) f(x) = lim(x→a⁺) f(x)
+  lim(x→a⁻) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0: a - δ < x < a ⇒ |f(x) - L| < ε.
+  lim(x→a⁺) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0: a < x < a + δ ⇒ |f(x) - L| < ε.
 
-If both sides approach the same number, then:
-  lim(x→a) f(x) exists.
+The two-sided limit existence theorem:
 
-Example:
-  Suppose f(x) = x².
+  lim(x→a) f(x) = L  ⇔  lim(x→a⁻) f(x) = L  AND  lim(x→a⁺) f(x) = L.
 
-  Find lim(x→2) x².
+  Equivalently: the two-sided limit exists iff both one-sided limits exist and agree.
 
-  Approaching from the left:
-    x = 1.9, f(1.9) = 3.61
+This theorem is the *operational test* for limit existence. Every piecewise function, every corner, every absolute value, and every function with a domain restriction is analysed through it.
 
-  Approaching from the right:
-    x = 2.1, f(2.1) = 4.41
+Failure modes:
 
-  As we get closer and closer to 2 from both sides, the values approach 4.
+  • Left and right limits differ (jump):
+      f(x) = { 1, x < 0 ; 3, x ≥ 0 } at 0.
+      lim⁻ = 1, lim⁺ = 3 ⇒ two-sided limit does not exist.
 
-  Therefore:
-    lim(x→2) x² = 4
+  • One side is infinite (vertical asymptote):
+      f(x) = 1/x at 0.
+      lim⁻ = -∞, lim⁺ = +∞ ⇒ two-sided limit does not exist as a finite number.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Oscillation (no one-sided limit):
+      f(x) = sin(1/x) at 0.
+      Neither one-sided limit exists (see §8) ⇒ two-sided limit does not exist.
 
-7. DIRECT SUBSTITUTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • One side undefined (domain restriction):
+      f(x) = √x at 0.
+      lim⁻ does not exist in ℝ; lim⁺ = 0. The two-sided limit does not exist in
+      the strict sense, but f is continuous at 0 relative to its domain [0, ∞).
 
-For many functions, we can find a limit simply by substituting the value directly into the function. This method works for functions that are continuous at the point being evaluated that is, functions whose graphs have no breaks, holes, or jumps at that point. Polynomials, exponential functions, and trigonometric functions (except where undefined) are typical examples. For instance, lim(x→4) (x² + 3x) can be found by plugging in x = 4: 4² + 3(4) = 16 + 12 = 28. Direct substitution is often the quickest way to evaluate a limit, but it is not always applicable. When substitution leads to an indeterminate form like 0/0, ∞/∞, or similar, we must use other techniques such as factoring, rationalising, or applying limit laws. Knowing when direct substitution works and when it fails is a valuable skill in calculus.
-
-For example:
-  lim(x→4) (x² + 3x)
-
-Substitute x = 4:
-  = 4² + 3(4)
-  = 16 + 12
-  = 28
-
-Therefore:
-  lim(x→4) (x² + 3x) = 28
-
-Direct substitution works for functions that are continuous at the point being evaluated.
+The theorem reduces all limit-existence questions to a comparison of two one-sided computations. It is the first structural fact of calculus.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. LIMITS THAT CANNOT BE FOUND BY DIRECT SUBSTITUTION
+4. LIMIT LAWS THE ALGEBRA OF LIMITS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Sometimes direct substitution gives an undefined expression, such as 0/0, which is called an indeterminate form. An indeterminate form does not mean the limit does not exist; it simply means we need to simplify the expression before evaluating the limit. For example, consider lim(x→2) (x² - 4)/(x - 2). Substituting x = 2 gives 0/0, which is undefined. However, by factoring the numerator as (x - 2)(x + 2) and cancelling the common factor (x - 2), we get x + 2, whose limit as x approaches 2 is 4. This technique factoring and cancelling is common for rational functions. Other techniques include rationalising the numerator or denominator, using trigonometric identities, or applying L'Hôpital's Rule (which is introduced later). Recognising an indeterminate form and knowing how to handle it is essential for evaluating many limits.
+If lim(x→a) f(x) = L and lim(x→a) g(x) = M, both finite, then:
 
-Consider:
-  lim(x→2) (x² - 4)/(x - 2)
+  Sum:              lim [f(x) + g(x)] = L + M
+  Difference:       lim [f(x) - g(x)] = L - M
+  Constant multiple: lim [c·f(x)] = c·L
+  Product:          lim [f(x)·g(x)] = L·M
+  Quotient:         lim f(x)/g(x) = L/M,   provided M ≠ 0
+  Power:            lim [f(x)]ⁿ = Lⁿ,       for positive integer n
+  Root:             lim ⁿ√f(x) = ⁿ√L,       provided the root is defined
+  Constant:         lim c = c
+  Identity:         lim x = a
 
-Substitute x = 2:
-  (2² - 4)/(2 - 2) = 0/0
+These laws are the *algebraic engine* of limit computation. They allow every limit of a polynomial, rational function, or composition of elementary functions to be computed by direct substitution provided the denominator is nonzero and no root of a negative occurs.
 
-The expression 0/0 is called an indeterminate form.
+  Polynomial limits:   lim(x→a) P(x) = P(a)   (apply sum, product, power repeatedly).
+  Rational limits:     lim(x→a) P(x)/Q(x) = P(a)/Q(a),   provided Q(a) ≠ 0.
+  Composition:         if f is continuous at L and lim(x→a) g(x) = L, then
+                         lim(x→a) f(g(x)) = f(L).
+  This last law is the *composition law for limits* it is what makes
+  lim(x→a) sin(g(x)) = sin(lim(x→a) g(x)) valid when sine is continuous.
 
-This does not mean the limit does not exist. It simply means we need to simplify the expression first.
-
-Factor the numerator:
-  x² - 4 = (x - 2)(x + 2)
-
-Therefore:
-  (x² - 4)/(x - 2) = ((x - 2)(x + 2))/(x - 2)
-
-Cancel (x - 2), giving:
-  x + 2
-
-Now find the limit:
-  lim(x→2) (x + 2)
-
-Substitute:
-  2 + 2 = 4
-
-Therefore:
-  lim(x→2) (x² - 4)/(x - 2) = 4
+The laws are proved from the ε–δ definition, but in practice they are used axiomatically: each law is a licence to split a complicated limit into simpler pieces. The quotient law's condition M ≠ 0 is the first hint that division by zero requires special treatment (indeterminate forms, §6).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. LIMITS FROM A GRAPH
+5. DIRECT SUBSTITUTION AND THE CONTINUITY CONNECTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Limits can also be understood visually using a graph. By looking at the graph of a function, we can see what y‑value the curve approaches as x gets close to a particular value. For example, if a graph approaches the point (2, 5) from both sides, then lim(x→2) f(x) = 5. The actual point at x = 2 may be missing (a hole) or may have a different value (a jump), but the limit can still exist. This graphical interpretation reinforces the idea that limits are about behaviour near a point, not at the point itself. It also helps us identify discontinuities: if the graph approaches different values from the left and right, there is a jump discontinuity; if the graph approaches infinity, there is a vertical asymptote; if the graph has a hole, the limit exists but the function is undefined. Visualising limits graphically is a powerful way to build intuition.
+For a function continuous at a, the limit equals the function value:
 
-Suppose a graph approaches the point (2, 5).
+  f continuous at a  ⇒  lim(x→a) f(x) = f(a).
 
-As x approaches 2 from the left, the graph approaches y = 5.
-As x approaches 2 from the right, the graph also approaches y = 5.
+This is why direct substitution works. The elementary functions are continuous on their domains:
 
-Therefore:
-  lim(x→2) f(x) = 5
+  • Polynomials:                    continuous on ℝ.
+  • Rational functions:             continuous on their domain (denominator ≠ 0).
+  • Exponential and logarithmic:    continuous on their domains.
+  • Sine and cosine:                continuous on ℝ.
+  • Tangent:                        continuous except at π/2 + nπ.
+  • Square root:                    continuous on [0, ∞).
+  • Absolute value:                 continuous on ℝ.
+  • Inverse trigonometric:          continuous on their domains.
 
-The actual point at x = 2 may be missing or may have a different value. The limit can still exist.
+So the procedure for a limit of an elementary function is:
 
-This is an important idea:
-  A limit depends on what the function approaches, not necessarily on the 
-  actual value of the function at that point.
+  Step 1 Substitute x = a.
+  Step 2 If the result is a finite number and the expression is defined, that
+           is the limit.
+  Step 3 If the result is undefined (0/0, ∞/∞, etc.), the function is not
+           continuous at a apply a technique from §6–§8.
 
-"image": "src/assets/84.png"
+Examples:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  lim(x→4) (x² + 3x) = 16 + 12 = 28.        (Polynomial direct substitution.)
+  lim(x→2) (x + 1)/(x - 1) = 3/1 = 3.        (Rational denominator nonzero.)
+  lim(x→0) sin(x) = 0.                        (Continuous function.)
+  lim(x→0) eˣ = 1.                            (Continuous function.)
 
-10. A LIMIT CAN EXIST EVEN IF THE FUNCTION IS UNDEFINED
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider f(x) = (x² - 4)/(x - 2). At x = 2, the function is undefined because it gives 0/0. However, after simplifying the expression to x + 2 (for all x ≠ 2), we see that as x approaches 2, the simplified expression approaches 4. Thus, the limit exists even though the function is not defined at x = 2. This situation represents a hole in the graph: there is a missing point at (2, 4), but the function approaches that point from both sides. This example illustrates a key fact: the existence of a limit does not require the function to be defined at the point. Limits are about the journey, not the destination. This concept is essential for understanding removable discontinuities and for defining derivatives, which also use limits to analyse behaviour near a point.
-
-Consider:
-  f(x) = (x² - 4)/(x - 2)
-
-At x = 2, the function is undefined because:
-  0/0
-
-However, after simplifying:
-  f(x) = x + 2
-
-for all values except x = 2.
-
-As x approaches 2:
-  x + 2 → 4
-
-Therefore:
-  lim(x→2) f(x) = 4
-
-Even though f(2) is undefined, the limit still exists.
-
-This represents a hole in the graph.
+Direct substitution is the default method. Every other technique exists to handle the cases where substitution fails.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. WHEN A LIMIT DOES NOT EXIST
+6. INDETERMINATE FORMS AND ALGEBRAIC TECHNIQUES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A limit does not exist when the function does not approach a single value. There are several common situations where this occurs. First, if the left‑hand and right‑hand limits are different, as with a piecewise function that jumps at a point, the two‑sided limit does not exist. Second, if the function increases or decreases without bound (tends to ±∞), we often say the limit is infinite, but this also means the limit does not exist as a finite number. For example, lim(x→0) 1/x² = ∞ indicates unbounded growth, but the limit does not exist in the usual sense of approaching a finite L. Third, if the function oscillates rapidly without settling on a value, such as sin(1/x) as x approaches 0, the limit does not exist. Recognising these cases is important because they indicate different types of discontinuities or behaviours that require special handling in calculus.
+When direct substitution produces an indeterminate form, the limit requires algebraic manipulation. The main indeterminate forms:
 
-Different Left and Right Limits:
-  Consider f(x) = {1, x < 0; 3, x > 0}
+  0/0,  ∞/∞,  0·∞,  ∞ - ∞,  0⁰,  ∞⁰,  1^∞.
 
-  As x approaches 0 from the left:
-    lim(x→0⁻) f(x) = 1
+The most common in elementary calculus are 0/0 and ∞/∞. The techniques:
 
-  As x approaches 0 from the right:
-    lim(x→0⁺) f(x) = 3
+  FACTORING AND CANCELLING (0/0 with rational expressions):
+    lim(x→2) (x² - 4)/(x - 2)
+      = lim(x→2) (x - 2)(x + 2)/(x - 2)
+      = lim(x→2) (x + 2)        [valid for x ≠ 2]
+      = 4.
 
-  Since 1 ≠ 3, the limit does not exist.
-  Therefore:
-    lim(x→0) f(x) does not exist
+    lim(x→3) (x² - 9)/(x - 3)
+      = lim(x→3) (x - 3)(x + 3)/(x - 3)
+      = lim(x→3) (x + 3)
+      = 6.
 
-Infinite Limits:
-  Consider f(x) = 1/x²
+  RATIONALISING (0/0 with radicals):
+    lim(x→0) (√(x + 1) - 1)/x
+      Multiply by conjugate:  (√(x + 1) - 1)(√(x + 1) + 1) / [x(√(x + 1) + 1)]
+      = [(x + 1) - 1] / [x(√(x + 1) + 1)]
+      = x / [x(√(x + 1) + 1)]
+      = 1 / (√(x + 1) + 1)          [valid for x ≠ 0]
+      → 1/2  as x → 0.
 
-  As x approaches 0, 1/x² becomes extremely large.
+  COMPLEX FRACTIONS (0/0 with nested fractions):
+    lim(x→0) [1/(x + 1) - 1]/x
+      = lim(x→0) [(1 - (x + 1))/(x + 1)]/x
+      = lim(x→0) [-x/(x + 1)]/x
+      = lim(x→0) -1/(x + 1)
+      = -1.
 
-  For example:
-    x = 0.1 → f(x) = 100
-    x = 0.01 → f(x) = 10000
+  COMMON DENOMINATORS (∞ - ∞ or 0/0 with fractions):
+    lim(x→0) [1/x - 1/(x² + x)]
+      = lim(x→0) [(x² + x) - x]/[x(x² + x)]
+      = lim(x→0) x²/[x²(x + 1)]
+      = lim(x→0) 1/(x + 1)
+      = 1.
 
-  The function increases without bound.
+  TRIGONOMETRIC IDENTITIES:
+    lim(x→0) sin(x)/x = 1   (standard limit proved by squeeze theorem, §7).
+    lim(x→0) (1 - cos x)/x = 0   (from the half-angle identity).
+    lim(x→0) tan(x)/x = 1   (from tan = sin/cos and the standard limit).
 
-  We write:
-    lim(x→0) 1/x² = ∞
+  FACTORING HIGHER DEGREE (0/0):
+    lim(x→1) (x³ - 1)/(x - 1)
+      = lim(x→1) (x - 1)(x² + x + 1)/(x - 1)
+      = lim(x→1) (x² + x + 1)
+      = 3.
 
-  This indicates that the function grows without bound near x = 0.
-
-Oscillating Functions:
-  Some functions continuously move back and forth without approaching one value.
-
-  For example:
-    f(x) = sin(1/x)
-
-  As x approaches 0, the function oscillates between -1 and 1 without approaching a single value.
-
-  Therefore:
-    lim(x→0) sin(1/x) does not exist
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. LIMIT LAWS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Limit laws allow us to simplify limits by breaking them down into smaller parts. If we know the limits of two functions f(x) and g(x) as x approaches a, we can combine them using arithmetic operations. The sum law states that the limit of a sum is the sum of the limits; the difference law is analogous. The product law says the limit of a product is the product of the limits, and the quotient law says the limit of a quotient is the quotient of the limits, provided the denominator limit is not zero. These laws are powerful because they reduce complicated limits to combinations of simpler known limits. They also justify many algebraic manipulations in calculus, such as distributing limits over addition and multiplication. Understanding and applying these laws is essential for efficiently evaluating limits in a wide range of problems.
-
-Suppose:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
-
-Then:
-
-Sum Law:
-  lim(x→a) [f(x) + g(x)] = L + M
-
-Difference Law:
-  lim(x→a) [f(x) - g(x)] = L - M
-
-Product Law:
-  lim(x→a) [f(x)g(x)] = LM
-
-Quotient Law:
-  lim(x→a) f(x)/g(x) = L/M
-
-provided M ≠ 0.
-
-These laws make it easier to solve more complicated limits.
+The pattern in all cases: eliminate the source of the indeterminacy (the common factor that vanishes), then substitute.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. WHY LIMITS ARE IMPORTANT IN CALCULUS
+7. THE SQUEEZE THEOREM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Limits are the foundation of Calculus. They help us understand what happens when a quantity gets extremely close to a particular value, and they allow us to define the core concepts of calculus with precision. Derivatives, which measure instantaneous rates of change, are defined as limits of difference quotients. Continuity, which ensures that small changes in input produce small changes in output, is defined using limits. Integrals, which compute accumulated quantities and areas, are defined as limits of sums. Without limits, we could not rigorously define these concepts, and calculus would lack its mathematical foundation. Moreover, limits enable us to analyse infinite processes, such as the behaviour of functions as they grow without bound or approach asymptotic values. Thus, mastering limits is not just a prerequisite for calculus; it is the gateway to understanding the entire subject.
+The squeeze theorem (also called the sandwich theorem or pinching theorem) handles limits where the function is trapped between two simpler bounds:
 
-They help us understand what happens when a quantity gets extremely close to a particular value.
+  If g(x) ≤ f(x) ≤ h(x) near a (except possibly at a), and
+     lim(x→a) g(x) = lim(x→a) h(x) = L,
+  then lim(x→a) f(x) = L.
 
-Limits are used to define:
+The theorem is the standard tool for:
 
-Derivatives:
-  The derivative is based on the idea of a limit.
-  It measures the instantaneous rate of change of a function.
+  • Oscillating functions with bounded amplitude.
+  • Limits that cannot be computed algebraically.
+  • Proving the standard trigonometric limit.
 
-Continuity:
-  A function is continuous at a point when its limit and actual function value behave properly.
+Worked example lim(x→0) x² sin(1/x):
 
-Integrals:
-  The definite integral uses limits to calculate exact accumulated quantities and areas.
+  Since -1 ≤ sin(1/x) ≤ 1 for all x ≠ 0, multiplying by x² ≥ 0 gives:
+    -x² ≤ x² sin(1/x) ≤ x².
+  Now lim(x→0) (-x²) = 0 and lim(x→0) x² = 0.
+  By the squeeze theorem,  lim(x→0) x² sin(1/x) = 0.
 
-Infinite Processes:
-  Limits help us analyze situations involving values that approach infinity or become infinitely small.
+  This example shows why the squeeze theorem matters: the function oscillates
+  infinitely often near 0, but the amplitude is pinched to 0, so the limit exists.
 
-Without limits, the major concepts of Calculus would not be possible.
+Worked example lim(x→0) sin(x)/x = 1 (the standard trigonometric limit):
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For 0 < |x| < π/2, the geometric inequality is:
+    cos x < sin x / x < 1.
+  (This comes from comparing areas of the triangle, sector, and tangent triangle
+  in the unit circle.)
+  Since lim(x→0) cos x = 1 and lim(x→0) 1 = 1, the squeeze theorem gives:
+    lim(x→0) sin(x)/x = 1.
 
-14. REAL-LIFE MEANING OF LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  This limit is the foundation of the derivatives of sine and cosine every
+  trigonometric derivative depends on it.
 
-Limits can be understood using real-life situations that involve approaching a target. Imagine you are walking toward a wall. You move half the remaining distance, then half of the new remaining distance, then half again, and so on. You keep getting closer and closer to the wall but never quite reach it (in an idealized mathematical sense). The wall represents the value you are approaching. This is similar to a mathematical limit: you approach a value without necessarily reaching it. Another example is calculating the instantaneous speed of a car at one exact moment. To find this, you consider the average speed over smaller and smaller time intervals approaching zero duration and the limit of these average speeds gives the instantaneous speed. These examples show that limits are not just abstract; they model real‑world processes of approximation, measurement, and prediction.
+Worked example lim(x→0) (1 - cos x)/x = 0:
 
-Imagine you are walking toward a wall.
+  Use the identity 1 - cos x = 2 sin²(x/2):
+    (1 - cos x)/x = 2 sin²(x/2)/x = sin(x/2) · [sin(x/2)/(x/2)].
+  As x → 0:
+    sin(x/2) → 0,
+    sin(x/2)/(x/2) → 1 (standard limit).
+  Product → 0 · 1 = 0.
+  So lim(x→0) (1 - cos x)/x = 0.
 
-You move:
-  • Half the remaining distance
-  • Then half of the remaining distance again
-  • Then half again
-
-You keep getting closer and closer to the wall.
-
-The wall represents the value you are approaching.
-
-This is similar to a mathematical limit.
-
-Another example is speed. When calculating the instantaneous speed of a car at one exact moment, Calculus uses the idea of a limit to examine the change in position over smaller and smaller intervals of time.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-15. QUICK REFERENCE TABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-"image": "src/assets/85.png",
+The squeeze theorem, together with the standard trigonometric limits, is the bridge from geometry to the derivatives of sine and cosine.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. THE BIG IDEA
+8. LIMITS THAT DO NOT EXIST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A limit describes the value that a function approaches as the input approaches a particular number. The notation is lim(x→a) f(x) = L, which means that as x approaches a, f(x) approaches L. For a two‑sided limit to exist, the left‑hand and right‑hand limits must be equal. Limits can exist even when the function is undefined at the point, as long as the function approaches a single value from both sides. When a limit does not exist, it may be due to different one‑sided limits, unbounded behaviour, or oscillation. The most important idea to remember is that a limit focuses on what happens near a point, not necessarily at the point itself. Limits are the foundation of Calculus because they lead to important concepts such as continuity, derivatives, and integrals.
+A limit fails to exist in three standard ways:
 
-The notation is:
-  lim(x→a) f(x) = L
+  1. One-sided limits disagree (jump):
+       f(x) = { 1, x < 0 ; 3, x ≥ 0 } at 0.
+       lim⁻ = 1, lim⁺ = 3 ⇒ limit does not exist.
 
-This means:
-  As x approaches a, f(x) approaches L.
+  2. Unbounded behaviour (infinite limit):
+       f(x) = 1/x² at 0.
+       lim(x→0) 1/x² = +∞ (in the extended sense). The limit does not exist as
+       a finite real number; the function grows without bound.
 
-For a two-sided limit to exist:
-  lim(x→a⁻) f(x) = lim(x→a⁺) f(x)
+  3. Oscillation (no limiting value):
+       f(x) = sin(1/x) at 0.
+       As x → 0, sin(1/x) oscillates between -1 and +1 infinitely often.
+       No single value is approached, so the limit does not exist.
 
-The most important idea to remember is:
+The oscillation case is the subtlest. The sequential characterization (§9) is the cleanest way to prove non-existence:
 
-  A limit focuses on what happens near a point, not necessarily at the point itself.
+  lim(x→a) f(x) does not exist  ⇔  there exist two sequences xₙ → a and yₙ → a
+                                   with f(xₙ) → L₁ and f(yₙ) → L₂, L₁ ≠ L₂.
 
-Limits are the foundation of Calculus because they lead to important concepts such as continuity, derivatives, and integrals.
+  For f(x) = sin(1/x) at 0:
+    Take xₙ = 1/(nπ) → 0.  Then f(xₙ) = sin(nπ) = 0 → 0.
+    Take yₙ = 1/(π/2 + 2nπ) → 0.  Then f(yₙ) = sin(π/2 + 2nπ) = 1 → 1.
+    Two sequences with different limits ⇒ lim(x→0) sin(1/x) does not exist.
+
+The oscillation can be bounded (like sin(1/x)) or unbounded (like (1/x) sin(1/x), which oscillates with growing amplitude). In both cases, no limit exists.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. THE SEQUENTIAL CHARACTERIZATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The sequential characterization connects limits to sequences:
+
+  lim(x→a) f(x) = L  ⇔  for every sequence {xₙ} with xₙ → a and xₙ ≠ a,
+                          the sequence {f(xₙ)} → L.
+
+This characterization is equivalent to the ε–δ definition, but it is often easier to apply:
+
+  • To prove a limit exists: show that every sequence approaching a produces
+    f(xₙ) → L. (Often done via the limit laws, which are easier to apply to
+    sequences.)
+
+  • To prove a limit does not exist: find two sequences xₙ and yₙ approaching a
+    with f(xₙ) and f(yₙ) approaching different values (or one of them diverging).
+
+Examples:
+
+  • lim(x→0) sin(1/x) does not exist (two sequences with limits 0 and 1).
+
+  • lim(x→0) x sin(1/x) = 0:
+    For any sequence xₙ → 0, |xₙ sin(1/xₙ)| ≤ |xₙ| → 0, so f(xₙ) → 0.
+
+  • lim(x→0) (1/x) sin(1/x) does not exist:
+    Take xₙ = 1/(nπ) → 0: f(xₙ) = 0 → 0.
+    Take yₙ = 1/(π/2 + 2nπ) → 0: f(yₙ) = π/2 + 2nπ → ∞.
+    One sequence gives 0, another diverges ⇒ no limit.
+
+The sequential characterization is the main tool for proving limit non-existence. It also forms the bridge to continuity: f is continuous at a iff for every sequence xₙ → a, f(xₙ) → f(a).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. LIMITS AT INFINITY (PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Limits at infinity describe the behaviour of f as x grows without bound:
+
+  lim(x→∞) f(x) = L  ⇔  for every ε > 0 there exists M > 0 such that
+                          x > M ⇒ |f(x) - L| < ε.
+
+  This is *not* an infinite limit the input grows, but the output approaches L.
+
+Standard results:
+
+  lim(x→∞) 1/x = 0,   lim(x→∞) 1/x² = 0,   lim(x→∞) c = c.
+
+  For a rational function P(x)/Q(x):
+    deg P < deg Q  ⇒  limit = 0.
+    deg P = deg Q  ⇒  limit = ratio of leading coefficients.
+    deg P > deg Q  ⇒  limit = ±∞ (or does not exist).
+
+  Example:  lim(x→∞) (3x² + 2x - 1)/(x² - 5) = 3  (same degree ratio of
+  leading coefficients).
+
+  Example:  lim(x→∞) (2x + 1)/(x² + 1) = 0  (numerator degree lower).
+
+The distinction between limits at infinity (x → ±∞, f → L) and infinite limits (x → a, f → ±∞) is fundamental: the first identifies horizontal asymptotes, the second vertical asymptotes. Both are limits, but they answer different questions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. LIMITS AND CONTINUITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Continuity is defined by limits:
+
+  f is continuous at a  ⇔  lim(x→a) f(x) = f(a).
+
+This requires three things:
+  (i)  f(a) exists.
+  (ii) lim(x→a) f(x) exists.
+  (iii) The two are equal.
+
+Equivalently, using one-sided limits:
+
+  f is continuous at a  ⇔  lim(x→a⁻) f(x) = lim(x→a⁺) f(x) = f(a).
+
+The classification of discontinuities follows directly from which part of the limit condition fails:
+
+  • Removable:  lim(x→a) f(x) exists, but f(a) is undefined or differs from the limit.
+  • Jump:       lim⁻ ≠ lim⁺, both finite.
+  • Infinite:   lim⁻ = ±∞ or lim⁺ = ±∞.
+  • Oscillating: limit fails to exist for other reasons (e.g., sin(1/x)).
+
+Limits are therefore the analytic backbone of continuity theory every discontinuity is a failure of the limit condition in a specific way.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. LIMITS AND THE DERIVATIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The derivative is defined as a limit:
+
+  f'(a) = lim(h→0) [f(a + h) - f(a)] / h.
+
+Equivalently:
+
+  f'(a) = lim(x→a) [f(x) - f(a)] / (x - a).
+
+This is the *limit of a difference quotient*. The derivative exists exactly when this limit exists (as a finite number).
+
+Interpretation:
+  • The difference quotient is the slope of the secant line through (a, f(a))
+    and (x, f(x)).
+  • As x → a, the secant line approaches the tangent line.
+  • The limit of the secant slopes is the slope of the tangent line the
+    derivative.
+
+The entire differentiation theory power rule, product rule, quotient rule, chain rule is built from this limit definition and from the limit laws. Every derivative is a limit, and every differentiation rule is a limit computation packaged into a usable formula.
+
+Example f(x) = x²:
+  f'(a) = lim(h→0) [(a + h)² - a²]/h
+        = lim(h→0) [a² + 2ah + h² - a²]/h
+        = lim(h→0) [2ah + h²]/h
+        = lim(h→0) (2a + h)
+        = 2a.
+  So f'(x) = 2x for all x.
+
+The computation is the standard 0/0 technique: expand, cancel the common factor h, then substitute.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. LIMITS AND THE INTEGRAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The definite integral is also defined as a limit:
+
+  ∫ from a to b f(x) dx  =  lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx,
+
+where:
+  • Δx = (b - a)/n is the width of each subinterval.
+  • xᵢ* is a sample point in the i-th subinterval.
+  • The limit is taken as the number of subintervals n → ∞ (equivalently, as
+    the maximum subinterval width → 0).
+
+The limit of Riemann sums is the definition of the definite integral. The Fundamental Theorem of Calculus connects this limit definition to antiderivatives:
+
+  ∫ from a to b f(x) dx = F(b) - F(a),   where F' = f.
+
+Limits therefore define both of the two central operations of calculus:
+  • Differentiation:  limit of a difference quotient.
+  • Integration:      limit of a Riemann sum.
+
+The entire subject is built on the limit concept.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. FULL WORKED EXAMPLE FROM LIMIT COMPUTATION TO DERIVATIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem:  Compute lim(x→0) [√(1 + x) - 1]/x.
+
+  Step 1 Substitute:  [√1 - 1]/0 = 0/0.  Indeterminate.
+
+  Step 2 Rationalize: multiply numerator and denominator by the conjugate
+           √(1 + x) + 1.
+
+    [√(1 + x) - 1]/x · [√(1 + x) + 1]/[√(1 + x) + 1]
+    = [(1 + x) - 1] / [x(√(1 + x) + 1)]
+    = x / [x(√(1 + x) + 1)]
+    = 1 / [√(1 + x) + 1]        (valid for x ≠ 0).
+
+  Step 3 Substitute:  1/[√1 + 1] = 1/2.
+
+  Result:  lim(x→0) [√(1 + x) - 1]/x = 1/2.
+
+Interpretation:  The expression is the difference quotient for f(x) = √x at
+x = 1:  [f(1 + x) - f(1)]/x.  The limit is f'(1) = 1/(2√1) = 1/2. The rationalization
+computation is exactly the limit definition of the derivative in action.
+
+This example connects all the themes of the topic: direct substitution fails (0/0), an algebraic technique (rationalizing) resolves the indeterminacy, and the result is a derivative in disguise.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  FORMAL DEFINITION
+    lim(x→a) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ |f(x) - L| < ε.
+
+  ONE-SIDED DEFINITIONS
+    lim(x→a⁻) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0: a - δ < x < a ⇒ |f(x) - L| < ε.
+    lim(x→a⁺) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0: a < x < a + δ ⇒ |f(x) - L| < ε.
+
+  EXISTENCE THEOREM
+    lim(x→a) f(x) = L  ⇔  lim(x→a⁻) f(x) = lim(x→a⁺) f(x) = L.
+
+  LIMIT LAWS
+    Sum:              lim(f + g) = L + M
+    Difference:       lim(f - g) = L - M
+    Constant multiple: lim(cf) = cL
+    Product:          lim(fg) = LM
+    Quotient:         lim(f/g) = L/M,   M ≠ 0
+    Power:            lim(fⁿ) = Lⁿ
+    Root:             lim(ⁿ√f) = ⁿ√L
+    Constant:         lim c = c
+    Identity:         lim x = a
+    Composition:      if f continuous at L and lim g = L, then lim f(g) = f(L).
+
+  INDETERMINATE FORMS
+    0/0,  ∞/∞,  0·∞,  ∞ - ∞,  0⁰,  ∞⁰,  1^∞.
+
+  TECHNIQUES
+    Direct substitution:     continuous function at a.
+    Factoring and cancelling:  0/0 with polynomials.
+    Rationalizing:          0/0 with radicals.
+    Common denominators:    0/0 or ∞ - ∞ with fractions.
+    Trigonometric identities:   sin, cos, tan limits.
+    Squeeze theorem:        bounded oscillation.
+    L'Hôpital's rule:       0/0 or ∞/∞ (uses derivatives later topic).
+
+  STANDARD LIMITS
+    lim(x→0) sin(x)/x = 1
+    lim(x→0) (1 - cos x)/x = 0
+    lim(x→0) tan(x)/x = 1
+    lim(x→0) (eˣ - 1)/x = 1
+    lim(x→0) ln(1 + x)/x = 1
+    lim(x→0) (1 + x)^(1/x) = e
+    lim(x→±∞) 1/x = 0
+    lim(x→±∞) (1 + 1/x)^x = e
+
+  SQUEEZE THEOREM
+    If g(x) ≤ f(x) ≤ h(x) near a and lim g = lim h = L, then lim f = L.
+
+  LIMIT DOES NOT EXIST
+    • One-sided limits disagree (jump).
+    • Unbounded growth (infinite limit).
+    • Oscillation without a limiting value (sin(1/x)).
+
+  SEQUENTIAL CHARACTERIZATION
+    lim(x→a) f(x) = L  ⇔  every sequence xₙ → a (xₙ ≠ a) has f(xₙ) → L.
+    Non-existence: find two sequences xₙ, yₙ → a with f(xₙ) → L₁, f(yₙ) → L₂, L₁ ≠ L₂.
+
+  LIMITS AT INFINITY
+    lim(x→∞) f(x) = L  ⇔  ∀ε > 0 ∃M > 0: x > M ⇒ |f(x) - L| < ε.
+    Rational P/Q:  deg P < deg Q ⇒ 0;  deg P = deg Q ⇒ ratio of leading coeffs;
+                   deg P > deg Q ⇒ ±∞.
+
+  LIMITS AND CALCULUS
+    Continuity:     lim(x→a) f(x) = f(a).
+    Derivative:     f'(a) = lim(h→0) [f(a + h) - f(a)]/h.
+    Integral:       ∫ from a to b f = lim(n→∞) Σ f(xᵢ*) Δx.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A limit describes the value f(x) approaches as x approaches a. It is the
+  foundational concept of calculus: both the derivative and the integral are
+  defined as limits.
+
+The five operational truths:
+
+  1. The limit is independent of f(a).
+       The punctured neighborhood 0 < |x - a| < δ deliberately excludes a.
+       The limit can exist even when f(a) is undefined (holes) or differs from
+       the limit (removable discontinuities). This independence is what makes
+       the derivative definition work: the difference quotient is undefined at
+       h = 0, but its limit can exist.
+
+  2. The two-sided limit exists exactly when the one-sided limits agree.
+       lim(x→a) f(x) = L  ⇔  lim⁻ = lim⁺ = L. This is the operational test for
+       limit existence, and it is the basis for analysing piecewise functions,
+       corners, and absolute values.
+
+  3. Direct substitution works exactly for continuous functions.
+       For polynomials, rationals (denominator ≠ 0), exponentials, logarithms,
+       sines, cosines, and their compositions, lim = f(a). When substitution
+       produces an indeterminate form (0/0, ∞/∞, etc.), the function is not
+       continuous at a, and an algebraic technique (factoring, rationalizing,
+       common denominators, trigonometric identities, squeeze theorem) is
+       required.
+
+  4. The squeeze theorem handles what algebra cannot.
+       Bounded oscillation (like sin(1/x)) can have a limit when squeezed between
+       two functions with the same limit. The standard trigonometric limits
+       (lim sin x/x = 1, lim (1 - cos x)/x = 0) are proved this way and are the
+       foundation of every trigonometric derivative.
+
+  5. The limit is the definition of the derivative and the integral.
+       Derivative:     f'(a) = lim(h→0) [f(a + h) - f(a)]/h.
+       Integral:       ∫ from a to b f = lim(n→∞) Σ f(xᵢ*) Δx.
+     Every derivative is a limit computation, and every definite integral is a
+     limit of sums. The entire subject of calculus is built on the limit
+     concept, and every advanced result (continuity, differentiability,
+     integrability) is a statement about limits.
+
+The limit is not just a preliminary it is the object that makes calculus
+possible. Master the formal definition, the limit laws, the technique toolkit,
+and the connection to continuity, derivatives, and integrals, and the rest of
+the calculus follows. The limit is the grammar of the entire subject.
   `,
   examples: [
-    "lim(x→3) (2x + 1) = 7",
-    "lim(x→4) (x² + 3x) = 28",
-    "lim(x→2) (x² - 4)/(x - 2) = 4",
-    "lim(x→0) 1/x² = ∞",
-    "lim(x→0) sin(1/x) does not exist",
-    "Left-hand limit: lim(x→a⁻) f(x)",
-    "Right-hand limit: lim(x→a⁺) f(x)",
+    "lim(x→3) (2x + 1) = 7 (direct substitution for a continuous function)",
+    "ε–δ proof: lim(x→3)(2x+1) = 7 via δ = ε/2, from |2x - 6| = 2|x - 3| < ε",
+    "ε–δ proof: lim(x→2) x² = 4 via δ = min(1, ε/5), from |x² - 4| = |x - 2||x + 2| and |x + 2| < 5",
+    "lim(x→4) (x² + 3x) = 28 (polynomial direct substitution)",
+    "lim(x→2) (x² - 4)/(x - 2) = 4 (0/0 form factoring and cancelling)",
+    "lim(x→3) (x² - 9)/(x - 3) = 6 (factoring)",
+    "lim(x→1) (x³ - 1)/(x - 1) = 3 (factor x³ - 1 = (x-1)(x²+x+1))",
+    "lim(x→0) (√(x+1) - 1)/x = 1/2 (0/0 form rationalizing with conjugate)",
+    "lim(x→0) [1/(x+1) - 1]/x = -1 (complex fraction common denominator)",
+    "lim(x→0) [1/x - 1/(x²+x)] = 1 (∞ - ∞ form common denominator)",
+    "lim(x→0) sin(x)/x = 1 (standard limit squeeze theorem or geometry)",
+    "lim(x→0) (1 - cos x)/x = 0 (half-angle identity and standard limit)",
+    "lim(x→0) tan(x)/x = 1 (tan = sin/cos and standard limit)",
+    "lim(x→0) x² sin(1/x) = 0 (squeeze theorem: -x² ≤ x² sin(1/x) ≤ x²)",
+    "lim(x→0) x sin(1/x) = 0 (squeeze theorem: |x sin(1/x)| ≤ |x|)",
+    "lim(x→0) sin(1/x) does not exist (oscillation between -1 and 1 infinitely often)",
+    "lim(x→0) 1/x² = +∞ (infinite limit unbounded growth)",
+    "lim(x→0⁻) 1/x = -∞, lim(x→0⁺) 1/x = +∞ (opposite infinities two-sided limit does not exist)",
+    "Jump discontinuity: f(x) = {1, x<0; 3, x≥0} at 0 lim⁻ = 1 ≠ lim⁺ = 3",
+    "Sequential non-existence proof: sin(1/x) xₙ = 1/(nπ) gives 0, yₙ = 1/(π/2 + 2nπ) gives 1",
+    "Sequential characterization: lim(x→a) f(x) = L ⇔ every xₙ → a (xₙ ≠ a) has f(xₙ) → L",
+    "Limit laws: lim(f + g) = L + M; lim(fg) = LM; lim(f/g) = L/M (M ≠ 0)",
+    "Composition law: lim(x→a) sin(g(x)) = sin(lim(x→a) g(x)) = sin(L)",
+    "Limit at infinity: lim(x→∞) (3x² + 2x - 1)/(x² - 5) = 3 (ratio of leading coefficients)",
+    "Limit at infinity: lim(x→∞) (2x + 1)/(x² + 1) = 0 (numerator degree lower)",
+    "Continuity: lim(x→a) f(x) = f(a) ⇔ f is continuous at a",
+    "Derivative as limit: f'(a) = lim(h→0) [f(a+h) - f(a)]/h; for f(x) = x², f'(a) = 2a",
+    "Integral as limit: ∫ from a to b f = lim(n→∞) Σ f(xᵢ*) Δx (Riemann sum)",
+    "Standard limits: lim(x→0) (eˣ - 1)/x = 1; lim(x→0) ln(1+x)/x = 1; lim(x→∞) (1 + 1/x)^x = e",
+    "Full worked example: lim(x→0) [√(1+x) - 1]/x = 1/2 (rationalizing; also f'(1) for f(x) = √x)",
+    "One-sided limit theorem: lim(x→a) f(x) = L ⇔ lim(x→a⁻) = lim(x→a⁺) = L",
   ],
 };
 

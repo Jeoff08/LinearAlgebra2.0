@@ -31,6 +31,7 @@ import {
 import LINEAR_TOPICS from "../data/topics/index";
 import ALL_CALCULUS_TOPICS from "../data/calculus-topics";
 import ALL_CALCULUS_2_TOPICS from "../data/calculus-2-topics";
+import ALL_GEC_4_TOPICS from "../data/gec4-topics";
 import mathBg from "../assets/math.jpeg";
 import TopicContentRenderer, { extractFirstImage } from "../components/TopicContentRenderer";
 
@@ -44,29 +45,9 @@ import { getLinearAlgebraDefinitionForTopic } from "../components/linearAlgebraC
 import { getCustomTopics } from "../utils/customTopicsManager";
 
 // Import all calculators (Linear Algebra)
-import SystemOfEquations from "../calculators/SystemOfEquations";
-import MatrixCalculator from "../calculators/MatrixCalculator";
-import MatrixOperations from "../calculators/MatrixOperations";
-import MatrixInverse from "../calculators/MatrixInverse";
-import DeterminantCalculator from "../calculators/DeterminantCalculator";
-import RankCalculator from "../calculators/RankCalculator";
-import EigenCalculator from "../calculators/EigenCalculator";
-import VectorCalculator from "../calculators/VectorCalculator";
-import DotProduct from "../calculators/DotProduct";
-import CrossProduct from "../calculators/CrossProduct";
-import VectorProjection from "../calculators/VectorProjection";
-import LinearIndependence from "../calculators/LinearIndependence";
-import LinearCombination from "../calculators/LinearCombination";
-import BasisCalculator from "../calculators/BasisCalculator";
-import SpanCalculator from "../calculators/SpanCalculator";
-import LUDecomposition from "../calculators/LUDecomposition";
-import QRDecomposition from "../calculators/QRDecomposition";
-import SVDCalculator from "../calculators/SVDCalculator";
-import TransposeCalculator from "../calculators/TransposeCalculator";
-import Diagonalization from "../calculators/Diagonalization";
-import LeastSquares from "../calculators/LeastSquares";
-import LinearTransformation from "../calculators/LinearTransformation";
-import QuadraticForm from "../calculators/QuadraticForm";
+// Linear Algebra Unified Calculator & Definitions
+import LinearAlgebraCalculator from "../calculators/Calculator";
+import { LINEAR_ALGEBRA_CALCULATOR_DEFINITIONS } from "../calculators/LinearAlgebraCalculatorData";
 
 
 
@@ -163,37 +144,37 @@ const TOPICS: UniversalTopic[] = [
       subCategoryLabel: t.subCategoryLabel || `Chapter ${t.chapterNumber || 9}: Calculus II`,
       chapterNumber: t.chapterNumber || 9
     })),
+  ...(Array.isArray(ALL_GEC_4_TOPICS) ? ALL_GEC_4_TOPICS : (ALL_GEC_4_TOPICS as any)?.default || [])
+    .filter((t: any) => Boolean(t && t.id && t.title))
+    .map((t: any) => ({
+      id: t.id,
+      title: t.title,
+      summary: t.summary || "",
+      details: t.details || "",
+      image: t.image || undefined,
+      examples: t.examples || [],
+      category: "gec-4" as const,
+      categoryLabel: "GEC 4",
+      subCategory: t.subCategory || `chapter-${t.chapterNumber || 1}`,
+      subCategoryLabel: t.subCategoryLabel || `Chapter ${t.chapterNumber || 1}: GEC 4`,
+      chapterNumber: t.chapterNumber || 1
+    })),
 ];
 
 
 
 
-const CALCULATORS: Record<string, { name: string; description: string; component: React.ReactNode }> = {
-  // Linear Algebra Solvers
-  determinant: { name: "Determinant Calculator", description: "Laplace expansion & cofactor calculation", component: <DeterminantCalculator /> },
-  inverse: { name: "Matrix Inverse (A⁻¹)", description: "Invert matrices step-by-step", component: <MatrixInverse /> },
-  equations: { name: "System of Linear Equations", description: "Gaussian elimination solver", component: <SystemOfEquations /> },
-  matrixops: { name: "Matrix Operations", description: "A+B, A-B, scalar mult & AB multiplication", component: <MatrixOperations /> },
-  matrix: { name: "Matrix Calculator", description: "Matrix powers & scalar ops", component: <MatrixCalculator /> },
-  rank: { name: "Matrix Rank & Nullity", description: "Row echelon reduction & rank", component: <RankCalculator /> },
-  transpose: { name: "Transpose Calculator", description: "Compute A^T and symmetry checks", component: <TransposeCalculator /> },
-  vector: { name: "Vector Calculator", description: "Vector magnitudes, angles & normalization", component: <VectorCalculator /> },
-  dot: { name: "Dot Product (u · v)", description: "Inner product, orthogonality & cosine", component: <DotProduct /> },
-  cross: { name: "Cross Product (u × v)", description: "3D vector normal & cross product", component: <CrossProduct /> },
-  projection: { name: "Vector Projection (proj)", description: "Orthogonal projection onto lines & planes", component: <VectorProjection /> },
-  independence: { name: "Linear Independence", description: "Test vector sets for independence", component: <LinearIndependence /> },
-  combination: { name: "Linear Combination", description: "Express target vector as c1 v1 + c2 v2", component: <LinearCombination /> },
-  basis: { name: "Basis & Dimension", description: "Extract basis vectors and compute dim", component: <BasisCalculator /> },
-  span: { name: "Span Calculator", description: "Determine if vector belongs to span", component: <SpanCalculator /> },
-  eigen: { name: "Eigenvalues & Eigenvectors", description: "det(A - λI) = 0 characteristic polynomial", component: <EigenCalculator /> },
-  diagonalization: { name: "Matrix Diagonalization (PDP⁻¹)", description: "Diagonalize square matrices", component: <Diagonalization /> },
-  lu: { name: "LU Decomposition (PA = LU)", description: "Lower-Upper factorization with pivoting", component: <LUDecomposition /> },
-  qr: { name: "QR Decomposition (A = QR)", description: "Gram-Schmidt orthogonal Q and upper R", component: <QRDecomposition /> },
-  svd: { name: "SVD Calculator (UΣVᵀ)", description: "Singular Value Decomposition", component: <SVDCalculator /> },
-  leastsquares: { name: "Least Squares Solver", description: "Overdetermined systems & regression", component: <LeastSquares /> },
-  transformation: { name: "Linear Transformation", description: "Matrix T(v) = Av geometric mappings", component: <LinearTransformation /> },
-  quadratic: { name: "Quadratic Form", description: "Matrix x^T A x analysis", component: <QuadraticForm /> }
-};
+const CALCULATORS: Record<string, { name: string; description: string; component: React.ReactNode }> =
+  Object.fromEntries(
+    LINEAR_ALGEBRA_CALCULATOR_DEFINITIONS.map((def) => [
+      def.id,
+      {
+        name: def.name,
+        description: def.description,
+        component: <LinearAlgebraCalculator definition={def} />,
+      },
+    ])
+  );
 
 function getRecommendedCalculatorId(topicId: string, _category?: string): string {
   const combined = (topicId || "").toLowerCase();

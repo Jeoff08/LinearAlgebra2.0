@@ -2,553 +2,1096 @@
 
 const topic = {
   id: "center-of-mass-of-a-solid-of-revolution",
-  title: "Center of Mass of a Solid of Revolution",
+  title: "Center of Mass of a Solid of Revolution A Calculus Perspective",
   summary:
-    "The point where the entire mass of a three-dimensional solid of revolution can be considered to be concentrated, calculated using integration of disk or washer volumes.",
+    "The balance point (x̄, ȳ, z̄) of a three-dimensional solid formed by rotating a plane region around an axis. This treatment develops the general 3D center-of-mass formulas, the symmetry reduction (rotation about the x-axis forces ȳ = z̄ = 0), the disk and washer volume elements, the moment integrals, the full derivation of the formula x̄ = (∫ x[f(x)]² dx)/(∫ [f(x)]² dx), worked examples for cones, spheres, hemispheres, and paraboloids, the shell-method perspective, the density extension, and the comparison with rod and plane-region analogues.",
   details: `
-The center of mass of a solid is the point where the entire mass of the object can be considered to be concentrated when analysing its balance and motion. For a three-dimensional object, the center of mass can have three coordinates: (x̄, ȳ, z̄). For many solids of revolution, symmetry makes one or more coordinates immediately known. For example, if a region is rotated around the x-axis, the resulting solid is symmetric around the x-axis. Therefore, ȳ = 0 and z̄ = 0, so we only need to determine x̄. This simplification is one of the key advantages of working with solids of revolution: the symmetry of the object reduces a three-dimensional problem to a one-dimensional one. The center of mass is a fundamental concept in physics and engineering because it allows us to treat a complex three-dimensional object as a single point mass for analysing translational motion, stability, and equilibrium.
+The center of mass of a solid of revolution is the point at which the solid would balance if suspended or supported there. For a general three-dimensional object, three coordinates (x̄, ȳ, z̄) are needed. For a solid of revolution, symmetry reduces this to just one coordinate the one along the axis of rotation. This reduction is the central advantage of solids of revolution: they turn a 3D problem into a 1D integral.
+
+The one-sentence idea:
+
+  The center of mass of a solid of revolution is the volume-weighted average
+  of position along the axis of rotation; the other two coordinates are
+  zero by symmetry.
+
+The one-formula summary:
+
+  General 3D density ρ(x, y, z):
+    m   = ∭_V ρ dV
+    x̄ = (1/m) ∭ x ρ dV,   ȳ = (1/m) ∭ y ρ dV,   z̄ = (1/m) ∭ z ρ dV.
+
+  Solid of revolution about the x-axis:
+    By symmetry:  ȳ = 0,  z̄ = 0.
+    Need only:    x̄ = (∫ₐᵇ x ρ(x) [f(x)]² dx) / (∫ₐᵇ ρ(x) [f(x)]² dx).
+    Uniform:      x̄ = (∫ₐᵇ x [f(x)]² dx) / (∫ₐᵇ [f(x)]² dx).
+
+  Disk volume element:   dV = π[f(x)]² dx.
+  Washer volume element: dV = π[R(x)² − r(x)²] dx.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHAT IS A SOLID OF REVOLUTION?
+1. SOLIDS OF REVOLUTION THE GEOMETRIC SETTING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A solid of revolution is a three-dimensional solid created by rotating a plane region around an axis. For example, rotating a region under the curve y = f(x) around the x-axis creates a solid. Imagine taking a flat shape, like a semicircle, and spinning it around a line the resulting three-dimensional object is a solid of revolution. Common examples include spheres (rotating a semicircle around its diameter), cones (rotating a right triangle around one of its legs), and cylinders (rotating a rectangle around one of its sides). These shapes appear frequently in real-world applications, from manufacturing (turning a piece of wood on a lathe) to engineering (designing pipes, tanks, and structural components). Understanding how to analyse solids of revolution using calculus is essential for solving problems in geometry, physics, and engineering. The ability to compute the volume, mass, and center of mass of such solids is a key application of integration.
+A solid of revolution is created by rotating a plane region around an axis. The axis may be the x-axis, the y-axis, or any horizontal/vertical line; most introductory problems use the coordinate axes.
 
-A solid of revolution is a three-dimensional solid created by rotating a plane region around an axis.
+  COMMON EXAMPLES:
 
-For example, rotating a region under y = f(x) around the x-axis creates a solid.
+    Sphere:        rotate a semicircle y = √(R² − x²) on [−R, R] about the x-axis.
+    Hemisphere:    rotate y = √(R² − x²) on [0, R] about the x-axis.
+    Cone:          rotate y = (R/h)x on [0, h] about the x-axis.
+    Cylinder:      rotate y = R on [0, h] about the x-axis.
+    Paraboloid:    rotate y = √x on [0, a] about the x-axis.
+    Torus:         rotate a circle about an axis not intersecting it.
 
-A common example is a sphere, which can be created by rotating a semicircle around its diameter.
+  GEOMETRIC STRUCTURE:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Because each cross-section perpendicular to the axis of rotation is a
+    circle (a disk, or a washer if the region has a hole), the solid has
+    *rotational symmetry* about that axis.
 
-2. WHY IS CALCULUS NEEDED?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CONSEQUENCE FOR CENTER OF MASS:
 
-For a simple solid, such as a uniform cylinder, the center of mass is obvious because of symmetry. However, suppose the solid is created by rotating a complicated curve y = f(x). The solid may have different amounts of mass at different positions along its length because the cross-sectional area varies. We can divide the solid into many thin slices, each with a small volume, a certain mass, and a particular location. Calculus allows us to add the contributions of all those slices by integrating over the length of the solid. This is the same principle we used for finding the center of mass of a rod, but extended to three dimensions. The power of calculus lies in its ability to handle continuously varying quantities by breaking them into infinitesimal elements and summing them using integration. Without calculus, we would have to approximate the center of mass by using a finite number of slices, which would be less accurate and more cumbersome. Integration gives us the exact value.
+    The rotational symmetry implies that the center of mass lies on the
+    axis of rotation. This is the key to the reduction from three
+    coordinates to one see §2.
 
-For a simple solid, such as a uniform cylinder, the center of mass is obvious because of symmetry.
-
-But suppose the solid is created by rotating a complicated curve:
-  y = f(x)
-
-The solid may have different amounts of mass at different positions along its length.
-
-We can divide the solid into many thin slices.
-
-Each slice has:
-  • a small volume,
-  • a certain mass,
-  • a particular location.
-
-Calculus allows us to add the contributions of all those slices.
+A solid of revolution can also be generated by rotation about the y-axis, in which case the cross-sections are perpendicular to the y-axis and it is ȳ that must be computed (with x̄ = z̄ = 0 by symmetry).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. DENSITY OF THE SOLID
+2. SYMMETRY WHY ONLY ONE COORDINATE IS NEEDED
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the solid has a density ρ(x), which may be constant or may vary with position. Density describes how much mass exists per unit volume, and it is a fundamental property of materials. For a uniform solid, the density is constant throughout the object, which simplifies calculations because the density cancels out in the ratio for the center of mass. For nonuniform solids, the density function must be included in the integrals. The relationship between mass, density, and volume is given by dm = ρ dV, where dm is a small amount of mass, ρ is the density, and dV is a small volume. This relationship is the foundation for computing the total mass and the moment of a solid. Understanding how to use density in integration is essential for solving problems involving materials with varying properties, such as composite objects or objects with temperature-dependent density.
+The symmetry of a solid of revolution is what makes its center of mass tractable. Here is the full argument.
 
-Suppose the solid has a density ρ(x).
+  ROTATION ABOUT THE x-AXIS:
 
-If the density is constant, we simply write:
-  ρ = constant
+    The solid S is invariant under rotation by any angle about the x-axis.
+    For any mass element at (x, y, z), there is an equal mass element at
+    (x, −y, −z) (rotation by 180° about the x-axis).
 
-Density describes how much mass exists per unit volume.
+    Consider the y-coordinate of the center of mass:
 
-Therefore:
-  ρ = mass / volume
+      ȳ = (1/m) ∭_S y ρ dV.
 
-and:
-  dm = ρ dV
+    Pair each element at (x, y, z) with the one at (x, −y, −z). Their
+    contributions to the y-integral are y·dm and (−y)·dm, which cancel
+    in pairs. Summing over all pairs:
 
-where:
-  dm = small amount of mass
-  ρ = density
-  dV = small volume
+      ∭_S y ρ dV = 0,  so ȳ = 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    By the same argument (rotating by 90° about the x-axis, mapping z to
+    −z or y):
 
-4. TOTAL MASS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      ∭_S z ρ dV = 0,  so z̄ = 0.
 
-The total mass of the solid is obtained by integrating the density over the entire volume: m = ∫ ρ dV. For a constant density, this simplifies to m = ρ ∫ dV = ρV, where V is the total volume. This means that for a uniform solid, the mass equals the density multiplied by the volume. This is a familiar result from basic physics: mass = density × volume. In the context of a solid of revolution, we can compute the total volume using the disk or washer method, and then multiply by the constant density to find the mass. For nonuniform solids, the density function must be included in the integral, and the total mass is found by integrating ρ dV over the entire volume. This approach is general and works for any density distribution, as long as the density function is known or can be modelled mathematically.
+    Therefore:  ȳ = 0  and  z̄ = 0.
 
-The total mass of the solid is:
-  m = ∫ ρ dV
+    Only x̄ needs to be computed.
 
-For a constant density:
-  m = ρ ∫ dV
+  ROTATION ABOUT THE y-AXIS:
 
-Since:
-  ∫ dV = V
+    By the same argument (swap x and y):
 
-we obtain:
-  m = ρV
+      x̄ = 0  and  z̄ = 0.
 
-So:
-  For a uniform solid, mass equals density multiplied by volume.
+    Only ȳ needs to be computed.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE PRACTICAL BENEFIT:
 
-5. CENTER OF MASS ALONG THE X-AXIS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A general 3D center-of-mass problem requires three triple integrals.
+    Symmetry reduces it to one *single* integral the one along the axis
+    of rotation. This is the reason solids of revolution are tractable:
+    the symmetry eliminates two-thirds of the work.
 
-Suppose the solid is symmetric around the x-axis, which is the case when a region is rotated around the x-axis. Then the center of mass lies on the x-axis, so ȳ = 0 and z̄ = 0. We only need to find x̄, the x-coordinate of the center of mass. The center of mass is calculated using x̄ = M/m, where M is the moment about the yz-plane. For a small mass dm located at position x, the moment is dM = x dm. Therefore, the total moment is M = ∫ x dm. Since dm = ρ dV, we have M = ∫ x ρ dV. Thus, x̄ = (∫ x ρ dV) / (∫ ρ dV). For constant density, ρ cancels, giving x̄ = (∫ x dV) / (∫ dV) = (∫ x dV) / V. This formula is the direct extension of the one-dimensional center of mass formula to three dimensions, and it is the basis for all calculations of the center of mass of a solid of revolution.
-
-Suppose the solid is symmetric around the x-axis.
-
-Then:
-  ȳ = 0
-and:
-  z̄ = 0
-
-We only need:
-  x̄
-
-The center of mass is calculated using:
-  x̄ = M / m
-
-where M is the moment about the yz-plane.
-
-For a small mass dm located at x:
-  dM = x dm
-
-Therefore:
-  M = ∫ x dm
-
-Since:
-  dm = ρ dV
-
-we have:
-  M = ∫ x ρ dV
-
-Thus:
-  x̄ = (∫ x ρ dV) / (∫ ρ dV)
-
-For constant density, ρ cancels:
-  x̄ = (∫ x dV) / (∫ dV)
-
-or:
-  x̄ = (∫ x dV) / V
+The symmetry argument is exact not an approximation. It applies to any solid with rotational symmetry about the x-axis, regardless of the generating curve or the density (as long as ρ is symmetric about the axis, which it is for any problem in this topic).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. USING THE DISK METHOD
+3. DENSITY AND THE MASS ELEMENT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose a region under y = f(x) is rotated around the x-axis. At position x, a thin slice produces a disk. The radius of the disk is r = f(x), and the area of the disk is A(x) = π[f(x)]². A thin disk has thickness dx, so its volume is dV = π[f(x)]² dx. This is the standard disk method for finding volumes of solids of revolution. The disk method is particularly useful when the solid is formed by rotating a region around an axis that is a boundary of the region. Each disk is perpendicular to the axis of rotation, and its radius is the distance from the axis to the curve. By integrating the volumes of all the disks, we obtain the total volume of the solid. The disk method is one of the first techniques students learn for computing volumes of revolution, and it is the foundation for finding the center of mass of such solids.
+The density ρ(x, y, z) is the mass per unit volume at the point (x, y, z).
 
-Suppose a region under y = f(x) is rotated around the x-axis.
+  General density:
 
-At position x, a thin slice produces a disk.
+    ρ(x, y, z) could vary in all three coordinates.
+    dm = ρ(x, y, z) dV the mass of an infinitesimal volume element.
 
-The radius is:
-  r = f(x)
+  For a solid of revolution with density varying only along the axis:
 
-The area of the disk is:
-  A(x) = π[f(x)]²
+    ρ(x) density depends only on x (constant on each cross-section).
+    This is the most common case in textbook problems. The density is
+    uniform over each disk, so integration over the disk reduces to
+    multiplication by the disk's area.
 
-A thin disk has thickness:
-  dx
+  Uniform density:
 
-Therefore its volume is:
-  dV = π[f(x)]² dx
+    ρ = constant.
+    dm = ρ dV.
+    Total mass: m = ρV.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The density combines with the volume element to give the mass element:
 
-7. TOTAL VOLUME
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    dm = ρ dV.
 
-The total volume of the solid is obtained by integrating the differential volume over the interval from a to b: V = ∫ₐᵇ dV. Substituting dV = π[f(x)]² dx gives V = π ∫ₐᵇ [f(x)]² dx. This is the standard disk-method volume formula. It is one of the most important results in calculus for finding volumes of solids of revolution. The formula is derived by summing the volumes of infinitely many thin disks, each with radius f(x) and thickness dx. The factor of π comes from the area of each disk, and the integral sums these areas over the length of the solid. This formula is applicable whenever the solid is generated by rotating a region around the x-axis and the region is described by a single function y = f(x). For more complex regions, such as those between two curves, the washer method is used.
+  This is the fundamental building block everything (mass, moment, center
+  of mass) is an integral of dm weighted appropriately.
 
-The total volume is:
-  V = ∫ₐᵇ dV
-
-Therefore:
-  V = π ∫ₐᵇ [f(x)]² dx
-
-This is the standard disk-method volume formula.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. MOMENT OF THE SOLID
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The small disk is located at position x. Its moment about the yz-plane is dM = x dV. Substituting dV = π[f(x)]² dx gives dM = x π[f(x)]² dx. The total moment is the integral of this quantity over the interval: M = π ∫ₐᵇ x[f(x)]² dx. The moment is a measure of the distribution of volume along the x-axis. A larger moment indicates that more volume is concentrated farther from the origin, which shifts the center of mass toward the right. The moment is analogous to the first moment of area in two dimensions, extended to three dimensions by including the x-coordinate. By computing the moment and the total volume, we can find the center of mass. This is a key step in the analysis of solids of revolution, as it allows us to determine the balance point of the object.
-
-The small disk is located at x.
-
-Its moment is:
-  dM = x dV
-
-Substitute:
-  dV = π[f(x)]² dx
-
-Therefore:
-  dM = x π[f(x)]² dx
-
-The total moment is:
-  M = π ∫ₐᵇ x[f(x)]² dx
+  For solids of revolution with ρ = ρ(x) (density only a function of the axis
+  coordinate), the volume element is dV = π[f(x)]² dx (disk) or
+  dV = π[R(x)² − r(x)²] dx (washer), and the density ρ(x) multiplies the
+  integrand.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. CENTER OF MASS FORMULA
+4. THE DISK METHOD VOLUME ELEMENT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For a uniform solid, the center of mass is x̄ = M / V. Substituting the expressions for M and V gives x̄ = (π ∫ₐᵇ x[f(x)]² dx) / (π ∫ₐᵇ [f(x)]² dx). The π's cancel, leaving x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx). This is one of the most useful formulas for the center of mass of a solid of revolution generated by rotating y = f(x) around the x-axis. It shows that the center of mass depends only on the shape of the generating curve, not on the density (for a uniform solid). The formula is a weighted average of the x-positions, where the weight of each position is the cross-sectional area [f(x)]². This formula is relatively simple to apply and is a direct consequence of the disk method. It is a powerful tool for analysing the balance and stability of solids of revolution.
+Suppose the region under y = f(x) on [a, b] is rotated about the x-axis, and f(x) ≥ 0.
 
-For a uniform solid:
-  x̄ = M / V
+  CROSS-SECTION AT POSITION x:
 
-Therefore:
-  x̄ = (π ∫ₐᵇ x[f(x)]² dx) / (π ∫ₐᵇ [f(x)]² dx)
+    At each x, the cross-section perpendicular to the axis is a disk of
+    radius r = f(x).
 
-The π's cancel:
-  x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)
+    Disk area:  A(x) = π r² = π [f(x)]².
 
-This is one of the most useful formulas for the center of mass of a solid of revolution.
+  SLICE VOLUME:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A thin slice of thickness dx has volume:
 
-10. EXAMPLE 1: CENTER OF MASS OF A CONE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      dV = A(x) dx = π [f(x)]² dx.
 
-Consider a cone with height h and base radius R, with uniform density. The cone is symmetric around its central axis, so the center of mass must lie somewhere along that axis. The known result is that the center of mass is at x̄ = h/4 measured from the base, or equivalently 3h/4 from the vertex. This makes physical sense: the cone contains more volume near its wider base, so the center of mass is closer to the base than to the vertex. The cone's volume distribution is such that most of the mass is near the base, pulling the balance point in that direction. This result can be derived using the disk method with f(x) = (R/h)x from x = 0 to x = h, which gives x̄ = 3h/4 from the vertex. This example illustrates the general principle that the center of mass of a solid of revolution is determined by the distribution of volume along the axis of rotation.
+  TOTAL VOLUME:
 
-Consider a cone with:
-  • Height h
-  • Base radius R
-  • Uniform density
+    V = ∫ₐᵇ dV = π ∫ₐᵇ [f(x)]² dx.
 
-The cone is symmetric around its central axis.
+This is the disk method. Every slice perpendicular to the x-axis is a disk, and the volume is the integral of the disk areas.
 
-Therefore, the center of mass must lie somewhere along that axis.
-
-The known result is:
-  x̄ = h/4
-
-measured from the base.
-
-Equivalently, it is:
-  3h/4
-
-from the vertex.
-
-This makes physical sense: the cone contains more volume near its wider base, so the center of mass is closer to the base.
+The disk method applies when the axis of rotation is a *boundary* of the region (the region extends from the axis out to the curve). When the region has a hole when the axis is not a boundary the washer method is needed (§6).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. EXAMPLE 2: SOLID GENERATED BY y = x
+5. THE MOMENT AND THE CENTER OF MASS FORMULA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider the region y = x from x = 0 to x = 2 rotated around the x-axis. The resulting solid is a cone. Assume the density is uniform. At each x, the radius is r = x, so dV = πx² dx. The total volume is V = π ∫₀² x² dx = π [x³/3]₀² = 8π/3. The moment is M = π ∫₀² x(x²) dx = π ∫₀² x³ dx = π [x⁴/4]₀² = 4π. The center of mass is x̄ = M/V = (4π)/(8π/3) = 3/2. So the center of mass is at x = 1.5 from the vertex at x = 0. This agrees with the cone formula because 3h/4 = 3(2)/4 = 3/2. This example demonstrates how to apply the disk method to find the center of mass of a cone-like solid. It also shows that the formula for the center of mass of a cone derived using calculus matches the known result, confirming the accuracy of the integration method.
+The moment of the solid about the yz-plane (the plane x = 0) is the mass-weighted sum of x-coordinates:
 
-Consider the region y = x from x = 0 to x = 2 rotated around the x-axis.
+  M_{yz} = ∭_S x ρ dV.
 
-The resulting solid is a cone.
+For a solid of revolution with density ρ(x), the disk slice at position x has mass dm = ρ(x) dV = ρ(x) π [f(x)]² dx. Its contribution to the moment is:
 
-Assume the density is uniform.
+  x · dm = x ρ(x) π [f(x)]² dx.
 
-Step 1: Find the radius
-  At each x, r = x.
+Integrating:
 
-  Therefore:
-    dV = πx² dx
+  M_{yz} = π ∫ₐᵇ x ρ(x) [f(x)]² dx.
 
-Step 2: Find the volume
-  V = π ∫₀² x² dx
-  V = π [x³/3]₀²
-  V = 8π/3
+  TOTAL MASS:
 
-Step 3: Find the moment
-  M = π ∫₀² x(x²) dx
-  M = π ∫₀² x³ dx
-  M = π [x⁴/4]₀²
-  M = 4π
+    m = π ∫ₐᵇ ρ(x) [f(x)]² dx.
 
-Step 4: Find the center of mass
-  x̄ = M / V
-  x̄ = (4π) / (8π/3)
-  x̄ = 3/2
+  CENTER OF MASS (x-coordinate):
 
-So the center of mass is:
-  x = 1.5
+    x̄ = M_{yz} / m = [π ∫ₐᵇ x ρ(x) [f(x)]² dx] / [π ∫ₐᵇ ρ(x) [f(x)]² dx].
 
-from the vertex at x = 0.
+    The π cancels:
 
-This agrees with the cone formula because:
-  3h/4 = 3(2)/4 = 3/2
+    x̄ = (∫ₐᵇ x ρ(x) [f(x)]² dx) / (∫ₐᵇ ρ(x) [f(x)]² dx).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  UNIFORM DENSITY (ρ = constant):
 
-12. CENTER OF MASS WHEN ROTATING AROUND THE Y-AXIS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    ρ cancels as well:
 
-The same idea works if the region is rotated around the y-axis. Suppose x = f(y) and the region is rotated around the y-axis. A thin disk has radius r = f(y) and dV = π[f(y)]² dy. The center of mass is then found using ȳ = (∫꜀ᵈ y[f(y)]² dy) / (∫꜀ᵈ [f(y)]² dy), assuming uniform density and symmetry about the y-axis. This is the direct analogue of the formula for rotation around the x-axis. The only difference is that the independent variable is now y instead of x, and the disk method is applied with respect to the y-axis. This formula is useful for solids formed by rotating regions that are more naturally described as functions of y, such as regions bounded by curves that are easier to express in terms of y. The same principles of symmetry and integration apply, and the resulting formula has the same structure.
+    x̄ = (∫ₐᵇ x [f(x)]² dx) / (∫ₐᵇ [f(x)]² dx).
 
-The same idea works if the region is rotated around the y-axis.
+This is the master formula for the center of mass of a uniform solid of revolution about the x-axis. The weighted-average structure is visible: the numerator is x weighted by the disk area [f(x)]², and the denominator is the total weighted area (which integrates to the total volume, up to the factor π).
 
-Suppose x = f(y) and the region is rotated around the y-axis.
+  INTERPRETATION:
 
-A thin disk has radius:
-  r = f(y)
+    The numerator is the moment (of area) about the y-axis: ∫ x [f(x)]² dx.
+    The denominator is the "moment of inertia" analog: ∫ [f(x)]² dx.
+    The ratio is a weighted average of x, weighted by the cross-sectional
+    area [f(x)]².
 
-and:
-  dV = π[f(y)]² dy
-
-The center of mass is then found using:
-  ȳ = (∫꜀ᵈ y[f(y)]² dy) / (∫꜀ᵈ [f(y)]² dy)
-
-assuming uniform density and symmetry about the y-axis.
+    This is *exactly* the same formula as the plane-region centroid with
+    the *squared* function f² replacing f. The square comes from the disk's
+    area (π r²), which is proportional to r² = f(x)².
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. SHELL METHOD PERSPECTIVE
+6. THE WASHER METHOD WHEN THE SOLID HAS A HOLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-We can also think about a solid of revolution using cylindrical shells. If a vertical strip at x is rotated around the y-axis, it forms a cylindrical shell. Its radius is x, its height is f(x), and its thickness is dx. The volume of the shell is dV = 2πx f(x) dx. Therefore, the total volume is V = 2π ∫ₐᵇ x f(x) dx. For center-of-mass problems, however, disk/washer slices are often more straightforward when the solid is naturally described perpendicular to the axis of rotation. The shell method is useful for finding volumes, but for center of mass calculations, the disk method is usually simpler because the slices are perpendicular to the axis of rotation, making the location of each slice easier to determine. However, in some cases, the shell method can be adapted to find the center of mass, especially when the axis of rotation is vertical and the region is described in terms of x.
+Suppose the region between y = R(x) (outer) and y = r(x) (inner) on [a, b] is rotated about the x-axis. The solid has a hole it is a "washer" shape.
 
-We can also think about a solid of revolution using cylindrical shells.
+  CROSS-SECTION AT POSITION x:
 
-If a vertical strip at x is rotated around the y-axis, it forms a cylindrical shell.
+    Outer radius: R(x).
+    Inner radius: r(x).
+    Cross-sectional area:
 
-Its:
-  • Radius = x
-  • Height = f(x)
-  • Thickness = dx
+      A(x) = π [R(x)² − r(x)²].
 
-The volume is:
-  dV = 2πx f(x) dx
+  SLICE VOLUME:
 
-Therefore:
-  V = 2π ∫ₐᵇ x f(x) dx
+    dV = π [R(x)² − r(x)²] dx.
 
-For center-of-mass problems, however, disk/washer slices are often more straightforward when the solid is naturally described perpendicular to the axis of rotation.
+  TOTAL VOLUME:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    V = π ∫ₐᵇ [R(x)² − r(x)²] dx.
 
-14. WHY SYMMETRY IS SO IMPORTANT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MOMENT (about the yz-plane):
 
-Symmetry can eliminate unnecessary calculations. Suppose a solid is created by rotating a region around the x-axis. The resulting solid is symmetric around the x-axis, so ȳ = 0 and z̄ = 0. We only need to calculate x̄. Similarly, a solid symmetric around the y-axis has x̄ = 0 and z̄ = 0. If a solid is symmetric around the origin, the center of mass is at the origin: x̄ = ȳ = z̄ = 0. Recognising and using symmetry is one of the most powerful techniques in physics and engineering because it dramatically simplifies problems. In many cases, symmetry alone determines one or more coordinates of the center of mass, reducing the problem to a single integral. This is why solids of revolution are so tractable: the circular symmetry ensures that the center of mass lies on the axis of rotation. Taking advantage of symmetry saves time and reduces the potential for errors in calculations.
+    M_{yz} = π ∫ₐᵇ x [R(x)² − r(x)²] dx.
 
-Symmetry can eliminate unnecessary calculations.
+  CENTER OF MASS:
 
-Suppose a solid is created by rotating a region around the x-axis.
+    x̄ = (∫ₐᵇ x [R(x)² − r(x)²] dx) / (∫ₐᵇ [R(x)² − r(x)²] dx)   (uniform density).
 
-The resulting solid is symmetric around the x-axis.
+The washer formula is the natural generalisation of the disk formula: replace [f(x)]² with [R(x)² − r(x)²]. Every result for disks extends to washers by this substitution.
 
-Therefore:
-  ȳ = 0
-and:
-  z̄ = 0
+  INTERPRETATION AS DIFFERENCE OF TWO SOLIDS:
 
-We only need to calculate:
-  x̄
+    The washer solid is the disk solid generated by R(x) minus the disk
+    solid generated by r(x). The volume, moment, and center of mass of the
+    difference are the differences of the corresponding quantities for the
+    two disk solids.
 
-Similarly, a solid symmetric around the y-axis has:
-  x̄ = 0
-and:
-  z̄ = 0
+    This can be seen directly: the numerator [R² − r²] integrates the
+    difference of the two disk moments.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. GENERAL FORMULA USING VOLUME
+7. WORKED EXAMPLE SOLID GENERATED BY y = x ON [0, 2]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For a uniform solid, the center of mass is given by x̄ = (1/V) ∫ₐᵇ x dV. This formula is worth remembering because it is the direct extension of the one-dimensional formula for the center of mass. It says that the center of mass is the weighted average of the positions of all the tiny pieces of volume. Each infinitesimal volume element dV at position x contributes x dV to the moment, and the total moment is divided by the total volume to give the average position. If the density is not constant, the formula becomes x̄ = (∫ₐᵇ x ρ(x) dV) / (∫ₐᵇ ρ(x) dV). This general formula applies to any solid, not just solids of revolution, as long as the integrals can be set up appropriately. The key idea is that the center of mass is the first moment of mass divided by the total mass, which is a fundamental principle in mechanics.
+Problem: find the center of mass of the solid generated by rotating y = x on [0, 2] about the x-axis, with uniform density.
 
-For a uniform solid:
-  x̄ = (1/V) ∫ₐᵇ x dV
+  GEOMETRIC IDENTIFICATION:
 
-This formula is worth remembering.
+    Rotating the line y = x on [0, 2] about the x-axis produces a right
+    circular cone with height h = 2 and base radius R = 2 (the radius at
+    x = 2 is f(2) = 2). The vertex is at the origin (x = 0).
 
-It says:
-  The center of mass is the weighted average of the positions of all the 
-  tiny pieces of volume.
+  Step 1 Disk volume element.
 
-If the density is not constant:
-  x̄ = (∫ₐᵇ x ρ(x) dV) / (∫ₐᵇ ρ(x) dV)
+    At position x, the radius is r = f(x) = x.
+    dV = π x² dx.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 2 Total volume.
 
-16. STEP-BY-STEP PROBLEM-SOLVING STRATEGY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    V = π ∫₀² x² dx = π [x³/3]₀² = 8π/3.
 
-When solving a center-of-mass problem involving a solid of revolution, follow these steps systematically. First, identify the axis of rotation determine whether the region is rotated around the x-axis or y-axis. Second, use symmetry to determine which coordinates are automatically zero: for rotation around the x-axis, ȳ = z̄ = 0; for rotation around the y-axis, x̄ = z̄ = 0. Third, choose a small slice for rotation around the x-axis, a vertical slice usually produces a disk or washer. Fourth, determine the differential volume: for a disk, dV = πR² dx; for a washer, dV = π(R² - r²) dx. Fifth, find the total volume by integrating dV over the interval. Sixth, find the moment by integrating x dV (or y dV for rotation around the y-axis). Finally, divide the moment by the total volume to find the center of mass: x̄ = M/V. This strategy works for all solids of revolution, whether generated by a single curve or by a region between two curves.
+  Step 3 Moment (about yz-plane).
 
-Step 1: Identify the axis of rotation
-  Determine whether the region is rotated around the x-axis or y-axis.
+    M_{yz} = π ∫₀² x · x² dx = π ∫₀² x³ dx = π [x⁴/4]₀² = 4π.
 
-Step 2: Use symmetry
-  Determine which coordinates are automatically zero.
-    For rotation around the x-axis: ȳ = z̄ = 0
-    For rotation around the y-axis: x̄ = z̄ = 0
+  Step 4 Center of mass (x-coordinate).
 
-Step 3: Choose a small slice
-  For rotation around the x-axis, a vertical slice usually produces a disk or washer.
+    x̄ = M_{yz} / V = (4π) / (8π/3) = (4π)(3/8π) = 12/8 = 3/2 = 1.5.
 
-Step 4: Determine the differential volume
-  For a disk: dV = πR² dx
-  For a washer: dV = π(R² - r²) dx
+  Step 5 Report.
 
-Step 5: Find the total volume
-  V = ∫ dV
+    By symmetry, ȳ = z̄ = 0.
 
-Step 6: Find the moment
-  M = ∫ x dV
+    Center of mass: (3/2, 0, 0).
 
-Step 7: Divide
-  x̄ = M / V (for a uniform solid)
+VERIFICATION VIA CONE FORMULA:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For a cone of height h with vertex at the origin, the known result is
+  x̄ = 3h/4 from the vertex. Here h = 2, so:
 
-17. WASHER METHOD FORMULA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    x̄ = 3(2)/4 = 6/4 = 3/2. ✓
 
-If the solid is generated by rotating a region between two curves y = R(x) and y = r(x) around the x-axis, then the solid has a hole, and we must use the washer method. The differential volume is dV = π[R(x)² - r(x)²] dx, where R(x) is the outer radius and r(x) is the inner radius. The total volume is V = π ∫ₐᵇ [R(x)² - r(x)²] dx. The moment is M = π ∫ₐᵇ x[R(x)² - r(x)²] dx. Thus, the center of mass is x̄ = (∫ₐᵇ x[R(x)² - r(x)²] dx) / (∫ₐᵇ [R(x)² - r(x)²] dx). Notice again that π cancels. The washer method is a natural extension of the disk method and is used whenever the solid has a central hole, such as a hollow cylinder or a donut‑shaped solid. The formula for the center of mass with washers has the same structure as the disk formula, with the outer and inner radii replacing the single radius.
+  The two computations agree the integral confirms the standard
+  formula.
 
-If the solid is generated by rotating a region between two curves:
-  y = R(x)
-and:
-  y = r(x)
+STRUCTURAL OBSERVATIONS:
 
-around the x-axis, then:
-  dV = π[R(x)² - r(x)²] dx
+  • The center of mass is *between* the vertex (x = 0) and the base (x = 2),
+    but closer to the base. This is physically correct: the cone has more
+    volume near the base (larger cross-sectional area), so the balance
+    shifts toward the base.
 
-Therefore:
-  V = π ∫ₐᵇ [R(x)² - r(x)²] dx
+  • The "3/4 from vertex" rule is a useful sanity check for any cone with
+    the vertex at the axis origin. For a cone with vertex away from the
+    origin, the formula must be adapted accordingly.
 
-The moment is:
-  M = π ∫ₐᵇ x[R(x)² - r(x)²] dx
-
-Thus:
-  x̄ = (∫ₐᵇ x[R(x)² - r(x)²] dx) / (∫ₐᵇ [R(x)² - r(x)²] dx)
-
-Notice again that π cancels.
+  • Since ȳ = z̄ = 0 by symmetry, the center of mass is a *point on the
+    x-axis*, not just a set of coordinates.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. PHYSICAL INTERPRETATION
+8. WORKED EXAMPLE HEMISPHERE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Imagine the solid as being composed of countless tiny disks: dV₁, dV₂, dV₃, ... Each disk has a location x₁, x₂, x₃, ... and each contributes to the total mass. The center of mass is essentially the weighted average of the positions of all the disks, where the weight of each disk is its mass. For constant density, the mass is proportional to the volume, so the center of mass is the weighted average of the positions weighted by volume. Mathematically, x̄ = (x₁V₁ + x₂V₂ + x₃V₃ + ...) / (V₁ + V₂ + V₃ + ...). As the slices become infinitely thin, this sum becomes an integral: x̄ = (∫ x dV) / (∫ dV). This is the fundamental idea behind the entire topic: the center of mass is the average position of all the mass in the object. This interpretation makes the concept intuitive and connects it to the familiar idea of a weighted average. Understanding this physical interpretation helps in applying the formulas correctly and in checking the reasonableness of results.
+Problem: find the center of mass of a uniform hemisphere of radius R (the region y = √(R² − x²) on [0, R] rotated about the x-axis).
 
-Imagine the solid as being composed of countless tiny disks: dV₁, dV₂, dV₃, ...
+  Step 1 Disk volume element.
 
-Each disk has a location: x₁, x₂, x₃, ...
+    f(x) = √(R² − x²).
+    [f(x)]² = R² − x².
+    dV = π (R² − x²) dx.
 
-and each contributes to the total mass.
+  Step 2 Total volume.
 
-The center of mass is essentially the weighted average:
-  x̄ = (x₁m₁ + x₂m₂ + x₃m₃ + ...) / (m₁ + m₂ + m₃ + ...)
+    V = π ∫₀^R (R² − x²) dx = π [R² x − x³/3]₀^R
+      = π (R³ − R³/3) = π (2R³/3) = (2/3)πR³.
 
-As the slices become infinitely thin, this becomes:
-  x̄ = (∫ x dm) / (∫ dm)
+    This is half the volume of a sphere (4/3)πR³. ✓
 
-For constant density:
-  dm = ρ dV
+  Step 3 Moment about the yz-plane.
 
-so:
-  x̄ = (∫ x dV) / (∫ dV)
+    M_{yz} = π ∫₀^R x (R² − x²) dx = π ∫₀^R (R² x − x³) dx
+          = π [R² x²/2 − x⁴/4]₀^R
+          = π (R⁴/2 − R⁴/4)
+          = π R⁴ / 4.
 
-This is the fundamental idea behind the entire topic.
+  Step 4 Center of mass.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    x̄ = M_{yz} / V = (π R⁴ / 4) / ((2/3)πR³)
+       = (π R⁴/4) · (3 / (2πR³))
+       = (3R⁴) / (8R³)
+       = 3R/8.
 
-19. IMPORTANT FORMULAS TO MEMORIZE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 5 Report.
 
-  Mass of a Uniform Solid:
-    m = ρV
+    By symmetry: ȳ = z̄ = 0.
+    Center of mass: (3R/8, 0, 0).
 
-  Center of Mass:
-    x̄ = (∫ x dm) / m
+VERIFICATION:
 
-  Uniform Solid:
-    x̄ = (∫ x dV) / V
+  The standard result for a hemisphere of radius R is x̄ = 3R/8 from the
+  flat face (base). The computed value matches. ✓
 
-  Disk Volume:
-    dV = πR² dx
+STRUCTURAL OBSERVATIONS:
 
-  Washer Volume:
-    dV = π(R² - r²) dx
+  • The hemisphere's center of mass is *closer to the flat base* than to
+    the curved top. The flat base is at x = 0, and x̄ = 3R/8 ≈ 0.375R,
+    which is less than R/2 = 0.5R. So the center of mass is on the "base
+    side" of the hemisphere's midpoint. ✓ Makes physical sense more
+    volume near the base.
 
-  Volume of a Solid:
-    V = π ∫ₐᵇ R(x)² dx
+  • The formula x̄ = 3R/8 is a standard result that you can either derive
+    or remember. Deriving it (as above) reinforces the technique.
 
-  Volume Using Washers:
-    V = π ∫ₐᵇ [R(x)² - r(x)²] dx
-
-  Moment:
-    M = ∫ x dV
-
-  Center of Mass for a Solid Rotated Around the x-Axis:
-    x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)
-
-  For washers:
-    x̄ = (∫ₐᵇ x[R(x)² - r(x)²] dx) / (∫ₐᵇ [R(x)² - r(x)²] dx)
+  • The full sphere (rotated semicircle on [−R, R]) has x̄ = 0 by symmetry
+   the two hemispherical halves balance each other.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. CENTER OF MASS: ROD VS. PLANE REGION VS. SOLID
+9. WORKED EXAMPLE SPHERE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It helps to see how these topics build on each other. For a one-dimensional rod, dm = ρ(x) dx and the center of mass is x̄ = (∫ x dm) / m. For a two-dimensional plane region, dm = ρ(x, y) dA and the center of mass is x̄ = M_y/m and ȳ = M_x/m. For a three-dimensional solid, dm = ρ(x, y, z) dV and the center of mass is x̄ = (∫ x dm) / m, and similarly for ȳ and z̄. The underlying principle is always the same: Center of Mass = Moment / Total Mass. This unifying principle shows that the concept of the center of mass is consistent across all dimensions, and the only difference is the dimensionality of the integral. As we move from one dimension to three, the integrals become more complex, but the fundamental idea remains unchanged. This is one of the beauties of calculus: it provides a unified framework for solving problems in any number of dimensions.
+Problem: find the center of mass of a uniform sphere of radius R (the region y = √(R² − x²) on [−R, R] rotated about the x-axis).
 
-1. Rod (One-dimensional):
-  dm = ρ(x) dx
-  Center of mass: x̄ = (∫ x dm) / m
+  SYMMETRY SHORTCUT:
 
-2. Plane Region (Two-dimensional):
-  dm = ρ(x, y) dA
-  Center of mass: x̄ = M_y/m, ȳ = M_x/m
+    The sphere is symmetric about the yz-plane (x = 0), so x̄ = 0 by
+    symmetry no integration needed. Similarly, ȳ = z̄ = 0 by rotational
+    symmetry about the x-axis.
 
-3. Solid (Three-dimensional):
-  dm = ρ(x, y, z) dV
-  Center of mass: x̄ = (∫ x dm) / m
-  and similarly for ȳ and z̄.
+    Center of mass: (0, 0, 0).
 
-The underlying principle is always the same:
-  Center of Mass = Moment / Total Mass
+  VERIFICATION VIA INTEGRATION (optional):
+
+    V = π ∫_{−R}^R (R² − x²) dx = π [R² x − x³/3]_{−R}^R
+      = π [(R³ − R³/3) − (−R³ + R³/3)]
+      = π [(2R³/3) − (−2R³/3)]
+      = (4/3)πR³.  ✓ (standard sphere volume)
+
+    M_{yz} = π ∫_{−R}^R x (R² − x²) dx.
+
+    The integrand x(R² − x²) = R² x − x³ is odd (changes sign under x → −x).
+    Integrating an odd function over a symmetric interval [−R, R] gives 0:
+
+    M_{yz} = 0.
+
+    So x̄ = 0/V = 0. ✓
+
+  STRUCTURAL OBSERVATIONS:
+
+    • The full sphere has its center of mass at its geometric centre
+      exactly what intuition would predict.
+    • The integral for M_{yz} vanishes because of symmetry, not because of
+      any coincidence in the computation. The two hemispherical halves
+      balance each other exactly.
+    • For a sphere, the symmetry shortcut is both the easiest method and
+      the *correct* method there is no reason to do the integral unless
+      asked to.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. KEY IDEA TO REMEMBER
+10. WORKED EXAMPLE PARABOLOID
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The most important concept is that the center of mass of a solid of revolution is the balance point of the entire three-dimensional solid, determined by how its mass is distributed along its length. For a uniform solid, x̄ = (∫ x dV) / V. If the solid is generated by rotating y = f(x) around the x-axis, x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx). The overall process is: find dV, find total volume, find the moment, divide, and find the center of mass. So this topic combines several major calculus ideas you've already covered: integration, disk/washer methods, volume of revolution, moments, symmetry, and weighted averages. Mastering this topic is essential for understanding how calculus is applied to real‑world problems in physics and engineering, where we often need to know the balance point of three-dimensional objects.
+Problem: find the center of mass of the solid generated by rotating y = √x on [0, a] about the x-axis, with uniform density.
 
-The most important concept is:
+  Step 1 Disk volume element.
 
-  The center of mass of a solid of revolution is the balance point of the 
-  entire three-dimensional solid, determined by how its mass is distributed 
-  along its length.
+    f(x) = √x.
+    [f(x)]² = x.
+    dV = π x dx.
 
-For a uniform solid:
-  x̄ = (∫ x dV) / V
+  Step 2 Total volume.
 
-If the solid is generated by rotating y = f(x) around the x-axis:
-  x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)
+    V = π ∫₀^a x dx = π [x²/2]₀^a = π a²/2.
 
-The overall process is:
-  Find dV → Find total volume → Find moment → Divide → Center of Mass
+  Step 3 Moment.
 
-So this topic combines several major calculus ideas you've already covered: 
-integration, disk/washer methods, volume of revolution, moments, symmetry, 
-and weighted averages.
+    M_{yz} = π ∫₀^a x · x dx = π ∫₀^a x² dx = π [x³/3]₀^a = π a³/3.
+
+  Step 4 Center of mass.
+
+    x̄ = M_{yz} / V = (π a³/3) / (π a²/2) = (π a³/3)(2/(π a²)) = 2a/3.
+
+  Step 5 Report.
+
+    By symmetry: ȳ = z̄ = 0.
+    Center of mass: (2a/3, 0, 0).
+
+STRUCTURAL OBSERVATIONS:
+
+  • The result x̄ = 2a/3 is *between* a/2 and a the center of mass is
+    further from the origin than the midpoint, because the paraboloid has
+    more volume near x = a (where the radius √x is largest).
+
+  • Comparison: a cone of height a has x̄ = 3a/4 from the vertex (larger
+    than 2a/3, meaning the cone is more "bottom-heavy" relative to its
+    width). The paraboloid's mass is more evenly spread along the axis.
+
+  • A paraboloid of revolution is the shape of a "satellite dish" or a
+    parabolic antenna's reflector. The center of mass of the dish is
+    at 2a/3 from the vertex, which affects how it must be mounted.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE WASHER (HOLLOW SOLID)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: find the center of mass of the solid generated by rotating the region between y = x² (inner) and y = x (outer) on [0, 1] about the x-axis.
+
+  Step 1 Identify the region.
+
+    On [0, 1]: x ≥ x², so the upper curve is y = x (outer radius R(x) = x)
+    and the lower curve is y = x² (inner radius r(x) = x²).
+
+  Step 2 Volume element.
+
+    dV = π [R(x)² − r(x)²] dx = π [x² − x⁴] dx.
+
+  Step 3 Total volume.
+
+    V = π ∫₀¹ (x² − x⁴) dx = π [x³/3 − x⁵/5]₀¹
+      = π (1/3 − 1/5) = π (2/15) = 2π/15.
+
+  Step 4 Moment.
+
+    M_{yz} = π ∫₀¹ x (x² − x⁴) dx = π ∫₀¹ (x³ − x⁵) dx
+          = π [x⁴/4 − x⁶/6]₀¹
+          = π (1/4 − 1/6) = π (1/12) = π/12.
+
+  Step 5 Center of mass.
+
+    x̄ = M_{yz} / V = (π/12) / (2π/15) = (π/12)(15/(2π)) = 15/24 = 5/8.
+
+  Result: x̄ = 5/8, ȳ = z̄ = 0 by symmetry.
+
+STRUCTURAL OBSERVATIONS:
+
+  • The solid is a "hollow" region a truncated cone-like shape with a
+    hole through it (the hole has radius x² at position x).
+
+  • The center of mass at x̄ = 5/8 = 0.625 is between the endpoints 0 and 1,
+    but shifted toward the right, because the outer radius x is larger
+    than the inner radius x² for all x in (0, 1) the region is "heavier"
+    toward the larger radii, and by extension toward larger x.
+
+  • Verification by decomposition: the washer solid is the solid of
+    revolution generated by y = x minus the solid generated by y = x².
+    Compute each separately:
+
+      Disk by y = x:      V₁ = π/3,  M₁ = π/4,   x̄₁ = 3/4.
+      Disk by y = x²:     V₂ = π/5,  M₂ = π/6,   x̄₂ = 5/6.
+
+      Combined washer:
+        V = V₁ − V₂ = π/3 − π/5 = 2π/15. ✓
+        M = M₁ − M₂ = π/4 − π/6 = π/12. ✓
+        x̄ = M/V = (π/12)/(2π/15) = 5/8. ✓
+
+    The two approaches (direct washer integration, and difference of
+    two disk solids) give the same answer. This is the "difference of
+    solids" principle in action.
+
+  • The center of mass x̄ = 5/8 lies between x̄₁ = 3/4 and x̄₂ = 5/6, which
+    is consistent: the washer (outer minus inner) is a weighted average
+    of the outer and inner solid positions, with weights that reflect the
+    amounts of volume removed.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. ROTATION ABOUT THE y-AXIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When the region is rotated about the y-axis, the symmetry gives x̄ = z̄ = 0, and the surviving coordinate is ȳ.
+
+  FOR A REGION x = f(y) on [c, d] ROTATED ABOUT THE y-AXIS:
+
+    Disk radius: r = f(y).
+    Volume element: dV = π [f(y)]² dy.
+    Total volume: V = π ∫_c^d [f(y)]² dy.
+    Moment about the xz-plane: M_{xz} = π ∫_c^d y [f(y)]² dy.
+    Center of mass: ȳ = (∫_c^d y [f(y)]² dy) / (∫_c^d [f(y)]² dy).
+
+  FOR WASHERS (region between x = R(y) and x = r(y)):
+
+    Volume element: dV = π [R(y)² − r(y)²] dy.
+    Center of mass: ȳ = (∫_c^d y [R(y)² − r(y)²] dy) / (∫_c^d [R(y)² − r(y)²] dy).
+
+The formulas are structurally identical to the x-axis case, with x and y swapped throughout. The choice of axis depends on which description of the region (as a function of x or of y) gives simpler integrals.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. THE SHELL METHOD PERSPECTIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An alternative to the disk/washer method uses cylindrical shells. Suppose the region between y = f(x) and y = g(x) on [a, b] (with f ≥ g ≥ 0) is rotated about the y-axis.
+
+  SHELL AT RADIUS x:
+
+    Radius: x.
+    Height: f(x) − g(x).
+    Thickness: dx.
+    Volume element: dV = 2πx [f(x) − g(x)] dx.
+
+  TOTAL VOLUME:
+
+    V = 2π ∫ₐᵇ x [f(x) − g(x)] dx.
+
+For center-of-mass calculations, the shell method is *usually not the best choice*, because:
+
+  • The center of mass of each shell is not at a single well-defined x the shell extends from radius x to radius x + dx, and its "average radius" is x + dx/2 ≈ x, but its y-coordinate varies with the shell's height.
+
+  • The shell method is more naturally adapted to computing the center of mass when the axis of rotation is *vertical* and the region is easier to describe as a function of x. In those cases, the formula:
+
+    ȳ = (∬ y ρ dA × 2π × radius correction... ) actually requires careful handling.
+
+The bottom line: **for center-of-mass problems of solids of revolution, prefer the disk/washer method over the shell method.** The disk/washer slices are perpendicular to the axis of rotation, so each slice's contribution to the moment is easy to identify (x for rotation about the x-axis, y for rotation about the y-axis). The shell method is best for volume computations where the axis is not a boundary of the region and the region is given as a function of x.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. NONUNIFORM DENSITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If the solid has nonuniform density, the density function appears in every integrand.
+
+  DENSITY VARYING ONLY ALONG THE AXIS: ρ = ρ(x).
+
+    This is the most common non-uniform case. The density is constant on
+    each cross-section (each disk), so the disk's mass is dm = ρ(x) dV =
+    ρ(x) π [f(x)]² dx.
+
+    Mass: m = π ∫ₐᵇ ρ(x) [f(x)]² dx.
+    Moment: M_{yz} = π ∫ₐᵇ x ρ(x) [f(x)]² dx.
+    Center of mass:
+
+      x̄ = (∫ₐᵇ x ρ(x) [f(x)]² dx) / (∫ₐᵇ ρ(x) [f(x)]² dx).
+
+    The π cancels but the ρ(x) does not it must appear in both numerator
+    and denominator, just like in the 1D rod case.
+
+  DENSITY VARYING ACROSS THE CROSS-SECTION: ρ = ρ(x, y, z).
+
+    For a solid of revolution with such a density, the symmetry may be
+    broken (the density may not be symmetric about the axis), and ȳ, z̄
+    may no longer be zero. In that case, all three coordinates must be
+    computed via triple integrals.
+
+    Example: ρ(x, y, z) = x + y² for a sphere ȳ = 0 by symmetry of y²,
+    but x̄ may not be 0 (depends on x's contribution).
+
+    For most textbook problems, either the density is uniform or it depends
+    only on the axis coordinate. The general case (full 3D density) is
+    rare and requires the full machinery of multivariable integration.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. CONE FORMULA DERIVATION AND INTERPRETATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The cone is the classical solid of revolution, and its center of mass is a standard formula worth deriving once and remembering.
+
+  SETUP:
+
+    Rotate y = (R/h) x on [0, h] about the x-axis, producing a cone with
+    height h and base radius R, vertex at origin.
+
+  VOLUME:
+
+    V = π ∫₀^h (R/h)² x² dx = π (R²/h²) [x³/3]₀^h = (1/3)πR²h.  ✓
+
+  MOMENT:
+
+    M_{yz} = π ∫₀^h x (R/h)² x² dx = π (R²/h²) [x⁴/4]₀^h = (1/4)πR²h².
+
+  CENTER OF MASS:
+
+    x̄ = M_{yz} / V = [(1/4)πR²h²] / [(1/3)πR²h] = (3/4)h.
+
+  RESULT:
+
+    x̄ = 3h/4 from the vertex, or equivalently h/4 from the base.
+
+INTERPRETATION:
+
+  The cone's center of mass is *closer to its base* than to its vertex.
+  Since the base is where the cone is widest (most cross-sectional area),
+  it has more mass, so the balance point is pulled toward it.
+
+  The ratio h/4 from the base means: if the base is at x = h and the vertex
+  at x = 0, the center of mass is at x = 3h/4 (which is h/4 from the base).
+
+  Compare with other shapes:
+    Cone (vertex at origin, base at h):     x̄ = 3h/4 (closer to base).
+    Cylinder (uniform):                     x̄ = h/2 (midpoint).
+    Sphere (full):                          x̄ = centre (by symmetry).
+    Hemisphere (flat face at origin):       x̄ = 3R/8 from flat face.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. GENERAL FORMULA USING VOLUME THE UNIFYING VIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The general formula for the center of mass of a solid (uniform density) is:
+
+  x̄ = (1/V) ∭_S x dV.
+
+This is the direct extension of the 1D formula x̄ = (1/m) ∫ x dm and the 2D formula x̄ = (1/A) ∬ x dA to three dimensions. The center of mass is the *volume-weighted average* of the x-coordinate over the solid.
+
+For a solid of revolution about the x-axis, this general formula specialises to:
+
+  x̄ = (∫ₐᵇ x [f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)   (disk case),
+
+  x̄ = (∫ₐᵇ x [R(x)² − r(x)²] dx) / (∫ₐᵇ [R(x)² − r(x)²] dx)   (washer case).
+
+For rotation about the y-axis, the analogous formulas give ȳ.
+
+The structure is identical across all dimensions:
+
+  • 1D (rod): x̄ = (∫ x ρ dx) / (∫ ρ dx).
+  • 2D (plane): (x̄, ȳ) = (∬ x ρ dA / ∬ ρ dA, ∬ y ρ dA / ∬ ρ dA).
+  • 3D (solid): (x̄, ȳ, z̄) = (∭ x ρ dV / ∭ ρ dV, ...).
+
+The "weight" at each dimension is dm (infinitesimal mass element): ρ dx in 1D, ρ dA in 2D, ρ dV in 3D. The formula is universal.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. PHYSICAL INTERPRETATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The center of mass of a solid of revolution has the same three physical interpretations as the 1D and 2D cases.
+
+  BALANCE:
+
+    If you support the solid at its center of mass (for example, by a
+    string attached at that point), the solid hangs in equilibrium the
+    torques from the two halves of the solid cancel.
+
+  POINT-MASS EQUIVALENT:
+
+    For translational motion under forces, the solid behaves as a point
+    mass m located at its center of mass. Newton's second law:
+
+      F = m a_cm
+
+    applies to the center of mass regardless of the solid's shape.
+
+  ROTATION POINT:
+
+    For rotation in free space (no external torque), the solid rotates
+    about its center of mass. The moment of inertia is minimal when
+    computed about an axis through the center of mass.
+
+  CENTRE OF GRAVITY (in uniform gravitational field):
+
+    In a uniform gravitational field, the center of mass coincides with
+    the centre of gravity (the point at which the total weight acts).
+    For a solid of revolution, this means the solid can be balanced on a
+    point located at its center of mass.
+
+  STABILITY:
+
+    The lower the center of mass, the more stable the object. This is why
+    (for example) a wide-based cone is more stable than a narrow-based one,
+    and why a hemisphere sits flat with its center of mass low.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMPARISON ROD vs. PLANE REGION vs. SOLID
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The center of mass of a solid of revolution is the three-dimensional generalisation of the rod and plane-region cases.
+
+  ROD (1D):
+
+    Mass element: dm = ρ(x) dx.
+    Mass: m = ∫ₐᵇ ρ(x) dx.
+    Moment: M = ∫ₐᵇ x ρ(x) dx.
+    Center of mass: x̄ = M/m. One coordinate.
+
+  PLANE REGION (2D):
+
+    Mass element: dm = ρ(x, y) dA.
+    Mass: m = ∬_R ρ(x, y) dA.
+    Moments: M_y = ∬ x ρ dA, M_x = ∬ y ρ dA.
+    Center of mass: (x̄, ȳ) = (M_y/m, M_x/m). Two coordinates.
+
+  SOLID OF REVOLUTION (3D, with symmetry):
+
+    Mass element: dm = ρ(x) π[f(x)]² dx (disk, rotation about x-axis).
+    Mass: m = π ∫ ρ(x) [f(x)]² dx.
+    Moment about yz-plane: M_{yz} = π ∫ x ρ(x) [f(x)]² dx.
+    Center of mass: x̄ = M_{yz}/m, with ȳ = z̄ = 0 by symmetry. One coordinate.
+
+The structural analogy:
+
+  • Each dimension adds one more coordinate and one more integral.
+  • The formula is always "moment divided by mass (or volume)".
+  • The mass element is always "density times the appropriate infinitesimal
+    measure" (dx, dA, dV).
+
+The solid-of-revolution case has a special feature that the general 3D case does not: **symmetry reduces the number of integrals from three to one.** This is what makes solids of revolution an accessible topic in a first course on integration the three-dimensional geometry is captured, but the computational burden is only one-dimensional.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. THE STEP-BY-STEP PROBLEM-SOLVING STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every center-of-mass problem for a solid of revolution follows the same procedure.
+
+  Step 1 Identify the solid.
+    What region is being rotated? About which axis (x-axis or y-axis)?
+
+  Step 2 Determine symmetry.
+    Rotation about the x-axis ⇒ ȳ = z̄ = 0. Only x̄ is needed.
+    Rotation about the y-axis ⇒ x̄ = z̄ = 0. Only ȳ is needed.
+
+  Step 3 Determine the volume element.
+    Disk method: dV = π[f(x)]² dx (rotation about x-axis) or
+                 dV = π[f(y)]² dy (rotation about y-axis).
+    Washer method: dV = π[R(x)² − r(x)²] dx (or y-analogue).
+
+  Step 4 Compute the total volume (or mass).
+    V = ∫ dV = ∫ₐᵇ π [f(x)]² dx (disk) or
+    V = ∫ₐᵇ π [R(x)² − r(x)²] dx (washer).
+    For non-uniform density, multiply the integrand by ρ(x) and call the
+    result "mass" m instead of volume.
+
+  Step 5 Compute the moment.
+    M = ∫ x dV = ∫ₐᵇ π x [f(x)]² dx (disk) or
+    M = ∫ₐᵇ π x [R(x)² − r(x)²] dx (washer).
+    For rotation about the y-axis, replace x with y throughout.
+
+  Step 6 Compute the center of mass.
+    x̄ = M/V (uniform density) or x̄ = M/m (non-uniform).
+
+  Step 7 Sanity check.
+    • Is x̄ within [a, b]? (It should be for ρ ≥ 0 and continuous.)
+    • Does it lie on the correct side of the midpoint? (More mass near the
+      base ⇒ x̄ closer to the base.)
+    • For known shapes (cone, sphere, hemisphere), does the result match
+      the standard formula?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting to use f² instead of f in the disk formula.
+    The volume element is π[f(x)]² dx, not π f(x) dx. The square is
+    essential it comes from the area of the disk (πr²). Forgetting it
+    gives a different (wrong) formula and a different center of mass.
+
+  Mistake 2: Forgetting the π in both numerator and denominator.
+    The π appears in both the moment and the volume (as π times the disk
+    area integral). Since it appears in both, it cancels in the ratio M/V.
+    Forgetting it in one place but not the other gives a wrong answer.
+    Always include it in both or in neither they cancel.
+
+  Mistake 3: Assuming the center of mass is at the midpoint of the interval.
+    The midpoint is only correct for symmetric solids (sphere, cylinder,
+    uniform rod). For a cone or hemisphere, the center of mass is shifted
+    toward the base.
+
+  Mistake 4: Computing x̄ without using symmetry.
+    For rotation about the x-axis, ȳ = z̄ = 0 by symmetry. Computing them
+    "in case" is wasted effort and risks arithmetic errors. Symmetry is
+    exact and free.
+
+  Mistake 5: Confusing rotation about the x-axis with rotation about the y-axis.
+    Rotation about x ⇒ compute x̄. Rotation about y ⇒ compute ȳ. Mixing
+    them up gives an answer for the wrong axis.
+
+  Mistake 6: Using (R − r) instead of (R² − r²) in the washer formula.
+    The washer volume element is π(R² − r²) dx, not π(R − r) dx. The
+    squares are essential (they come from the disk areas).
+
+  Mistake 7: Getting the outer and inner radii mixed up.
+    The outer radius R(x) is the one farther from the axis; the inner
+    radius r(x) is the one closer. Reversing them gives a negative volume
+    (or negative moment) and nonsense.
+
+  Mistake 8: Confusing the solid's range with the generating region's range.
+    When the region y = f(x) is rotated about the y-axis, the solid extends
+    *radially* to radius f(x) the y-range of the solid is not [a, b] but
+    the range of f. This matters for verifying that the computed center of
+    mass lies inside the solid.
+
+  Mistake 9: Using the wrong density integration when ρ is nonuniform.
+    For ρ(x) varying along the axis, both numerator and denominator must
+    include ρ(x). Omitting it in either place reduces to the uniform case
+    (wrong for nonuniform).
+
+  Mistake 10: Reporting the moment (M) instead of the center of mass (M/V).
+    M has units of volume × length (length⁴ for uniform), while x̄ has
+    units of length. They are different objects.
+
+  Mistake 11: Forgetting that the center of mass is a POINT, not just a number.
+    The full answer for a solid of revolution is (x̄, 0, 0) a point in
+    3-space. Reporting just x̄ without acknowledging that ȳ = z̄ = 0 is
+    incomplete.
+
+  Mistake 12: Not checking the direction of the shift.
+    A cone's center of mass should be *closer to the base* than the vertex.
+    If your computed x̄ is on the "wrong side" of the midpoint, there is an
+    algebraic error.
+
+  Mistake 13: Applying the disk method to a region that requires washers.
+    If the region doesn't touch the axis (i.e., the axis is not a boundary
+    of the region), it produces a hole. The washer method is needed the
+    disk method gives the volume of the "filled" solid, not the actual
+    hollow solid.
+
+  Mistake 14: Forgetting the limits of integration.
+    The limits are a and b (the endpoints of the generating region), not
+    the endpoints of the resulting solid's radial extent. Read the problem
+    carefully.
+
+  Mistake 15: Reporting exact fractions as decimals when exact fractions are expected.
+    For example, 3R/8 is exact; 0.375R is approximate. Report the exact
+    fraction unless a decimal is requested.
+
+  Mistake 16: Missing the density dimension using volume instead of mass when density is nonuniform.
+    For uniform density, m = ρV and ρ cancels, so volume can be used
+    directly. For nonuniform density, mass ≠ ρV, and the integrals must
+    include ρ(x). Using volume (ignoring density) gives the centroid, not
+    the center of mass.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+21. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITIONS
+    Solid of revolution: rotating a plane region about an axis.
+    Symmetry of rotation: invariant under rotation about the axis.
+
+  SYMMETRY REDUCTION
+    Rotation about x-axis ⇒ ȳ = z̄ = 0. Compute x̄ only.
+    Rotation about y-axis ⇒ x̄ = z̄ = 0. Compute ȳ only.
+    (Full sphere / cylinder centred at origin: x̄ = ȳ = z̄ = 0.)
+
+  VOLUME ELEMENTS
+    Disk (region from axis to y = f(x)):
+      dV = π [f(x)]² dx.
+    Washer (region from y = r(x) to y = R(x), with R > r):
+      dV = π [R(x)² − r(x)²] dx.
+    Shell (region from y = g(x) to y = f(x), rotated about y-axis):
+      dV = 2πx [f(x) − g(x)] dx.
+
+  TOTAL VOLUME
+    Disk:   V = π ∫ₐᵇ [f(x)]² dx.
+    Washer: V = π ∫ₐᵇ [R(x)² − r(x)²] dx.
+
+  MOMENT (about the plane perpendicular to the axis at the origin)
+    Rotation about x-axis: M_{yz} = π ∫ₐᵇ x [f(x)]² dx (disk) or
+                                    π ∫ₐᵇ x [R(x)² − r(x)²] dx (washer).
+    Rotation about y-axis: M_{xz} = π ∫_c^d y [f(y)]² dy (disk) or
+                                    π ∫_c^d y [R(y)² − r(y)²] dy (washer).
+
+  CENTER OF MASS (uniform density)
+    Rotation about x-axis:
+      x̄ = (∫ₐᵇ x [f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)   (disk),
+      x̄ = (∫ₐᵇ x [R(x)² − r(x)²] dx) / (∫ₐᵇ [R(x)² − r(x)²] dx)   (washer),
+      ȳ = z̄ = 0.
+    Rotation about y-axis:
+      ȳ = (∫_c^d y [f(y)]² dy) / (∫_c^d [f(y)]² dy)   (disk),
+      ȳ = (∫_c^d y [R(y)² − r(y)²] dy) / (∫_c^d [R(y)² − r(y)²] dy)   (washer),
+      x̄ = z̄ = 0.
+
+  NON-UNIFORM DENSITY ρ(x)
+    Multiply every integrand by ρ(x):
+      x̄ = (∫ x ρ(x) [f(x)]² dx) / (∫ ρ(x) [f(x)]² dx).
+
+  STANDARD RESULTS
+    Cone (height h, vertex at origin): x̄ = 3h/4 from vertex = h/4 from base.
+    Hemisphere (radius R, flat face at origin): x̄ = 3R/8 from flat face.
+    Full sphere (centred at origin): x̄ = 0.
+    Cylinder (height h, centred at origin): x̄ = 0.
+    Paraboloid (y = √x on [0, a], vertex at origin): x̄ = 2a/3.
+
+  UNIFYING FORMULA
+    Center of mass = (first moment) / (total mass or volume).
+    1D: x̄ = (∫ x dm) / m.
+    2D: (x̄, ȳ) = (M_y/m, M_x/m).
+    3D: (x̄, ȳ, z̄) = (∭ x ρ dV / m, ∭ y ρ dV / m, ∭ z ρ dV / m).
+
+  PHYSICAL MEANING
+    Balance point, point-mass equivalent, natural rotation point.
+    In a uniform gravitational field: centre of gravity = centre of mass.
+
+  PROCEDURE
+    1. Identify solid and axis.
+    2. Symmetry reduction.
+    3. Choose disk or washer volume element.
+    4. Compute volume (or mass).
+    5. Compute moment.
+    6. Divide: x̄ = M/V (or M/m).
+    7. Sanity check (position, direction, standard formula if known).
+
+  COMMON ERRORS
+    Forget the square in [f(x)]².
+    Forget to include π in both numerator and denominator.
+    Assume midpoint for non-symmetric solids.
+    Use (R − r) instead of (R² − r²).
+    Report M instead of M/V.
+    Skip symmetry (computing ȳ, z̄ unnecessarily).
+
+  APPLICATIONS
+    Engineering: centre of gravity for stability, balance, and rotation.
+    Physics: rigid-body dynamics, moments of inertia.
+    Manufacturing: design of machined parts, rotationally symmetric objects.
+    Design: locating the centre of mass for support points, mounting, and control.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+22. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The center of mass of a solid of revolution is the point at which the
+  solid would balance. It is the volume-weighted average of the position
+  along the axis of rotation. Symmetry of the solid forces the other two
+  coordinates to zero, reducing the three-dimensional problem to a
+  single integral.
+
+The five operational truths:
+
+  1. Symmetry reduces the problem.
+       A solid formed by rotating a region about the x-axis is symmetric
+       about that axis. This forces ȳ = z̄ = 0. Only x̄ needs computation.
+       The three-dimensional center-of-mass problem collapses to a
+       one-dimensional integral. This is the single most important
+       simplification in the topic.
+
+  2. The formula is "moment divided by mass" one dimension at a time.
+       x̄ = M/V (uniform) or x̄ = M/m (non-uniform). The structure is
+       identical to the rod and plane-region cases, just with a different
+       volume element. In every dimension, the center of mass is a
+       weighted average of position.
+
+  3. The disk/washer method provides the volume element.
+       dV = π[f(x)]² dx (disk) or π[R(x)² − r(x)²] dx (washer). The square
+       is essential the disk's area is πr², so f is squared. The washer
+       formula is the difference of two squares, subtracting the inner
+       hole's contribution.
+
+  4. Known solids give standard formulas.
+       Cone (vertex at origin): x̄ = 3h/4 from vertex = h/4 from base.
+       Hemisphere (flat face at origin): x̄ = 3R/8 from flat face.
+       Full sphere, cylinder centred at origin: x̄ = 0 by symmetry.
+       These can be derived from the general formula and used as sanity
+       checks on computations.
+
+  5. The formula specialises to the 1D and 2D cases.
+       The center of mass is a universal concept. The rod case (1D) uses
+       dm = ρ dx; the plane region (2D) uses dm = ρ dA; the solid of
+       revolution (3D) uses dm = ρ dV. In every case, x̄ = (∫ x dm)/(∫ dm).
+       The underlying structure is the same only the dimension of the
+       integral changes.
+
+The connection to the rest of calculus:
+
+  The center of mass of a solid of revolution brings together:
+
+    • Definite integrals (single integrals): the volume and moment are
+      both computed as single integrals along the axis.
+
+    • Volume of revolution: the disk and washer methods are the core
+      computational machinery. Their formulas are the foundation of every
+      center-of-mass problem for solids of revolution.
+
+    • Symmetry arguments: reducing 3D to 1D via rotational symmetry is
+      the same symmetry argument used for plane regions and rods.
+
+    • Physical applications: centre of gravity, stability, rotation
+      all depend on the center of mass.
+
+    • Multivariable calculus: the general formula (x̄ = ∭xρ dV / ∭ρ dV)
+      generalises to arbitrary 3D solids, for which all three coordinates
+      must be computed. Solids of revolution are the entry point to this
+      general theory.
+
+  The single most important formula:
+    x̄ = (∫ₐᵇ x [f(x)]² dx) / (∫ₐᵇ [f(x)]² dx),  with ȳ = z̄ = 0 by symmetry.
+
+  The single most important idea:
+    Symmetry reduces a three-dimensional center-of-mass problem to a
+    one-dimensional integral. For a solid of revolution about the x-axis,
+    the center of mass lies on the axis, and its position is the
+    volume-weighted average of x, weighted by the cross-sectional area
+    [f(x)]². The formula is the natural 3D generalisation of the rod
+    and plane-region formulas, and it can be evaluated using the same
+    techniques (antiderivatives, definite integrals, symmetry shortcuts)
+    that have been developed throughout this topic.
   `,
   examples: [
-    "Cone: center of mass at h/4 from base, 3h/4 from vertex",
-    "Solid generated by y=x from 0 to 2 around x-axis → V=8π/3, M=4π, x̄=3/2",
-    "Disk method: dV = πR² dx",
-    "Washer method: dV = π(R² - r²) dx",
-    "Uniform solid: x̄ = (∫ x dV) / V",
-    "Solid rotated around x-axis: x̄ = (∫ₐᵇ x[f(x)]² dx) / (∫ₐᵇ [f(x)]² dx)",
-    "Symmetry: rotation around x-axis → ȳ = z̄ = 0",
+    "Solid generated by y = x on [0, 2] about x-axis: V = 8π/3, M = 4π, x̄ = 3/2 = 1.5 (cone, matches 3h/4 from vertex)",
+    "Cone of height h, base radius R, vertex at origin: x̄ = 3h/4 from vertex = h/4 from base",
+    "Hemisphere of radius R, flat face at origin: x̄ = 3R/8 from flat face, ȳ = z̄ = 0",
+    "Full sphere of radius R centred at origin: x̄ = ȳ = z̄ = 0 by symmetry",
+    "Paraboloid y = √x on [0, a]: V = πa²/2, M = πa³/3, x̄ = 2a/3",
+    "Washer (region between y = x and y = x² on [0, 1]): V = 2π/15, M = π/12, x̄ = 5/8",
+    "Washer as difference of two disks: outer disk (y = x) V₁ = π/3, M₁ = π/4; inner disk (y = x²) V₂ = π/5, M₂ = π/6; washer V = V₁ − V₂ = 2π/15, M = M₁ − M₂ = π/12, x̄ = 5/8",
+    "Non-uniform density: x̄ = (∫ x ρ(x) [f(x)]² dx) / (∫ ρ(x) [f(x)]² dx)",
+    "Rotation about y-axis: ȳ = (∫ y [f(y)]² dy) / (∫ [f(y)]² dy), x̄ = z̄ = 0",
+    "Symmetry reduction: rotation about x-axis ⇒ ȳ = z̄ = 0 (pairing (x, y, z) with (x, −y, −z))",
+    "Disk volume element: dV = π[f(x)]² dx (cross-section is a circle of radius f(x))",
+    "Washer volume element: dV = π[R(x)² − r(x)²] dx (cross-section is an annulus)",
+    "Cone volume: V = (1/3)πR²h; moment M = (1/4)πR²h²; x̄ = 3h/4",
+    "Sphere volume: V = (4/3)πR³ (from disk integration); M_{yz} = 0 by symmetry (odd integrand)",
+    "Standard formulas: cone 3h/4 from vertex; hemisphere 3R/8 from base; full sphere/cylinder/regular shapes centred at origin have x̄ = 0",
+    "Sanity check: the center of mass of a cone should be closer to the base than the vertex verify computed x̄ is between h/2 and h",
+    "Sanity check: the center of mass of a hemisphere should be closer to the flat face than the curved surface verify computed x̄ is less than R/2",
+    "Symmetry: if the solid is symmetric about x = 0 (e.g. sphere), then x̄ = 0 (no integration needed)",
+    "Rod vs plane vs solid: x̄ = (∫x dm)/m, with dm = ρ dx (1D), ρ dA (2D), ρ dV (3D) same structure",
+    "Uniform solid: x̄ = (∫ x dV) / V (density cancels out of the ratio)",
+    "Non-uniform solid: x̄ = (∫ x ρ dV) / (∫ ρ dV) (density does not cancel)",
+    "General 3D formula: (x̄, ȳ, z̄) = (∭ x ρ dV / m, ∭ y ρ dV / m, ∭ z ρ dV / m)",
+    "Common error: forgetting the square in [f(x)]² the disk area is πr², so the volume element is π[f(x)]² dx, not π f(x) dx",
+    "Common error: forgetting the π it appears in both numerator and denominator, cancels in the ratio",
+    "Common error: assuming midpoint only true for symmetric solids (sphere, cylinder, uniform rod); cones and hemispheres are shifted",
+    "Common error: using (R − r) instead of (R² − r²) the washer area is π(R² − r²), not π(R − r)",
+    "Common error: computing ȳ, z̄ unnecessarily symmetry forces them to zero for rotation about the x-axis",
+    "Common error: confusing rotation about x with rotation about y different coordinates need to be computed",
+    "Common error: reporting M instead of M/V M has wrong units (length⁴), x̄ has units of length",
+    "Common error: not including density in non-uniform case using volume instead of mass gives the centroid, not the center of mass",
+    "Common error: mixing up the outer and inner radii in the washer formula R is the outer (farther from axis), r is the inner",
+    "Procedure: identify solid → symmetry → choose disk/washer → compute volume → compute moment → x̄ = M/V → sanity check",
+    "Physical meaning: balance point, point-mass equivalent, natural rotation point, centre of gravity (uniform field)",
+    "Applications: engineering design (stability, mounting), physics (rigid-body dynamics), manufacturing (rotationally symmetric parts)",
   ],
 };
 

@@ -2,524 +2,1065 @@
 
 const topic = {
   id: "volume-using-known-cross-sections",
-  title: "Volume Using Known Cross Sections",
+  title: "Volume Using Known Cross Sections A Calculus Perspective",
   summary:
-    "A method in integral calculus used to find the volume of a three-dimensional solid when the shape of its cross sections is known, using the formula V = ∫ A(x) dx.",
+    "A method for computing the volume of a solid whose cross-sections perpendicular to an axis have a known shape (squares, equilateral triangles, semicircles, rectangles, etc.): V = ∫ A(x) dx, where A(x) is the cross-sectional area at position x. This treatment develops the general cross-section principle V = ∫ A(t) dt, the Riemann-sum derivation, Cavalieri's principle, the conversion from chord length to area for each classical shape, worked examples (squares, equilateral triangles, semicircles, rectangles, circles on a circular base, trigonometric base), the dy-axis version, the distinction between this method and solids of revolution, and the step-by-step procedure with sanity checks against classical solid formulas.",
   details: `
-Volume Using Known Cross Sections is a powerful method in integral calculus for finding the volume of a solid when the shape of its cross-sections is specified. Unlike methods that rely on rotation, this approach works for any solid whose cross-sectional area can be expressed as a function of position. By slicing the solid into infinitesimally thin slabs and summing their volumes, we obtain an exact integral. This method is widely applicable in geometry, physics, and engineering, especially when dealing with solids whose cross-sections are squares, triangles, circles, or other known shapes. The key is to determine the area of a typical cross-section as a function of the variable along the axis of slicing, then integrate over the length of the solid. This technique is versatile and does not require the solid to be a solid of revolution, making it useful for a wide variety of three-dimensional shapes.
+Volume using known cross sections computes the volume of a three-dimensional solid from the *shape* of its cross-sections perpendicular to an axis. Unlike the disk, washer, and shell methods, no rotation is involved: the solid is described directly by a base region and a rule for what shape the cross-section takes at each position. The volume is the integral of the cross-sectional area over the extent of the solid.
 
-Unlike the Disk, Washer, and Shell Methods, this method does not necessarily involve rotating a region. Instead, we are given a solid and information about the shape of its cross sections.
+The one-sentence idea:
 
-The main idea is:
+  The volume of a solid with cross-sectional area A(t) perpendicular to an
+  axis is V = ∫ A(t) dt.
 
-  Divide the solid into many very thin slices, determine the area of each 
-  cross section, and add all the tiny volumes together using integration.
+The one-formula summary:
 
-The fundamental formula is:
-  V = ∫ₐᵇ A(x) dx
+  V = ∫ₐᵇ A(x) dx    (cross sections perpendicular to the x-axis),  or
+  V = ∫꜀ᵈ A(y) dy    (cross sections perpendicular to the y-axis).
 
-where:
-  V = Volume of the solid
-  A(x) = Area of the cross section at position x
-  a and b = Limits of the solid
+  A(x) is the AREA of the cross section at position x computed from the
+  cross-section's shape and its governing chord length ℓ(x).
+
+  CHORD-TO-AREA CONVERSIONS (ℓ = chord length at the slice):
+    Square:               A = ℓ².
+    Equilateral triangle: A = (√3/4) ℓ².
+    Right isosceles triangle (hypotenuse ℓ):  A = ℓ²/4.
+    Right isosceles triangle (leg ℓ):          A = ℓ²/2.
+    Semicircle (diameter ℓ): A = π ℓ²/8.
+    Circle (diameter ℓ):   A = π ℓ²/4.
+    General rectangle:     A = (width) × (height).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. WHAT IS A CROSS SECTION?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A cross section is the two-dimensional shape produced when a three-dimensional object is cut by a plane. Imagine taking a loaf of bread and slicing it; each slice reveals the internal shape of the bread. In calculus, we typically cut a solid perpendicular to an axis, and the exposed face is the cross-section. The shape of the cross-section can vary along the length of the solid, depending on how the solid is constructed. For example, a pyramid has square cross-sections that shrink as you move toward the apex, while a cylinder has constant circular cross-sections. The problem usually specifies the shape of the cross-sections such as squares, rectangles, semicircles, or equilateral triangles and provides information about how their dimensions change with position. Understanding the cross-sectional shape and its dimensions is the first step toward finding the volume. By knowing the area of each cross-section as a function of position, we can integrate to find the total volume.
+A cross section is the two-dimensional shape revealed when a three-dimensional object is cut by a plane. In calculus, we typically cut perpendicular to a chosen axis, and the exposed face is the cross-section at that position.
 
-For example, imagine cutting a solid object into thin slices.
+  THE PICTURE:
 
-        Solid Object
+    Imagine a loaf of bread. Each slice exposes a cross-section of the loaf
+    perpendicular to its length. As you move along the loaf, the shape of
+    the slice may change round at one end, tapering near the other. The
+    loaf is a solid; each slice is a cross-section.
 
-"image": "src/assets/18.png",
+  IN CALCULUS:
 
-The shape exposed by the cut is called a cross section.
+    The problem specifies:
+      • A base region (the 2D "footprint" of the solid in the xy-plane).
+      • A rule for the *shape* of each cross-section perpendicular to a
+        chosen axis (squares, equilateral triangles, semicircles, etc.).
+      • Usually a rule for how the *size* of each cross-section varies
+        with position (determined by the base region's chord length).
 
-Examples of possible cross-sectional shapes include:
-  • Squares
-  • Rectangles
-  • Triangles
-  • Semicircles
-  • Circles
-  • Equilateral triangles
+  CLASSICAL EXAMPLES:
 
-Each cross section has an area.
+    • Stack of squares on a base → a "square-sectioned" solid.
+    • Stack of equilateral triangles → a "triangularly-sectioned" solid.
+    • Stack of semicircles → a "semicircular-sectioned" solid.
+    • Stack of circles on a circular base → a sphere-like or ellipsoid-like
+      solid (if the base is a circle and slices are circles, this is a
+      hemisphere-like solid).
 
-If we know the area of every cross section, we can find the volume of the entire solid.
+  CONTRAST WITH SOLIDS OF REVOLUTION:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. THE MAIN IDEA BEHIND THE METHOD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The main idea is to break the solid into infinitely many thin slices, each of which is essentially a flat slab with cross-sectional area A(x) and thickness dx. The volume of each slice is approximately A(x) dx. By summing these infinitesimal volumes over the entire length of the solid, we obtain the total volume. This is a direct application of the Riemann sum concept: the integral of A(x) over the interval [a, b] gives the exact volume. This method is analogous to finding the area under a curve by integrating the height function; here, we integrate the area function to find volume. The process works for any solid whose cross-sectional area can be expressed as a function of the variable along the slicing direction. The key challenge is correctly determining A(x) from the geometry of the problem. Once that is done, the integration is often straightforward.
-
-Imagine slicing a solid into many very thin pieces.
-
-Each small piece has:
-  • Cross-sectional area: A(x)
-  • Very small thickness: dx
-
-The approximate volume of one slice is:
-  dV = A(x) dx
-
-Adding all the tiny volumes gives:
-  V = ∫ₐᵇ A(x) dx
-
-This is the main formula for finding volume using known cross sections.
+    In a solid of revolution, the cross-section shape is *determined* by
+    rotation: it is always a circle (disk) or an annulus (washer). In the
+    known-cross-section method, the shape is *specified independently* of
+    rotation and can be anything.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. WHY DOES THE FORMULA WORK?
+2. THE UNIFYING PRINCIPLE V = ∫ A(t) dt
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The formula V = ∫ A(x) dx is a natural extension of the basic volume formula for a prism or cylinder, where Volume = Base Area × Height. For a solid with a constant cross-sectional area A and length L, the volume is simply A × L. However, if the cross-sectional area changes along the length, we cannot use a single area value. The integral sums the areas of infinitely many thin slices, each with its own area, effectively generalizing the prism formula to variable cross-sections. This is similar to how we find the area under a curve by integrating the height; here we integrate the cross-sectional area to find the volume. The limit process ensures that the sum of the volumes of the thin slices approaches the true volume as the slices become thinner. This is the foundation of Cavalieri's principle, which states that solids with equal cross-sectional areas at every height have equal volumes. The integral formula is the precise mathematical expression of this principle.
+Every "volume by slicing" formula including disk, washer, and shell is an instance of a single general principle:
 
-For a simple rectangular box:
-  V = (Base Area)(Height)
+  VOLUME-BY-CROSS-SECTION PRINCIPLE:
 
-Suppose the cross-sectional area is constant A and the length is L.
-Then:
-  V = AL
+    If a solid is sliced into infinitesimally thin slabs perpendicular to
+    some axis, and the cross-sectional area at position t is A(t), then
+    the total volume is:
 
-Integration generalizes this idea.
+      V = ∫ A(t) dt,
 
-If the cross-sectional area changes as we move along the solid, we cannot simply multiply one area by the total length.
+    where the integral is taken over the range of positions t that the
+    solid occupies.
 
-Instead, we divide the solid into tiny pieces:
-  ΔV ≈ A(x) Δx
+The known-cross-section method is the *direct* application of this principle: the cross-section shape is given, so A(t) is computed explicitly for each t, and the integral is evaluated.
 
-Then:
-  V ≈ Σ A(xᵢ) Δx
+  WHY THE PRINCIPLE HOLDS:
 
-As the slices become infinitely thin:
-  V = lim(n→∞) Σᵢ₌₁ⁿ A(xᵢ) Δx
+    Slice the solid into thin slabs of thickness Δt. Each slab's volume
+    is approximately A(t) · Δt (cross-sectional area times thickness).
+    Summing the slab volumes:
 
-This becomes:
-  V = ∫ₐᵇ A(x) dx
+      V ≈ Σ A(tᵢ) Δtᵢ.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    As the slabs become infinitesimally thin (Δt → 0), the Riemann sum
+    converges to the definite integral:
 
-4. THE MOST IMPORTANT QUESTION: WHAT IS THE CROSS-SECTIONAL AREA?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      V = ∫ A(t) dt.
 
-The hardest part of these problems is usually finding A(x). You must identify the shape of the cross section (square, triangle, semicircle, etc.) and determine its dimensions in terms of the variable of integration. For example, if the cross sections are squares perpendicular to the x-axis, the side length is often the vertical distance between two curves bounding the region. For triangles, you need the base and height, which may be related to the same distance. For semicircles, the diameter is often the distance between curves, and the radius is half of that. It is crucial to carefully read the problem and visualize the geometry. Drawing a sketch of the base region and a typical cross section can help. Once you have the correct expression for A(x), the rest is integration. Common mistakes include using the wrong dimension (e.g., using diameter instead of radius) or forgetting to square a dimension when the area formula requires it. Always double-check that your area function has the correct units and matches the specified cross-sectional shape.
+  THE THREE SPECIAL CASES:
 
-You must identify:
-  • The shape of the cross section.
-  • The dimensions of that shape.
-  • How those dimensions depend on x or y.
+    • Disk method:    A(t) = π [r(t)]²  (solid circle).
+    • Washer method:  A(t) = π [R(t)² − r(t)²]  (annulus).
+    • Shell method:   this one does not fit the "perpendicular slice" form
+      directly it is best understood as a different application of the
+      same idea, summing cylindrical shells parallel to the axis, where the
+      shell's contribution is "circumference × height × thickness."
 
-Once you find the area formula, the integration is usually straightforward.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. GENERAL FORMULA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The general formula adapts to the orientation of the cross sections. If cross sections are perpendicular to the x-axis, the slices are stacked along the x-axis, and the volume is the integral of A(x) with respect to x over the interval [a, b]. If cross sections are perpendicular to the y-axis, we integrate with respect to y over the interval [c, d]. In both cases, the area function must be expressed in terms of the variable of integration. The limits of integration are the bounds of the base region along the corresponding axis. This flexibility makes the method applicable to a wide range of solids, regardless of their orientation. The key is to correctly identify the direction of slicing and express the area accordingly. With practice, setting up the integral becomes intuitive.
-
-If cross sections perpendicular to the x-axis have area A(x), then:
-  V = ∫ₐᵇ A(x) dx
-
-If cross sections perpendicular to the y-axis have area A(y), then:
-  V = ∫꜀ᵈ A(y) dy
+  The known-cross-section method sits alongside the disk and washer methods
+  as a direct use of V = ∫ A(t) dt. Its distinguishing feature is that A(t)
+  can be any shape, not necessarily circular.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. COMMON CROSS-SECTIONAL SHAPES
+3. RIEMANN-SUM DERIVATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A. Square:
-  If each cross section is a square with side length s, then the area is A = s². If the side length depends on x, say s = f(x), then A(x) = [f(x)]². This is common when the base region is between two curves, and the side length is the vertical distance between them.
+The integral formula for volume by cross sections is the limit of a Riemann sum of slab volumes.
 
-B. Rectangle:
-  For rectangular cross sections, the area is A = (length)(width). If the length and width are functions of x, then A(x) = L(x)W(x). This is useful when the dimensions vary independently.
+  SETUP:
 
-C. Circle:
-  If the cross section is a circle with radius r, then A = πr². If the diameter is given instead, remember that r = d/2, so A = π(d/2)² = πd²/4.
+    A solid with cross sections perpendicular to the x-axis, defined for
+    x ∈ [a, b]. At each x, the cross-sectional area is A(x).
 
-D. Semicircle:
-  The area of a semicircle is half of a full circle: A = (1/2)πr². If the diameter is d, then r = d/2, so A = (1/2)π(d/2)² = πd²/8. This formula is very useful when the problem states that cross sections are semicircles with diameter equal to the distance between curves.
+  PARTITION AND SLAB:
 
-E. Triangle:
-  The area of a triangle is A = (1/2)bh. You must determine how the base and height relate to the given region. Often, the base is the distance between curves, and the height is either constant or a function of x. Be careful to identify which dimension is given.
+    Divide [a, b] into n equal subintervals of width Δx = (b − a)/n.
 
-F. Equilateral Triangle:
-  If the side length is s, the area is A = (√3/4)s². This is a common cross-sectional shape in calculus problems, as it introduces a constant factor of √3/4.
+    In the i-th subinterval [x_{i−1}, xᵢ], approximate the slab by a
+    "prism" of cross-sectional area A(xᵢ*) and thickness Δx, where xᵢ*
+    is any sample point in the subinterval.
 
-A. Square:
-  If each cross section is a square with side length s, then:
-    A = s²
+    Volume of the i-th slab:
+      ΔVᵢ ≈ A(xᵢ*) Δx.
 
-  If the side length depends on x:
-    s = f(x)
-  then:
-    A(x) = [f(x)]²
+  RIEMANN SUM:
 
-B. Rectangle:
-  If each cross section is a rectangle:
-    A = (length)(width)
+    Vₙ = Σᵢ₌₁ⁿ A(xᵢ*) Δx.
 
-  If the dimensions depend on x:
-    A(x) = L(x)W(x)
+  LIMIT:
 
-C. Circle:
-  If the cross section is a circle with radius r:
-    A = πr²
+    V = lim(n→∞) Σᵢ₌₁ⁿ A(xᵢ*) Δx = ∫ₐᵇ A(x) dx.
 
-  If the diameter is given instead:
-    r = d/2
+The convergence requires A to be continuous on [a, b] (a mild condition met by any reasonable cross-section shape).
 
-  Therefore:
-    A = π(d/2)²
+  GEOMETRIC MEANING:
 
-D. Semicircle:
-  The area of a full circle is:
-    πr²
-
-  Therefore, the area of a semicircle is:
-    A = (1/2)πr²
-
-  If the diameter is d:
-    r = d/2
-
-  So:
-    A = πd²/8
-
-  This formula is very useful in cross-section problems.
-
-E. Triangle:
-  The area of a triangle is:
-    A = (1/2)bh
-
-  You must determine how the base and height relate to the given region.
-
-F. Equilateral Triangle:
-  If the side length is s, then the area is:
-    A = (√3/4)s²
+    Each slab is a thin prism-like piece whose cross-section is the given
+    shape and whose length is the slab thickness. The prism's volume is
+    cross-sectional area times thickness the same product that appears
+    in the Riemann sum. The integral sums these prisms to give the solid's
+    total volume.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. EXAMPLE: SQUARE CROSS SECTIONS
+4. GENERALIZING THE PRISM FORMULA CAVALIERI'S PRINCIPLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the base of a solid is the region under y = x from x = 0 to x = 2, and cross sections perpendicular to the x-axis are squares. The side length of each square is the vertical distance from the x-axis to the curve, which is s = x. The area of a square is A = s² = x². Integrating A(x) from 0 to 2 gives the volume: V = ∫₀² x² dx = 8/3 cubic units. This example illustrates the straightforward application of the method when the cross-sectional shape is a square and the side length is simply the function value. The solid is essentially a stack of squares whose sizes vary linearly along the x-axis. This approach can be extended to any region where the cross-section's dimension is known.
+The formula V = ∫ A(x) dx is a natural generalization of the volume formula for a prism or cylinder.
 
-Suppose the base of a solid is the region under y = x from x = 0 to x = 2.
+  CONSTANT CROSS SECTION (PRISM / CYLINDER):
 
-Suppose cross sections perpendicular to the x-axis are squares.
+    If the cross-sectional area is a constant A₀ over a length L:
 
-Find the volume.
+      V = A₀ · L.
 
-Step 1: Find the Side Length
-  The vertical distance from y = 0 to y = x is:
-    s = x
+    The integral V = ∫₀^L A₀ dx = A₀ · L reproduces this the integral
+    is just "area × length" for a constant-area solid.
 
-  Therefore:
-    s = x
+  VARIABLE CROSS SECTION:
 
-Step 2: Find the Area of the Square
-  The area of a square is:
-    A = s²
+    If the area A(x) varies along the length, we cannot multiply a single
+    area by L. The integral sums the varying areas, each weighted by the
+    infinitesimal thickness dx:
 
-  Therefore:
-    A(x) = x²
+      V = ∫ A(x) dx.
 
-Step 3: Set Up the Integral
-  V = ∫₀² x² dx
+    This is the exact generalization: "sum the slabs of varying area."
 
-Step 4: Integrate
-  V = [x³/3]₀²
-  V = 8/3
+  CAVALIERI'S PRINCIPLE:
 
-Therefore:
-  V = 8/3 cubic units
+    If two solids have equal cross-sectional areas at every height, then
+    they have equal volumes.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    This is the geometric statement of V = ∫ A(x) dx because the volume
+    depends only on the cross-sectional area function A(x), not on the
+    specific shape at each slice.
 
-8. EXAMPLE: EQUILATERAL TRIANGLE CROSS SECTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Suppose the base of a solid is bounded by y = 4 and y = x², and cross sections perpendicular to the x-axis are equilateral triangles. The first step is to find the interval of integration by solving x² = 4, which gives x = ±2. The side length of each equilateral triangle is the vertical distance between the curves: s = 4 - x². The area of an equilateral triangle is A = (√3/4)s², so A(x) = (√3/4)(4 - x²)². The volume is V = (√3/4) ∫₋₂² (4 - x²)² dx. Expanding and integrating gives 128√3/15 cubic units. This example demonstrates a case where the cross-section is a triangle with a variable side length determined by the distance between two curves. The presence of the constant √3/4 is a hallmark of equilateral triangle problems. Such problems often require careful expansion and integration of polynomials.
-
-Suppose the base of a solid is bounded by y = 4 and y = x².
-
-Cross sections perpendicular to the x-axis are equilateral triangles.
-
-Step 1: Find the Interval
-  Set x² = 4.
-  Therefore: x = ±2
-
-  The limits are: -2 ≤ x ≤ 2
-
-Step 2: Find the Side Length
-  The vertical distance between the curves is:
-    s = 4 - x²
-
-Step 3: Find the Area of an Equilateral Triangle
-  A = (√3/4)s²
-
-  Substitute:
-    A(x) = (√3/4)(4 - x²)²
-
-Step 4: Set Up the Integral
-  V = ∫₋₂² (√3/4)(4 - x²)² dx
-
-Step 5: Expand
-  (4 - x²)² = 16 - 8x² + x⁴
-
-  Therefore:
-    V = (√3/4) ∫₋₂² (16 - 8x² + x⁴) dx
-
-Step 6: Integrate
-  V = (√3/4)[16x - 8x³/3 + x⁵/5]₋₂²
-
-  Evaluating gives:
-    V = 128√3/15
-
-Therefore:
-  V = 128√3/15 cubic units
+    A consequence: a stack of squares can have the same volume as a stack
+    of semicircles (of the same "width" ℓ(x)) only if their area formulas
+    produce the same A(x). Since A_square = ℓ² and A_semicircle = πℓ²/8,
+    the volumes differ by a factor of π/8.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. EXAMPLE: SEMICIRCULAR CROSS SECTIONS
+5. COMMON CROSS-SECTIONAL SHAPES AREA FORMULAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the base of a solid extends from x = 0 to x = 4, and the diameter of each semicircular cross section is d = x. The radius is r = x/2. The area of a semicircle is A = (1/2)πr² = (1/2)π(x/2)² = πx²/8. Integrating from 0 to 4 gives V = (π/8) ∫₀⁴ x² dx = (π/8)(64/3) = 8π/3 cubic units. This example highlights the importance of correctly converting a given diameter to a radius when dealing with circular shapes. It also shows how the semicircle area formula with diameter can be used directly: A = πd²/8. This is a common pattern in problems where the cross-section is a semicircle with a diameter spanning the region. The integration is straightforward once the area expression is correctly derived.
+The most important step in a volume-by-cross-section problem is identifying the shape and expressing its area in terms of the single dimension that the base region provides the *chord length* ℓ(x) (see §6).
 
-Suppose the base of a solid extends from x = 0 to x = 4, and the diameter of each semicircular cross section is d = x.
+  SQUARE (side length ℓ):
 
-Find the volume.
+    A = ℓ².
 
-Step 1: Identify the Radius
-  Since r = d/2, we have:
-    r = x/2
+  EQUILATERAL TRIANGLE (side length ℓ):
 
-Step 2: Find the Area of the Semicircle
-  The area of a semicircle is:
-    A = (1/2)πr²
+    A = (√3 / 4) ℓ².
 
-  Substitute:
-    A(x) = (1/2)π(x/2)²
-    A(x) = πx²/8
+    The √3/4 factor is characteristic of equilateral triangles and often
+    survives into the final answer.
 
-Step 3: Set Up the Integral
-  V = ∫₀⁴ πx²/8 dx
+  RIGHT ISOSCELES TRIANGLE (hypotenuse length ℓ):
 
-Step 4: Integrate
-  V = (π/8)[x³/3]₀⁴
-  V = (π/8)(64/3)
+    The two equal legs have length ℓ/√2, so:
 
-Therefore:
-  V = 8π/3 cubic units
+    A = (1/2)(ℓ/√2)² = ℓ² / 4.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  RIGHT ISOSCELES TRIANGLE (leg length ℓ):
 
-10. EXAMPLE: RECTANGULAR CROSS SECTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A = (1/2) ℓ · ℓ = ℓ² / 2.
 
-Suppose the base of a solid is under y = x from x = 0 to x = 3, and cross sections perpendicular to the x-axis are rectangles with width = x and height = 2x. The area is A(x) = x(2x) = 2x². The volume is V = ∫₀³ 2x² dx = 2[x³/3]₀³ = 18 cubic units. This example illustrates a case where the cross-section is a rectangle with both dimensions varying with x. The product of width and height gives the area function, which is then integrated. This method is versatile and can handle any combination of dimensions that are functions of the integration variable. The key is to correctly identify the dimensions and express them in terms of x or y.
+  GENERAL TRIANGLE (base b, height h):
 
-Suppose the base of a solid is under y = x from x = 0 to x = 3.
+    A = (1/2) b h.
 
-Cross sections perpendicular to the x-axis are rectangles.
+    In applications, b and h are often functions of x e.g., b is the
+    chord length, and h is a specified multiple of b (often h = b for
+    isosceles or h = (√3/2)b for equilateral).
 
-Suppose:
-  Width = x
-  Height = 2x
+  SEMICIRCLE (diameter ℓ):
 
-Find the volume.
+    Radius r = ℓ/2. Area of full circle = π r² = π ℓ² / 4. Half:
 
-Step 1: Find the Cross-Sectional Area
-  The area of a rectangle is:
-    A = (width)(height)
+    A = π ℓ² / 8.
 
-  Therefore:
-    A(x) = x(2x)
-    A(x) = 2x²
+  SEMICIRCLE (radius r):
 
-Step 2: Set Up the Integral
-  V = ∫₀³ 2x² dx
+    A = (1/2) π r².
 
-Step 3: Integrate
-  V = 2[x³/3]₀³
-  V = 2(9)
-  V = 18 cubic units
+  FULL CIRCLE (diameter ℓ):
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A = π ℓ² / 4.
 
-11. PERPENDICULAR VS. PARALLEL CROSS SECTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FULL CIRCLE (radius r):
 
-The orientation of the cross sections determines the variable of integration. When cross sections are perpendicular to the x-axis, the slices are stacked along the x-axis, so the thickness is dx, and the area function is A(x). When they are perpendicular to the y-axis, the slices are stacked along the y-axis, so the thickness is dy, and the area function is A(y). This is an important distinction because it affects the limits of integration and how the dimensions are expressed. For example, if the base region is bounded by curves y = f(x) and y = g(x), and cross sections are perpendicular to the x-axis, the side length is often f(x) - g(x). If they are perpendicular to the y-axis, you must express the boundaries as x = f(y) and x = g(y), and the side length is f(y) - g(y). Always read the problem statement carefully to determine the direction of slicing. A common mistake is using dx when the problem specifies cross sections perpendicular to the y-axis, or vice versa. A quick sketch of the base region and the direction of the cross sections can help avoid this error.
+    A = π r².
 
-Problems usually say something like:
-  "Cross sections perpendicular to the x-axis are squares."
+  RECTANGLE (width w(x), height h(x)):
 
-This means the slices move along the x-axis.
+    A = w(x) · h(x).
 
-The thickness is dx.
+  GENERAL PRINCIPLE:
 
-If the problem says:
-  "Cross sections perpendicular to the y-axis are squares."
-
-Then dy is usually used.
-
-Important Rule:
-  Cross sections perpendicular to the x-axis → dx
-  Cross sections perpendicular to the y-axis → dy
+    Whatever the shape, express its area in terms of the chord length ℓ(x)
+    (the dimension provided by the base region) and any specified constants
+    (fixed aspect ratios, radii, etc.).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. GENERAL PROBLEM-SOLVING STEPS
+6. THE CRUCIAL STEP FINDING THE CHORD LENGTH ℓ(x)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Solving volume problems using known cross sections follows a systematic process. First, understand the base region by identifying the curves and their intersections. Second, determine the direction of the cross sections perpendicular to the x-axis or y-axis which dictates the variable of integration and the limits. Third, find the important dimension that defines the cross section (e.g., side length for a square, diameter for a semicircle). Fourth, write the area formula for that shape using the dimension(s). Fifth, express the area in terms of the variable of integration (x or y). Sixth, set up the integral with the correct limits. Seventh, integrate and evaluate. Finally, write the answer in cubic units. Following these steps in order ensures a clear and correct solution. Practicing with a variety of cross-sectional shapes and base regions builds confidence and proficiency in this method.
+The chord length ℓ(x) is the dimension of the cross-section that the base region determines. It is the length of the segment of the base region at position x, perpendicular to the axis of slicing.
 
-Step 1: Understand the Base Region
-  Identify the boundaries of the two-dimensional base.
-  Ask:
-    • What curves form the base?
-    • Where do they intersect?
-    • What is the interval?
+  FOR CROSS SECTIONS PERPENDICULAR TO THE x-AXIS:
 
-Step 2: Determine the Direction of the Cross Sections
-  Does the problem say:
-    • Perpendicular to the x-axis?
-    • Perpendicular to the y-axis?
-  This determines whether to use dx or dy.
+    At position x, the base region extends vertically from y = g(x) to
+    y = f(x) (with f ≥ g). The chord length is:
 
-Step 3: Find the Important Dimension
-  Find the length that defines the cross section.
-  For example:
-    • Square → side length
-    • Circle → radius or diameter
-    • Triangle → base and height
-  This dimension is often the distance between curves.
+      ℓ(x) = f(x) − g(x).
 
-Step 4: Write the Area Formula
-  Examples:
-    • Square: A = s²
-    • Rectangle: A = lw
-    • Circle: A = πr²
-    • Semicircle: A = (1/2)πr²
-    • Triangle: A = (1/2)bh
-    • Equilateral Triangle: A = (√3/4)s²
+    This chord is the side length (for squares), the diameter (for circles
+    or semicircles), or the base (for triangles) of the cross-section.
 
-Step 5: Express the Area in Terms of One Variable
-  You need A(x) or A(y).
-  For example: A(x) = (4 - x²)²
+  FOR CROSS SECTIONS PERPENDICULAR TO THE y-AXIS:
 
-Step 6: Set Up the Integral
-  V = ∫ₐᵇ A(x) dx
-  or:
-  V = ∫꜀ᵈ A(y) dy
+    At position y, the base region extends horizontally from x = g(y) to
+    x = f(y) (with f ≥ g). The chord length is:
 
-Step 7: Integrate
-  Find the antiderivative and evaluate the limits.
+      ℓ(y) = f(y) − g(y).
 
-Step 8: Write the Final Answer
-  Volume must be expressed in cubic units.
+  WHY THIS IS THE RIGHT ℓ:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The cross-section at position x is a 2D shape *perpendicular* to the
+    x-axis, meaning it lies in the plane x = const. That shape is bounded
+    on the base region by the chord from g(x) to f(x) so its "width"
+    (in the y-direction) is ℓ(x). The other dimension (height, radius,
+    etc.) is determined by the specified shape and by ℓ(x).
 
-13. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  EXAMPLES:
 
-Several common mistakes can occur when using the known cross-sections method. One of the most frequent is using the wrong dimension for example, treating a given diameter as the radius for a circle or semicircle. Always check whether the problem gives the radius or diameter. Another common error is forgetting to square a dimension when the area formula requires it; for example, the area of a square is side², not side. Using the wrong area formula for the given shape is also a mistake; ensure you use the correct formula for squares, triangles, semicircles, etc. Failing to express everything in terms of one variable before integrating is another pitfall; the area must be a function of only x or only y. Finally, confusing area units (units²) with volume units (units³) can lead to incorrect final answers. Being aware of these mistakes and double-checking your setup can help avoid them.
+    • Base = region between y = x² and y = 4, slices perpendicular to
+      x-axis. The chord at position x has length ℓ(x) = 4 − x².
 
-1. Using the Wrong Dimension
-  Always identify what the given distance represents.
-  For example, if a problem gives the diameter of a semicircle, do not use it directly as the radius.
-  Remember: r = d/2
+    • Base = region under y = x on [0, 2], slices perpendicular to
+      x-axis. The chord at position x has length ℓ(x) = x (from y = 0
+      to y = x).
 
-2. Forgetting to Square a Dimension
-  Many area formulas involve squares.
-  For example: A = s² for a square.
+    • Base = circular disk x² + y² ≤ R², slices perpendicular to x-axis.
+      The chord at position x is the vertical extent of the disk:
+      ℓ(x) = 2√(R² − x²).
 
-3. Using the Wrong Area Formula
-  Make sure the formula matches the cross-sectional shape.
-  For example:
-    • Square → s²
-    • Circle → πr²
-    • Triangle → (1/2)bh
+  MISTAKES TO AVOID:
 
-4. Forgetting to Express Everything in Terms of One Variable
-  Before integrating, the area must depend on only one variable: A(x) or A(y).
-
-5. Confusing Area Units and Volume Units
-  Cross-sectional area: units²
-  Final volume: units³
+    • Do not confuse ℓ(x) (the chord) with f(x) alone. The chord is
+      f(x) − g(x), the full extent of the base region at x.
+    • Do not confuse the chord with the cross-section's height. For a
+      shape like a rectangle, the chord might be the *width* and the height
+      might be specified separately (e.g., "height = 2 × width").
+    • For shapes with a non-standard orientation (e.g., right isosceles
+      triangle with leg as base), be careful which dimension corresponds
+      to which part of the cross-section.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. IMPORTANT FORMULAS
+7. WORKED EXAMPLE SQUARES ON A TRIANGULAR BASE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  General Volume Formula:
-    V = ∫ₐᵇ A(x) dx
+Problem: the base of a solid is the region under y = x on [0, 2]. Cross sections perpendicular to the x-axis are squares. Find the volume.
 
-  Square Cross Section:
-    A = s²
+  Step 1 Chord length.
 
-  Rectangle Cross Section:
-    A = lw
+    ℓ(x) = x − 0 = x.
 
-  Circle Cross Section:
-    A = πr²
+  Step 2 Cross-sectional area.
 
-  Semicircle Cross Section:
-    A = (1/2)πr²
-    If diameter is given: A = πd²/8
+    A(x) = [ℓ(x)]² = x².
 
-  Triangle Cross Section:
-    A = (1/2)bh
+  Step 3 Volume integral.
 
-  Equilateral Triangle:
-    A = (√3/4)s²
+    V = ∫₀² x² dx.
+
+  Step 4 Evaluate.
+
+    V = [x³/3]₀² = 8/3.
+
+  Result: V = 8/3 cubic units.
+
+  SANITY CHECK (dimensional):
+
+    The base has area (1/2)(2)(2) = 2 square units. The solid is a stack of
+    squares whose sides range from 0 (at x = 0) to 2 (at x = 2), in a linear
+    taper. The volume is between (base area) × (small side) = 0 and
+    (base area) × (largest side) = 2 × 2 = 4. The answer 8/3 ≈ 2.667 is in
+    that range. ✓
+
+  COMPARISON:
+
+    If the same base were rotated to form a cone (about the x-axis), the
+    volume would be (1/3)π(2²)(2) = 8π/3 ≈ 8.38. The square-stacked solid
+    (8/3 ≈ 2.67) is *smaller* because the square side ℓ(x) at each slice
+    is the chord length, whereas the cone's circular cross-section has area
+    π r² with r = x, which grows faster (by π/1) than ℓ² = x².
+
+  STRUCTURAL OBSERVATION:
+
+    The volume is the *base's area* (in x) weighted by the *cross-section's
+    shape factor*. For squares, the shape factor is 1 (area = ℓ²); for
+    semicircles, it is π/8; for equilateral triangles, it is √3/4. These
+    factors scale the base integral uniformly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. KEY CONCEPTS TO REMEMBER
+8. WORKED EXAMPLE EQUILATERAL TRIANGLES ON A PARABOLIC BASE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The volume using known cross sections is a versatile method that does not require rotation. The fundamental formula is V = ∫ A(x) dx, where A(x) is the area of the cross section at position x. The most important step is finding the correct cross-sectional area function. This involves identifying the shape and expressing its dimensions in terms of the variable of integration. Cross sections perpendicular to the x-axis use dx, while those perpendicular to the y-axis use dy. Always pay attention to the direction of slicing and the limits of integration. The final answer is always in cubic units. This method is widely applicable in geometry and physics, and understanding it is essential for solving a variety of volume problems that do not fit the standard solids of revolution.
+Problem: the base of a solid is the region between y = 4 and y = x². Cross sections perpendicular to the x-axis are equilateral triangles. Find the volume.
 
-  • This method finds volume using the known shapes of cross sections.
-  • The solid does not need to be formed by rotation.
-  • The fundamental formula is: V = ∫ A(x) dx
-  • The most important step is finding the correct cross-sectional area.
-  • The cross section determines which geometry formula to use.
-  • Express the area using one variable before integrating.
-  • Cross sections perpendicular to the x-axis usually use dx.
-  • Cross sections perpendicular to the y-axis usually use dy.
-  • Final answers are always in cubic units.
+  Step 1 Find the interval.
+
+    The curves meet where x² = 4, i.e., x = ±2. The base region is for
+    x ∈ [−2, 2].
+
+  Step 2 Chord length.
+
+    ℓ(x) = 4 − x².
+
+  Step 3 Cross-sectional area (equilateral triangle).
+
+    A(x) = (√3/4) [ℓ(x)]² = (√3/4) (4 − x²)².
+
+  Step 4 Volume integral.
+
+    V = (√3/4) ∫_{−2}^{2} (4 − x²)² dx.
+
+  Step 5 Expand and integrate.
+
+    (4 − x²)² = 16 − 8x² + x⁴.
+
+    ∫_{−2}^{2} (16 − 8x² + x⁴) dx = [16x − (8/3)x³ + x⁵/5]_{−2}^{2}.
+
+    At x = 2: 32 − (8/3)(8) + 32/5 = 32 − 64/3 + 32/5.
+    At x = −2: the bracket is odd-symmetric, so the definite integral is
+    twice the value at x = 2:
+
+    ∫ = 2(32 − 64/3 + 32/5) = 2(480/15 − 320/15 + 96/15) = 2(256/15) = 512/15.
+
+  Step 6 Multiply by the shape factor.
+
+    V = (√3/4)(512/15) = 512√3/60 = 128√3/15.
+
+  Result: V = 128√3/15 cubic units (≈ 14.78).
+
+  SANITY CHECK (shape factor):
+
+    If the cross-sections were *squares* with the same chord ℓ(x) = 4 − x²,
+    the volume would be:
+
+      V_sq = ∫_{−2}^{2} (4 − x²)² dx = 512/15 ≈ 34.13.
+
+    The equilateral-triangle factor √3/4 ≈ 0.433 scales this down:
+
+      V_tri = (√3/4)(512/15) ≈ 14.78. ✓
+
+    The triangle-solid's volume is about 43.3% of the square-solid's exactly
+    the ratio of the area formulas (√3/4 : 1).
+
+  STRUCTURAL OBSERVATION:
+
+    In any family of problems with the *same base* and *same chord function*
+    but *different cross-sectional shapes*, the volumes differ only by the
+    ratio of the shapes' area formulas. This is because the integral of the
+    chord-based integral ∫ ℓ(x)² dx is common, and the shape factor pulls
+    out. This is a strong intuition and a useful sanity check.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. SIMPLE SUMMARY
+9. WORKED EXAMPLE SEMICIRCLES WITH A LINEAR DIAMETER
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Volume Using Known Cross Sections finds the volume of a solid by slicing it into infinitely many thin pieces with known shapes. The process is: identify the base region, determine the cross-section shape, find its dimensions, derive the area function A(x), and then integrate. The main formula is V = ∫ₐᵇ A(x) dx. The most important idea is that once you find the area of one cross section as a function of position, integration adds all the infinitely thin cross sections together to produce the total volume. This method is a fundamental tool in integral calculus, applicable to a wide range of three-dimensional shapes beyond solids of revolution.
+Problem: the base of a solid extends from x = 0 to x = 4, and the diameter of each semicircular cross-section (perpendicular to the x-axis) is d(x) = x. Find the volume.
 
-The most important idea is:
+  Step 1 Diameter and radius.
 
-  Find the area of one cross section first. Once you know A(x), integration 
-  adds all the infinitely thin cross sections together to produce the total 
-  volume.
+    d(x) = x, so r(x) = x/2.
+
+  Step 2 Cross-sectional area (semicircle).
+
+    A(x) = (1/2) π [r(x)]² = (1/2) π (x/2)² = πx²/8.
+
+    Equivalently, via the diameter formula:
+      A(x) = π [d(x)]² / 8 = π x² / 8.  ✓
+
+  Step 3 Volume integral.
+
+    V = ∫₀⁴ (π/8) x² dx = (π/8) [x³/3]₀⁴ = (π/8)(64/3) = 8π/3.
+
+  Result: V = 8π/3 cubic units (≈ 8.38).
+
+  SANITY CHECK (comparison with the disk-cone):
+
+    If the base region had been rotated to form a cone of height 4 and
+    radius 4, its volume would be (1/3)π(16)(4) = 64π/3 ≈ 67.02. The
+    semicircle-solid here is much smaller (8π/3 ≈ 8.38) because its
+    cross-sections are semicircles of *diameter* x (radius x/2), not full
+    circles of *radius* x. The factor of (π/8) versus (π) reflects this.
+
+  STRUCTURAL OBSERVATION:
+
+    The "diameter ℓ" form of the semicircle area (A = πℓ²/8) is the most
+    useful in practice, because in most problems the chord ℓ(x) *is* the
+    diameter. Using A = (1/2)π(ℓ/2)² = πℓ²/8 avoids an extra factor-of-2
+    mistake.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. WORKED EXAMPLE RECTANGLES WITH VARIABLE DIMENSIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: the base of a solid is the region under y = x on [0, 3]. Cross sections perpendicular to the x-axis are rectangles with width ℓ(x) = x (the chord) and height 2x. Find the volume.
+
+  Step 1 Chord length and dimensions.
+
+    Chord: ℓ(x) = x.
+    Width = ℓ(x) = x.
+    Height = 2x.
+
+  Step 2 Area.
+
+    A(x) = width · height = x · 2x = 2x².
+
+  Step 3 Volume integral.
+
+    V = ∫₀³ 2x² dx = 2 [x³/3]₀³ = 2(9) = 18.
+
+  Result: V = 18 cubic units.
+
+  STRUCTURAL OBSERVATION:
+
+    When the height is a *fixed multiple* of the chord (here, 2×), the area
+    is a *constant multiple* of ℓ². This reduces the problem to the
+    chord-squared integral:
+
+      A(x) = k · [ℓ(x)]²  →  V = k ∫ [ℓ(x)]² dx.
+
+    Here k = 2 (width 1× chord, height 2× chord gives 2 · ℓ²). The integral
+    is the same as the square-cross-section problem with a factor 2 in front.
+
+  SANITY CHECK:
+
+    The square-cross-section problem on the same base gives:
+
+      V_sq = ∫₀³ x² dx = 9.
+
+    The rectangle (2× tall) has volume 18 = 2 · 9. ✓ The factor of 2 matches
+    the height-to-width ratio.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE SQUARES ON A CIRCULAR BASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: the base of a solid is the circular disk x² + y² ≤ R². Cross sections perpendicular to the x-axis are squares. Find the volume.
+
+  Step 1 Chord length.
+
+    For a circular base of radius R, the vertical extent at position x is:
+
+      ℓ(x) = 2√(R² − x²).
+
+    The domain of x is [−R, R].
+
+  Step 2 Area (square).
+
+    A(x) = [ℓ(x)]² = 4(R² − x²).
+
+  Step 3 Volume integral.
+
+    V = ∫_{−R}^{R} 4(R² − x²) dx.
+
+  Step 4 Evaluate.
+
+    ∫_{−R}^{R} (R² − x²) dx = [R² x − x³/3]_{−R}^{R}
+      = (R³ − R³/3) − (−R³ + R³/3)
+      = (2R³/3) − (−2R³/3) = 4R³/3.
+
+    V = 4 · (4R³/3) = 16R³/3.
+
+  Result: V = 16R³/3 cubic units.
+
+  SANITY CHECK (comparison with the sphere):
+
+    A sphere of radius R has volume (4/3)πR³ ≈ 4.19 R³. The square-stack
+    solid has volume 16R³/3 ≈ 5.33 R³, about 27% larger. This is because a
+    square of side 2r has area 4r² > πr² (the circle of the same radius).
+    The solid is "larger" than the sphere at every slice, so it has a
+    larger volume. ✓
+
+  STRUCTURAL OBSERVATION:
+
+    The chord 2√(R² − x²) is the natural expression for the width of a
+    circular base at horizontal position x. Recognizing this form (from
+    the equation x² + y² = R² ⇒ y = ±√(R² − x²)) is essential for any
+    problem based on a circular or elliptical region.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. WORKED EXAMPLE EQUILATERAL TRIANGLES ON A CIRCULAR BASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: same base (circular disk x² + y² ≤ R²), cross sections perpendicular to the x-axis are equilateral triangles. Find the volume.
+
+  Step 1 Chord length.
+
+    Same as before: ℓ(x) = 2√(R² − x²).
+
+  Step 2 Area (equilateral triangle).
+
+    A(x) = (√3/4) [ℓ(x)]² = (√3/4) · 4(R² − x²) = √3(R² − x²).
+
+  Step 3 Volume integral.
+
+    V = √3 ∫_{−R}^{R} (R² − x²) dx = √3 · (4R³/3) = 4√3 R³/3.
+
+  Result: V = 4√3 R³ / 3 cubic units.
+
+  SANITY CHECK (ratio to square-solid):
+
+    Square-solid: 16R³/3 ≈ 5.33 R³.
+    Triangle-solid: 4√3 R³/3 ≈ 2.31 R³.
+
+    Ratio: (4√3/3) / (16/3) = √3/4 ≈ 0.433.
+
+    This matches the area ratio A_tri / A_sq = (√3/4) ℓ² / ℓ² = √3/4. ✓
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE SEMICIRCLES ON A CIRCULAR BASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: same base (circular disk x² + y² ≤ R²), cross sections perpendicular to the x-axis are semicircles with diameters equal to the chord. Find the volume.
+
+  Step 1 Chord length.
+
+    ℓ(x) = 2√(R² − x²).
+
+  Step 2 Area (semicircle with diameter ℓ).
+
+    A(x) = π [ℓ(x)]² / 8 = π · 4(R² − x²) / 8 = π(R² − x²) / 2.
+
+  Step 3 Volume integral.
+
+    V = (π/2) ∫_{−R}^{R} (R² − x²) dx = (π/2)(4R³/3) = 2πR³/3.
+
+  Result: V = 2πR³ / 3 cubic units.
+
+  SANITY CHECK (comparison with hemisphere):
+
+    A hemisphere of radius R has volume (2/3)πR³ = 2πR³/3. It is *exactly*
+    the same as this semicircle-stack solid! This is not a coincidence:
+    a hemisphere has semicircular cross-sections perpendicular to any
+    diameter, with the diameter of each semicircle equal to the chord
+    of the circular base at that position. The hemisphere IS the stack
+    of semicircles on a circular base. ✓
+
+  STRUCTURAL OBSERVATION:
+
+    This example illustrates a deep connection: certain "known cross-section"
+    solids coincide with standard solids of revolution. The hemisphere is
+    a stack of semicircles; the sphere is a stack of full circles; the cone
+    is a stack of full circles whose diameters shrink linearly; a pyramid
+    is a stack of squares whose sides shrink linearly. Recognizing these
+    connections provides both intuition and sanity checks.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLE SQUARES ON A TRIGONOMETRIC BASE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: the base of a solid is the region under y = sin x on [0, π]. Cross sections perpendicular to the x-axis are squares. Find the volume.
+
+  Step 1 Chord length.
+
+    ℓ(x) = sin x.
+
+  Step 2 Area (square).
+
+    A(x) = sin² x.
+
+  Step 3 Volume integral.
+
+    V = ∫₀^π sin² x dx.
+
+  Step 4 Evaluate (half-angle identity).
+
+    sin² x = (1 − cos 2x) / 2.
+
+    ∫₀^π sin² x dx = (1/2)[x − sin(2x)/2]₀^π = (1/2)(π − 0) = π/2.
+
+  Result: V = π/2 cubic units (≈ 1.571).
+
+  SANITY CHECK (dimensional):
+
+    The base region (a single arch of sine) has area ∫₀^π sin x dx = 2. The
+    square-stack solid has volumes between the "thin" and "thick" bounds of
+    2 × (minimum chord) = 0 and 2 × (maximum chord) = 2 × 1 = 2. The answer
+    π/2 ≈ 1.571 is in that range and it makes sense that it is between 0
+    and 2. ✓
+
+  STRUCTURAL OBSERVATION:
+
+    Trig integrands of the form sin² x or cos² x appear frequently with
+    sine-based bases; the half-angle identity is the standard tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. CROSS SECTIONS PERPENDICULAR TO THE y-AXIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When the problem says "cross sections perpendicular to the y-axis," the slicing variable is y and the chord is measured horizontally.
+
+  THE RULE:
+
+    Cross sections perpendicular to the y-axis → integrate in y (thickness dy).
+    Chord at position y is the horizontal extent of the base region:
+      ℓ(y) = f(y) − g(y), where x = f(y) and x = g(y) bound the base
+      region at height y.
+
+  WORKED EXAMPLE:
+
+    Base region: the area in the first quadrant bounded by y = x², x = 0,
+    and y = 1. Cross sections perpendicular to the y-axis are squares.
+
+    The base region, in terms of y, has horizontal extent from x = 0 to
+    x = √y, for y ∈ [0, 1].
+
+    Chord length: ℓ(y) = √y − 0 = √y.
+    Area: A(y) = [ℓ(y)]² = y.
+    Volume: V = ∫₀¹ y dy = [y²/2]₀¹ = 1/2.
+
+    Result: V = 1/2 cubic units.
+
+  STRUCTURAL OBSERVATION:
+
+    The dy-based problem is structurally identical to the dx-based problem,
+    with x and y exchanged throughout. The choice of dx or dy is dictated
+    by the orientation of the cross sections, not by anything intrinsic to
+    the solid.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. PERPENDICULAR VS. PARALLEL A CLARIFYING NOTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The known-cross-section method is stated for cross sections *perpendicular* to the slicing axis. This is the standard setting and matches the disk/washer methods.
+
+  PERPENDICULAR CROSS SECTIONS (the standard setting):
+
+    • The cross-section is a 2D shape *in the plane* x = const (for dx) or
+      y = const (for dy).
+    • The slab is a thin prism of area A(x) and thickness dx.
+    • V = ∫ A(x) dx.
+
+  PARALLEL CROSS SECTIONS (the shell-style setting):
+
+    • The cross-section is a 2D shape *parallel to* the axis of rotation
+      (for solids of revolution) or parallel to the slicing plane.
+    • This is *not* the standard "cross-section" method; it is closer to
+      the shell method.
+    • For solids with known *parallel* cross-sections, the volume element
+      is different: each "shell" contributes (perimeter) × (cross-section
+      dimension) × (thickness), not simply A × thickness.
+
+  IN PRACTICE:
+
+    Almost all known-cross-section problems in calculus use *perpendicular*
+    cross sections. The formula V = ∫ A(x) dx or V = ∫ A(y) dy is the
+    standard. Problems that require parallel slices are rare and usually
+    phrased differently (e.g., "cylindrical shells").
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. THE STEP-BY-STEP PROCEDURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every volume-by-known-cross-section problem follows the same procedure.
+
+  Step 1 Identify the base region.
+    What curves bound the base? At what points do they intersect? What is
+    the base's extent (in x or y, depending on the slicing direction)?
+
+  Step 2 Determine the slicing direction.
+    Does the problem say "perpendicular to the x-axis" or "perpendicular
+    to the y-axis"? This determines whether the integration variable is x
+    or y.
+
+  Step 3 Identify the cross-sectional shape and its orientation.
+    Square, equilateral triangle, right isosceles triangle, semicircle,
+    circle, rectangle and any specified aspect ratio or dimension.
+
+  Step 4 Find the chord length ℓ(t).
+    ℓ(t) = (upper boundary) − (lower boundary) for dx-based slices,
+         or (right boundary) − (left boundary) for dy-based slices.
+
+  Step 5 Write the cross-sectional area A(t).
+    Using the shape's area formula and the chord ℓ(t). Express A purely
+    in terms of the single integration variable.
+
+  Step 6 Determine the limits of integration.
+    The range of the slicing variable over which the solid exists (usually
+    the intersection points of the base's boundary curves).
+
+  Step 7 Set up the volume integral.
+    V = ∫ A(t) dt.
+
+  Step 8 Integrate and evaluate.
+
+  Step 9 Sanity check.
+    • Is the answer positive?
+    • Are the units cubic?
+    • Does the answer scale correctly with the shape factor (√3/4 for
+      equilateral triangles, π/8 for semicircles, etc.)?
+    • Does it lie between a lower and upper bound suggested by the base
+      region's area?
+
+  Step 10 Report with cubic units.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Using the chord as the radius (or diameter) without converting.
+    If the chord ℓ is the *diameter* of a semicircle, the area is πℓ²/8,
+    not πℓ² or (1/2)πℓ². For a full circle with diameter ℓ, the area is
+    πℓ²/4, not πℓ².
+
+  Mistake 2: Using the chord as the side but forgetting to square it.
+    For squares and equilateral triangles, the area is *quadratic* in ℓ
+    (ℓ² and (√3/4)ℓ², respectively). Forgetting to square gives a linear
+    integrand and a wrong answer.
+
+  Mistake 3: Using the wrong area formula for the shape.
+    • Square: ℓ²
+    • Equilateral triangle: (√3/4)ℓ²
+    • Right isosceles (hypotenuse ℓ): ℓ²/4
+    • Right isosceles (leg ℓ): ℓ²/2
+    • Semicircle (diameter ℓ): πℓ²/8
+    • Circle (diameter ℓ): πℓ²/4
+    Getting the constant factor wrong (e.g., using ℓ²/2 for equilateral
+    triangles) gives a wrong answer.
+
+  Mistake 4: Forgetting to express the area as a function of one variable.
+    The integral is ∫ A(x) dx (or ∫ A(y) dy). If A contains both x and y,
+    the integral is not set up. Use the base region's equation to eliminate
+    the unwanted variable.
+
+  Mistake 5: Using the wrong limits of integration.
+    The limits are the x- or y-endpoints of the *base region*, not the
+    endpoints of the solid's vertical extent. For cross sections
+    perpendicular to the x-axis, integrate x from the base's leftmost to
+    rightmost intersection points.
+
+  Mistake 6: Confusing dx with dy.
+    If the problem says "cross sections perpendicular to the y-axis,"
+    integrate with dy and express ℓ in terms of y. Using dx gives the
+    wrong chord and the wrong limits.
+
+  Mistake 7: Using f(x) alone as the chord instead of f(x) − g(x).
+    If the base is between two curves y = f(x) and y = g(x), the chord is
+    f(x) − g(x), not just f(x). Treating the lower curve as the x-axis
+    (g(x) = 0) is only valid when the lower curve actually is the x-axis.
+
+  Mistake 8: Confusing the shape of the cross-section with the shape of
+              the base.
+    The base is a 2D region (circle, parabola-bounded region, etc.). The
+    cross-sections are a separate specified shape (square, triangle,
+    semicircle, etc.). Do not conflate them.
+
+  Mistake 9: Forgetting the shape factor when comparing or integrating.
+    For equilateral triangles, the √3/4 factor is easily lost in the
+    shuffle. Check that the final answer has a √3 in it (for triangle
+    problems) if not, you likely forgot the factor.
+
+  Mistake 10: Forgetting to square the chord (in square-shaped problems).
+    The area is ℓ²; the integrand must be ℓ(x)², not ℓ(x).
+
+  Mistake 11: Using the base region's area as the volume (or vice versa).
+    The base region's area is a 2D quantity (units²). The volume of the
+    solid is a 3D quantity (units³). They are different.
+
+  Mistake 12: Reporting the answer without cubic units.
+    Volume is in units³ (cm³, m³, ft³, etc.). Reporting "8/3" without
+    "cubic units" is incomplete.
+
+  Mistake 13: Assuming the solid is a solid of revolution.
+    The known-cross-section method does not require rotation. If you find
+    yourself setting up a πr² or 2πrh integral for a square-cross-section
+    problem, you have confused the methods.
+
+  Mistake 14: Applying Cavalieri's principle without checking the
+              "equal areas" hypothesis.
+    Cavalieri's principle says: solids with *equal cross-sectional areas
+    at every height* have equal volumes. It does not say "solids with
+    equal bases" or "solids with similar shapes." Two solids with the
+    same base but different cross-section shapes (square vs. semicircle)
+    have different volumes.
+
+  Mistake 15: Forgetting that dy-based problems often require inverting
+              the curves.
+    If the base is given as y = f(x) and the problem asks for
+    perpendicular-to-y-axis cross sections, you must invert to x = f⁻¹(y)
+    to express the chord ℓ(y) in terms of y.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE FORMULA:
+    V = ∫ₐᵇ A(x) dx    (cross sections perpendicular to x-axis),  or
+    V = ∫꜀ᵈ A(y) dy    (cross sections perpendicular to y-axis).
+
+  WHERE:
+    A(t) = area of the cross section at position t.
+    The integral is over the base region's extent in the slicing direction.
+
+  CHORD-TO-AREA CONVERSIONS:
+    Shape                                         Area
+    ─────────────────────────────────────────────────────────────────
+    Square, side ℓ                               ℓ²
+    Equilateral triangle, side ℓ                 (√3/4) ℓ²
+    Right isosceles, hypotenuse ℓ                ℓ²/4
+    Right isosceles, leg ℓ                       ℓ²/2
+    Rectangle, width ℓ, height h(ℓ)              ℓ · h(ℓ)
+    Semicircle, diameter ℓ                       π ℓ²/8
+    Semicircle, radius ℓ/2                        (1/2) π (ℓ/2)²
+    Circle, diameter ℓ                            π ℓ²/4
+    Circle, radius ℓ/2                            π (ℓ/2)²
+
+  WHERE ℓ COMES FROM:
+    ℓ(x) = (upper curve at x) − (lower curve at x)   for dx-slices.
+    ℓ(y) = (right curve at y) − (left curve at y)    for dy-slices.
+
+  TYPICAL CHORD FUNCTIONS:
+    Linear (from a triangle base):     ℓ(x) = kx or k(1 − x/H).
+    Parabolic (from x² vs. constant):  ℓ(x) = H − x².
+    Circular (from x² + y² ≤ R²):      ℓ(x) = 2√(R² − x²).
+    Trigonometric (from sin/cos):      ℓ(x) = sin x or cos x.
+
+  STANDARD RESULTS (same base, various shapes):
+    Base under y = x on [0, 2]:
+      Squares:              V = 8/3.
+      Equilateral triangles: V = (√3/4)(8/3) = 2√3/3.
+
+    Base between y = 4 and y = x² on [−2, 2]:
+      Squares:              V = 512/15.
+      Equilateral triangles: V = (√3/4)(512/15) = 128√3/15.
+
+    Circular base x² + y² ≤ R²:
+      Squares:              V = 16R³/3.
+      Equilateral triangles: V = 4√3 R³/3.
+      Semicircles (diameter): V = 2πR³/3 (equals hemisphere!).
+
+    Base under y = sin x on [0, π]:
+      Squares:              V = π/2.
+
+  THE SHAPE-FACTOR INTUITION:
+    For any fixed base with fixed chord function ℓ(x), the volume for a
+    family of cross-section shapes is:
+
+      V = (shape factor) × ∫ [ℓ(x)]² dx.
+
+    The integral ∫ [ℓ(x)]² dx is common to the whole family; the shape
+    factor (1 for squares, √3/4 for equilateral triangles, π/8 for
+    semicircles, etc.) scales it.
+
+  CAVALIERI'S PRINCIPLE:
+    Solids with equal cross-sectional areas at every level have equal
+    volumes. The integral V = ∫ A(x) dx is the precise statement.
+
+  UNITS:
+    A(x) → units² (area).
+    V → units³ (volume).
+
+  CONNECTIONS:
+    • Disk and washer methods are special cases where A(x) = πr² or
+      π(R² − r²) circular cross-sections arising from rotation.
+    • The hemisphere is the stack of semicircles on a circular base.
+    • The pyramid and cone are stacks of shrinking squares or circles.
+    • The general principle V = ∫ A(x) dx underlies every "slice and
+      integrate" volume computation.
+
+  PROCEDURE:
+    1. Identify the base region and its extent.
+    2. Determine the slicing direction (dx or dy).
+    3. Identify the cross-section shape.
+    4. Find the chord ℓ(t) at each position.
+    5. Express the cross-section area A(t) = (shape factor) × f(ℓ(t)).
+    6. Determine the limits.
+    7. Set up V = ∫ A(t) dt.
+    8. Integrate and evaluate.
+    9. Sanity check (units, sign, shape factor, comparison to bounds).
+    10. Report with cubic units.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Volume using known cross sections is the most direct application of the
+  cross-section principle: if you know the shape of every slice of a solid,
+  the volume is the integral of the slice areas.
+
+The five operational truths:
+
+  1. Volume = integral of cross-sectional area.
+       V = ∫ A(t) dt. Every volume-of-slicing formula disk, washer, and
+       known-cross-section is this principle with a specific choice of
+       A(t). The unifying idea is: slice, compute the slice's area, sum
+       with an integral.
+
+  2. The chord length ℓ(t) is the bridge between base and cross-section.
+       The base region supplies the chord ℓ(t) = (upper − lower) or
+       (right − left). The cross-section shape supplies the area formula
+       in terms of ℓ(t). Combining them gives A(t) = (shape factor) · f(ℓ(t)).
+
+  3. The shape factor scales the whole volume.
+       For fixed base and chord function, V = (shape factor) × ∫ ℓ² dt.
+       Squares: factor 1. Equilateral triangles: √3/4. Semicircles: π/8.
+       This factor-of-shape scaling is a strong intuition and a useful
+       sanity check.
+
+  4. The slicing direction determines dx vs. dy.
+       "Perpendicular to x-axis" → integrate in x, chord is vertical.
+       "Perpendicular to y-axis" → integrate in y, chord is horizontal.
+       Getting this wrong changes the chord function, the limits, and the
+       answer.
+
+  5. This method is distinct from solids of revolution.
+       No rotation is involved. The shape of the cross-section is given
+       directly by the problem, not derived from rotating a curve.
+       However, some standard solids *are* stacks of known cross sections
+       (the hemisphere is a stack of semicircles, the pyramid a stack of
+       squares) so the methods connect when both apply.
+
+The connection to the rest of calculus:
+
+  The known-cross-section method generalizes the entire family of volume
+  computations:
+
+    • Prism/cylinder: constant cross-section, V = A · L.
+    • Disk/washer: circular/annular cross-sections from rotation.
+    • Known cross sections: arbitrary shapes, given by the problem.
+
+  All are instances of V = ∫ A(t) dt. The method also connects to:
+
+    • Cavalieri's principle: equal cross-sections → equal volumes.
+    • Center of mass: dV from any method feeds the moment integrals.
+    • Surface area: a related "surface" analogue (rotating a curve rather
+      than stacking a cross-section).
+    • Pappus's theorem: V = 2π r_c A (for solids of revolution).
+
+  The single most important formula:
+    V = ∫ₐᵇ A(x) dx,
+    where A(x) is the cross-sectional area at position x, computed from
+    the cross-section's shape and the chord length ℓ(x) provided by the
+    base region.
+
+  The single most important idea:
+    Find the area of one typical cross-section as a function of position.
+    Once A(x) is known, integration sums the infinitely many infinitesimal
+    slabs to give the exact volume. The method requires no rotation and
+    applies to any solid whose cross-section shape is specified making
+    it the most flexible and general of all the volume methods.
   `,
   examples: [
-    "Square cross sections under y = x from 0 to 2 → V = ∫₀² x² dx = 8/3",
-    "Equilateral triangle cross sections between y=4 and y=x² → V = 128√3/15",
-    "Semicircular cross sections with diameter d = x from 0 to 4 → V = 8π/3",
-    "Rectangular cross sections: width = x, height = 2x under y=x from 0 to 3 → V = 18",
-    "General formula: V = ∫ A(x) dx",
-    "Square: A = s², Circle: A = πr², Semicircle: A = (1/2)πr²",
-    "Cross sections perpendicular to x-axis → dx, perpendicular to y-axis → dy",
+    "Squares on base under y = x on [0, 2]: ℓ(x) = x, A(x) = x², V = ∫₀² x² dx = 8/3 cubic units",
+    "Equilateral triangles on base between y = 4 and y = x² on [−2, 2]: ℓ(x) = 4 − x², A(x) = (√3/4)(4 − x²)², V = 128√3/15 cubic units",
+    "Semicircles with diameter d(x) = x on [0, 4]: A(x) = πx²/8, V = (π/8)∫₀⁴ x² dx = 8π/3 cubic units",
+    "Rectangles with width x and height 2x on base under y = x on [0, 3]: A(x) = 2x², V = 18 cubic units",
+    "Squares on circular base x² + y² ≤ R²: ℓ(x) = 2√(R² − x²), A(x) = 4(R² − x²), V = 16R³/3 cubic units",
+    "Equilateral triangles on circular base: A(x) = √3(R² − x²), V = 4√3 R³/3 cubic units",
+    "Semicircles (diameter = chord) on circular base: A(x) = π(R² − x²)/2, V = 2πR³/3 cubic units equals the hemisphere of radius R",
+    "Squares on base under y = sin x on [0, π]: A(x) = sin² x, V = π/2 cubic units",
+    "Squares on base bounded by y = x², x = 0, y = 1 (dy-slices): ℓ(y) = √y, A(y) = y, V = ∫₀¹ y dy = 1/2 cubic units",
+    "General principle: V = ∫ A(t) dt, where A(t) is the cross-sectional area perpendicular to the slicing axis",
+    "Chord length: ℓ(x) = f(x) − g(x) for dx-slices; ℓ(y) = f(y) − g(y) for dy-slices",
+    "Shape-area conversions: square ℓ²; equilateral triangle (√3/4)ℓ²; right isosceles (hypotenuse ℓ) ℓ²/4; semicircle (diameter ℓ) πℓ²/8; circle (diameter ℓ) πℓ²/4",
+    "Shape-factor intuition: for fixed base, V = (shape factor) × ∫ ℓ² dt; square factor 1, equilateral triangle √3/4, semicircle π/8, circle π/4",
+    "Cavalieri's principle: solids with equal cross-sectional areas at every height have equal volumes the integral is the precise statement",
+    "Prism formula V = A · L is the constant-cross-section special case of V = ∫ A dx",
+    "Cone via known cross sections: circles of radius r(x) shrinking linearly, V = (1/3)πR²H",
+    "Pyramid via known cross sections: squares of side s(x) shrinking linearly, V = (1/3)s₀²H",
+    "Hemisphere via known cross sections: semicircles on a circular base, V = (2/3)πR³",
+    "Perpendicular to x-axis → integrate in x (dx); perpendicular to y-axis → integrate in y (dy)",
+    "The dy method requires inverting the curves: express ℓ(y) using x = f(y)",
+    "Common error: using ℓ as radius instead of diameter for semicircles (area πℓ²/8, not πℓ² or (1/2)πℓ²)",
+    "Common error: forgetting to square ℓ (area is quadratic in chord length)",
+    "Common error: using the wrong shape factor (e.g., ℓ²/2 for equilateral triangles)",
+    "Common error: using f(x) instead of f(x) − g(x) as the chord",
+    "Common error: mixing up the base region's area with the solid's volume",
+    "Common error: assuming the solid is a solid of revolution when it isn't",
+    "Common error: misidentifying the slicing direction (dx vs. dy)",
+    "Common error: applying Cavalieri's principle when cross-sections are not equal",
+    "Common error: forgetting the limits come from the base's intersection points, not from the solid's vertical extent",
+    "Common error: reporting volume without cubic units",
+    "Procedure: identify base → determine slicing direction → identify shape → find ℓ(t) → write A(t) → set limits → integrate → evaluate → sanity check → report",
   ],
 };
 

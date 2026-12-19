@@ -379,12 +379,29 @@ export const UserQuizTakingView: React.FC<UserQuizTakingViewProps> = ({
             <span className="text-xs font-extrabold uppercase tracking-wider bg-[#166534]/10 dark:bg-[#166534]/25 text-[#166534] dark:text-[#4ADE80] border border-[#166534]/20 dark:border-[#166534]/40 px-3 py-1 rounded-full">
               {activeTakingQuiz.topic}
             </span>
-            <div className="flex items-center gap-1.5 bg-[#1F242D] dark:bg-[#0B0F19] text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-xs border border-transparent dark:border-[#263347]">
-              <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-              <span className="tracking-wide font-mono">
-                {formatSeconds(quizTimerSeconds)}
-              </span>
-            </div>
+            {(() => {
+              const hasLimit = Boolean(
+                activeTakingQuiz.durationMinutes && activeTakingQuiz.durationMinutes > 0
+              );
+              const remaining = hasLimit
+                ? Math.max(0, activeTakingQuiz.durationMinutes! * 60 - quizTimerSeconds)
+                : quizTimerSeconds;
+              const isLowTime = hasLimit && remaining <= 60;
+              return (
+                <div
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-xs border ${
+                    isLowTime
+                      ? "bg-red-600 text-white border-red-400 animate-pulse"
+                      : "bg-[#1F242D] dark:bg-[#0B0F19] text-white border-transparent dark:border-[#263347]"
+                  }`}
+                >
+                  <Clock className={`w-3.5 h-3.5 ${isLowTime ? "text-white" : "text-amber-400 animate-pulse"}`} />
+                  <span className="tracking-wide font-mono">
+                    {hasLimit ? `${formatSeconds(remaining)} left` : formatSeconds(quizTimerSeconds)}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
         </div>
 

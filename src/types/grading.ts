@@ -114,7 +114,7 @@ export const GRADING_WEIGHTS = {
 // Helper: Generate unique IDs
 // =====================================================================
 export function generateId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
 // =====================================================================
@@ -279,5 +279,99 @@ export function deduplicateAndReconcileRecords(records: SubjectGradingRecord[]):
   }
 
   return { records: uniqueList, duplicateIds };
+}
+
+/**
+ * Compact a SubjectGradingRecord to minimal kilobyte size for localStorage and Supabase:
+ * - Strips null/undefined/NaN scores (missing entry already means null)
+ * - Drops orphaned scores for deleted students or activities
+ * - Deduplicates scores and strips empty override/SERMS maps
+ */
+export function compactGradingRecord(rec: SubjectGradingRecord): SubjectGradingRecord {
+  const students = Array.isArray(rec.students)
+    ? rec.students.map((st) => ({
+        id: st.id,
+        studentNumber: (st.studentNumber || "").trim(),
+        studentId: (st.studentId || "").trim(),
+        fullName: (st.fullName || "").trim(),
+      }))
+    : [];
+
+  const validStudentIds = new Set<string>();
+  students.forEach((st) => {
+    if (st.id) validStudentIds.add(st.id.trim().toLowerCase());
+    if (st.studentId) validStudentIds.add(st.studentId.trim().toLowerCase());
+  });
+
+  const compactPeriods = {} as Record<GradingPeriod, PeriodGradingData>;
+  (["prelim", "midterm", "semi-final", "final"] as GradingPeriod[]).forEach((pKey) => {
+    const pd = rec.periods?.[pKey] || createDefaultPeriodData(pKey);
+    const validActivityIds = new Set<string>([
+      ...(pd.quizActivities || []).map((a) => a.id),
+      ...(pd.participationActivities || []).map((a) => a.id),
+      ...(pd.examActivity?.id ? [pd.examActivity.id] : []),
+    ]);
+
+    const scoreMap = new Map<string, StudentScore>();
+    if (Array.isArray(pd.scores)) {
+      for (const sc of pd.scores) {
+        if (sc.score === null || sc.score === undefined || Number.isNaN(sc.score)) continue;
+        const normSid = (sc.studentId || "").trim().toLowerCase();
+        if (!normSid || !validStudentIds.has(normSid)) continue;
+        if (!sc.activityId || !validActivityIds.has(sc.activityId)) continue;
+        scoreMap.set(`${sc.studentId}__${sc.activityId}`, {
+          studentId: sc.studentId,
+          activityId: sc.activityId,
+          score: sc.score,
+        });
+      }
+    }
+
+    const cleanOverrides = (map?: Record<string, number>) => {
+      if (!map) return undefined;
+      const out: Record<string, number> = {};
+      for (const [k, v] of Object.entries(map)) {
+        if (v !== null && v !== undefined && !Number.isNaN(v) && validStudentIds.has(k.trim().toLowerCase())) {
+          out[k] = v;
+        }
+      }
+      return Object.keys(out).length > 0 ? out : undefined;
+    };
+
+    const qOver = cleanOverrides(pd.totalQuizOverrides);
+    const pOver = cleanOverrides(pd.totalParticipationOverrides);
+
+    compactPeriods[pKey] = {
+      period: pd.period || pKey,
+      quizActivities: pd.quizActivities || [],
+      participationActivities: pd.participationActivities || [],
+      examActivity: pd.examActivity,
+      scores: Array.from(scoreMap.values()),
+      ...(qOver ? { totalQuizOverrides: qOver } : {}),
+      ...(pOver ? { totalParticipationOverrides: pOver } : {}),
+    };
+  });
+
+  let compactSerms: SubjectGradingRecord["sermsRawGrades"] = undefined;
+  if (rec.sermsRawGrades) {
+    const out: NonNullable<SubjectGradingRecord["sermsRawGrades"]> = {};
+    for (const [sid, val] of Object.entries(rec.sermsRawGrades)) {
+      if (!val || !validStudentIds.has(sid.trim().toLowerCase())) continue;
+      const entry: { prelim?: number | null; qg2?: number | null; qg3?: number | null; qg4?: number | null } = {};
+      if (val.prelim !== null && val.prelim !== undefined) entry.prelim = val.prelim;
+      if (val.qg2 !== null && val.qg2 !== undefined) entry.qg2 = val.qg2;
+      if (val.qg3 !== null && val.qg3 !== undefined) entry.qg3 = val.qg3;
+      if (val.qg4 !== null && val.qg4 !== undefined) entry.qg4 = val.qg4;
+      if (Object.keys(entry).length > 0) out[sid] = entry;
+    }
+    if (Object.keys(out).length > 0) compactSerms = out;
+  }
+
+  return {
+    subject: rec.subject,
+    students,
+    periods: compactPeriods,
+    ...(compactSerms ? { sermsRawGrades: compactSerms } : {}),
+  };
 }
 

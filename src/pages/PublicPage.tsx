@@ -6,6 +6,7 @@ import { playNavButtonAnimation } from "../utils/buttonAnimation";
 import LINEAR_TOPICS from "../data/topics/index";
 import ALL_CALCULUS_TOPICS from "../data/calculus-topics";
 import ALL_CALCULUS_2_TOPICS from "../data/calculus-2-topics";
+import ALL_GEC_4_TOPICS from "../data/gec4-topics";
 import mathBg from "../assets/math.jpeg";
 import dashboardBgUser from "../assets/Dashboard BG User.png";
 import dashboardBg from "../assets/Dashboard BG.png";
@@ -48,7 +49,7 @@ export interface CategorizedTopic {
   summary: string;
   details: string;
   examples: string[];
-  category: "linear-algebra" | "calculus";
+  category: "linear-algebra" | "calculus" | "gec-4";
   categoryLabel: string;
   subCategory?: string;
   subCategoryLabel?: string;
@@ -683,6 +684,10 @@ const ALL_TOPICS: CategorizedTopic[] = [
     ? ALL_CALCULUS_2_TOPICS
     : (ALL_CALCULUS_2_TOPICS as any)?.default || []
   ).filter((t: any) => Boolean(t && t.id && t.title)),
+  ...(Array.isArray(ALL_GEC_4_TOPICS)
+    ? ALL_GEC_4_TOPICS
+    : (ALL_GEC_4_TOPICS as any)?.default || []
+  ).filter((t: any) => Boolean(t && t.id && t.title)),
 ];
 
 export interface ChapterCardItem {
@@ -902,6 +907,23 @@ export const CALCULUS_2_CHAPTER_CARDS: ChapterCardItem[] = [
   },
 ];
 
+// 13 Chapter Cards for GEC 4 (Chapters 1 to 13)
+export const GEC_4_CHAPTER_CARDS: ChapterCardItem[] = [
+  { id: "gec4-ch1", chapterNumber: 1, title: "Set Theory", description: "Sets, subsets, Venn diagrams, and set operations.", defaultTopicCount: 5, icon: <span className="font-serif text-base font-bold text-[#166534]">A ∪ B</span> },
+  { id: "gec4-ch2", chapterNumber: 2, title: "Logic", description: "Statements, quantifiers, truth tables, De Morgan's laws, and arguments.", defaultTopicCount: 7, icon: <span className="font-mono text-sm font-bold text-[#166534]">p → q</span> },
+  { id: "gec4-ch3", chapterNumber: 3, title: "Number Theory & Real Numbers", description: "Primes, integers, rational/irrational numbers, exponents, and sequences.", defaultTopicCount: 11, icon: <span className="font-serif text-base font-bold text-[#166534]">ℝ</span> },
+  { id: "gec4-ch4", chapterNumber: 4, title: "Numeration Systems", description: "Hindu-Arabic, early systems, base conversions, and base arithmetic.", defaultTopicCount: 5, icon: <span className="font-mono text-xs font-bold text-[#166534]">101₂</span> },
+  { id: "gec4-ch5", chapterNumber: 5, title: "Algebra, Equations & Functions", description: "Linear/quadratic equations, systems, functions, and linear programming.", defaultTopicCount: 11, icon: <span className="font-serif text-base font-bold text-[#166534]">f(x)</span> },
+  { id: "gec4-ch6", chapterNumber: 6, title: "Consumer Mathematics", description: "Percents, interest, budgets, savings, loans, credit cards, and taxes.", defaultTopicCount: 13, icon: <span className="font-mono text-base font-bold text-[#166534]">%</span> },
+  { id: "gec4-ch7", chapterNumber: 7, title: "Counting & Probability", description: "Permutations, combinations, probability rules, binomial, and expected value.", defaultTopicCount: 11, icon: <span className="font-mono text-xs font-bold text-[#166534]">P(E)</span> },
+  { id: "gec4-ch8", chapterNumber: 8, title: "Statistics & Data Analysis", description: "Data organization, central tendency, standard deviation, normal curve, regression.", defaultTopicCount: 8, icon: <span className="font-serif text-base font-bold text-[#166534]">μ, σ</span> },
+  { id: "gec4-ch9", chapterNumber: 9, title: "Measurement & Metric System", description: "Metric units, area, volume, weight, and temperature conversions.", defaultTopicCount: 5, icon: <span className="font-mono text-xs font-bold text-[#166534]">km/m</span> },
+  { id: "gec4-ch10", chapterNumber: 10, title: "Geometry & Trigonometry", description: "Points, lines, angles, triangles, polygons, area, volume, and right triangles.", defaultTopicCount: 8, icon: <span className="font-serif text-base font-bold text-[#166534]">△</span> },
+  { id: "gec4-ch11", chapterNumber: 11, title: "Voting & Apportionment", description: "Voting methods, fairness criteria, quotas, and apportionment methods.", defaultTopicCount: 5, icon: <BookOpen className="w-7 h-7 text-[#166534]" /> },
+  { id: "gec4-ch12", chapterNumber: 12, title: "Graph Theory", description: "Graphs, Euler/Hamilton paths & circuits, TSP, and trees.", defaultTopicCount: 10, icon: <Layers className="w-7 h-7 text-[#166534]" /> },
+  { id: "gec4-ch13", chapterNumber: 13, title: "Math in the Modern World", description: "Mathematics in art, the environment, medicine, music, and sports.", defaultTopicCount: 5, icon: <GraduationCap className="w-7 h-7 text-[#166534]" /> },
+];
+
 // 8 Chapter Cards for Linear Algebra (Chapters 1 to 8)
 export const LINEAR_ALGEBRA_CHAPTER_CARDS: ChapterCardItem[] = [
   {
@@ -1033,8 +1055,8 @@ export default function PublicPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Active view: "main" | "categories" | "topics-linear" | "topics-calculus" | "topics-calculus-2"
-  const [activeView, setActiveView] = useState<"main" | "categories" | "topics-linear" | "topics-calculus" | "topics-calculus-2">(() => {
+  // Active view: "main" | "categories" | "topics-linear" | "topics-calculus" | "topics-calculus-2" | "topics-gec-4"
+  const [activeView, setActiveView] = useState<"main" | "categories" | "topics-linear" | "topics-calculus" | "topics-calculus-2" | "topics-gec-4">(() => {
     const search = window.location.hash.includes("?")
       ? window.location.hash.substring(window.location.hash.indexOf("?"))
       : window.location.search;
@@ -1042,7 +1064,7 @@ export default function PublicPage() {
     const tab = params.get("tab");
     if (tab === "topics") {
       const returnView = sessionStorage.getItem("returningTopicView");
-      if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2") {
+      if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2" || returnView === "topics-gec-4") {
         return returnView;
       }
       return "categories";
@@ -1077,6 +1099,15 @@ export default function PublicPage() {
     }
     return null;
   });
+  const [selectedGec4Chapter, setSelectedGec4Chapter] = useState<number | null>(() => {
+    const returnView = sessionStorage.getItem("returningTopicView");
+    const ch = sessionStorage.getItem("returningChapter");
+    if (returnView === "topics-gec-4" && ch) {
+      const parsed = parseInt(ch, 10);
+      return isNaN(parsed) ? null : parsed;
+    }
+    return null;
+  });
   const [sortBy, setSortBy] = useState<"popular" | "az" | "examples">("popular");
   const [selectedModalCalc, setSelectedModalCalc] = useState<LinearCalculatorCard | null>(null);
   const [hoveredShowcaseCalc, setHoveredShowcaseCalc] = useState<LinearCalculatorCard | null>(null);
@@ -1085,6 +1116,7 @@ export default function PublicPage() {
   const linearTopics = useMemo(() => ALL_TOPICS.filter((t) => t.category === "linear-algebra"), []);
   const calculus1Topics = useMemo(() => ALL_TOPICS.filter((t) => t.category === "calculus" && ((t as any).chapterNumber || 1) <= 8), []);
   const calculus2Topics = useMemo(() => ALL_TOPICS.filter((t) => t.category === "calculus" && ((t as any).chapterNumber || 1) >= 9), []);
+  const gec4Topics = useMemo(() => ALL_TOPICS.filter((t) => t.category === "gec-4"), []);
   const calculusTopics = calculus1Topics;
 
   // Filtered Linear Algebra topics
@@ -1164,6 +1196,32 @@ export default function PublicPage() {
     return list;
   }, [filteredCalculus2Topics, sortBy]);
 
+  // Filtered GEC 4 topics
+  const filteredGec4Topics = useMemo(() => {
+    let list = gec4Topics;
+    if (selectedGec4Chapter !== null) {
+      list = list.filter((t) => filterTopicByCalculusChapter(t, selectedGec4Chapter));
+    }
+    const query = topicSearch.toLowerCase().trim();
+    if (!query) return list;
+    return list.filter((t) =>
+      t.title.toLowerCase().includes(query) ||
+      t.summary.toLowerCase().includes(query) ||
+      (t.subCategoryLabel && t.subCategoryLabel.toLowerCase().includes(query))
+    );
+  }, [gec4Topics, topicSearch, selectedGec4Chapter]);
+
+  const sortedGec4Topics = useMemo(() => {
+    let list = filteredGec4Topics;
+    if (sortBy === "az") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (sortBy === "examples") {
+      return [...list].sort((a, b) => (b.examples?.length || 0) - (a.examples?.length || 0));
+    }
+    return list;
+  }, [filteredGec4Topics, sortBy]);
+
   // Sync tab search param with view
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -1175,12 +1233,13 @@ export default function PublicPage() {
       const returnChapterStr = sessionStorage.getItem("returningChapter");
       const returnChapter = returnChapterStr ? parseInt(returnChapterStr, 10) : null;
 
-      if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2") {
+      if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2" || returnView === "topics-gec-4") {
         setActiveView(returnView as any);
         if (returnChapter !== null && !isNaN(returnChapter)) {
           if (returnView === "topics-linear") setSelectedLinearChapter(returnChapter);
           if (returnView === "topics-calculus") setSelectedCalculusChapter(returnChapter);
           if (returnView === "topics-calculus-2") setSelectedCalculus2Chapter(returnChapter);
+          if (returnView === "topics-gec-4") setSelectedGec4Chapter(returnChapter);
         }
         sessionStorage.removeItem("returningTopicView");
         sessionStorage.removeItem("returningChapter");
@@ -1212,12 +1271,13 @@ export default function PublicPage() {
     const returnChapterStr = sessionStorage.getItem("returningChapter");
     const returnChapter = returnChapterStr ? parseInt(returnChapterStr, 10) : null;
 
-    if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2" || returnView === "categories") {
+    if (returnView === "topics-linear" || returnView === "topics-calculus" || returnView === "topics-calculus-2" || returnView === "topics-gec-4" || returnView === "categories") {
       setActiveView(returnView as any);
       if (returnChapter !== null && !isNaN(returnChapter)) {
         if (returnView === "topics-linear") setSelectedLinearChapter(returnChapter);
         if (returnView === "topics-calculus") setSelectedCalculusChapter(returnChapter);
         if (returnView === "topics-calculus-2") setSelectedCalculus2Chapter(returnChapter);
+        if (returnView === "topics-gec-4") setSelectedGec4Chapter(returnChapter);
       }
       sessionStorage.removeItem("returningTopicView");
       sessionStorage.removeItem("returningChapter");
@@ -1316,12 +1376,14 @@ export default function PublicPage() {
     );
   };
 
-  const handleTopicClick = (topicId: string, category: "linear-algebra" | "calculus", e: React.MouseEvent) => {
+  const handleTopicClick = (topicId: string, category: "linear-algebra" | "calculus" | "gec-4", e: React.MouseEvent) => {
     e.preventDefault();
     // If chapterNumber >= 9 it's a Calculus II topic
     const topic = ALL_TOPICS.find(t => t.id === topicId);
     const chNum = (topic as any)?.chapterNumber || 1;
-    if (category === "calculus" && chNum >= 9) {
+    if (category === "gec-4") {
+      sessionStorage.setItem("returningTopicView", "topics-gec-4");
+    } else if (category === "calculus" && chNum >= 9) {
       sessionStorage.setItem("returningTopicView", "topics-calculus-2");
     } else if (category === "calculus") {
       sessionStorage.setItem("returningTopicView", "topics-calculus");
@@ -2209,8 +2271,8 @@ export default function PublicPage() {
           {/* ========================================================================= */}
           {/* 2. THREE MAIN DISCIPLINE CARDS (Overlapping Hero Bottom)                 */}
           {/* ========================================================================= */}
-          <section id="disciplines-section" className="relative z-20 mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12 -mt-16 sm:-mt-20">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <section id="disciplines-section" className="relative z-20 mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 -mt-16 sm:-mt-20">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {/* Card 1: Linear Algebra */}
               <motion.div
                 whileHover={{ y: -4 }}
@@ -2278,7 +2340,73 @@ export default function PublicPage() {
                 </div>
               </motion.div>
 
-              {/* Card 2: Calculus I */}
+              {/* Card 2: GEC 4 (aligned with Linear Algebra on Row 1) */}
+              <motion.div
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => {
+                  setTopicSearch("");
+                  setSelectedGec4Chapter(null);
+                  setActiveView("topics-gec-4");
+                }}
+                className="group relative flex flex-col justify-between rounded-[28px] border border-[#D1FAE5] dark:border-slate-700/60 bg-white dark:bg-[#161F30] p-7 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.2)] hover:shadow-xl hover:border-[#bbf7d0] dark:hover:border-emerald-800/60 transition-all duration-300 cursor-pointer"
+              >
+                <div>
+                  {/* Top Row: Icon & Tag */}
+                  <div className="flex items-start justify-between gap-4 mb-5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#166534] text-white shadow-md shadow-[#166534]/20">
+                      <BookOpen className="h-6 w-6" />
+                    </div>
+                    <span className="rounded-full border border-[#bbf7d0] dark:border-emerald-700/50 bg-[#fbf3f5] dark:bg-emerald-950/60 px-3.5 py-1 text-[0.7rem] font-extrabold uppercase tracking-wider text-[#166534] dark:text-emerald-400">
+                      GEC 4
+                    </span>
+                  </div>
+
+                  {/* Header & Right Graphic Badge */}
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                      <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-[#111827] dark:text-white group-hover:text-[#166534] dark:group-hover:text-emerald-400 transition-colors">
+                        GEC 4
+                      </h3>
+                      <p className="mt-1 text-xs font-bold text-[#166534] dark:text-emerald-400">
+                        {gec4Topics.length} Topics Available
+                      </p>
+                    </div>
+
+                    {/* Modern Math Badge */}
+                    <div className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-[#166534] text-white shadow-md shadow-[#166534]/20 font-mono font-bold leading-tight shrink-0">
+                      <span className="text-sm font-serif">∀x</span>
+                      <span className="text-[9px] mt-0.5 opacity-80">CH 1-13</span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#5D6067] dark:text-slate-400 leading-relaxed mb-6 font-normal">
+                    Mathematics in the Modern World: sets, logic, number theory, finance, probability, statistics, geometry, voting, and graph theory.
+                  </p>
+
+                  {/* Feature Pills */}
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F5EDEF] dark:border-slate-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-[#FDFBFB] dark:bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-slate-300">
+                      <span className="font-serif font-bold text-[#166534]">∪</span>
+                      Sets &amp; Logic
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-[#FDFBFB] dark:bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-slate-300">
+                      <span className="font-mono font-bold text-[#166534]">%</span>
+                      Finance &amp; Stats
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-[#FDFBFB] dark:bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-slate-300">
+                      <Layers className="h-3.5 w-3.5 text-[#166534]" />
+                      Graph Theory
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-[#FDFBFB] dark:bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-slate-300">
+                      <Compass className="h-3.5 w-3.5 text-[#166534]" />
+                      Geometry &amp; Voting
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Card 3: Calculus I */}
               <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
@@ -3063,6 +3191,215 @@ export default function PublicPage() {
                     </div>
                   );
                 })}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      ) : activeView === "topics-gec-4" ? (
+        /* ========================================================================= */
+        /* VIEW 6: GEC 4 TOPICS                                                      */
+        /* ========================================================================= */
+        <div
+          key="topics-gec-4-view"
+          className="min-h-screen bg-[#FDFBFB] dark:bg-[#0B0F19]"
+        >
+          {/* 1. TOP HERO SECTION */}
+          <section className="relative w-full overflow-hidden bg-[#090D14] pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-30 lg:pb-18">
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <img
+                src={mathBg}
+                alt="Mathematics blackboard background"
+                className="h-full w-full object-cover object-center opacity-45 scale-[1.02]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/80" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#090D14] via-transparent to-black/50" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_25%,rgba(9,13,20,0.85)_100%)]" />
+            </div>
+
+            <div className="relative z-10 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+                <div className="max-w-3xl">
+                  <div className="inline-flex items-center rounded-full bg-[#052e16] border border-[#14532d] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#4ade80] mb-3 shadow-xs">
+                    TOPICS
+                  </div>
+                  <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-black tracking-tight leading-none mb-3">
+                    <span className="text-[#16a34a]">GEC 4 Topics</span>
+                  </h1>
+                  <p className="text-sm sm:text-base text-gray-200/90 font-normal leading-relaxed max-w-2xl">
+                    Explore Mathematics in the Modern World across 13 chapters: set theory, logic, number theory, personal finance, probability, statistics, geometry, voting, and graph theory.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. MAIN CARDS CONTAINER (13 Chapter Cards Grid or Chapter Drilldown) */}
+          <section className="relative z-20 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-8 sm:py-10 pb-24">
+            {selectedGec4Chapter !== null ? (
+              <div className="space-y-6">
+                {(() => {
+                  const chInfo = GEC_4_CHAPTER_CARDS.find((c) => c.chapterNumber === selectedGec4Chapter);
+                  const chTopics = sortedGec4Topics;
+
+                  return (
+                    <>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D1FAE5] dark:border-slate-800 pb-5">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="inline-flex items-center rounded-full bg-[#166534] px-3 py-0.5 text-[11px] font-bold text-white">
+                              Chapter {selectedGec4Chapter}
+                            </span>
+                            <span className="text-xs text-[#6B7280] font-medium">
+                              {chTopics.length} topics available
+                            </span>
+                          </div>
+                          <h2 className="text-2xl sm:text-3xl font-black text-[#111827] dark:text-white">
+                            {chInfo?.title || `Chapter ${selectedGec4Chapter}`}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-[#6B7280] dark:text-slate-400 mt-1">
+                            {chInfo?.description}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => setSelectedGec4Chapter(null)}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-white dark:bg-[#161F30] hover:bg-[#F0FDF4] dark:hover:bg-slate-800 hover:border-[#bbf7d0] dark:hover:border-emerald-800/60 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#166534] dark:text-emerald-400 transition-all duration-200 cursor-pointer self-start sm:self-auto shadow-xs"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          <span>Back to All Chapters</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        {chTopics.length > 0 ? (
+                          chTopics.map((topic) => (
+                            <div
+                              key={topic.id}
+                              onClick={(e) => handleTopicClick(topic.id, "gec-4", e)}
+                              className="topic-grid-card group"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between mb-3">
+                                  {renderTopicGlyph(topic)}
+                                  <span className="text-xs font-medium text-[#6B7280]">
+                                    {topic.examples?.length || 5} examples
+                                  </span>
+                                </div>
+
+                                <h3 className="text-[17px] font-extrabold text-[#111827] dark:text-white group-hover:text-[#166534] dark:group-hover:text-emerald-400 transition-colors leading-snug mt-3 mb-2">
+                                  {topic.title}
+                                </h3>
+
+                                <p className="text-xs sm:text-[13px] text-[#5D6067] dark:text-slate-400 leading-relaxed line-clamp-3 mb-6 font-normal">
+                                  {topic.summary}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center justify-between pt-3 border-t border-[#F9FAFB] dark:border-slate-700 mt-auto">
+                                <span className="text-[11px] font-bold text-[#166534] dark:text-emerald-400 uppercase tracking-wider">
+                                  {topic.subCategoryLabel || `Chapter ${selectedGec4Chapter}`}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534] dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
+                                  <span>Explore Topic</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </span>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="col-span-full py-12 text-center text-gray-500">
+                            No topics found for Chapter {selectedGec4Chapter}.
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D1FAE5] dark:border-slate-800 pb-5 mb-8">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="inline-flex items-center rounded-full bg-[#166534] px-3 py-0.5 text-[11px] font-bold text-white">
+                        GEC 4 Curriculum
+                      </span>
+                      <span className="text-xs text-[#6B7280] font-medium">
+                        13 Chapters • {gec4Topics.length} Topics Available
+                      </span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl font-black text-[#111827] dark:text-white">
+                      All Chapters
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#6B7280] dark:text-slate-400 mt-1">
+                      Select any chapter to explore detailed lessons, formulas, and worked examples.
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={(e) => {
+                      playNavButtonAnimation(e, { color: "rgba(22, 101, 52, 0.3)" });
+                      setTopicSearch("");
+                      setActiveView("categories");
+                      navigate("/?tab=topics");
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#D1FAE5] dark:border-slate-700 bg-white dark:bg-[#161F30] hover:bg-[#F0FDF4] dark:hover:bg-slate-800 hover:border-[#bbf7d0] dark:hover:border-emerald-800/60 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#166534] dark:text-emerald-400 transition-all duration-200 cursor-pointer self-start sm:self-auto shadow-xs"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back to Topics</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {GEC_4_CHAPTER_CARDS.map((chapter) => {
+                    const chTopicsCount = gec4Topics.filter(
+                      (t) => filterTopicByCalculusChapter(t, chapter.chapterNumber)
+                    ).length || chapter.defaultTopicCount;
+
+                    return (
+                      <div
+                        key={chapter.id}
+                        onClick={() => {
+                          setSelectedGec4Chapter(chapter.chapterNumber);
+                          setTopicSearch("");
+                        }}
+                        className="group relative overflow-hidden rounded-[26px] border border-[#D1FAE5] dark:border-slate-700/60 bg-white dark:bg-[#161F30] p-6 shadow-[0_4px_25px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.2)] hover:shadow-xl hover:-translate-y-1.5 hover:border-[#bbf7d0] dark:hover:border-emerald-800/60 transition-all duration-300 flex flex-col justify-between min-h-[225px] cursor-pointer"
+                      >
+                        <div className="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-gradient-to-tr from-[#FFE4E8]/80 dark:from-emerald-950/30 via-[#ECFDF5]/40 dark:via-transparent to-transparent blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500" />
+
+                        <div className="flex items-center justify-between mb-4 relative z-10">
+                          <span className="inline-flex items-center rounded-full bg-[#166534] px-3.5 py-1 text-[11px] font-bold text-white tracking-wide shadow-xs">
+                            Chapter {chapter.chapterNumber}
+                          </span>
+                          <span className="text-xs font-medium text-[#6B7280]">
+                            {chTopicsCount} topics
+                          </span>
+                        </div>
+
+                        <div className="flex items-start gap-4 mb-4 relative z-10">
+                          <div className="shrink-0 mt-0.5 group-hover:scale-105 transition-transform duration-200">
+                            {chapter.icon}
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg font-black text-[#111827] dark:text-white group-hover:text-[#166534] dark:group-hover:text-emerald-400 transition-colors leading-snug tracking-tight mb-1.5">
+                              {chapter.title}
+                            </h3>
+                            <p className="text-xs text-[#6B7280] dark:text-slate-400 leading-relaxed font-normal">
+                              {chapter.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end relative z-10 mt-auto pt-2">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#166534] group-hover:bg-[#15803d] text-white shadow-sm transition-all duration-200 group-hover:translate-x-0.5">
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

@@ -1,210 +1,255 @@
-// filename: absolute-value.ts
+// filename: absolute-value-calculus.ts
 
 const topic = {
-  id: "absolute-value",
-  title: "Absolute Value",
+  id: "absolute-value-calculus",
+  title: "Absolute Value A Calculus Perspective",
   summary:
-    "The distance of a number from zero on the number line, always positive or zero, represented by |x|, with applications in equations, inequalities, and calculus.",
+    "Absolute value as distance from zero, examined through the calculus lens: piecewise structure, one-sided limits, continuity versus differentiability at the corner x = 0, integration, the triangle inequality, and applications in optimization and error analysis.",
   details: `
-Absolute value is an important concept in mathematics that represents the distance of a number from zero on the number line. Since distance can never be negative, the absolute value of any number is always positive or zero. The symbol used for absolute value is two vertical bars surrounding a number or expression.
-
-For example:
-  |5| = 5
-and:
-  |-5| = 5
-
-Although 5 and -5 are different numbers, they are both exactly 5 units away from zero. Therefore, they have the same absolute value.
-
-"image": "src/assets/101.png",
+Absolute value is defined as the distance of a number from zero on the real number line. In a calculus course, however, absolute value is far more than a notational convenience it is a source of piecewise behavior, corners, non-differentiability, and subtle limit phenomena. This treatment expands the basic idea into the calculus concepts that depend on it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. UNDERSTANDING ABSOLUTE VALUE
+1. THE DEFINITION AS A PIECEWISE FUNCTION (CALCULUS VIEWPOINT)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The easiest way to understand absolute value is to think about a number line. Zero is located in the middle of the number line. Positive numbers are located to the right, while negative numbers are located to the left. Absolute value ignores the direction and only considers how far the number is from zero. This distance is always measured in positive units, regardless of whether the number is positive or negative. For example, both 3 and -3 are exactly 3 units away from zero, so they have the same absolute value of 3. This concept is fundamental because it allows us to talk about the "size" or "magnitude" of a number without worrying about its sign. In real‑world contexts, absolute value is used to describe distances, deviations, and errors all quantities that are naturally non‑negative. By focusing on distance rather than direction, we strip away the sign and reveal the underlying magnitude, which is often the most important piece of information.
+The algebraic definition
 
-For example:
-  • 3 is 3 units away from zero, so |3| = 3.
-  • -3 is also 3 units away from zero, so |-3| = 3.
-  • 10 is 10 units away from zero, so |10| = 10.
+  |x| = { x,   if x ≥ 0
+        { -x,  if x < 0
 
-This means that absolute value tells us the magnitude or size of a number without considering whether it is positive or negative.
+is the calculus-relevant form. Every calculus operation limits, derivatives, integrals is applied piece by piece on each branch. The absolute value is not a single smooth formula; it is a piecewise-defined function whose pieces meet at a corner.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Immediate consequences:
+  • Domain: all real numbers.
+  • Range: [0, ∞).
+  • No single differentiable expression describes |x| on any interval containing 0.
 
-2. RULES OF ABSOLUTE VALUE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The basic rule for absolute value can be written as a piecewise function:
-  |x| = { x, if x ≥ 0; -x, if x < 0 }
-
-This rule means that if the number inside the absolute value symbol is already positive or zero, we simply keep the number as it is because it is already equal to its distance from zero. For example, |7| = 7. However, if the number inside is negative, we change it into its positive counterpart (its opposite) to represent the distance from zero. For instance, |-7| = 7 because -7 is 7 units away from zero, even though the number itself is negative. The reason for this piecewise definition is that absolute value is defined as distance, and distance cannot be negative. By applying this rule, we ensure that the output of the absolute value function is always non‑negative. This rule also clarifies why |x| = x when x is non‑negative and |x| = -x when x is negative it is the algebraic way to express the geometric idea of distance.
-
-For example:
-  |7| = 7
-  |-7| = 7
-
-The reason is that the absolute value represents distance, and distance cannot be negative.
+This piecewise structure is the root cause of every interesting calculus property that follows.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. EXAMPLES OF ABSOLUTE VALUE
+2. LIMITS INVOLVING ABSOLUTE VALUE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To solidify your understanding, it helps to work through several concrete examples. Absolute value is straightforward when applied to numbers: you simply remove the negative sign if there is one, and leave positive numbers and zero unchanged. The process is essentially the same for any real number, whether it is an integer, a decimal, or a fraction. For instance, the absolute value of 8 is 8 because it is already positive. The absolute value of -8 is also 8 because we take the positive version of that negative number. Zero is a special case because it is exactly zero units away from itself, so its absolute value is 0. By practicing with a variety of numbers, you will quickly internalise the rule that absolute value always yields a non‑negative result. This simplicity is what makes absolute value such a powerful tool in mathematics it gives us a way to measure magnitude without being distracted by sign.
+Because |x| changes formula at 0, limits at 0 must be handled with one-sided limits.
 
-Consider the following examples:
-  |8| = 8
-  Since 8 is already positive, its absolute value remains 8.
+  2.1 One-sided limits at zero
 
-  |-8| = 8
-  Even though -8 is negative, it is still 8 units away from zero. Therefore, its absolute value is 8.
+    lim (x→0⁺) |x| = lim (x→0⁺) x  = 0
+    lim (x→0⁻) |x| = lim (x→0⁻) (-x) = 0
 
-Another example is:
-  |0| = 0
-  Zero is zero units away from itself, so its absolute value is also zero.
+  Since both one-sided limits agree:
+    lim (x→0) |x| = 0
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The limit exists but the slopes on either side do not agree (see Section 4).
 
-4. ABSOLUTE VALUE OF EXPRESSIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  2.2 A classic "limit does not exist" example
 
-Absolute value can also be applied to algebraic expressions, not just single numbers. When we enclose an entire expression inside absolute value bars, we are asking for the distance between the value of that expression and zero. For example, |x - 4| represents the distance between x and 4 on the number line. This distance is always non‑negative, regardless of the value of x. If x is greater than 4, the expression inside is positive, and we simply drop the bars. If x is less than 4, the expression inside is negative, and we take its opposite to get a positive distance. This interpretation is extremely useful in solving equations and inequalities because it allows us to think in terms of distances rather than abstract algebra. For instance, when x = 10, the distance between 10 and 4 is 6; when x = 1, the distance is 3. Thus, |x - 4| always gives a non‑negative distance between x and 4, which can be visualised as the length of the segment joining those two points on the number line.
+    lim (x→0) |x| / x
 
-For example:
-  |x - 4|
+  From the right:
+    |x| / x = x / x = 1
 
-This expression represents the distance between x and 4.
+  From the left:
+    |x| / x = (-x) / x = -1
 
-Suppose x = 10:
-  |10 - 4| = |6| = 6
+  The one-sided limits differ, so the limit does not exist.
+  This is the standard illustration of why one-sided limits matter.
 
-Now suppose x = 1:
-  |1 - 4| = |-3| = 3
+  2.3 Limits of expressions like |x - a|
 
-Therefore, the expression |x - 4| always gives a non-negative distance between x and 4.
+  Because |x - a| → 0 if and only if x → a, we get the useful equivalence:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim (x→a) f(x) = L   ⇔   lim (x→a) |f(x) - L| = 0
 
-5. ABSOLUTE VALUE EQUATIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-An absolute value equation is an equation that contains an absolute value expression. Solving such equations requires recognising that the expression inside the bars can be either positive or negative, because the absolute value of both a number and its opposite is the same. For example, the equation |x - 3| = 5 asks: "What numbers are exactly 5 units away from 3?" There are two possible answers because a number can lie to the right of 3 (which gives x - 3 = 5, so x = 8) or to the left of 3 (which gives x - 3 = -5, so x = -2). This is a key characteristic of absolute value equations: they often yield two distinct solutions, one from the positive case and one from the negative case. This duality arises because distance is symmetric both directions produce the same absolute value. By setting the expression inside the bars equal to both the positive and negative of the given number, we capture all possible solutions.
-
-For example:
-  |x - 3| = 5
-
-This equation asks: What numbers are exactly 5 units away from 3?
-
-There are two possible answers because a number can be located either to the right or left of 3.
-
-First Case:
-  x - 3 = 5
-  Add 3 to both sides:
-    x = 8
-
-Second Case:
-  x - 3 = -5
-  Add 3 to both sides:
-    x = -2
-
-Therefore:
-  x = 8 or x = -2
-
-Both answers work because:
-  |8 - 3| = |5| = 5
-and:
-  |-2 - 3| = |-5| = 5
-
-This shows why absolute value equations often have two possible solutions.
+  This is the rigorous "distance" formulation of a limit: f(x) approaches L exactly when the distance |f(x) - L| shrinks to zero. The absolute value encodes the ε–δ idea directly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. ABSOLUTE VALUE INEQUALITIES
+3. CONTINUITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Absolute value can also be used in inequalities, which express a range of possible values rather than a single solution. The inequality |x| < 4 means that the distance between x and zero is less than 4. Since distance is absolute, x must be between -4 and 4 (not including the endpoints). This is because any number between -4 and 4 has a distance from zero that is less than 4. Conversely, the inequality |x| > 4 means the distance is greater than 4, so x must lie outside the interval [-4, 4] either less than -4 or greater than 4. The general rule is that "less than" inequalities correspond to a bounded interval (between two numbers), while "greater than" inequalities correspond to two disjoint unbounded intervals (outside two numbers). This pattern holds for any absolute value inequality of the form |x - a| < b or |x - a| > b, where a is the center and b is the distance threshold. Understanding this geometric interpretation makes solving such inequalities intuitive and avoids algebraic mistakes.
+The function f(x) = |x| is continuous everywhere, including at 0, because
 
-For example:
-  |x| < 4
+  lim (x→0) |x| = 0 = |0|
 
-This means that the distance between x and zero is less than 4. Therefore, x must be between -4 and 4.
-  -4 < x < 4
+More generally, |g(x)| is continuous wherever g is continuous, since the absolute value is continuous and the composition of continuous functions is continuous.
 
-Another example is:
-  |x| > 4
+  Theorem.
+    If g is continuous at a, then |g| is continuous at a.
 
-This means that the distance between x and zero is greater than 4. Therefore, x can be less than -4 or greater than 4.
-  x < -4 or x > 4
-
-The important idea is:
-  • Less than (<) means the values are usually between two numbers.
-  • Greater than (>) means the values are usually outside two numbers.
+Absolute value never introduces a discontinuity it only introduces corners. That distinction is central to Section 4.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. GRAPH OF AN ABSOLUTE VALUE FUNCTION
+4. DIFFERENTIABILITY AND THE CORNER AT x = 0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The basic absolute value function is f(x) = |x|. Its graph forms a distinctive V‑shape, with the vertex (the lowest point) at the origin (0, 0). The V‑shape arises because the function decreases linearly with slope -1 for x < 0 and increases linearly with slope 1 for x > 0. This creates a sharp corner at the origin, where the two linear pieces meet. The graph is symmetric about the y‑axis because absolute value is an even function: | -x | = |x|. As x moves away from zero in either direction, the value of f(x) increases at a constant rate. This symmetry and the V‑shape are characteristic of all absolute value functions of the form f(x) = a|x - h| + k, where (h, k) is the vertex. Such graphs are useful in modelling situations where a quantity depends on distance from a central point, such as error margins or deviations from a target value. The table of values for f(x) = |x| clearly shows the linear increase on both sides of zero.
+  4.1 The derivative away from zero
 
-Table of values:
+  For x > 0:  |x| = x,   so d/dx |x| = 1
+  For x < 0:  |x| = -x,  so d/dx |x| = -1
 
-"image": "src/assets/19.png",
+  Thus:
+    d/dx |x| = sgn(x) = { 1,  if x > 0
+                        { -1, if x < 0
 
-This table shows that the graph is symmetrical about the y-axis.
+  where sgn is the sign function.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4.2 Why the derivative fails at 0
 
-8. ABSOLUTE VALUE IN CALCULUS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Using the limit definition at x = 0:
 
-Absolute value is important in Calculus because it can affect the behavior of a function, especially when studying continuity and differentiability. Consider f(x) = |x|. This function is continuous everywhere, meaning that its graph has no breaks, holes, or jumps you can draw it without lifting your pencil. However, the function is not differentiable at x = 0. The reason is that the graph has a sharp corner at the origin. In Calculus, a derivative represents the slope of the function at a point. At a sharp corner, the slope coming from the left side is different from the slope coming from the right side. For f(x) = |x|, the slope on the left side is -1 (since for x < 0, f(x) = -x, whose derivative is -1), while the slope on the right side is 1 (since for x > 0, f(x) = x, whose derivative is 1). Because the left‑hand and right‑hand derivatives are not equal, the derivative does not exist at x = 0. This is a classic example of a function that is continuous everywhere but fails to be differentiable at a single point due to a corner. Such behavior is crucial in optimization and analysis, where absolute value functions often appear in penalty or distance terms.
+    f'(0) = lim (h→0) ( |0 + h| - |0| ) / h
+          = lim (h→0) |h| / h
 
-Therefore:
-  The absolute value function is continuous at x = 0, but it is not differentiable at x = 0.
+  But this limit was computed in Section 2.2: the right-hand limit is 1 and the left-hand limit is -1. Since they differ, f'(0) does not exist.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Left-hand derivative:   f'_-(0) = -1
+    Right-hand derivative:  f'_+(0) = +1
 
-9. KEY PROPERTIES OF ABSOLUTE VALUE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The graph has a sharp corner at the origin. This is the canonical example of a function that is continuous but not differentiable at a point a fact used to justify why differentiability is a stronger condition than continuity.
 
-Here are some important properties to remember when working with absolute values. They are algebraic rules that follow directly from the definition of absolute value as distance, and they are extremely useful in simplifying expressions and proving inequalities.
+  4.3 Differentiability of |g(x)|
 
-"image": "src/assets/20.png",
+  For a differentiable g, the chain rule gives:
 
-These properties are not just formulas; they encapsulate the geometric idea that absolute value behaves nicely with multiplication and division, but with addition and subtraction it has a "less than or equal" relationship due to the possible cancellation of signs. The triangle inequality, in particular, is a cornerstone in many branches of mathematics, from real analysis to vector spaces.
+    d/dx |g(x)| = sgn(g(x)) · g'(x),   provided g(x) ≠ 0
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. QUICK REFERENCE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This quick reference table summarises the most common situations involving absolute value, providing the results at a glance. It is useful for revision and for checking your work when solving problems.
-
-"image": "src/assets/21.png",
+  This formula breaks down wherever g(x) = 0 and g'(x) ≠ 0, because at such points |g| has a corner. If g(x₀) = 0 and also g'(x₀) = 0, the situation is more delicate and may still be differentiable (e.g., g(x) = x² gives |x²| = x², differentiable everywhere). This subtlety matters in optimization, where |g| appears in penalty terms.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. THE BIG IDEA
+5. ABSOLUTE VALUE IN INTEGRATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Absolute value represents the distance of a number from zero, which means its result is always positive or zero. It is used to solve equations, inequalities, and to analyse functions and graphs. In Calculus, absolute value functions are especially important because they may contain sharp corners where a function remains continuous but is not differentiable. The concept of absolute value extends beyond numbers it is the foundation for defining distance in more advanced contexts, such as the absolute value of complex numbers or the norm of vectors. At its heart, absolute value is about measuring magnitude without regard to direction. This simple yet profound idea allows us to compare sizes, calculate errors, and model real‑world phenomena where only the magnitude matters, such as speed, temperature differences, or deviations from a target.
+  5.1 Integrating |x|
 
-The most important idea to remember is:
-  Absolute Value = Distance
+  Because |x| is piecewise, integrals must be split at 0:
 
-This simple concept helps us understand why both positive and negative numbers can have the same absolute value.
+    ∫ from -a to a |x| dx
+      = ∫ from -a to 0 (-x) dx + ∫ from 0 to a x dx
+      = a²/2 + a²/2
+      = a²
+
+  More generally:
+    ∫ |x| dx = (x|x|)/2 + C
+
+  which can be verified by differentiating (product rule + sign function).
+
+  5.2 Integrals that define absolute value
+
+  A calculus fact: absolute value can be defined via an integral,
+
+    |x| = ∫ from 0 to x sgn(t) dt
+
+  This makes explicit that |x| is the "accumulated signed slope" flat in sign, positive in result. It connects absolute value to the Fundamental Theorem of Calculus.
+
+  5.3 Integrals producing absolute value
+
+  Integrals of the form:
+
+    ∫ g'(x)/g(x) dx = ln|g(x)| + C
+
+  The absolute value is essential because ln is only defined for positive arguments, but the antiderivative must be valid on intervals where g may be negative. This is one of the most common places absolute value appears in a calculus course.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. THE TRIANGLE INEQUALITY (ANALYSIS PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The triangle inequality:
+
+  |a + b| ≤ |a| + |b|
+
+is the cornerstone of estimates in calculus and analysis. It lets you bound |f(x) - L| by splitting into manageable pieces.
+
+The reverse triangle inequality:
+
+  ||a| - |b|| ≤ |a - b|
+
+These inequalities are used constantly in ε–δ proofs, in convergence arguments, and in vector norms. The absolute value is the one-dimensional prototype of a norm.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7. KEY ALGEBRAIC PROPERTIES (WITH CALCULUS RELEVANCE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Property              Statement                          Calculus use
+  ─────────────────────────────────────────────────────────────────────────────
+  Non-negativity        |x| ≥ 0                            Range, distance bounds
+  Definiteness          |x| = 0  ⇔  x = 0                  Limit definition
+  Symmetry              |-x| = |x|                         Even function, graph symmetry
+  Multiplicativity      |xy| = |x||y|                      Scaling in derivatives/integrals
+  Quotient              |x/y| = |x|/|y|                    Simplifying limits
+  Triangle inequality   |x + y| ≤ |x| + |y|                ε–δ estimates
+  Reverse triangle      ||x| - |y|| ≤ |x - y|              Bounding differences
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. ABSOLUTE VALUE IN OPTIMIZATION AND MODELING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In calculus-based optimization, absolute value often appears in penalty functions and error measures:
+
+  • Least absolute deviations: minimize Σ |xᵢ - μ|. The solution is the median; the objective is non-differentiable at the data points, requiring subgradient methods.
+
+  • L1 regularization: λ Σ |wᵢ| in machine learning. The non-differentiability at 0 promotes sparsity.
+
+  • Distance/error terms: |f(x) - T| measures deviation from a target T.
+
+The non-differentiability at the kink is not a nuisance it is the feature that makes these methods behave differently from squared-error methods.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. ABSOLUTE VALUE OF COMPLEX NUMBERS (PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For z = a + bi:
+
+  |z| = √(a² + b²)
+
+the distance from the origin in the complex plane. This is differentiable in a real sense away from 0, but not complex-differentiable anywhere a striking contrast with the real case, and a preview of why complex analysis is so different.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Absolute value = distance = magnitude without direction.
+
+In calculus this translates into three operational truths:
+
+  1. Limits:
+       |f(x) - L| → 0  is the rigorous meaning of  f(x) → L.
+
+  2. Differentiability:
+       |x| is continuous everywhere but has a corner at 0,
+       so it is not differentiable there the classic counterexample
+       separating continuity from differentiability.
+
+  3. Integration:
+       Piecewise behavior forces splitting integrals at zeros of the argument,
+       and ln|g(x)| arises naturally as an antiderivative.
+
+Mastering absolute value at this level is essential: it is the simplest function that exhibits a corner, and corners are precisely what calculus must handle with one-sided limits, piecewise derivatives, and split integrals. Everything more advanced norms, subgradients, penalty methods, ε–δ proofs builds on this one humble V-shaped graph.
   `,
   examples: [
-    "|5| = 5",
-    "|-5| = 5",
-    "|0| = 0",
-    "|x - 3| = 5 → x = 8 or x = -2",
-    "|x| < 4 → -4 < x < 4",
-    "|x| > 4 → x < -4 or x > 4",
+    "lim (x→0⁺) |x| = 0 and lim (x→0⁻) |x| = 0, so lim (x→0) |x| = 0",
+    "lim (x→0) |x|/x does not exist (right limit = 1, left limit = -1)",
+    "d/dx |x| = sgn(x) = 1 for x > 0, -1 for x < 0",
+    "f'(0) does not exist for f(x) = |x| (left derivative -1, right derivative +1)",
     "f(x) = |x| is continuous everywhere but not differentiable at x = 0",
+    "d/dx |g(x)| = sgn(g(x)) · g'(x) for g(x) ≠ 0",
+    "∫ from -a to a |x| dx = a²",
+    "∫ |x| dx = (x|x|)/2 + C",
+    "|x| = ∫ from 0 to x sgn(t) dt",
+    "∫ g'(x)/g(x) dx = ln|g(x)| + C",
+    "Triangle inequality: |a + b| ≤ |a| + |b|",
+    "Reverse triangle inequality: ||a| - |b|| ≤ |a - b|",
+    "Least absolute deviations minimize Σ|xᵢ - μ| → median (non-differentiable at data points)",
+    "L1 regularization λΣ|wᵢ| promotes sparsity via non-differentiability at 0",
   ],
 };
 

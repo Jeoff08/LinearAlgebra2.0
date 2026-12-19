@@ -371,22 +371,6 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
                     {!isTopicCalculatorOpen && <span>Quiz Results</span>}
                   </button>
 
-                  {/* History Quizzes */}
-                  <button
-                    onClick={() => handleNavClick("history-quizzes")}
-                    className={`nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm text-left cursor-pointer ${
-                      isTopicCalculatorOpen ? "justify-center !px-0" : ""
-                    } ${
-                      activeNav === "history-quizzes"
-                        ? "bg-gradient-to-b from-[#15803d] via-[#166534] to-[#14532d] text-white shadow-[0_8px_20px_rgba(22,101,52,0.35),inset_0_1px_1px_rgba(255,255,255,0.45)] border border-white/10 font-bold"
-                        : "text-gray-900 dark:text-slate-100 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white"
-                    }`}
-                    title="History Quizzes"
-                  >
-                    <History className="w-4 h-4 shrink-0" />
-                    {!isTopicCalculatorOpen && <span>History Quizzes</span>}
-                  </button>
-
                   {/* Section: User Management */}
                   {!isTopicCalculatorOpen && (
                     <div className="pt-2.5 pb-0.5">
@@ -767,17 +751,6 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
                         >
                           <BarChart3 className="w-4 h-4 shrink-0" />
                           <span>Quiz Results</span>
-                        </button>
-                        <button
-                          onClick={() => handleNavClick("history-quizzes")}
-                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-all text-left ${
-                            activeNav === "history-quizzes"
-                              ? "bg-gradient-to-b from-[#15803d] via-[#166534] to-[#14532d] text-white font-bold"
-                              : "text-gray-900 dark:text-slate-100 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white"
-                          }`}
-                        >
-                          <History className="w-4 h-4 shrink-0" />
-                          <span>History Quizzes</span>
                         </button>
                         <div className="pt-2.5 pb-0.5">
                           <span className="text-[0.68rem] font-extrabold tracking-wider text-gray-700 dark:text-slate-300 uppercase px-3.5">

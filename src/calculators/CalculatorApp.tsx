@@ -20,30 +20,9 @@ import {
   Layers
 } from 'lucide-react';
 
-// Import all calculator components
-import SystemOfEquations from './SystemOfEquations';
-import MatrixCalculator from './MatrixCalculator';
-import MatrixOperations from './MatrixOperations';
-import MatrixInverse from './MatrixInverse';
-import DeterminantCalculator from './DeterminantCalculator';
-import RankCalculator from './RankCalculator';
-import EigenCalculator from './EigenCalculator';
-import VectorCalculator from './VectorCalculator';
-import DotProduct from './DotProduct';
-import CrossProduct from './CrossProduct';
-import VectorProjection from './VectorProjection';
-import LinearIndependence from './LinearIndependence';
-import LinearCombination from './LinearCombination';
-import BasisCalculator from './BasisCalculator';
-import SpanCalculator from './SpanCalculator';
-import LUDecomposition from './LUDecomposition';
-import QRDecomposition from './QRDecomposition';
-import SVDCalculator from './SVDCalculator';
-import TransposeCalculator from './TransposeCalculator';
-import Diagonalization from './Diagonalization';
-import LeastSquares from './LeastSquares';
-import LinearTransformation from './LinearTransformation';
-import QuadraticForm from './QuadraticForm';
+// Unified Linear Algebra Calculator & Definitions
+import LinearAlgebraCalculator from './Calculator';
+import { LINEAR_ALGEBRA_CALCULATOR_DEFINITIONS } from './LinearAlgebraCalculatorData';
 
 export interface Tool {
   id: string;
@@ -55,38 +34,15 @@ export interface Tool {
   categoryLabel: string;
 }
 
-export const tools: Tool[] = [
-  // Linear Systems
-  { id: 'equations', name: 'System of Linear Equations', category: 'equations', categoryLabel: 'Linear Systems', component: <SystemOfEquations />, description: 'Solve n equations with n variables using step-by-step Gaussian elimination.', badge: 'equations' },
-  { id: 'leastsquares', name: 'Least Squares Solver', category: 'equations', categoryLabel: 'Linear Systems', component: <LeastSquares />, description: 'Find best-fit solutions for overdetermined systems using normal equations.', badge: 'equations' },
-  { id: 'transformation', name: 'Linear Transformation', category: 'equations', categoryLabel: 'Linear Systems', component: <LinearTransformation />, description: 'Compute standard matrix representations T(v) = Av and mappings.', badge: 'equations' },
-  { id: 'quadratic', name: 'Quadratic Form', category: 'equations', categoryLabel: 'Linear Systems', component: <QuadraticForm />, description: 'Analyze matrix xᵀAx definiteness and principal axis theorem.', badge: 'equations' },
-
-  // Matrices & Inverses
-  { id: 'matrix', name: 'Matrix Calculator', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <MatrixCalculator />, description: 'Compute matrix powers, scalar multiplication, trace, and transpose.', badge: 'matrices' },
-  { id: 'matrixops', name: 'Matrix Operations', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <MatrixOperations />, description: 'Perform addition, subtraction, scalar ops, and multiplication with steps.', badge: 'matrices' },
-  { id: 'inverse', name: 'Matrix Inverse (A⁻¹)', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <MatrixInverse />, description: 'Invert 2x2, 3x3, 4x4, and nxn matrices step-by-step.', badge: 'matrices' },
-  { id: 'determinant', name: 'Determinant Calculator', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <DeterminantCalculator />, description: 'Compute matrix determinants using Laplace cofactor expansion.', badge: 'essential' },
-  { id: 'rank', name: 'Matrix Rank & Nullity', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <RankCalculator />, description: 'Determine the rank, nullity, pivot columns, and verify the rank-nullity theorem.', badge: 'matrices' },
-  { id: 'transpose', name: 'Transpose Calculator', category: 'matrices', categoryLabel: 'Matrices & Inverses', component: <TransposeCalculator />, description: 'Calculate matrix transpose Aᵀ, conjugate transpose, and verify matrix symmetry.', badge: 'matrices' },
-
-  // Vectors & Spaces
-  { id: 'vector', name: 'Vector Calculator', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <VectorCalculator />, description: 'Calculate vector lengths, magnitudes, unit vector normalizations, and angles in ℝⁿ.', badge: 'vectors' },
-  { id: 'dot', name: 'Dot Product (u · v)', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <DotProduct />, description: 'Compute inner product u·v, angles between vectors, and orthogonality tests.', badge: 'vectors' },
-  { id: 'cross', name: 'Cross Product (u × v)', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <CrossProduct />, description: 'Calculate 3D vector normal cross product u×v and parallelogram areas.', badge: 'vectors' },
-  { id: 'projection', name: 'Vector Projection (proj)', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <VectorProjection />, description: 'Calculate orthogonal projections of vectors onto lines and subspaces.', badge: 'vectors' },
-  { id: 'independence', name: 'Linear Independence', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <LinearIndependence />, description: 'Test sets of vectors to determine if they are linearly independent or dependent.', badge: 'vectors' },
-  { id: 'combination', name: 'Linear Combination', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <LinearCombination />, description: 'Express a target vector b as a linear combination of given vectors.', badge: 'vectors' },
-  { id: 'basis', name: 'Basis & Dimension', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <BasisCalculator />, description: 'Extract a linearly independent basis for a spanning set and find dimension.', badge: 'vectors' },
-  { id: 'span', name: 'Span Calculator', category: 'vectors', categoryLabel: 'Vectors & Spaces', component: <SpanCalculator />, description: 'Determine whether a given vector belongs to span(v₁,...,vₖ) using rank tests.', badge: 'vectors' },
-
-  // Eigen & Decompositions
-  { id: 'eigen', name: 'Eigenvalues & Eigenvectors', category: 'decompositions', categoryLabel: 'Decompositions', component: <EigenCalculator />, description: 'Find eigenvalues and eigenvectors with step-by-step solutions.', badge: 'vectors' },
-  { id: 'diagonalization', name: 'Matrix Diagonalization (PDP⁻¹)', category: 'decompositions', categoryLabel: 'Decompositions', component: <Diagonalization />, description: 'Diagonalize square matrices A = PDP⁻¹ and compute matrix powers.', badge: 'decompositions' },
-  { id: 'lu', name: 'LU Decomposition (PA = LU)', category: 'decompositions', categoryLabel: 'Decompositions', component: <LUDecomposition />, description: 'Factorize matrices into Lower and Upper triangular matrices with pivoting.', badge: 'decompositions' },
-  { id: 'qr', name: 'QR Decomposition (A = QR)', category: 'decompositions', categoryLabel: 'Decompositions', component: <QRDecomposition />, description: 'Decompose matrices into orthogonal Q and upper triangular R via Gram-Schmidt.', badge: 'decompositions' },
-  { id: 'svd', name: 'SVD Calculator (UΣVᵀ)', category: 'decompositions', categoryLabel: 'Decompositions', component: <SVDCalculator />, description: 'Perform Singular Value Decomposition A = UΣVᵀ for m×n matrices.', badge: 'decompositions' },
-];
+export const tools: Tool[] = LINEAR_ALGEBRA_CALCULATOR_DEFINITIONS.map((def) => ({
+  id: def.id,
+  name: def.name,
+  category: def.category,
+  categoryLabel: def.categoryLabel,
+  description: def.description,
+  badge: def.badge,
+  component: <LinearAlgebraCalculator definition={def} />,
+}));
 
 const CATEGORIES = [
   { id: 'all', label: 'All Tools', count: 23 },

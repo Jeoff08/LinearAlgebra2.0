@@ -372,6 +372,145 @@ This makes eigenvalues useful for studying stability and long-term behavior.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+11. EXPANDED NOTES AND COMMON PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A. Eigenvectors are invariant directions.
+
+A matrix A usually changes both the length and direction of a vector. An eigenvector is special because A only scales it:
+
+  A v = λ v
+
+So the line through v is preserved. The eigenvalue λ is the signed scaling factor. If λ > 0, the vector keeps its direction; if λ < 0, it reverses direction; if λ = 0, it collapses to the zero vector. The zero vector is never an eigenvector, but it is included in the eigenspace.
+
+For a fixed eigenvalue λ, the set of all vectors satisfying A v = λ v is:
+
+  E_λ = ker(A - λ I)
+
+This is called the eigenspace of λ. It is a subspace. Its nonzero vectors are the eigenvectors for λ. Any nonzero scalar multiple of an eigenvector is also an eigenvector for the same eigenvalue.
+
+B. Why the characteristic equation works.
+
+Start with:
+
+  A v = λ v
+
+Rewrite it as:
+
+  (A - λ I)v = 0
+
+For a nonzero vector v to exist, the matrix A - λ I must be singular. Therefore:
+
+  det(A - λ I) = 0
+
+This is the characteristic equation. The polynomial:
+
+  p(λ) = det(A - λ I)
+
+is the characteristic polynomial. For an n×n matrix, it has degree n, so there are n eigenvalues over the complex numbers, counting multiplicity.
+
+Useful checks:
+
+  • trace(A) equals the sum of the eigenvalues.
+  • det(A) equals the product of the eigenvalues.
+  • For a diagonal or triangular matrix, the eigenvalues are just the diagonal entries.
+  • A is singular exactly when λ = 0 is an eigenvalue.
+
+C. Finding eigenvectors is a null-space problem.
+
+For each eigenvalue λ, solve:
+
+  (A - λ I)v = 0
+
+by row reduction. The solution set is the null space of A - λ I, i.e. the eigenspace. Choose a basis for that null space; those basis vectors are linearly independent eigenvectors for λ.
+
+Example:
+
+  A = [4  1]
+      [2  3]
+
+Characteristic polynomial:
+
+  det(A - λ I)
+  = (4 - λ)(3 - λ) - 2
+  = λ² - 7λ + 10
+  = (λ - 5)(λ - 2)
+
+So λ₁ = 5 and λ₂ = 2.
+
+For λ = 5:
+
+  A - 5I = [-1   1]
+           [ 2  -2]
+
+Solving gives y = x, so:
+
+  v₁ = [1]
+       [1]
+
+For λ = 2:
+
+  A - 2I = [2   1]
+           [2   1]
+
+Solving gives 2x + y = 0, so y = -2x, hence:
+
+  v₂ = [ 1]
+       [-2]
+
+Check: trace(A) = 7 = 5 + 2, and det(A) = 10 = 5 × 2.
+
+D. Algebraic vs geometric multiplicity.
+
+For an eigenvalue λ:
+
+  • Algebraic multiplicity m_a: how many times λ appears as a root of the characteristic polynomial.
+  • Geometric multiplicity m_g: the dimension of the eigenspace E_λ, i.e. the number of linearly independent eigenvectors for λ.
+
+Always:
+
+  m_g ≤ m_a
+
+A matrix is diagonalizable if and only if m_g = m_a for every eigenvalue. Equivalently, an n×n matrix is diagonalizable if and only if it has n linearly independent eigenvectors in total.
+
+If m_g < m_a for some eigenvalue, the matrix is defective and cannot be diagonalized. Example:
+
+  A = [1  1]
+      [0  1]
+
+Here λ = 1 has algebraic multiplicity 2, but the eigenspace is only one-dimensional:
+
+  A - I = [0  1]
+          [0  0]
+
+Solving gives y = 0, so eigenvectors are scalar multiples of [1, 0]ᵀ. Thus geometric multiplicity is 1, and the matrix is defective.
+
+E. Complex eigenvalues.
+
+A real matrix can have complex eigenvalues. For real matrices, complex eigenvalues occur in conjugate pairs. A rotation matrix:
+
+  A = [0  -1]
+      [1   0]
+
+has eigenvalues λ = i and λ = -i. It has no real eigenvectors because a 90° rotation does not preserve any nonzero real line through the origin. Complex eigenvalues correspond to rotation plus scaling in the real plane.
+
+F. Numerical caution.
+
+In practice, computing eigenvalues by forming and solving det(A - λ I) = 0 is numerically unstable for large matrices. Numerical software uses stable algorithms such as QR iteration. The characteristic polynomial is excellent for theory and small examples, but not usually for large-scale computation.
+
+G. Common pitfalls.
+
+  • The zero vector is not an eigenvector, even though it lies in every eigenspace.
+  • Eigenvectors are not unique: any nonzero scalar multiple is also an eigenvector.
+  • The order of eigenvalues is arbitrary; pairing eigenvalues with eigenvectors must be consistent.
+  • Repeated eigenvalues may have fewer eigenvectors than expected.
+  • A and Aᵀ have the same eigenvalues, but their eigenvectors need not be the same.
+  • Diagonalization requires enough linearly independent eigenvectors, not just enough eigenvalues.
+  • For real matrices, complex eigenvalues appear in conjugate pairs.
+  • Do not confuse algebraic multiplicity with geometric multiplicity.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 SUMMARY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   BarChart3,
   RefreshCw,
@@ -6,7 +6,8 @@ import {
   Search,
   GraduationCap,
   Eye,
-  Trash2,
+  Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import type { QuizItem, StudentSubmissionItem } from "../../types/dashboard";
 
@@ -41,6 +42,68 @@ export const AdminQuizResultsView: React.FC<AdminQuizResultsViewProps> = ({
   filteredSubmissions,
   setSelectedSubmissionForReview,
 }) => {
+  const [archiveTab, setArchiveTab] = useState<"active" | "archived">("active");
+  const [archivedSubmissionIds, setArchivedSubmissionIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("admin_archived_submission_ids");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const persistArchivedIds = (ids: string[]) => {
+    setArchivedSubmissionIds(ids);
+    try {
+      localStorage.setItem("admin_archived_submission_ids", JSON.stringify(ids));
+    } catch (err) {
+      console.error("LocalStorage save error:", err);
+    }
+  };
+
+  const handleArchiveSubmission = (id: string) => {
+    if (!archivedSubmissionIds.includes(id)) {
+      persistArchivedIds([...archivedSubmissionIds, id]);
+    }
+  };
+
+  const handleRestoreSubmission = (id: string) => {
+    persistArchivedIds(archivedSubmissionIds.filter((item) => item !== id));
+  };
+
+  const handleArchiveAllDisplayed = () => {
+    if (displayedSubmissions.length === 0) return;
+    if (
+      !window.confirm(
+        `Archive all ${displayedSubmissions.length} displayed student score(s)? You can view or restore them anytime in the Archived tab.`
+      )
+    ) {
+      return;
+    }
+    const merged = Array.from(
+      new Set([...archivedSubmissionIds, ...displayedSubmissions.map((s) => s.id)])
+    );
+    persistArchivedIds(merged);
+  };
+
+  const activeCount = useMemo(
+    () => filteredSubmissions.filter((s) => !archivedSubmissionIds.includes(s.id)).length,
+    [filteredSubmissions, archivedSubmissionIds]
+  );
+
+  const archivedCount = useMemo(
+    () => filteredSubmissions.filter((s) => archivedSubmissionIds.includes(s.id)).length,
+    [filteredSubmissions, archivedSubmissionIds]
+  );
+
+  const displayedSubmissions = useMemo(() => {
+    return filteredSubmissions.filter((s) =>
+      archiveTab === "archived"
+        ? archivedSubmissionIds.includes(s.id)
+        : !archivedSubmissionIds.includes(s.id)
+    );
+  }, [filteredSubmissions, archiveTab, archivedSubmissionIds]);
+
   return (
     <div className="p-6 sm:p-8 flex flex-col gap-6 max-w-[1440px] w-full mx-auto pb-24">
       {/* Header Banner */}
@@ -87,14 +150,45 @@ export const AdminQuizResultsView: React.FC<AdminQuizResultsViewProps> = ({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-            Total Submissions:
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-[#166534] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            {studentSubmissions.length}
-          </span>
+      <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-2xl p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center p-1 bg-gray-100 dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => setArchiveTab("active")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                archiveTab === "active"
+                  ? "bg-[#166534] text-white shadow-xs"
+                  : "text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
+              }`}
+            >
+              Active ({activeCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setArchiveTab("archived")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                archiveTab === "archived"
+                  ? "bg-[#166534] text-white shadow-xs"
+                  : "text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
+              }`}
+            >
+              <Archive className="w-3.5 h-3.5" />
+              <span>Archived ({archivedCount})</span>
+            </button>
+          </div>
+
+          {archiveTab === "active" && displayedSubmissions.length > 0 && (
+            <button
+              type="button"
+              onClick={handleArchiveAllDisplayed}
+              className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+              title="Archive all displayed student scores"
+            >
+              <Archive className="w-3.5 h-3.5" />
+              <span>Archive All</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -123,18 +217,22 @@ export const AdminQuizResultsView: React.FC<AdminQuizResultsViewProps> = ({
       </div>
 
       {/* STUDENT RESULTS TABLE */}
-      {filteredSubmissions.length === 0 ? (
+      {displayedSubmissions.length === 0 ? (
         <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-3xl p-12 text-center flex flex-col items-center shadow-xs">
           <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center text-[#166534] dark:text-emerald-400 mb-3">
             <GraduationCap className="w-6 h-6 stroke-[1.8]" />
           </div>
           <h4 className="text-base font-bold text-[#111827] dark:text-slate-100">
-            {studentSubmissions.length === 0
+            {archiveTab === "archived"
+              ? "No Archived Student Scores"
+              : studentSubmissions.length === 0
               ? "No Student Quiz Results Recorded Yet"
               : "No Matching Submissions Found"}
           </h4>
           <p className="text-xs text-[#6B7280] dark:text-slate-400 mt-1 max-w-sm">
-            {studentSubmissions.length === 0
+            {archiveTab === "archived"
+              ? "Student scores you archive from the Active tab will be stored here."
+              : studentSubmissions.length === 0
               ? "When students take and submit a quiz, their names, scores, and submission details will appear here automatically."
               : "Try clearing your search query or topic filter."}
           </p>
@@ -155,7 +253,7 @@ export const AdminQuizResultsView: React.FC<AdminQuizResultsViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F4F6] dark:divide-slate-700/60">
-                {filteredSubmissions.map((sub) => (
+                {displayedSubmissions.map((sub) => (
                   <tr
                     key={sub.id}
                     className="hover:bg-gray-50/80 dark:hover:bg-slate-800/40 transition-colors duration-150 group"
@@ -213,13 +311,36 @@ export const AdminQuizResultsView: React.FC<AdminQuizResultsViewProps> = ({
                     </td>
 
                     <td className="py-4 px-4 align-middle text-right whitespace-nowrap">
-                      <button
-                        onClick={() => setSelectedSubmissionForReview(sub)}
-                        className="px-3 py-1.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 ml-auto cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Review</span>
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => setSelectedSubmissionForReview(sub)}
+                          className="px-3 py-1.5 bg-[#166534] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Review</span>
+                        </button>
+                        {archiveTab === "active" ? (
+                          <button
+                            type="button"
+                            onClick={() => handleArchiveSubmission(sub.id)}
+                            className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer"
+                            title="Archive student score"
+                          >
+                            <Archive className="w-3.5 h-3.5" />
+                            <span>Archive</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleRestoreSubmission(sub.id)}
+                            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer"
+                            title="Restore student score"
+                          >
+                            <ArchiveRestore className="w-3.5 h-3.5" />
+                            <span>Restore</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

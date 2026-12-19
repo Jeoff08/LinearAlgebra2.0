@@ -1,371 +1,530 @@
-// filename: sets-real-numbers-and-inequalities.ts
+// filename: sets-real-numbers-inequalities-calculus.ts
 
 const topic = {
-  id: "sets-real-numbers-and-inequalities",
-  title: "Sets, Real Numbers, and Inequalities",
+  id: "sets-real-numbers-inequalities-calculus",
+  title: "Sets, Real Numbers, and Inequalities A Calculus Perspective",
   summary:
-    "Fundamental concepts in mathematics including sets, the real number system (natural numbers, whole numbers, integers, rational numbers, irrational numbers), and inequalities with their notation and applications.",
+    "Sets, the real number system, and inequalities as the foundational language of calculus: domains and solution sets as sets, the completeness of ℝ as the reason limits and the Intermediate and Extreme Value Theorems work, interval notation distinguishing open intervals (differentiability) from closed intervals (continuity, EVT, FTC), and inequalities as the form of ε–δ definitions, sign charts, monotonicity intervals, and convergence bounds.",
   details: `
-Sets, real numbers, and inequalities are fundamental topics in mathematics. They provide the basic language used to describe numbers, mathematical objects, and relationships between quantities. Before studying more advanced topics such as functions, limits, derivatives, and integrals in Calculus, it is important to understand these concepts because they appear throughout mathematics. A set helps us organise objects or numbers into groups. The real number system classifies the different types of numbers that we use in mathematics. Inequalities allow us to compare quantities and describe ranges of possible values instead of only exact values. These three concepts are closely connected. For example, an inequality such as x > 3 describes a set of real numbers that are greater than 3.
+Sets, real numbers, and inequalities are introduced in Algebra as the basic language for describing numbers and relationships. In Calculus, they are not background material they are the *substance* of the definitions. A limit is a statement about inequalities. A derivative is defined on an open interval. The Intermediate Value Theorem and the Extreme Value Theorem are theorems about the completeness of the real numbers. This expanded treatment traces each foundational concept into the calculus machinery it makes possible.
 
-For example, an inequality such as:
-  x > 3
-
-describes a set of real numbers that are greater than 3.
-
-"image": "src/assets/107.png",
+  • Sets:            domains, ranges, solution sets, neighborhoods.
+  • Real numbers:    the complete ordered field no gaps, so limits can exist.
+  • Inequalities:    the form of ε–δ definitions, sign analysis, and interval descriptions.
+  • Interval notation: open intervals for differentiability, closed intervals for EVT/FTC.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. SETS
+1. SETS AS THE LANGUAGE OF CALCULUS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A set is a well‑defined collection of distinct objects. These objects are called the elements or members of the set. Sets are the building blocks of modern mathematics because they allow us to group objects together and study their properties as a whole. For example, A = {1, 2, 3, 4, 5} is a set containing the numbers 1 through 5. Sets are usually written using curly braces {}, and the order in which elements are listed does not matter {1, 2, 3} is the same as {3, 2, 1}. Also, repeated elements are only counted once, so {1, 1, 2, 2, 3} = {1, 2, 3}. This is because a set focuses only on membership, not on multiplicity. Understanding sets is essential because they provide the language for describing domains, ranges, solutions to equations, and many other mathematical concepts. We will use sets throughout algebra and calculus.
+A set is a well-defined collection of distinct objects. In calculus, almost every object of study is a set:
 
-For example:
-  A = {1, 2, 3, 4, 5}
+  • Domain of f:         the set of all valid inputs.
+  • Range of f:          the set of all outputs.
+  • Solution set:        {x ∈ ℝ | f(x) = 0}, {x ∈ ℝ | f(x) > 0}, etc.
+  • Interval of increase: {x | f'(x) > 0}.
+  • Neighborhood of a:   {x | |x - a| < δ} the set in which limits are taken.
+  • Set of discontinuities, set of critical points, set of inflection points.
 
-This means that Set A contains the elements 1, 2, 3, 4, and 5.
+Notation recap:
+  ∈   belongs to           3 ∈ {1, 2, 3}
+  ∉   does not belong      7 ∉ {1, 2, 3}
+  ⊆   subset               {1, 2} ⊆ {1, 2, 3}
+  ∅   empty set            {x | x > 5 and x < 2} = ∅
+  ∪   union                A ∪ B elements in A or B
+  ∩   intersection         A ∩ B elements in both A and B
 
-Sets are usually written using curly braces:
-  {}
+Calculus relevance:
+  • The domain of a combination (f + g, fg, f/g, f ∘ g) is an intersection of sets see the Operations on Functions topic.
+  • The solution set of f'(x) > 0 is the interval of increase; f'(x) < 0 is the interval of decrease.
+  • The ε–δ definition of a limit is a statement about sets: for every ε > 0, there exists δ > 0 such that x ∈ (a - δ, a + δ) \ {a} implies f(x) ∈ (L - ε, L + ε).
 
-The order of elements in a set usually does not matter.
+Sets are not decorative notation they are how calculus states *where* things happen.
 
-For example:
-  {1, 2, 3} = {3, 2, 1}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Also, repeated elements are only counted once:
-  {1, 1, 2, 2, 3} = {1, 2, 3}
+2. THE REAL NUMBER SYSTEM AND WHY CALCULUS NEEDS ℝ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This is because a set only focuses on whether an element belongs to the group, not how many times it appears.
+The real numbers ℝ are the numbers representable on a number line. The hierarchy:
 
-Set Notation
+  ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ
+  ℕ = {1, 2, 3, ...}          natural numbers
+  ℤ = {..., -2, -1, 0, 1, 2, ...}   integers
+  ℚ = {a/b | a, b ∈ ℤ, b ≠ 0}       rationals
+  ℝ = ℚ ∪ (irrationals)             reals
 
-We use special symbols when working with sets.
+In Algebra, this is a classification exercise. In Calculus, ℝ is essential because of a property ℚ does **not** have: **completeness**.
 
-Belongs To:
-  The symbol ∈ means "is an element of" or "belongs to."
-  For example:
-    3 ∈ {1, 2, 3, 4, 5}
-  This means that 3 belongs to the set.
+  Completeness axiom:
+    Every nonempty subset of ℝ that is bounded above has a least upper bound (supremum) in ℝ.
 
-Does Not Belong To:
-  The symbol ∉ means "does not belong to."
-  For example:
-    7 ∉ {1, 2, 3, 4, 5}
-  This means that 7 is not an element of the set.
+Why this matters three foundational calculus theorems *require* completeness:
 
-Types of Sets
+  1. Intermediate Value Theorem (IVT):
+       If f is continuous on [a, b] and k is between f(a) and f(b),
+       then there exists c ∈ (a, b) with f(c) = k.
+     Proof depends on the completeness of ℝ the set {x ∈ [a, b] | f(x) ≤ k}
+     has a supremum c, and continuity forces f(c) = k.
 
-Empty Set:
-  An empty set is a set that contains no elements.
-  It can be written as:
-    {}
-  or:
-    ∅
-  For example, the set of real numbers that are both greater than 5 and less than 2 is an empty set because no number can satisfy both conditions.
+  2. Extreme Value Theorem (EVT):
+       If f is continuous on a closed interval [a, b], then f attains a
+       maximum and a minimum on [a, b].
+     Again, completeness guarantees the supremum of the range is attained.
 
-Finite Set:
-  A finite set contains a specific and limited number of elements.
+  3. Monotone Convergence Theorem:
+       Every bounded monotone sequence of real numbers converges.
+     In ℚ, this fails: the sequence 1, 1.4, 1.41, 1.414, ... (approximating √2)
+     is bounded and increasing but has no limit in ℚ, because √2 ∉ ℚ.
+
+The gaps in ℚ are *exactly* the irrational numbers. Calculus needs those gaps filled, because limits must exist. Without completeness, the derivative could fail to exist even for "nice" functions, and the integral could fail to converge for no visible reason.
+
+  Irrational numbers in calculus:
+    π  appears in trigonometric limits (lim (x→0) sin x / x = 1 uses the geometry of the circle)
+    e  the base of the natural exponential, defined as lim (n→∞) (1 + 1/n)ⁿ
+    √2 the classic counterexample to rationality, and a working example of a limit
+          that exists in ℝ but not in ℚ.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3. DENSITY AND THE CONTINUUM LIMITS APPROACH THROUGH GAPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Two properties of ℝ that matter for limits:
+
+  Density of ℚ:
+    Between any two distinct real numbers, there is a rational number.
+    (And also an irrational number.)
+
+  Consequence for limits:
+    You can approach any real number a from either side through rationals
+    *and* through irrationals. This is why the definition of a limit must
+    use "0 < |x - a| < δ" it must include *all* points near a, not just
+    the rational ones.
+
+  Example a function discontinuous everywhere:
+    f(x) = { 1, if x ∈ ℚ ; 0, if x ∉ ℚ }
+    This function has no limit anywhere. Its existence shows why continuity and
+    differentiability require care: they are not automatic consequences of being
+    "defined everywhere."
+
+The number line is a *continuum*: no gaps, infinitely many points between any two. Every limit in calculus is taken in this continuum. In ℚ, some limits would not exist; in ℝ, they do.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4. INEQUALITIES THE FORM OF CALCULUS DEFINITIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An inequality compares two quantities and describes a *range* of values rather than a single value. In Algebra, inequalities are solved as exercises. In Calculus, they are the *form* of the definitions.
+
+  Inequality symbols:
+    >   greater than           x > 3
+    <   less than              x < 3
+    ≥   greater than or equal  x ≥ 3
+    ≤   less than or equal     x ≤ 3
+
+The three calculus definitions that are literally inequalities:
+
+  1. Limit (ε–δ form):
+       lim (x→a) f(x) = L  means:
+       for every ε > 0, there exists δ > 0 such that
+         0 < |x - a| < δ  ⇒  |f(x) - L| < ε.
+       The conclusion |f(x) - L| < ε is an inequality. The hypothesis
+       0 < |x - a| < δ is a compound inequality (with absolute value).
+
+  2. Continuity:
+       f is continuous at a  ⇔  for every ε > 0, there exists δ > 0 such that
+         |x - a| < δ  ⇒  |f(x) - f(a)| < ε.
+       Same structure, without the punctured neighborhood (0 < ...).
+
+  3. Derivative:
+       f'(a) = lim (h→0) [f(a + h) - f(a)] / h
+       The "for every ε > 0 ..." structure sits underneath.
+
+Solving inequalities is therefore not optional it is the algebra you need to do calculus. Sign analysis (§5) and compound inequalities (§6) are the skills that turn an inequality into an interval.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. SOLVING INEQUALITIES SIGN CHARTS AND THE NEGATIVE RULE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Basic rules (the same as equations, with one exception):
+
+  Add/subtract a number:       inequality direction unchanged.
+  Multiply/divide by positive: inequality direction unchanged.
+  Multiply/divide by negative: inequality direction REVERSED.
+
   Example:
-    A = {2, 4, 6, 8, 10}
-  This set has five elements.
+    -2x > 6   ⇒   x < -3     (divide by -2, flip the symbol)
 
-Infinite Set:
-  An infinite set contains an unlimited number of elements.
-  Example:
-    {1, 2, 3, 4, 5, ...}
-  This set continues forever.
-  The set of real numbers is also an infinite set.
+For polynomial and rational inequalities, use a **sign chart** a calculus-level skill:
 
-Universal Set:
-  The universal set contains all elements being considered in a particular situation.
-  For example, suppose we are studying numbers from 1 to 10:
-    U = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
-  The letter U represents the universal set.
+  Example:   solve x² - 4 > 0.
+    Step 1 Find zeros:  x² - 4 = 0  ⇒  x = ±2.
+    Step 2 Mark critical points on a number line: -2, 2.
+    Step 3 Test one point in each interval:
+       x < -2:     test x = -3: (-3)² - 4 = 5 > 0    ✔
+       -2 < x < 2: test x = 0:   0² - 4 = -4 < 0    ✘
+       x > 2:      test x = 3:   3² - 4 = 5 > 0     ✔
+    Step 4 Solution set:  (-∞, -2) ∪ (2, ∞).
 
-Subsets:
-  A set A is called a subset of another set B if every element of A also belongs to B.
-  The symbol is:
-    A ⊆ B
-  For example:
-    A = {1, 2, 3}
-    B = {1, 2, 3, 4, 5}
-  Since every element of A is also found in B:
-    A ⊆ B
-  Understanding subsets is important because different number systems are subsets of the real numbers.
+  Example:  solve (x - 1)/(x + 3) > 0.
+    Critical points: x = 1 (zero of numerator), x = -3 (zero of denominator excluded).
+    Sign chart on (-∞, -3) ∪ (-3, 1) ∪ (1, ∞):
+       x < -3:  numerator negative, denominator negative ⇒ quotient positive ✔
+       -3 < x < 1: numerator negative, denominator positive ⇒ quotient negative ✘
+       x > 1:  numerator positive, denominator positive ⇒ quotient positive ✔
+    Solution:  (-∞, -3) ∪ (1, ∞).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Sign charts are the basic technique for:
 
-2. REAL NUMBERS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Real numbers are all the numbers that can be represented on a number line. They include every number we commonly use in arithmetic, from negative numbers to fractions to irrational numbers like π. The set of real numbers is denoted by ℝ. It is the union of rational numbers (those that can be expressed as a fraction a/b, with b ≠ 0) and irrational numbers (those that cannot be written as a simple fraction). The real number system is hierarchical: natural numbers (1, 2, 3, ...) are a subset of whole numbers (which add 0), which are a subset of integers (which include negatives), which are a subset of rational numbers, and finally all of these are contained in the real numbers. This classification is important because it tells us what kinds of numbers we are working with and what operations are allowed. For example, we can take square roots of non‑negative real numbers, but we cannot take the square root of a negative number within the real number system (that would lead to complex numbers). Understanding this hierarchy helps us identify the domain of functions and the types of solutions we can expect.
-
-What Are Real Numbers?
-
-The real numbers are all the numbers that can be represented on a number line.
-
-The set of real numbers is represented by:
-  ℝ
-
-Real numbers include:
-  • Natural Numbers
-  • Whole Numbers
-  • Integers
-  • Rational Numbers
-  • Irrational Numbers
-
-All of these together form the real number system.
-
-Natural Numbers:
-  Natural numbers are the counting numbers.
-    ℕ = {1, 2, 3, 4, 5, ...}
-  We use natural numbers when counting objects.
-  For example:
-    1 book, 2 students, 10 computers
-  Some mathematical conventions include 0 in the natural numbers, while others begin with 1.
-
-Whole Numbers:
-  Whole numbers include zero and the natural numbers.
-    {0, 1, 2, 3, 4, 5, ...}
-  Unlike natural numbers, whole numbers always include zero.
-
-Integers:
-  Integers include negative numbers, positive numbers, and zero.
-    ℤ = {..., -3, -2, -1, 0, 1, 2, 3, ...}
-  Examples of integers include:
-    -10, -2, 0, 5, 100
-  Integers do not include fractions or decimals.
-
-Rational Numbers:
-  A rational number is any number that can be written as a fraction:
-    a/b
-  where b ≠ 0.
-  Examples include:
-    1/2, 3/4, -5/2
-  Integers are also rational numbers because they can be written as fractions.
-  For example:
-    5 = 5/1
-  Decimals that terminate or repeat are also rational numbers.
-  Examples:
-    0.5 = 1/2
-    0.333... = 1/3
-
-Irrational Numbers:
-  An irrational number cannot be written as a simple fraction.
-  Its decimal representation continues forever without repeating in a pattern.
-  Examples include:
-    √2, π, e
-  For example:
-    √2 = 1.41421356...
-  The decimal continues indefinitely and does not repeat regularly.
-
-The Real Number System:
-  The real number system can be understood as follows:
-    Natural Numbers ⊂ Whole Numbers ⊂ Integers ⊂ Rational Numbers ⊂ Real Numbers
-  Irrational numbers are also part of the real numbers.
-  Therefore:
-    ℝ = Rational Numbers ∪ Irrational Numbers
+  • Solving f(x) > 0 to find where f is positive.
+  • Solving f'(x) > 0 to find intervals of increase.
+  • Solving f''(x) > 0 to find intervals of concavity up.
+  • Solving f(x) - g(x) > 0 to find where one curve is above another.
+  • Solving rational inequalities that arise in domain questions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. INEQUALITIES
+6. COMPOUND INEQUALITIES AS INTERSECTIONS AND UNIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An inequality compares two quantities and shows whether one is greater than, less than, greater than or equal to, or less than or equal to another. Unlike an equation, which states exact equality, an inequality describes a range of possible values. For example, x > 5 means that x can be any number greater than 5 such as 6, 10, or 5.1 but not 5 itself. Inequalities are used to model real‑world constraints, such as budgets (cost ≤ budget), temperature ranges, or speed limits (speed ≤ limit). They also appear frequently in calculus when describing intervals of increase or decrease, domains, and convergence. The symbols >, <, ≥, and ≤ are essential, and we must be careful when solving inequalities: if we multiply or divide both sides by a negative number, we must reverse the inequality sign. This rule is a common source of errors, so it is crucial to remember it.
+A compound inequality combines two inequalities. The two connectives correspond to the two set operations:
 
-What is an Inequality?
+  "AND"  →  intersection (∩)  values satisfying both conditions
+  "OR"   →  union (∪)          values satisfying at least one
 
-An inequality compares two quantities and shows whether one quantity is greater than, less than, greater than or equal to, or less than or equal to another quantity.
+  Example AND (bounded interval):
+    2 < x < 7   means   x > 2  AND  x < 7
+    Solution set:  (2, 7)
+    In calculus: bounded intervals arise in EVT (closed and bounded), in
+    the Mean Value Theorem (open interval for the derivative, closed for
+    continuity), and in defining where a piecewise function is one formula.
 
-Unlike an equation, which usually shows that two quantities are equal, an inequality describes a relationship or range of possible values.
+  Example OR (unbounded union):
+    x < -2  OR  x > 2
+    Solution set:  (-∞, -2) ∪ (2, ∞)
+    In calculus: union solutions arise in sign charts (§5), in the domain of
+    functions like √(x² - 4), and in the solution of absolute value inequalities
+    |x| > 4 (see §7).
 
-For example:
-  x > 5
-
-means that x can be any number greater than 5.
-
-Possible values include:
-  6, 7, 10, 100, 5.5
-
-However, x = 5 is not included because the inequality says strictly greater than.
-
-Inequality Symbols:
-
-  Symbol        Meaning                    Example
-  ─────────────────────────────────────────────────
-  >             Greater than               x > 3
-  <             Less than                  x < 3
-  ≥             Greater than or equal to   x ≥ 3
-  ≤             Less than or equal to      x ≤ 3
-
-Understanding these symbols is important because they tell us which values are included in the solution.
-
-Solving Simple Inequalities:
-
-Consider:
-  x + 3 > 7
-
-To solve for x, subtract 3 from both sides:
-  x > 4
-
-This means that any number greater than 4 is a solution.
-
-Another example:
-  2x ≤ 10
-
-Divide both sides by 2:
-  x ≤ 5
-
-Therefore, x can be 5 or any number less than 5.
-
-Important Rule: Multiplying or Dividing by a Negative Number
-
-When solving inequalities, there is one very important rule:
-
-  If you multiply or divide both sides of an inequality by a negative number, 
-  you must reverse the inequality symbol.
-
-For example:
-  -2x > 6
-
-Divide both sides by -2.
-
-Because we divided by a negative number, we reverse the symbol:
-  x < -3
-
-This rule is extremely important because failing to reverse the symbol will produce the wrong answer.
+The pattern "AND gives an interval, OR gives a union" is the same pattern that governs absolute-value inequalities, and it is why the two solution types in sign-chart problems are always either a bounded interval or a union of two unbounded intervals.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. COMPOUND INEQUALITIES
+7. INTERVAL NOTATION OPEN VS. CLOSED IN CALCULUS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A compound inequality combines two separate inequalities into one statement, often representing a bounded interval of values. For example, 2 < x < 7 means that x must be greater than 2 and simultaneously less than 7. This type of inequality is common when describing domains that are restricted to a certain range, such as "the temperature must be between 0°C and 30°C." Compound inequalities can also be written as two separate inequalities joined by "and" or "or." The "and" case corresponds to an intersection of sets, while the "or" case corresponds to a union. In interval notation, 2 < x < 7 is written as (2, 7) when the endpoints are not included, or [2, 7] if they are. Understanding compound inequalities is essential for working with piecewise functions, absolute value inequalities, and many applied problems.
+Interval notation is a compact way to write a set of real numbers:
 
-For example:
-  2 < x < 7
+  (a, b)      open         a < x < b        endpoints excluded
+  [a, b]      closed       a ≤ x ≤ b        endpoints included
+  [a, b)      half-open    a ≤ x < b
+  (a, b]      half-open    a < x ≤ b
+  (a, ∞)      unbounded    x > a
+  (-∞, b]     unbounded    x ≤ b
+  (-∞, ∞)     all reals
 
-This means that x is greater than 2 and less than 7.
+The open/closed distinction is not cosmetic it is *analytically meaningful*:
 
-Possible values include:
-  3, 4, 5, 6, 2.5
+  • **Differentiability requires an open interval.**
+       The derivative f'(x) is defined at points *inside* an interval, because
+       it needs a two-sided limit. On [a, b], f'(a) and f'(b) are not defined
+       in the standard sense (only one-sided derivatives exist there).
+       Newton's method, linearization, and the tangent line all presuppose an
+       open interval around the point of tangency.
 
-The values 2 and 7 are not included because the symbols are strict inequalities.
+  • **Continuity on a closed interval is stronger.**
+       "f is continuous on [a, b]" means continuity at every interior point
+       plus one-sided continuity at the endpoints. This is the hypothesis of
+       the Extreme Value Theorem (f attains max and min on [a, b]) and of the
+       Mean Value Theorem (continuous on [a, b], differentiable on (a, b)).
 
-Another example:
-  -3 ≤ x ≤ 5
+  • **The Fundamental Theorem of Calculus** integrates over a closed interval:
+       ∫ from a to b f(x) dx,  with F continuous on [a, b] and F' = f on (a, b).
 
-This means:
-  x ≥ -3
-and:
-  x ≤ 5
+  • **Absolute value inequalities** map directly to intervals:
+       |x - a| < r   ⇔   (a - r, a + r)         open interval
+       |x - a| ≤ r   ⇔   [a - r, a + r]         closed interval
+       |x - a| > r   ⇔   (-∞, a - r) ∪ (a + r, ∞)   union of unbounded intervals
+       |x - a| ≥ r   ⇔   (-∞, a - r] ∪ [a + r, ∞)
 
-Therefore, x can be any value between -3 and 5, including both endpoints.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. INTERVAL NOTATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Interval notation is a concise way to describe sets of real numbers that form intervals on the number line. It uses parentheses and brackets to indicate whether endpoints are included. An open interval (a, b) means all numbers between a and b, but not including a and b themselves. A closed interval [a, b] includes both endpoints. Half‑open intervals [a, b) and (a, b] include one endpoint but not the other. For infinite intervals, we use ∞ and -∞ with parentheses, because infinity is not a number that can be included. For example, (3, ∞) represents all numbers greater than 3, and (-∞, 5] represents all numbers less than or equal to 5. Interval notation is widely used in calculus when stating domains, ranges, and solution sets of inequalities because it is compact and unambiguous. It also helps visualise intervals on the number line, making it easier to understand the behaviour of functions over specific ranges.
-
-Open Interval:
-  (a, b)
-  This means a < x < b.
-  The endpoints are not included.
-  Example:
-    (2, 7) means 2 < x < 7
-
-Closed Interval:
-  [a, b]
-  This means a ≤ x ≤ b.
-  The endpoints are included.
-  Example:
-    [2, 7] means 2 ≤ x ≤ 7
-
-Half-Open Intervals:
-  [a, b) means a ≤ x < b
-  (a, b] means a < x ≤ b
-
-Infinite Intervals:
-  Infinity is represented by ∞.
-  For example:
-    (3, ∞) means x > 3
-  We always use parentheses with infinity because infinity is not an actual number that can be included.
-  Another example:
-    (-∞, 5] means x ≤ 5
+The distinction between "f is differentiable at a" (needs a neighborhood) and "f is continuous on [a, b]" (needs endpoints) is encoded entirely in whether the interval is open or closed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. CONNECTION BETWEEN SETS, REAL NUMBERS, AND INEQUALITIES
+8. NEIGHBORHOODS AND THE ε–δ DEFINITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-These three concepts are strongly interconnected. A set is a collection of objects or numbers, and we often describe sets using set‑builder notation, which employs inequalities to specify membership. The real numbers form the universal set for most of our work in algebra and calculus, and inequalities help us define subsets of the real numbers. For example, the inequality x ≥ 2 describes the set of all real numbers that are greater than or equal to 2. This can be written in set notation as {x ∈ ℝ | x ≥ 2}, which is read as "the set of all real numbers x such that x is greater than or equal to 2." In interval notation, this same set is written as [2, ∞). Thus, the three perspectives set notation, inequalities, and interval notation are simply different languages for describing the same mathematical objects. Being fluent in all three is essential for clear communication and problem‑solving in mathematics.
+The ε–δ definition of a limit is a statement about intervals neighborhoods and therefore about inequalities.
 
-For example:
-  x ≥ 2
+  Neighborhood of a of radius δ:
+    (a - δ, a + δ)  =  {x | |x - a| < δ}
+  Punctured neighborhood:
+    (a - δ, a + δ) \ {a}  =  {x | 0 < |x - a| < δ}
 
-This represents the set:
-  {x ∈ ℝ | x ≥ 2}
+  Limit definition:
+    lim (x→a) f(x) = L  means:
+    for every ε > 0 there exists δ > 0 such that
+      0 < |x - a| < δ  ⇒  |f(x) - L| < ε.
 
-This is read as:
-  "The set of all real numbers x such that x is greater than or equal to 2."
+Reading the definition as a statement about sets:
+  • The premise "x is in the punctured δ-neighborhood of a" is a compound
+    inequality (0 < distance < δ).
+  • The conclusion "f(x) is in the ε-neighborhood of L" is an absolute-value
+    inequality (distance < ε).
+  • The limit exists when, for every target neighborhood of L (every ε), there
+    is a source neighborhood of a (some δ) that maps into it.
 
-It can also be written using interval notation:
-  [2, ∞)
+This is the single most important place where inequalities appear in calculus. Every "prove the limit" problem is an exercise in solving an inequality for δ as a function of ε literally applying the solving techniques from §5 to the expression |f(x) - L| < ε.
 
-All three expressions describe the same group of numbers.
+  Worked example:  prove lim (x→3) (2x + 1) = 7.
+    Need: for every ε > 0, find δ > 0 such that 0 < |x - 3| < δ ⇒ |(2x + 1) - 7| < ε.
+    Simplify:  |(2x + 1) - 7| = |2x - 6| = 2|x - 3|.
+    Want:      2|x - 3| < ε  ⇔  |x - 3| < ε/2.
+    Choose:    δ = ε/2.
+    Then 0 < |x - 3| < δ = ε/2 ⇒ 2|x - 3| < ε ⇒ |f(x) - 7| < ε.  ∎
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. IMPORTANCE IN CALCULUS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Sets, real numbers, and inequalities are essential in Calculus because Calculus studies functions and how they behave over particular domains. A function's domain is the set of real numbers for which the function is defined, and it is often expressed using inequalities and interval notation. For instance, the function f(x) = √(x - 2) is defined only when the radicand is non‑negative, so we require x - 2 ≥ 0, which gives x ≥ 2. The domain is then the interval [2, ∞). Similarly, limits and continuity involve inequalities (e.g., epsilon‑delta definitions), and derivatives and integrals often require us to consider intervals of increase, decrease, or concavity, which are described using inequalities. Without a solid grasp of these foundational concepts, understanding calculus would be much more difficult. They provide the language and tools needed to precisely describe the behaviour of functions and the relationships between quantities.
-
-For example, a function may only be defined for certain real numbers:
-  f(x) = √(x - 2)
-
-Since the value inside a square root cannot be negative when working with real numbers:
-  x - 2 ≥ 0
-
-Therefore:
-  x ≥ 2
-
-The domain of the function is:
-  [2, ∞)
-
-This example shows how real numbers, inequalities, sets, and interval notation work together.
+The entire proof is one inequality solved for δ. Mastering inequality manipulation is therefore the entry point to rigorous calculus.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. QUICK REFERENCE TABLE
+9. INEQUALITIES IN MONOTONICITY, CONCAVITY, AND OPTIMIZATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/47.png",
+Once derivatives are available, inequalities classify a function's behaviour:
+
+  Increasing on I:      f'(x) > 0 for all x in I.
+  Decreasing on I:      f'(x) < 0 for all x in I.
+  Concave up on I:      f''(x) > 0 for all x in I.
+  Concave down on I:    f''(x) < 0 for all x in I.
+  Local maximum at c:   f'(c) = 0 and f'(x) > 0 for x < c, f'(x) < 0 for x > c.
+  Local minimum at c:   f'(c) = 0 and f'(x) < 0 for x < c, f'(x) > 0 for x > c.
+
+Solving these requires exactly the sign-chart technique from §5.
+
+  Worked example f(x) = x³ - 3x:
+    f'(x) = 3x² - 3 = 3(x - 1)(x + 1).
+    Critical points: x = ±1.
+    Sign chart for f':
+       x < -1:  (x - 1) < 0, (x + 1) < 0 ⇒ f'(x) > 0  ⇒  increasing on (-∞, -1)
+       -1 < x < 1: (x - 1) < 0, (x + 1) > 0 ⇒ f'(x) < 0  ⇒  decreasing on (-1, 1)
+       x > 1:   (x - 1) > 0, (x + 1) > 0 ⇒ f'(x) > 0  ⇒  increasing on (1, ∞)
+    Therefore: local max at x = -1, local min at x = 1.
+
+  Optimization (EVT):
+    On a closed interval [a, b], the maximum and minimum of a continuous f
+    are found by comparing f at critical points and endpoints. The closedness
+    of [a, b] is what guarantees the extrema exist a direct use of the
+    completeness of ℝ (§2).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. THE BIG IDEA
+10. INEQUALITIES AND CONVERGENCE (SEQUENCES AND SERIES)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Sets, real numbers, and inequalities form an important foundation for studying mathematics and Calculus. Sets organise objects or numbers into groups, providing a way to talk about collections. The real number system classifies all numbers we typically use, from counting numbers to irrationals, and is the universe in which most of our work takes place. Inequalities compare quantities and describe ranges of possible values, and they are expressed in various forms: symbolic (>, <, ≥, ≤), set‑builder notation, and interval notation. These three concepts are deeply connected: an inequality defines a set of real numbers, and interval notation gives a compact way to write that set. Together, they provide the language for describing domains, ranges, and many other properties of functions. Mastering them is a prerequisite for success in calculus and beyond.
+Sequences and series are analysed with inequalities of the form "for all n ≥ N, ...":
 
-The key idea to remember is:
-  Sets organise numbers, Real Numbers describe the number system, 
-  and Inequalities describe relationships and ranges.
+  Convergence of a sequence (aₙ → L):
+    for every ε > 0, there exists N such that for all n ≥ N,
+       |aₙ - L| < ε.
+
+  Comparison test for series:
+    If 0 ≤ aₙ ≤ bₙ and Σbₙ converges, then Σaₙ converges.
+
+  Squeeze theorem:
+    If g(x) ≤ f(x) ≤ h(x) near a and lim g(x) = lim h(x) = L,
+    then lim f(x) = L.
+
+These are all inequality arguments. The squeeze theorem, in particular, is the standard tool for proving lim (x→0) sin x / x = 1, where the inequality cos x ≤ sin x / x ≤ 1 (for x near 0) does the work.
+
+  Example bounded monotone sequence:
+    aₙ = 1 - 1/n  is increasing and bounded above by 1.
+    By the Monotone Convergence Theorem (which relies on the completeness
+    of ℝ, §2), aₙ converges; its limit is 1.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE TRIANGLE INEQUALITY THE WORKHORSE ESTIMATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The triangle inequality is the most-used inequality in analysis:
+
+  |a + b| ≤ |a| + |b|
+
+and its companion, the reverse triangle inequality:
+
+  ||a| - |b|| ≤ |a - b|.
+
+Uses in calculus:
+
+  • Bounding |f(x) - L| in ε–δ proofs by splitting it into manageable pieces:
+       |f(x) - L| = |(f(x) - M) + (M - L)| ≤ |f(x) - M| + |M - L|.
+
+  • Proving continuity of sums: if f and g are continuous, then
+       |(f + g)(x) - (f + g)(a)| ≤ |f(x) - f(a)| + |g(x) - g(a)|,
+    and each term can be made < ε/2.
+
+  • Bounding error in linearization:
+       |f(x) - L(x)| is estimated with a second-order Taylor bound,
+       which itself uses the triangle inequality.
+
+  • Convergence of series: |Σ aₙ| ≤ Σ |aₙ|, giving absolute convergence.
+
+The triangle inequality is where the "distance" interpretation of absolute value (from the Absolute Value topic) becomes a computational tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. DOMAINS AS INEQUALITY SOLUTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Most domain questions in calculus are inequality problems:
+
+  Square root:            f(x) = √(g(x))     requires g(x) ≥ 0.
+  Logarithm:              f(x) = ln(g(x))    requires g(x) > 0.
+  Rational:               f(x) = 1/g(x)      requires g(x) ≠ 0.
+  Arcsin/arccos:          f(x) = arcsin(g(x)) requires -1 ≤ g(x) ≤ 1.
+  Even root of a power:   f(x) = (g(x))^(1/2k) requires g(x) ≥ 0.
+
+  Example:  f(x) = √(x - 2)
+    Need x - 2 ≥ 0  ⇒  x ≥ 2.  Domain: [2, ∞).
+
+  Example:  f(x) = √(x² - 4)
+    Need x² - 4 ≥ 0  ⇒  (x - 2)(x + 2) ≥ 0.
+    Sign chart gives x ≤ -2 or x ≥ 2.  Domain: (-∞, -2] ∪ [2, ∞).
+
+  Example:  f(x) = ln(x² - 1)
+    Need x² - 1 > 0  ⇒  x < -1 or x > 1.  Domain: (-∞, -1) ∪ (1, ∞).
+    Note the strict inequality: ln is undefined at 0, so the endpoints are excluded.
+
+In each case, the calculus question "where is this function defined?" reduces to "solve an inequality." The set of solutions is the domain a set expressed in interval notation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SETS
+  ∈, ∉, ⊆, ∅, ∪, ∩
+  Domain:         set of valid inputs
+  Range:          set of outputs
+  Solution set:   {x ∈ ℝ | condition on x}
+
+  REAL NUMBERS
+  ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ
+  ℝ = ℚ ∪ (irrationals)
+  Completeness:   every nonempty bounded-above subset of ℝ has a supremum
+  Consequence:    IVT, EVT, Monotone Convergence Theorem all rely on it
+  Irrationals:    π, e, √2 real numbers that are not rational
+
+  INEQUALITIES BASIC RULES
+  Add/subtract:          direction unchanged
+  Multiply/divide by +:  direction unchanged
+  Multiply/divide by −:  direction reversed
+
+  ABSOLUTE VALUE INEQUALITIES
+  |x - a| < r   ⇔   (a - r, a + r)
+  |x - a| ≤ r   ⇔   [a - r, a + r]
+  |x - a| > r   ⇔   (-∞, a - r) ∪ (a + r, ∞)
+  |x - a| ≥ r   ⇔   (-∞, a - r] ∪ [a + r, ∞)
+
+  INTERVAL NOTATION
+  (a, b)  open      a < x < b
+  [a, b]  closed    a ≤ x ≤ b
+  [a, b)  half-open a ≤ x < b
+  (a, b]  half-open a < x ≤ b
+  (a, ∞)  unbounded x > a
+  (-∞, b] unbounded x ≤ b
+  (-∞, ∞) all reals
+
+  CALCULUS USES OF INTERVALS
+  Differentiability:   requires an open interval around the point
+  Continuity on [a,b]: interior points plus one-sided at endpoints
+  EVT:                 continuous on closed [a, b] ⇒ max and min exist
+  MVT:                 continuous on [a, b], differentiable on (a, b)
+  FTC:                 ∫ from a to b, with F' = f on (a, b)
+
+  MONOTONICITY AND CONCAVITY
+  f'(x) > 0 on I   ⇒   increasing on I
+  f'(x) < 0 on I   ⇒   decreasing on I
+  f''(x) > 0 on I  ⇒   concave up on I
+  f''(x) < 0 on I  ⇒   concave down on I
+
+  ε–δ DEFINITION
+  lim (x→a) f(x) = L  ⇔  ∀ε > 0 ∃δ > 0:  0 < |x - a| < δ ⇒ |f(x) - L| < ε
+
+  TRIANGLE INEQUALITY
+  |a + b| ≤ |a| + |b|
+  ||a| - |b|| ≤ |a - b|
+
+  COMMON DOMAIN CONDITIONS
+  √(g(x)):          g(x) ≥ 0
+  ln(g(x)):         g(x) > 0
+  1/g(x):           g(x) ≠ 0
+  arcsin(g(x)):     -1 ≤ g(x) ≤ 1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Sets organise the objects; ℝ supplies the continuum; inequalities describe
+  the ranges. Together they form the language in which calculus is written.
+
+The four operational truths:
+
+  1. Sets are the domains and solution sets of calculus.
+       Every "where" question where f is defined, where f' > 0, where f is
+       concave up, where a limit exists has a set as its answer, expressed
+       in interval notation.
+
+  2. ℝ is complete, and that is why limits work.
+       The Intermediate Value Theorem, the Extreme Value Theorem, and the
+       Monotone Convergence Theorem all depend on the absence of gaps in ℝ.
+       In ℚ, limits would sometimes fail to exist; in ℝ, they do not.
+
+  3. Inequalities are the form of the definitions.
+       ε–δ is an inequality statement. Continuity is an inequality statement.
+       Sign charts solve f' > 0 and f'' > 0. Optimization is a comparison of
+       values. Convergence is a bound for all sufficiently large n.
+
+  4. Interval notation encodes analytic distinctions.
+       Open interval for differentiability (two-sided limit needed).
+       Closed interval for EVT, MVT, and FTC (extrema and integrals need
+       endpoints included).
+       Unions of intervals for sign-chart solutions and absolute-value
+       "greater than" inequalities.
+
+Master sets, real numbers, and inequalities, and the calculus definitions become
+readable: a limit is a neighborhood statement, a derivative is an open-interval
+construction, and an integral is an accumulation over a closed interval. The
+foundations are not preliminaries they are the grammar of the subject.
   `,
   examples: [
-    "A = {1, 2, 3, 4, 5} → set with elements 1 through 5",
-    "3 ∈ {1, 2, 3, 4, 5} → 3 belongs to the set",
-    "7 ∉ {1, 2, 3, 4, 5} → 7 does not belong to the set",
-    "x + 3 > 7 → x > 4",
-    "2x ≤ 10 → x ≤ 5",
-    "-2x > 6 → x < -3 (reverse the inequality)",
-    "Domain of f(x) = √(x - 2) → [2, ∞)",
+    "Domain of f(x) = √(x - 2): solve x - 2 ≥ 0 ⇒ [2, ∞)",
+    "Domain of f(x) = √(x² - 4): solve (x-2)(x+2) ≥ 0 ⇒ (-∞, -2] ∪ [2, ∞)",
+    "Domain of f(x) = ln(x² - 1): solve x² - 1 > 0 ⇒ (-∞, -1) ∪ (1, ∞)",
+    "Sign chart for x² - 4 > 0: zeros at ±2 ⇒ solution (-∞, -2) ∪ (2, ∞)",
+    "Sign chart for (x-1)/(x+3) > 0: critical points 1 and -3 ⇒ solution (-∞, -3) ∪ (1, ∞)",
+    "Negative rule: -2x > 6 ⇒ x < -3 (divide by -2 and reverse the symbol)",
+    "Absolute value inequality: |x - 3| < 2 ⇔ (1, 5); |x - 3| > 2 ⇔ (-∞, 1) ∪ (5, ∞)",
+    "|x - a| ≤ r ⇔ [a - r, a + r]; |x - a| ≥ r ⇔ (-∞, a - r] ∪ [a + r, ∞)",
+    "ε–δ limit: lim(x→3)(2x+1) = 7 via δ = ε/2, from |2x - 6| < ε ⇔ |x - 3| < ε/2",
+    "ε–δ structure: ∀ε > 0 ∃δ > 0, 0 < |x - a| < δ ⇒ |f(x) - L| < ε",
+    "Completeness of ℝ ⇒ IVT: continuous f on [a,b] attains every value between f(a) and f(b)",
+    "Completeness of ℝ ⇒ EVT: continuous f on closed [a,b] attains max and min",
+    "In ℚ the sequence 1, 1.4, 1.41, 1.414, ... is bounded and increasing but has no limit √2 ∉ ℚ",
+    "Differentiability requires an open interval; EVT, MVT, FTC use closed intervals [a, b]",
+    "Monotonicity via sign chart: f(x) = x³ - 3x ⇒ f'(x) = 3(x-1)(x+1) ⇒ increasing on (-∞,-1) ∪ (1,∞), decreasing on (-1,1); local max at x = -1, local min at x = 1",
+    "Concavity: f''(x) > 0 on I ⇒ concave up; f''(x) < 0 on I ⇒ concave down",
+    "Triangle inequality: |f(x) + g(x) - L| ≤ |f(x) - L₁| + |g(x) - L₂| for continuity of sums",
+    "Squeeze theorem via inequality: cos x ≤ sin x / x ≤ 1 for x near 0 ⇒ limit is 1",
+    "Absolute convergence: |Σ aₙ| ≤ Σ |aₙ| (triangle inequality)",
+    "Monotone convergence: aₙ = 1 - 1/n is increasing and bounded above by 1 ⇒ converges to 1",
+    "Density of ℚ and irrationals: between any two reals there are rationals and irrationals why limits use neighborhoods, not just rationals",
+    "Set notation: {x ∈ ℝ | x ≥ 2} = [2, ∞) inequality, set-builder, and interval are three languages for the same set",
+    "Union for OR, intersection for AND: 2 < x < 7 is (2, 7); x < -2 or x > 2 is (-∞, -2) ∪ (2, ∞)",
   ],
 };
 

@@ -1,581 +1,851 @@
-// filename: differential-formulas.ts
+// filename: differential-formulas-calculus.ts
 
 const topic = {
-  id: "differential-formulas",
-  title: "Differential Formulas",
+  id: "differential-formulas-calculus",
+  title: "Differential Formulas A Calculus Perspective",
   summary:
-    "Rules used to find the differential dy of a function, derived from derivative rules with the relationship dy = f'(x) dx, including power, product, quotient, and chain rules.",
+    "The differential of a function is dy = f'(x) dx, obtained from the derivative rule and used to approximate changes, estimate errors, and justify integration by substitution. In calculus, differentials are the linear part of the change in a function the tangent-line approximation Δy ≈ dy and they are the object that makes the chain rule invariant (dy = (dy/du) du), that underlies the substitution rule in integration (du = g'(x) dx), and that appears in every differential equation as dy/dx = f(x) ⇔ dy = f(x) dx. This treatment develops the general formula d[f(x)] = f'(x) dx, the linearity of the differential operator, the product/quotient/chain rules in differential form, the differential of every elementary function, linear approximation and error estimation, and the role of differentials in integration and differential equations.",
   details: `
-Differential formulas are rules used to find the differential dy of a function. They are closely connected to the derivative because the basic relationship is:
-  dy = f'(x) dx
+The differential of a function y = f(x) is defined by
 
-If y = f(x), then:
-  dy = f'(x) dx
+  dy = f'(x) dx,
 
-In other words, once you know the derivative of a function, you can obtain its differential simply by multiplying the derivative by dx.
+where dx is an independent variable (a small change in x) and dy is the corresponding linear approximation to the change in y. The differential formulas are the rules for computing dy from the derivative of f. In calculus, the differential is not just a notational convenience it is the linear part of the change in f, the object that makes the chain rule invariant, the notation that drives integration by substitution, and the quantity that appears in every differential equation when written in separated form. This expanded treatment develops the general formula, the linearity of the differential operator, the product/quotient/chain rules in differential form, the differentials of every elementary function, linear approximation and error estimation, and the role of differentials in integration and differential equations.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. DIFFERENTIAL OF A CONSTANT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The differential of a constant is always zero. This makes intuitive sense: a constant function does not change as x changes, so its rate of change is zero, and consequently its differential is zero. This is the simplest differential formula and follows directly from the derivative rule d/dx (C) = 0. For example, if y = 15, then dy = 0. This rule is important because it tells us that constant terms do not contribute to the differential of a function. In applications, this means that fixed values such as initial conditions or baseline measurements do not affect how a quantity changes with respect to x. Understanding this rule is fundamental for working with differentials in calculus.
-
-If y = C where C is a constant, then:
-  dy/dx = 0
-
-Therefore:
-  dy = 0
-
-Example:
-  y = 15
-
-Then:
-  dy = 0
-
-A constant does not change when x changes, so its differential is zero.
+  • Definition:     dy = f'(x) dx.
+  • General rule:   d[f(x)] = f'(x) dx.
+  • Linearity:      d(αf + βg) = α df + β dg.
+  • Invariance:     dy = (dy/du) du, for any intermediate variable u.
+  • Application:    Δy ≈ dy  for small dx  (linear approximation).
+  • Integration:    ∫ f(x) dx is notation for the antiderivative; the dx is the
+                    differential of x, and u-substitution writes du = g'(x) dx.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. DIFFERENTIAL OF x
+1. THE DIFFERENTIAL DEFINITION AND MEANING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of the identity function y = x is simply dy = dx. This is a fundamental result because it establishes that the differential of the independent variable x is just dx itself. This relationship is the basis for all differential formulas, as it allows us to express the differential of any function as a multiple of dx. In practice, this means that when we differentiate a function, we can think of the process as finding the relationship between dy and dx. The simplicity of this rule makes it a cornerstone of differential calculus. It also reinforces the idea that dx represents a small change in x, and dy represents the corresponding small change in y.
+For a differentiable function y = f(x) and a chosen increment dx, the differential dy is defined by
 
-If y = x, then:
-  dy/dx = 1
+  dy = f'(x) dx.
 
-Therefore:
-  dy = dx
+The interpretation:
 
-This is one of the most fundamental differential formulas.
+  • dx is an arbitrary increment in the input (a real number, chosen freely).
+  • f'(x) is the derivative at the point x (the local slope).
+  • dy is the corresponding change in the tangent-line approximation to f.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Geometrically, dy is the change in the height of the tangent line when x changes by dx. It is not the actual change in f (which is Δy = f(x + dx) − f(x)), but its linear approximation:
 
-3. DIFFERENTIAL OF A POWER FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Δy ≈ dy = f'(x) dx,   with the error controlled by the second derivative:
+  Δy = f'(x) dx + (1/2) f''(c) (dx)²   for some c between x and x + dx.
 
-The differential of a power function is given by the power rule: d(xⁿ) = nxⁿ⁻¹ dx. This is one of the most frequently used differential formulas and is derived directly from the derivative of xⁿ. The rule states that to find the differential, we bring down the exponent as a coefficient, reduce the exponent by one, and multiply by dx. For example, if y = x⁵, then dy = 5x⁴ dx. This formula applies to all real exponents, including negative and fractional values, making it extremely versatile. It is the foundation for differentiating polynomials and many other algebraic functions. Mastering this rule is essential for success in calculus.
+The differential is therefore the linear part of the change in f the part that is proportional to dx. The curvature contributes a term of order (dx)², which is negligible for sufficiently small dx.
 
-For y = xⁿ, the Power Rule gives:
-  dy/dx = nxⁿ⁻¹
+The definition also fixes the differential of the independent variable:
 
-Therefore:
-  dy = nxⁿ⁻¹ dx
+  d(x) = 1 · dx = dx.
 
-Example:
-  Find the differential of y = x⁵.
+This is why the formula dy = f'(x) dx is consistent: the differential of x is dx, and the differential of f(x) is f'(x) times the differential of x.
 
-  Differentiate:
-    dy/dx = 5x⁴
-
-  Thus:
-    dy = 5x⁴ dx
+In one line: the differential is the derivative multiplied by dx, but the multiplication by dx is what makes it a genuine quantity (an approximation to a change) rather than just a slope.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. DIFFERENTIAL OF A CONSTANT MULTIPLE
+2. THE GENERAL FORMULA AND THE DIFFERENTIAL OPERATOR
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When a function is multiplied by a constant, the differential is simply the constant times the differential of the function. This follows from the constant multiple rule for derivatives: d/dx [c f(x)] = c f'(x). For example, if y = 7x³, then dy = 21x² dx. This rule allows us to "pull out" constants when computing differentials, which often simplifies the calculation. It is important to remember that the constant stays outside the differential operation. This property is used frequently in integration as well, where constants can be factored out of integrals. Understanding this rule helps in recognizing patterns and simplifying expressions.
+The single general rule is:
 
-If y = c f(x), where c is a constant, then:
-  dy/dx = c f'(x)
+  d[f(x)] = f'(x) dx.
 
-Therefore:
-  dy = c f'(x) dx
+The operator d acts on a function to produce its differential. The relationship to the derivative is exact:
 
-Example:
-  y = 7x³
+  d[f(x)] / dx = f'(x)   (when dx ≠ 0).
 
-  Differentiate:
-    dy/dx = 21x²
+So the differential is the derivative written in a form that includes dx explicitly. This is why every derivative rule has a differential counterpart: apply d to both sides of the derivative rule and multiply the result by dx.
 
-  Thus:
-    dy = 21x² dx
+Examples:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d(x³) = 3x² dx          (from d/dx(x³) = 3x²)
+  d(sin x) = cos x dx     (from d/dx(sin x) = cos x)
+  d(e^x) = e^x dx         (from d/dx(e^x) = e^x)
+  d(ln x) = dx/x          (from d/dx(ln x) = 1/x)
+  d(√x) = dx/(2√x)        (from d/dx(√x) = 1/(2√x))
+  d(arctan x) = dx/(1 + x²)  (from d/dx(arctan x) = 1/(1 + x²))
 
-5. SUM RULE FOR DIFFERENTIALS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The operator d is linear, so it respects sums, differences, and constant multiples:
 
-The differential of a sum of functions is the sum of their differentials. This rule is a direct consequence of the sum rule for derivatives. If y = u + v, then dy = du + dv. This means that we can differentiate each term separately and add the results. For example, if y = x³ + x², then dy = 3x² dx + 2x dx = (3x² + 2x) dx. This rule is essential for differentiating polynomials and any function that can be expressed as a sum of simpler terms. It is one of the linearity properties of differentials and is used extensively in both differentiation and integration. It also extends to sums of any number of terms.
+  d(αf + βg) = α df + β dg.
 
-If y = f(x) + g(x), then:
-  dy = df(x) + dg(x)
-
-More simply:
-  d(u + v) = du + dv
-
-This means that the differential of a sum is the sum of the differentials.
-
-Example:
-  Suppose y = x³ + x².
-
-  Then:
-    dy = d(x³) + d(x²)
-
-  Using the Power Rule:
-    dy = 3x² dx + 2x dx
-
-  Therefore:
-    dy = (3x² + 2x) dx
+It is also multiplicative with respect to products (product rule) and quotients (quotient rule), and it is compatible with compositions (chain rule). These properties make it a derivation on the algebra of differentiable functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. DIFFERENCE RULE FOR DIFFERENTIALS
+3. LINEARITY SUM, DIFFERENCE, CONSTANT MULTIPLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of a difference of functions is the difference of their differentials. This is the natural counterpart to the sum rule. If y = u - v, then dy = du - dv. For example, if y = x⁴ - x², then dy = 4x³ dx - 2x dx = (4x³ - 2x) dx. This rule is equally important and is used whenever a function involves subtraction. Together with the sum rule, it allows us to differentiate any linear combination of functions. These linearity properties are fundamental to the operation of differentiation and are used in almost every calculus problem. They also highlight the linear nature of the differential operator.
+The differential operator is linear:
 
-For y = u - v, the differential is:
-  d(u - v) = du - dv
+  d(f + g) = df + dg
+  d(f − g) = df − dg
+  d(c·f) = c·df       (c constant)
 
-Example:
-  y = x⁴ - x²
+These follow directly from the linearity of the derivative:
 
-  Therefore:
-    dy = 4x³ dx - 2x dx
+  (f + g)' = f' + g',   (f − g)' = f' − g',   (cf)' = c·f'.
 
-  So:
-    dy = (4x³ - 2x) dx
+Examples:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d(x³ + x²) = d(x³) + d(x²) = 3x² dx + 2x dx = (3x² + 2x) dx.
 
-7. PRODUCT RULE FOR DIFFERENTIALS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d(x⁴ − x²) = d(x⁴) − d(x²) = 4x³ dx − 2x dx = (4x³ − 2x) dx.
 
-The differential of a product of two functions is given by d(uv) = u dv + v du. This is the differential version of the product rule for derivatives. It tells us that when two functions are multiplied, the differential is the first function times the differential of the second, plus the second function times the differential of the first. For example, if y = x² sin x, then with u = x² and v = sin x, we get du = 2x dx and dv = cos x dx, so dy = x²(cos x dx) + sin x(2x dx) = (x² cos x + 2x sin x) dx. This rule is essential for differentiating products and is used in many applications, including physics and engineering. It is important to remember the order of terms and to apply the rule correctly.
+  d(7x³) = 7 d(x³) = 7 · 3x² dx = 21x² dx.
 
-Suppose y = uv.
+  d(x³ + sin x − e^x) = 3x² dx + cos x dx − e^x dx = (3x² + cos x − e^x) dx.
 
-The differential of a product is:
-  d(uv) = u dv + v du
-
-This comes from the Product Rule for derivatives.
-
-Example:
-  Let y = x² sin x.
-
-  Set u = x² and v = sin x.
-
-  Then:
-    du = 2x dx
-  and:
-    dv = cos x dx
-
-  Using the product differential formula:
-    dy = u dv + v du
-
-  Therefore:
-    dy = x²(cos x dx) + sin x(2x dx)
-
-  Thus:
-    dy = (x² cos x + 2x sin x) dx
+The linearity is what makes term-by-term differentiation and term-by-term antidifferentiation valid: a differential of a linear combination is the same linear combination of the differentials. This is the differential-level statement of the linearity of the derivative and of the integral.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. QUOTIENT RULE FOR DIFFERENTIALS
+4. PRODUCT RULE IN DIFFERENTIAL FORM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of a quotient of two functions is given by d(u/v) = (v du - u dv)/v², provided v ≠ 0. This is the differential version of the quotient rule. It is used when a function is expressed as a ratio of two other functions. For example, if y = x²/(x + 1), then with u = x² and v = x + 1, we have du = 2x dx and dv = dx, so dy = ((x + 1)(2x dx) - x²(dx))/(x + 1)² = (x² + 2x)/(x + 1)² dx. This rule is essential for differentiating rational functions and is frequently used in calculus. The quotient rule is often more complex than the product rule, so it's important to be careful with signs and to remember that the denominator is squared.
+For a product y = uv, the differential is
 
-For y = u/v, the differential formula is:
-  d(u/v) = (v du - u dv)/v²
+  d(uv) = u dv + v du.
 
-provided v ≠ 0.
+This is the product rule in differential form. It is derived from the derivative product rule:
 
-Example:
-  Let y = x²/(x + 1).
+  (uv)' = u'v + uv'  ⇒  d(uv) = (u'v + uv') dx = u(v' dx) + v(u' dx) = u dv + v du.
 
-  Set u = x², v = x + 1.
+Examples:
 
-  Then:
-    du = 2x dx
-  and:
-    dv = dx
+  d(x² sin x) = x² d(sin x) + sin x d(x²) = x² cos x dx + sin x · 2x dx
+              = (x² cos x + 2x sin x) dx.
 
-  Therefore:
-    dy = ((x + 1)(2x dx) - x²(dx))/(x + 1)²
+  d(x e^x) = x d(e^x) + e^x d(x) = x e^x dx + e^x dx = (x + 1) e^x dx.
 
-  Simplifying:
-    dy = (2x(x + 1) - x²)/(x + 1)² dx
-    dy = (x² + 2x)/(x + 1)² dx
+  d(x ln x) = x d(ln x) + ln x d(x) = x · (dx/x) + ln x · dx = (1 + ln x) dx.
 
-  Thus:
-    dy = (x² + 2x)/(x + 1)² dx
+  d(sin x cos x) = sin x d(cos x) + cos x d(sin x)
+                 = sin x(−sin x dx) + cos x(cos x dx)
+                 = (cos² x − sin² x) dx = cos(2x) dx.
+
+The product rule in differential form is the version used in integration by parts: from d(uv) = u dv + v du, we get the integration-by-parts identity ∫ u dv = uv − ∫ v du. The differential notation is what makes this derivation transparent.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. CHAIN RULE FOR DIFFERENTIALS
+5. QUOTIENT RULE IN DIFFERENTIAL FORM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The chain rule for differentials is one of the most powerful and useful properties of differential notation. If y = f(u) and u = g(x), then dy = (dy/du) du. This allows us to compute the differential of composite functions by breaking them into simpler parts. For example, if y = (x² + 3)⁴, we can let u = x² + 3, so y = u⁴. Then dy = 4u³ du, and since du = 2x dx, we get dy = 4(x² + 3)³ (2x dx) = 8x(x² + 3)³ dx. The chain rule for differentials is essentially the same as the chain rule for derivatives, but expressed in differential form. It is particularly useful for substitutions in integration and for solving differential equations. Mastering this rule is essential for advanced calculus.
+For a quotient y = u/v (with v ≠ 0), the differential is
 
-One of the most useful properties of differential notation is its relationship with the Chain Rule.
+  d(u/v) = (v du − u dv) / v².
 
-Suppose y = f(u) and u = g(x).
+This is the quotient rule in differential form, derived from (u/v)' = (u'v − uv')/v²:
 
-Then:
-  dy = (dy/du) du
+  d(u/v) = [(u'v − uv')/v²] dx = [v(u' dx) − u(v' dx)]/v² = (v du − u dv)/v².
 
-Since:
-  du = (du/dx) dx
+Examples:
 
-we get:
-  dy = (dy/du)(du/dx) dx
+  d(x²/(x + 1)) = [(x + 1) d(x²) − x² d(x + 1)] / (x + 1)²
+                = [(x + 1)(2x dx) − x² dx] / (x + 1)²
+                = [2x(x + 1) − x²] dx / (x + 1)²
+                = (x² + 2x) dx / (x + 1)².
 
-This is essentially the Chain Rule written using differentials.
+  d(sin x / x) = [x d(sin x) − sin x d(x)] / x²
+               = [x cos x dx − sin x dx] / x²
+               = (x cos x − sin x) dx / x².
 
-Example:
-  Let y = (x² + 3)⁴.
+  d(1/x) = d(x⁻¹) = −x⁻² dx = −dx/x².
+  (This is also the power rule with n = −1, and the quotient rule with u = 1, v = x.)
 
-  Let u = x² + 3.
-
-  Then y = u⁴.
-
-  Therefore:
-    dy = 4u³ du
-
-  Now:
-    du = 2x dx
-
-  Substitute:
-    dy = 4u³(2x dx)
-
-  Since u = x² + 3, we obtain:
-    dy = 8x(x² + 3)³ dx
+The quotient rule in differential form is the natural way to differentiate rational functions and to derive the derivative of reciprocal functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. DIFFERENTIAL OF A ROOT
+6. CHAIN RULE IN DIFFERENTIAL FORM THE INVARIANCE OF dy
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Roots can be differentiated by converting them to fractional exponents and then applying the power rule. For example, √x = x^(1/2), so its differential is (1/2)x^(-1/2) dx = 1/(2√x) dx. Similarly, for √(x³) = x^(3/2), the differential is (3/2)x^(1/2) dx = (3/2)√x dx. This technique is straightforward and works for any root function. It is important to remember that the power rule applies to all real exponents, including fractions. Converting roots to fractional exponents often simplifies the differentiation process and makes it easier to apply the chain rule when the root contains a more complex expression.
+The most important property of differentials is their invariance under substitution. If y = f(u) and u = g(x), then
 
-Roots can be converted into fractional exponents.
+  dy = (dy/du) du = (dy/du)(du/dx) dx.
 
-For example:
-  y = √x
+This is the chain rule in differential form. It says that the formula dy = f'(u) du is valid regardless of whether u is the independent variable or a function of x.
 
-can be written as:
-  y = x^(1/2)
+Example y = (x² + 3)⁴:
 
-Using the Power Rule:
-  dy = (1/2)x^(-1/2) dx
+  Let u = x² + 3, so y = u⁴.
+  dy = 4u³ du = 4(x² + 3)³ · 2x dx = 8x(x² + 3)³ dx.
 
-Therefore:
-  dy = 1/(2√x) dx
+Example y = sin(e^x):
 
-Example:
-  Find the differential of y = √(x³).
+  Let u = e^x, so y = sin u.
+  dy = cos u du = cos(e^x) · e^x dx = e^x cos(e^x) dx.
 
-  Rewrite:
-    y = x^(3/2)
+Example y = √(1 + x²):
 
-  Then:
-    dy = (3/2)x^(1/2) dx
+  Let u = 1 + x², so y = u^(1/2).
+  dy = (1/2)u^(−1/2) du = (1/2)(1 + x²)^(−1/2) · 2x dx = x dx / √(1 + x²).
 
-  Therefore:
-    dy = (3/2)√x dx
+The invariance is why the differential notation is so powerful:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • In the chain rule, dy = (dy/du) du looks the same whether u is x or a
+    function of x. The notation is uniform across all substitutions.
+  • In integration by substitution, the rule ∫ f(g(x)) g'(x) dx = ∫ f(u) du
+    is exactly the chain rule read backwards, written in differentials.
+  • In differential equations, the equation dy/dx = g(x)h(y) is written
+    as dy/h(y) = g(x) dx, and the separation of variables is justified by
+    the invariance of the differential under composition.
 
-11. DIFFERENTIAL OF A RECIPROCAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The differential of 1/x can be found by rewriting it as x⁻¹ and applying the power rule. This gives dy = -x⁻² dx = -1/x² dx. This formula is a special case of the power rule with n = -1. It is frequently used when differentiating rational functions. The negative sign is important and should not be forgotten. This differential appears in many applications, including physics and economics, where reciprocal relationships are common. Understanding this simple formula helps in recognizing patterns and simplifying more complex expressions.
-
-If y = 1/x, rewrite it as y = x⁻¹.
-
-Then:
-  dy = -x⁻² dx
-
-Therefore:
-  dy = -1/x² dx
+The invariance of the differential is the single most important structural property of differential notation. It is what makes "cancelling dx" and "substituting du" rigorous rather than heuristic.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. DIFFERENTIAL OF EXPONENTIAL FUNCTIONS
+7. DIFFERENTIALS OF ALL ELEMENTARY FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of eˣ is simply eˣ dx, because the derivative of eˣ is eˣ itself. This is one of the simplest and most important differential formulas, reflecting the special property of the exponential function. For a constant multiple, such as 3eˣ, the differential is 3eˣ dx. For composite exponential functions like e^(x²), we use the chain rule: let u = x², so dy = e^(x²) d(x²) = 2x e^(x²) dx. These formulas are essential for modeling growth and decay processes, as well as for many other applications in science and engineering. The exponential function's unique property makes it a central object in calculus.
+  CONSTANT AND IDENTITY
+    d(C) = 0
+    d(x) = dx
 
-For y = eˣ, the derivative is:
-  dy/dx = eˣ
+  POWER (n ≠ −1)
+    d(x^n) = n x^(n−1) dx
 
-Therefore:
-  dy = eˣ dx
+  SPECIAL CASE n = −1
+    d(1/x) = −dx/x²
 
-Example:
-  y = 3eˣ
+  ROOTS (via fractional powers)
+    d(√x)    = dx/(2√x)
+    d(x^(1/3)) = (1/3)x^(−2/3) dx
 
-  Then:
-    dy = 3eˣ dx
+  EXPONENTIAL
+    d(e^x) = e^x dx
+    d(e^(kx)) = k e^(kx) dx
+    d(a^x) = a^x ln(a) dx
 
-Exponential with a Function:
-  If y = eᵘ, then:
-    dy = eᵘ du
+  LOGARITHMIC
+    d(ln x) = dx/x
+    d(ln|x|) = dx/x
+    d(log_a x) = dx/(x ln a)
 
-Example:
-  y = e^(x²)
+  TRIGONOMETRIC
+    d(sin x) = cos x dx
+    d(cos x) = −sin x dx
+    d(tan x) = sec² x dx
+    d(cot x) = −csc² x dx
+    d(sec x) = sec x tan x dx
+    d(csc x) = −csc x cot x dx
 
-  Then:
-    dy = e^(x²) d(x²)
+  INVERSE TRIGONOMETRIC
+    d(arcsin x) = dx/√(1 − x²)
+    d(arccos x) = −dx/√(1 − x²)
+    d(arctan x) = dx/(1 + x²)
+    d(arccot x) = −dx/(1 + x²)
+    d(arcsec x) = dx/(|x|√(x² − 1))
+    d(arccsc x) = −dx/(|x|√(x² − 1))
 
-  Since:
-    d(x²) = 2x dx
+  HYPERBOLIC (optional)
+    d(sinh x) = cosh x dx
+    d(cosh x) = sinh x dx
+    d(tanh x) = sech² x dx
 
-  we get:
-    dy = 2x e^(x²) dx
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-13. DIFFERENTIAL OF THE NATURAL LOGARITHM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The differential of ln x is dx/x. This follows from the derivative of ln x, which is 1/x. This formula is essential for integrating rational functions and for solving differential equations. For composite logarithmic functions like ln(x² + 1), we use the chain rule: let u = x² + 1, so dy = du/u = 2x/(x² + 1) dx. This formula is particularly important in calculus because the natural logarithm appears frequently in integration, especially when dealing with 1/x and related functions. Understanding this differential is key to mastering logarithmic differentiation and integration.
-
-For y = ln x, we know:
-  dy/dx = 1/x
-
-Therefore:
-  dy = dx/x
-
-Natural Logarithm of a Function:
-  For y = ln u, we have:
-    dy = du/u
-
-Example:
-  y = ln(x² + 1)
-
-  Let u = x² + 1.
-
-  Then:
-    du = 2x dx
-
-  Therefore:
-    dy = du/u
-
-  Thus:
-    dy = 2x/(x² + 1) dx
+Every entry follows from the general formula d[f(x)] = f'(x) dx. The differential table is the derivative table with every derivative multiplied by dx.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. DIFFERENTIAL OF SINE
+8. COMPOSITES DIFFERENTIALS OF INNER FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of sin x is cos x dx. This is a fundamental trigonometric differential that is used extensively in calculus. The derivative of sin x is cos x, so multiplying by dx gives the differential. This formula is essential for differentiating functions that involve sine, and it appears in many applications, including physics (simple harmonic motion) and engineering (signal processing). For composite functions like sin(x²), we use the chain rule: let u = x², so dy = cos u du = cos(x²) · 2x dx = 2x cos(x²) dx. Understanding this formula is crucial for working with trigonometric functions in calculus.
+For a composite f(g(x)), the differential is
 
-For y = sin x, the derivative is:
-  dy/dx = cos x
+  d[f(g(x))] = f'(g(x)) · g'(x) dx = f'(g(x)) · d[g(x)].
 
-Therefore:
-  dy = cos x dx
+The inner differential d[g(x)] is computed separately and then substituted. This is the operational form of the chain rule.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Examples:
 
-15. DIFFERENTIAL OF COSINE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d(sin(x²)) = cos(x²) · d(x²) = cos(x²) · 2x dx = 2x cos(x²) dx.
 
-The differential of cos x is -sin x dx, because the derivative of cos x is -sin x. This formula is the counterpart to the sine differential and is equally important. The negative sign is crucial and must be remembered. For composite functions like cos(x²), we use the chain rule: dy = -sin(x²) · 2x dx = -2x sin(x²) dx. These trigonometric differentials are used extensively in calculus, particularly in integration and in solving differential equations. Mastering them is essential for success in calculus and its applications.
+  d(e^(x²)) = e^(x²) · d(x²) = e^(x²) · 2x dx = 2x e^(x²) dx.
 
-For y = cos x, the derivative is:
-  dy/dx = -sin x
+  d(ln(sin x)) = d(sin x)/sin x = cos x dx / sin x = cot x dx.
 
-Therefore:
-  dy = -sin x dx
+  d(√(1 + x²)) = d(1 + x²) / (2√(1 + x²)) = 2x dx / (2√(1 + x²)) = x dx / √(1 + x²).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  d(arctan(3x)) = d(3x) / (1 + (3x)²) = 3 dx / (1 + 9x²).
 
-16. DIFFERENTIAL OF TANGENT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The differential of tan x is sec² x dx, since the derivative of tan x is sec² x. This formula is derived from the quotient rule or from the derivative of sin x / cos x. It is used in many calculus problems involving trigonometric functions, especially in integration where sec² x appears. For composite functions, the chain rule applies: d(tan u) = sec² u du. This formula is essential for differentiating tangent and for recognizing patterns in integrals.
-
-For y = tan x, the derivative is:
-  dy/dx = sec² x
-
-Therefore:
-  dy = sec² x dx
+The pattern: differentiate the outer function with respect to its argument, then multiply by the differential of the inner function. This is the chain rule written as a sequence of differential substitutions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. DIFFERENTIAL OF COTANGENT
+9. LINEAR APPROXIMATION Δy ≈ dy
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The differential of cot x is -csc² x dx, because the derivative of cot x is -csc² x. This formula is the counterpart to the tangent differential and is used in similar contexts. The negative sign and the cosecant squared term are important to remember. For composite functions, d(cot u) = -csc² u du. This formula is useful in integration and in solving trigonometric equations.
+The differential is used to approximate the actual change in f for small dx:
 
-For y = cot x, the derivative is:
-  dy/dx = -csc² x
+  Δy = f(x + dx) − f(x)  ≈  dy = f'(x) dx.
 
-Therefore:
-  dy = -csc² x dx
+The error is second-order in dx:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Δy − dy = (1/2) f''(c) (dx)²  for some c between x and x + dx.
 
-18. DIFFERENTIAL OF SECANT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+So for small dx, the linear approximation is accurate to order (dx)².
 
-The differential of sec x is sec x tan x dx, since the derivative of sec x is sec x tan x. This formula is less common but appears in certain integrals and differential equations. For composite functions, d(sec u) = sec u tan u du. This formula is derived from the derivative of 1/cos x and is useful in calculus problems involving trigonometric identities. It is important to remember the product of sec and tan in the differential.
+Worked example approximate √(4.02):
 
-For y = sec x, the derivative is:
-  dy/dx = sec x tan x
+  f(x) = √x,  x = 4,  dx = 0.02.
+  f'(x) = 1/(2√x),  f'(4) = 1/4.
+  dy = f'(4) dx = (1/4)(0.02) = 0.005.
+  √(4.02) ≈ √4 + dy = 2 + 0.005 = 2.005.
+  Actual √(4.02) ≈ 2.004995 the approximation is excellent.
 
-Therefore:
-  dy = sec x tan x dx
+Worked example approximate sin(0.1):
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = sin x,  x = 0,  dx = 0.1.
+  f'(0) = cos(0) = 1.
+  dy = 1 · 0.1 = 0.1.
+  sin(0.1) ≈ sin(0) + dy = 0 + 0.1 = 0.1.
+  Actual sin(0.1) ≈ 0.09983 the approximation is accurate to four decimal places.
 
-19. DIFFERENTIAL OF COSECANT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example approximate e^(0.01):
 
-The differential of csc x is -csc x cot x dx, because the derivative of csc x is -csc x cot x. This formula is the counterpart to the secant differential and includes a negative sign. For composite functions, d(csc u) = -csc u cot u du. This formula is used in integration and in solving differential equations involving trigonometric functions. Remembering the negative sign is crucial for correct application.
+  f(x) = e^x,  x = 0,  dx = 0.01.
+  f'(0) = 1.
+  dy = 1 · 0.01 = 0.01.
+  e^(0.01) ≈ 1 + 0.01 = 1.01.
+  Actual e^(0.01) ≈ 1.01005 the approximation is accurate to four decimal places.
 
-For y = csc x, the derivative is:
-  dy/dx = -csc x cot x
+The linear approximation is the tangent-line approximation:
 
-Therefore:
-  dy = -csc x cot x dx
+  f(x + dx) ≈ f(x) + f'(x) dx.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-20. DIFFERENTIAL OF INVERSE TRIGONOMETRIC FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Inverse trigonometric functions have important differential formulas that are used in calculus. The derivative of arcsin x is 1/√(1 - x²), so its differential is dx/√(1 - x²). The derivative of arccos x is -1/√(1 - x²), so its differential is -dx/√(1 - x²). The derivative of arctan x is 1/(1 + x²), so its differential is dx/(1 + x²). These formulas are essential for integrating functions that involve inverse trigonometric expressions. They are often used in calculus problems involving trigonometric substitutions and in applications where inverse trigonometric functions naturally arise.
-
-Several important inverse trigonometric differential formulas are:
-
-Arcsine:
-  y = sin⁻¹ x
-  gives:
-    dy = dx/√(1 - x²)
-
-Arccosine:
-  y = cos⁻¹ x
-  gives:
-    dy = -dx/√(1 - x²)
-
-Arctangent:
-  y = tan⁻¹ x
-  gives:
-    dy = dx/(1 + x²)
+The differential dy is the "correction term" f'(x) dx. The tangent line y = f(x₀) + f'(x₀)(x − x₀) is the graph of the linearisation, and dy is the change along it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. A GENERAL DIFFERENTIAL FORMULA
+10. ERROR ESTIMATION THE DIFFERENTIAL AS A PROPAGATED ERROR
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A very useful way to remember differential formulas is to think of the differential operator d as acting on a function in the same way that differentiation does, except that the result is multiplied by dx. That is, d[f(x)] = f'(x) dx. This compact formula unifies all the specific rules we have discussed. For example, d(x³) = 3x² dx, d(sin x) = cos x dx, d(eˣ) = eˣ dx, and d(ln x) = dx/x. This general formula is the key to understanding differentials and their relationship to derivatives. It also makes it easy to derive new differential formulas from known derivative rules.
+In measurement, if a quantity x is measured with an error dx, the resulting error in f(x) is approximately dy = f'(x) dx. This is the standard first-order error propagation formula:
 
-A very useful way to remember differential formulas is:
-  d[f(x)] = f'(x) dx
+  |Δf| ≈ |f'(x)| |Δx|.
 
-This means that the differential operator d acts on a function in the same way that differentiation does, except that the result is multiplied by dx.
+Worked example area of a circle with radius error:
 
-For example:
-  d(x³) = 3x² dx
-  d(sin x) = cos x dx
-  d(eˣ) = eˣ dx
-  d(ln x) = dx/x
+  A = πr²,  A' = 2πr.
+  If r = 5 cm and dr = 0.1 cm:
+    dA = 2π(5)(0.1) = π cm² ≈ 3.14 cm².
+  The area is 25π ≈ 78.54 cm², with an error of about 3.14 cm² (about 4%).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example volume of a sphere with radius error:
 
-22. IMPORTANT DIFFERENTIAL FORMULAS SUMMARY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  V = (4/3)πr³,  V' = 4πr².
+  If r = 10 cm and dr = 0.05 cm:
+    dV = 4π(100)(0.05) = 20π cm³ ≈ 62.83 cm³.
+  The volume is (4/3)π(1000) ≈ 4188.79 cm³, with an error of about 62.83 cm³
+  (about 1.5%).
 
-This table summarizes the most important differential formulas. It includes the power rule, product rule, quotient rule, and the differentials of exponential, logarithmic, and trigonometric functions. This table serves as a quick reference for solving problems. Memorizing these formulas will significantly speed up your work in calculus. The table is organized by function type, making it easy to find the formula you need.
+Worked example period of a pendulum with length error:
 
-  Function          Differential
-  ──────────────────────────────────────────────────────
-  y = C             dy = 0
-  y = x             dy = dx
-  y = xⁿ            dy = nxⁿ⁻¹ dx
-  y = c u           dy = c du
-  y = u + v         dy = du + dv
-  y = u - v         dy = du - dv
-  y = u v           dy = u dv + v du
-  y = u/v           dy = (v du - u dv)/v²
-  y = eˣ            dy = eˣ dx
-  y = ln x          dy = dx/x
-  y = sin x         dy = cos x dx
-  y = cos x         dy = -sin x dx
-  y = tan x         dy = sec² x dx
-  y = cot x         dy = -csc² x dx
-  y = sec x         dy = sec x tan x dx
-  y = csc x         dy = -csc x cot x dx
-  y = sin⁻¹ x       dy = dx/√(1 - x²)
-  y = cos⁻¹ x       dy = -dx/√(1 - x²)
-  y = tan⁻¹ x       dy = dx/(1 + x²)
+  T = 2π√(L/g),  T'(L) = π/√(gL).
+  If L = 1 m, g = 9.8 m/s², dL = 0.01 m:
+    T'(1) = π/√9.8 ≈ 1.0038.
+    dT = 1.0038 × 0.01 ≈ 0.010 s.
+  The period is T = 2π√(1/9.8) ≈ 2.007 s, with an error of about 0.01 s (0.5%).
+
+The first-order error formula is the standard tool of experimental error analysis. It is the differential, and the approximation is exact in the limit of infinitesimal errors.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. THE MOST IMPORTANT RULES TO REMEMBER
+11. DIFFERENTIALS IN INTEGRATION THE SUBSTITUTION RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For most Calculus 1 problems, these are the formulas you should know first. The basic rule dy = f'(x) dx is the foundation. The power rule, sum and difference rules, product rule, quotient rule, and chain rule are the building blocks. Mastering these rules will allow you to compute the differential of almost any elementary function. These formulas are used in virtually every calculus problem involving differentiation, and they are essential for understanding integration. Make sure you can recall them quickly and accurately.
+The substitution rule in integration is the chain rule read backwards, written in differentials:
 
-For most Calculus 1 problems, these are the formulas you should know first:
+  ∫ f(g(x)) g'(x) dx = ∫ f(u) du,   with u = g(x),  du = g'(x) dx.
 
-  Basic rule:
+The differential notation is what makes the substitution mechanical: compute du = g'(x) dx, substitute it into the integral, and the integral becomes an integral in u.
+
+Worked example ∫ 2x cos(x²) dx:
+
+  Let u = x², so du = 2x dx.
+  The integral becomes ∫ cos(u) du = sin(u) + C = sin(x²) + C.
+
+Worked example ∫ e^(x²) · 2x dx:
+
+  Let u = x², so du = 2x dx.
+  The integral becomes ∫ e^u du = e^u + C = e^(x²) + C.
+
+Worked example ∫ x dx / (1 + x²):
+
+  Let u = 1 + x², so du = 2x dx, i.e., x dx = du/2.
+  The integral becomes (1/2) ∫ du/u = (1/2) ln|u| + C = (1/2) ln(1 + x²) + C.
+
+Worked example ∫ sin(3x) dx:
+
+  Let u = 3x, so du = 3 dx, i.e., dx = du/3.
+  The integral becomes (1/3) ∫ sin(u) du = −(1/3) cos(u) + C = −(1/3) cos(3x) + C.
+
+The differential notation du = g'(x) dx is exactly the differential of u = g(x). The substitution rule is therefore an application of the invariance of the differential (chain rule) to the integration process. Without differentials, the substitution rule would be an unmotivated algebraic trick; with differentials, it is a direct consequence of the chain rule.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. DIFFERENTIALS IN DIFFERENTIAL EQUATIONS SEPARATION OF VARIABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A first-order differential equation written as dy/dx = g(x)h(y) is separated as
+
+  dy/h(y) = g(x) dx.
+
+The left side involves only y and dy, the right side only x and dx. Integrating both sides gives the solution. The separation is rigorous because dy = (dy/dx) dx is the differential of y (by the invariance property), so writing dy/h(y) = g(x) dx is just the original equation multiplied by dx.
+
+Example dy/dx = xy:
+
+  dy/y = x dx
+  ∫ dy/y = ∫ x dx
+  ln|y| = x²/2 + C
+  y = Ce^(x²/2).
+
+Example dy/dx = y²:
+
+  dy/y² = dx
+  ∫ y^(−2) dy = ∫ dx
+  −1/y = x + C
+  y = −1/(x + C).
+
+Example dy/dx = e^x · y:
+
+  dy/y = e^x dx
+  ln|y| = e^x + C
+  y = Ce^(e^x).
+
+The differential notation is what makes the separation rigorous: dy is the differential of y, dx is the differential of x, and the equality dy/h(y) = g(x) dx is an equality of differentials (the original differential equation multiplied by dx).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. DIFFERENTIALS AND THE CHAIN RULE IN IMPLICIT DIFFERENTIATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In implicit differentiation, the equation F(x, y) = 0 defines y implicitly as a function of x. Differentiating both sides with respect to x, using the differential operator, gives
+
+  dF = ∂F/∂x dx + ∂F/∂y dy = 0,
+
+so
+
+  dy/dx = − (∂F/∂x) / (∂F/∂y).
+
+This is the differential form of implicit differentiation. It is used throughout calculus (to find the slope of a curve given by an equation, to derive the derivative of inverse functions, and to solve related-rates problems).
+
+Worked example x² + y² = 25:
+
+  Differentiate: 2x dx + 2y dy = 0.
+  Solve for dy: dy = −(x/y) dx.
+  So dy/dx = −x/y.
+
+Worked example sin(xy) = x:
+
+  Differentiate: cos(xy) · d(xy) = dx.
+  d(xy) = x dy + y dx.
+  So cos(xy)(x dy + y dx) = dx.
+  Solve for dy: x cos(xy) dy = dx − y cos(xy) dx.
+  dy = [1 − y cos(xy)] dx / [x cos(xy)].
+  So dy/dx = [1 − y cos(xy)] / [x cos(xy)].
+
+The differential form makes implicit differentiation a systematic process: differentiate each side, collect the dx and dy terms, and solve for dy.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. DIFFERENTIALS AND RELATED RATES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In related-rates problems, two quantities are related by an equation, and their rates of change are related by differentiating with respect to time:
+
+  dV/dt = (dV/dr)(dr/dt),   i.e.,   dV = V'(r) dr.
+
+The differential form dV = V'(r) dr is the rate relation written at the level of infinitesimals. The time derivative is obtained by dividing by dt:
+
+  dV/dt = V'(r) (dr/dt).
+
+Worked example a balloon is inflated at 100 cm³/s. How fast is the radius growing when r = 5 cm?
+
+  V = (4/3)πr³, so dV/dr = 4πr².
+  At r = 5: dV/dr = 100π.
+  dV/dt = (dV/dr)(dr/dt),   so 100 = 100π (dr/dt)  ⇒  dr/dt = 1/π cm/s.
+
+Worked example a ladder of length 10 m slides down a wall. The bottom moves away at 1 m/s. How fast is the top descending when the bottom is 6 m from the wall?
+
+  x² + y² = 100, so 2x dx/dt + 2y dy/dt = 0,  i.e., x dx + y dy = 0.
+  At x = 6: y = 8.
+  dx/dt = 1 (given), so 6(1) + 8(dy/dt) = 0  ⇒  dy/dt = −6/8 = −3/4 m/s.
+  The top descends at 3/4 m/s.
+
+The differential form is what makes related rates a mechanical process: write the geometric or physical relation, differentiate with respect to time, and substitute.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. DIFFERENTIALS AND THE INVERSE FUNCTION THEOREM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If y = f(x) is invertible near x, and x = f⁻¹(y), then differentiating both sides of f(f⁻¹(y)) = y gives
+
+  f'(f⁻¹(y)) · (f⁻¹)'(y) = 1,
+
+so
+
+  (f⁻¹)'(y) = 1 / f'(f⁻¹(y)).
+
+In differential form:
+
+  dx = (dx/dy) dy  ⇒  dy = (dy/dx) dx  and  (dy/dx)(dx/dy) = 1.
+
+The differential form is the statement that differentials are invariant under inverse functions: dy/dx and dx/dy are reciprocals. This is the differential-level statement of the inverse function theorem.
+
+Worked example inverse of y = x³:
+
+  dy/dx = 3x², so dx/dy = 1/(3x²).  At x = 2: dy/dx = 12, dx/dy = 1/12.
+  The inverse is x = y^(1/3), and dx/dy = (1/3)y^(−2/3).
+  At y = 8: dx/dy = (1/3)(8)^(−2/3) = (1/3)(1/4) = 1/12.  ✔
+
+The reciprocal relationship dx/dy = 1/(dy/dx) is the differential version of the inverse function theorem. It is the source of the derivative formulas for logarithms (inverse of exponentials), inverse trigonometric functions (inverses of trig functions), and inverse hyperbolic functions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. TAYLOR APPROXIMATION DIFFERENTIALS AT HIGHER ORDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The first-order differential dy = f'(x) dx is the linear part of the change in f. The second-order differential captures the quadratic part:
+
+  Δf ≈ f'(x) dx + (1/2) f''(x) (dx)².
+
+The second-order differential is d²f = f''(x) (dx)², and the Taylor expansion is
+
+  f(x + dx) = f(x) + f'(x) dx + (1/2) f''(x)(dx)² + (1/6) f'''(x)(dx)³ + ...
+
+Each term is a higher-order differential contribution. The first-order differential is the leading term of the Taylor expansion, and the higher-order terms provide the corrections.
+
+The Taylor polynomial of degree n is
+
+  P_n(x + dx) = f(x) + f'(x) dx + (1/2) f''(x)(dx)² + ... + (1/n!) f^(n)(x)(dx)^n,
+
+and the remainder is bounded by the (n+1)-th derivative:
+
+  R_n = (1/(n+1)!) f^(n+1)(c) (dx)^(n+1).
+
+The differential viewpoint makes Taylor's theorem transparent: the differentials of increasing order are the successive corrections to the linear approximation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting dx.
+    d(x³) = 3x² dx, not 3x². The dx is the differential of the input,
+    and it is what makes the result a differential.
+
+  Mistake 2: Treating dx/dy as a fraction of finite quantities.
+    dy/dx is a derivative (a limit). The notation dy/dx is a reminder of the
+    differential origin, but dy and dx are not finite numbers being divided.
+    (However, the invariance of differentials makes manipulation of dx and dy
+    in separated equations rigorous, because it is justified by the chain rule.)
+
+  Mistake 3: Forgetting the chain rule for composites.
+    d(sin(x²)) = cos(x²) · d(x²) = 2x cos(x²) dx, not just cos(x²) dx.
+
+  Mistake 4: Sign errors in trig and inverse trig.
+    d(cos x) = −sin x dx (negative).
+    d(arccos x) = −dx/√(1 − x²) (negative).
+    d(cot x) = −csc² x dx (negative).
+    d(csc x) = −csc x cot x dx (negative).
+    All the "co-" functions carry the minus sign (except sec x, which does not
+   the secant differential is positive, sec x tan x dx).
+
+  Mistake 5: Using the quotient rule with the wrong sign.
+    d(u/v) = (v du − u dv)/v². The du term is multiplied by v and appears
+    first; the dv term is multiplied by u and is subtracted.
+
+  Mistake 6: Forgetting the reciprocal in the exponential.
+    d(e^(kx)) = k e^(kx) dx, not just e^(kx) dx. The inner factor k comes
+    from the chain rule.
+
+  Mistake 7: Forgetting the 1/x factor in the logarithm.
+    d(ln u) = du/u, not just du. The u in the denominator is the inner
+    function, not the independent variable.
+
+  Mistake 8: Treating the differential as the actual change.
+    Δy ≠ dy in general; Δy ≈ dy for small dx. The differential is a linear
+    approximation to the actual change, with a second-order error.
+
+  Mistake 9: Confusing d²y with (dy)².
+    d²y = f''(x)(dx)² is the second-order differential.
+    (dy)² = [f'(x)]²(dx)² is the square of the first-order differential.
+    These are different quantities (compare the chain rule's second-order
+    term, which involves f'', not [f']²).
+
+  Mistake 10: Using the differential notation without the invariance.
+    The formula dy = (dy/du) du is valid because of the invariance of the
+    differential under composition. Without this, "cancelling du" would be
+    unjustified. The invariance is what makes substitution and separation
+    of variables rigorous.
+
+  Mistake 11: Forgetting the domain restrictions.
+    d(√x) = dx/(2√x) is valid for x > 0 (not x = 0).
+    d(ln x) = dx/x is valid for x > 0 (or use ln|x| for x ≠ 0).
+    d(arcsin x) = dx/√(1 − x²) is valid for |x| < 1.
+
+  Mistake 12: Forgetting the absolute value in ln.
+    d(ln|x|) = dx/x is valid for x ≠ 0, but d(ln x) = dx/x is only valid
+    for x > 0. The absolute value extends the domain.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Differential of a polynomial:
+
+  y = 3x⁴ − 2x³ + 5x − 7.
+
+  dy = 12x³ dx − 6x² dx + 5 dx = (12x³ − 6x² + 5) dx.
+
+Problem 2 Differential of a product:
+
+  y = x² e^x.
+
+  dy = x² d(e^x) + e^x d(x²) = x² e^x dx + e^x (2x) dx = x e^x (x + 2) dx.
+
+Problem 3 Differential of a quotient:
+
+  y = (x² + 1)/(x − 2).
+
+  dy = [(x − 2) d(x² + 1) − (x² + 1) d(x − 2)] / (x − 2)²
+     = [(x − 2)(2x dx) − (x² + 1) dx] / (x − 2)²
+     = [2x² − 4x − x² − 1] dx / (x − 2)²
+     = (x² − 4x − 1) dx / (x − 2)².
+
+Problem 4 Differential of a composite:
+
+  y = sin(√x).
+
+  dy = cos(√x) · d(√x) = cos(√x) · dx/(2√x) = cos(√x) dx / (2√x).
+
+Problem 5 Differential of a composite with an exponential:
+
+  y = e^(sin x).
+
+  dy = e^(sin x) · d(sin x) = e^(sin x) cos x dx.
+
+Problem 6 Linear approximation:
+
+  Approximate √(9.02).
+
+  f(x) = √x,  x = 9,  dx = 0.02.
+  f'(9) = 1/(2 · 3) = 1/6.
+  dy = (1/6)(0.02) = 0.00333...
+  √(9.02) ≈ 3 + 0.00333 ≈ 3.00333.
+  Actual √(9.02) ≈ 3.00333.  ✔
+
+Problem 7 Error propagation:
+
+  The edge of a cube is measured as 10 cm with an error of 0.05 cm.
+  Estimate the error in the computed volume.
+
+  V = s³,  dV = 3s² ds = 3(100)(0.05) = 15 cm³.
+  The volume is 1000 cm³ with an error of about 15 cm³ (1.5%).
+
+Problem 8 Substitution in integration:
+
+  Evaluate ∫ x e^(x²) dx.
+
+  Let u = x², so du = 2x dx, i.e., x dx = du/2.
+  ∫ x e^(x²) dx = (1/2) ∫ e^u du = (1/2) e^u + C = (1/2) e^(x²) + C.
+
+Problem 9 Separation of variables:
+
+  Solve dy/dx = 2xy.
+
+  dy/y = 2x dx
+  ln|y| = x² + C
+  y = Ce^(x²).
+
+Problem 10 Implicit differentiation:
+
+  Find dy/dx for x² + xy + y² = 7.
+
+  2x dx + (x dy + y dx) + 2y dy = 0
+  (2x + y) dx + (x + 2y) dy = 0
+  dy/dx = −(2x + y)/(x + 2y).
+
+These examples cover the full range: polynomials, products, quotients, composites, linear approximation, error propagation, integration, differential equations, and implicit differentiation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITION
     dy = f'(x) dx
+    d[f(x)] = f'(x) dx
+    d(x) = dx
+    d(C) = 0
 
-  Power rule:
-    d(xⁿ) = nxⁿ⁻¹ dx
+  LINEARITY
+    d(f + g) = df + dg
+    d(f − g) = df − dg
+    d(cf) = c df
 
-  Sum rule:
-    d(u + v) = du + dv
-
-  Difference rule:
-    d(u - v) = du - dv
-
-  Product rule:
+  PRODUCT RULE
     d(uv) = u dv + v du
 
-  Quotient rule:
-    d(u/v) = (v du - u dv)/v²
+  QUOTIENT RULE
+    d(u/v) = (v du − u dv)/v²,   v ≠ 0
 
-  Chain rule:
-    dy = (dy/du) du
+  CHAIN RULE (INVARIANCE)
+    dy = (dy/du) du,   for any intermediate variable u
+    d[f(g(x))] = f'(g(x)) g'(x) dx
+
+  POWER AND ROOTS
+    d(x^n) = n x^(n−1) dx
+    d(x^(1/2)) = dx/(2√x)
+    d(x^(−1)) = −dx/x²
+
+  EXPONENTIAL
+    d(e^x) = e^x dx
+    d(e^(kx)) = k e^(kx) dx
+    d(a^x) = a^x ln a dx
+
+  LOGARITHMIC
+    d(ln x) = dx/x
+    d(ln u) = du/u
+
+  TRIGONOMETRIC
+    d(sin x) = cos x dx
+    d(cos x) = −sin x dx
+    d(tan x) = sec² x dx
+    d(cot x) = −csc² x dx
+    d(sec x) = sec x tan x dx
+    d(csc x) = −csc x cot x dx
+
+  INVERSE TRIGONOMETRIC
+    d(arcsin x) = dx/√(1 − x²)
+    d(arccos x) = −dx/√(1 − x²)
+    d(arctan x) = dx/(1 + x²)
+
+  LINEAR APPROXIMATION
+    Δy ≈ dy = f'(x) dx
+    f(x + dx) ≈ f(x) + f'(x) dx
+    Error: Δy − dy = (1/2) f''(c)(dx)²
+
+  ERROR PROPAGATION
+    |Δf| ≈ |f'(x)| |Δx|
+
+  INTEGRATION BY SUBSTITUTION
+    ∫ f(g(x)) g'(x) dx = ∫ f(u) du,   u = g(x),  du = g'(x) dx
+
+  SEPARATION OF VARIABLES
+    dy/dx = g(x)h(y)  ⇒  dy/h(y) = g(x) dx  ⇒  ∫ dy/h(y) = ∫ g(x) dx
+
+  IMPLICIT DIFFERENTIATION
+    F(x, y) = 0  ⇒  F_x dx + F_y dy = 0  ⇒  dy/dx = −F_x / F_y
+
+  RELATED RATES
+    dV/dt = (dV/dr)(dr/dt),   or equivalently   dV = V'(r) dr.
+
+  INVERSE FUNCTION
+    dy/dx = 1 / (dx/dy)
+
+  TAYLOR
+    Δf ≈ f'(x) dx + (1/2) f''(x)(dx)² + (1/6) f'''(x)(dx)³ + ...
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-24. DIFFERENTIAL VS. DERIVATIVE   THE BIG PICTURE
+20. THE BIG IDEA (RESTATED FOR CALCULUS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is useful to organize the ideas this way:
+  The differential is the linear part of the change in a function. It is the
+  derivative multiplied by dx, and it is the object that makes approximation,
+  error estimation, substitution, and separation of variables rigorous.
 
-  dy/dx = f'(x)
+The five operational truths:
 
-tells you the instantaneous rate of change.
+  1. The differential is the derivative times dx.
+       dy = f'(x) dx. Every differential formula is a derivative formula with
+       dx multiplied at the end. The table of differentials is the table of
+       derivatives in differential form.
 
-Then multiply by a small change dx:
+  2. The differential operator is linear, and it obeys product, quotient,
+     and chain rules.
+       d(αf + βg) = α df + β dg,  d(uv) = u dv + v du,
+       d(u/v) = (v du − u dv)/v²,  d(f(g(x))) = f'(g(x)) g'(x) dx.
+     These are the derivative rules in differential form; they are the same
+     rules, applied to the differential rather than to the derivative.
 
-  dy = (dy/dx) dx
+  3. The invariance of the differential is the key structural property.
+       dy = (dy/du) du, for any intermediate variable u. This is why
+       "substituting du" in integration is rigorous, why separation of
+       variables works, and why the differential notation is uniform across
+       compositions. Without invariance, the differential would be a
+       notational accident; with invariance, it is a genuine structural object.
 
-to obtain the corresponding differential change.
+  4. The differential approximates the change in the function.
+       Δy ≈ dy = f'(x) dx, with error of order (dx)². This is the linear
+       approximation, the tangent-line approximation, and the first-order
+       error propagation formula. The differential is the linear term in the
+       Taylor expansion of the change in f.
 
-And for a sufficiently small change:
-  dy ≈ Δy
+  5. Differentials are the notation of integration and differential equations.
+       The substitution rule ∫ f(g(x)) g'(x) dx = ∫ f(u) du is the chain rule
+       read backwards, written in differentials. Separation of variables
+       dy/h(y) = g(x) dx is the differential equation multiplied by dx.
+       Implicit differentiation (F_x dx + F_y dy = 0) and related rates
+       (dV = V'(r) dr) are differential statements. The differential notation
+       is the natural language of every application of the chain rule.
 
-which allows us to use differentials for approximations and error estimation.
-
-In simple terms:
-
-  A derivative tells you how fast something is changing, while a differential 
-  uses that rate of change to estimate how much the quantity changes.
-
-That distinction is the key idea behind the entire topic of Differential Formulas.
+The differential is the smallest version of the derivative the derivative without the quotient by dx. It carries the chain rule inside it, which makes it invariant, and it approximates changes in f linearly. Its notation is what makes substitution and separation of variables mechanical rather than heuristic. Master the differential formulas, and the calculus of approximation, integration, and differential equations becomes notationally effortless: each rule is a derivative rule, and each application is a chain-rule substitution.
   `,
   examples: [
-    "d(x⁵) = 5x⁴ dx",
-    "d(7x³) = 21x² dx",
-    "d(x³ + x²) = (3x² + 2x) dx",
-    "d(x⁴ - x²) = (4x³ - 2x) dx",
-    "d(x² sin x) = (x² cos x + 2x sin x) dx",
-    "d(x²/(x+1)) = (x²+2x)/(x+1)² dx",
-    "d((x²+3)⁴) = 8x(x²+3)³ dx",
+    "d(C) = 0 for a constant C",
+    "d(x) = dx (identity)",
+    "d(x^5) = 5x^4 dx (power rule)",
+    "d(7x^3) = 21x^2 dx (constant multiple)",
+    "d(x^3 + x^2) = (3x^2 + 2x) dx (sum rule)",
+    "d(x^4 − x^2) = (4x^3 − 2x) dx (difference rule)",
+    "d(x^2 sin x) = (x^2 cos x + 2x sin x) dx (product rule)",
+    "d(x^2/(x+1)) = (x^2 + 2x)/(x+1)^2 dx (quotient rule)",
+    "d((x^2 + 3)^4) = 8x(x^2 + 3)^3 dx (chain rule)",
+    "d(√x) = dx/(2√x)",
+    "d(1/x) = −dx/x^2",
+    "d(e^x) = e^x dx; d(e^(x^2)) = 2x e^(x^2) dx",
+    "d(ln x) = dx/x; d(ln(x^2 + 1)) = 2x dx/(x^2 + 1)",
+    "d(sin x) = cos x dx; d(sin(x^2)) = 2x cos(x^2) dx",
+    "d(cos x) = −sin x dx",
+    "d(tan x) = sec^2 x dx; d(cot x) = −csc^2 x dx",
+    "d(sec x) = sec x tan x dx; d(csc x) = −csc x cot x dx",
+    "d(arcsin x) = dx/√(1 − x^2); d(arccos x) = −dx/√(1 − x^2); d(arctan x) = dx/(1 + x^2)",
+    "General rule: d[f(x)] = f'(x) dx",
+    "Chain rule in differential form: d(f(g(x))) = f'(g(x)) g'(x) dx",
+    "Linear approximation: √(4.02) ≈ 2 + (1/4)(0.02) = 2.005",
+    "Linear approximation: sin(0.1) ≈ 0.1; e^(0.01) ≈ 1.01",
+    "Error propagation: area of circle with r = 5 cm, dr = 0.1 cm ⇒ dA = 2π(5)(0.1) = π cm²",
+    "Error propagation: volume of cube with s = 10 cm, ds = 0.05 cm ⇒ dV = 3(100)(0.05) = 15 cm³",
+    "Substitution: ∫ 2x cos(x^2) dx with u = x^2, du = 2x dx ⇒ ∫ cos(u) du = sin(x^2) + C",
+    "Substitution: ∫ x e^(x^2) dx with u = x^2, du = 2x dx ⇒ (1/2)e^(x^2) + C",
+    "Substitution: ∫ x/(1 + x^2) dx with u = 1 + x^2, du = 2x dx ⇒ (1/2)ln(1 + x^2) + C",
+    "Separation of variables: dy/dx = xy ⇒ dy/y = x dx ⇒ ln|y| = x^2/2 + C ⇒ y = Ce^(x^2/2)",
+    "Separation of variables: dy/dx = y^2 ⇒ dy/y^2 = dx ⇒ −1/y = x + C ⇒ y = −1/(x + C)",
+    "Implicit differentiation: x^2 + y^2 = 25 ⇒ 2x dx + 2y dy = 0 ⇒ dy/dx = −x/y",
+    "Implicit differentiation: x^2 + xy + y^2 = 7 ⇒ (2x + y) dx + (x + 2y) dy = 0 ⇒ dy/dx = −(2x + y)/(x + 2y)",
+    "Related rates: balloon inflated at 100 cm³/s, r = 5 cm ⇒ dr/dt = 1/π cm/s (from dV = 4πr² dr)",
+    "Related rates: ladder of length 10 m, bottom moves at 1 m/s, bottom at 6 m ⇒ top descends at 3/4 m/s",
+    "Inverse function: dy/dx · dx/dy = 1; e.g., y = x^3, dy/dx = 3x^2, dx/dy = 1/(3x^2)",
+    "Taylor expansion: Δf ≈ f'(x) dx + (1/2) f''(x)(dx)^2 + ...",
+    "Common error: forgetting dx in the differential d(x^3) = 3x^2 dx, not just 3x^2",
+    "Common error: sign errors in co-functions d(cos x) = −sin x dx (negative), d(cot x) = −csc^2 x dx (negative), d(csc x) = −csc x cot x dx (negative)",
+    "Common error: forgetting the inner factor in composites d(e^(kx)) = k e^(kx) dx, not e^(kx) dx",
+    "Common error: confusing Δy with dy the differential is a linear approximation, not the actual change",
+    "Common error: forgetting the domain restrictions d(√x) = dx/(2√x) is only valid for x > 0",
   ],
 };
 

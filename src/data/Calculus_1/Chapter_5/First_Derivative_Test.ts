@@ -4,664 +4,1349 @@ const topic = {
   id: "first-derivative-test",
   title: "First Derivative Test",
   summary:
-    "A method to determine whether a critical point is a local maximum, local minimum, or neither by examining the sign change of the first derivative around the critical point.",
+    "A method to determine whether a critical point is a local maximum, local minimum, or neither by examining the sign change of the first derivative around the critical point. A critical number c (where f'(c) = 0 or f'(c) does not exist, with c in the domain of f) is classified as follows: if f' changes from positive to negative at c, then f has a local maximum at c; if f' changes from negative to positive at c, then f has a local minimum at c; if f' does not change sign at c (both sides positive, or both sides negative), then f has neither a local maximum nor a local minimum at c. The First Derivative Test is the direct application of the increasing/decreasing behaviour governed by the sign of f'. It classifies local extrema by the qualitative shape of the graph around each critical point (up-then-down for a max, down-then-up for a min, continuing in the same direction for neither), and it works equally for critical points where f' = 0 and for critical points where f' fails to exist (corners, cusps, vertical tangents), provided f is continuous there. This treatment develops the formal statement, the intuition via increasing/decreasing behaviour, the complete procedure, a full catalogue of worked examples (cubic, quartic, absolute value, piecewise), the 'neither' cases, the contrast with the Second Derivative Test, the relationship to local versus absolute extrema, and the fifteen common mistakes that lead to wrong classifications.",
   details: `
-The First Derivative Test is a method used to determine whether a critical point is a local maximum, a local minimum, or neither.
+The First Derivative Test is the workhorse of local-extremum classification. It takes the qualitative information encoded in the sign of f' whether the function is increasing or decreasing and uses it to decide what happens at a critical point. It is the first derivative counterpart to the Second Derivative Test, and unlike the Second Derivative Test, it works even when the second derivative is zero or does not exist. It is also the underlying justification for the relative-extrema step of curve sketching.
 
-It is based on something you just learned:
+The one-sentence idea:
 
-  The sign of the first derivative tells us whether a function is increasing or decreasing.
+  A critical point is a local maximum if the function is increasing
+  immediately to its left and decreasing immediately to its right
+  (f' changes + to −); a local minimum if the function is decreasing
+  to its left and increasing to its right (f' changes − to +); and
+  neither if f' has the same sign on both sides.
 
-So the First Derivative Test takes the idea of increasing/decreasing functions and uses it to classify critical points.
+The one-formula summary:
+
+  Suppose c is a critical number of f (f'(c) = 0 or f'(c) DNE, and c is
+  in the domain of f).
+
+  SIGN CHANGE OF f' AT c:
+
+    +  →  −   ⇒  LOCAL MAXIMUM at c.
+    −  →  +   ⇒  LOCAL MINIMUM at c.
+    +  →  +   ⇒  NEITHER (not an extremum).
+    −  →  −   ⇒  NEITHER (not an extremum).
+
+  IN WORDS:
+
+    Local maximum: increasing before c, decreasing after c (peak).
+    Local minimum: decreasing before c, increasing after c (valley).
+    Neither: same direction on both sides (inflection or plateau).
+
+  THE ONE-SENTENCE RULE:
+
+    A critical point is classified by the sign change of f' across it,
+    not by the value f'(c) itself.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. THE MAIN IDEA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The central insight of the First Derivative Test is that the behavior of a function around a critical point is determined by whether the derivative changes sign. A critical point is where the derivative is zero or undefined. By examining the sign of f'(x) just to the left and just to the right of that point, we can determine if the function is increasing then decreasing (which indicates a local maximum) or decreasing then increasing (a local minimum). If the sign does not change, the function continues in the same direction, so the critical point is neither a maximum nor a minimum. This test is intuitive: a peak occurs when the function stops rising and starts falling, and a valley occurs when it stops falling and starts rising. The First Derivative Test translates this geometric intuition into a precise algebraic procedure.
+The First Derivative Test answers a question that arises constantly in calculus: at a critical point where the function momentarily stops, does it turn around (peak or valley), or does it just keep going?
 
-Suppose x = c is a critical number.
+  THE PICTURE:
 
-We examine the sign of f'(x) on the intervals immediately before and after c.
+    Imagine walking along the graph of a function from left to right.
 
-There are three important possibilities.
+    • If you are going UP (f' > 0) and then, at some point, you start
+      going DOWN (f' < 0), you must have reached a peak. That peak is a
+      local maximum.
 
-Case 1: Increasing → Decreasing
-  If f'(x) > 0 before c, and f'(x) < 0 after c, then:
-    Increasing → Decreasing
+    • If you are going DOWN (f' < 0) and then start going UP (f' > 0),
+      you must have passed through a valley. That valley is a local
+      minimum.
 
-  Therefore, f(c) is a local maximum.
+    • If you are going UP and keep going UP (f' stays positive), there
+      is no turn the point where f' momentarily hits zero is just a
+      plateau or a wiggle in the path, not a peak or a valley. Neither.
 
-Case 2: Decreasing → Increasing
-  If f'(x) < 0 before c, and f'(x) > 0 after c, then:
-    Decreasing → Increasing
+    • Similarly, if you are going DOWN and keep going DOWN, no turn.
 
-  Therefore, f(c) is a local minimum.
+  WHY THIS WORKS:
 
-Case 3: No Sign Change
-  If f'(x) has the same sign on both sides of c, then there is no local maximum or minimum at c.
+    The critical point is where the direction COULD change (because the
+    derivative is zero or undefined). The First Derivative Test asks:
+    does the direction actually change, and if so, in which direction?
 
-  For example:
-    + → + or - → -
+    • A change from increasing to decreasing is exactly what defines a
+      local maximum.
+    • A change from decreasing to increasing is exactly what defines a
+      local minimum.
+    • No change of direction means no extremum.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE KEY DISTINCTION:
 
-2. THE FIRST DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The value f'(c) is not what matters. What matters is the SIGN of
+    f'(x) immediately to the left of c and immediately to the right of
+    c.
 
-The formal rule can be succinctly expressed in a table. The sign change of the derivative on either side of the critical point directly tells us the nature of that point. If the derivative goes from positive to negative, the function has a local maximum; if from negative to positive, a local minimum; if there is no change, the critical point is not an extremum. This table is extremely useful to memorize because it provides a quick reference for any critical point encountered. It also emphasizes that the derivative's sign is what matters, not just its value at the point. The test works for both cases where the derivative is zero and where it is undefined, as long as the function is continuous at that point.
+    • f'(c) = 0 with f' positive on both sides → still increasing on
+      both sides → no extremum (inflection or plateau).
 
-The formal rule can be summarized as:
+    • f'(c) undefined with f' positive on one side and negative on the
+      other → extremum (corner or cusp).
 
-  Sign Change of f'(x)   |  Conclusion
-  ────────────────────────┼─────────────────
-  + → -                  |  Local Maximum
-  - → +                  |  Local Minimum
-  + → +                  |  Neither
-  - → -                  |  Neither
+    The First Derivative Test is about the SIGN CHANGE, not the VALUE.
 
-This table is extremely useful to memorize.
+  WHY THIS MATTERS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The Second Derivative Test fails when f''(c) = 0 or when f'' does
+    not exist. The First Derivative Test does not fail it works
+    whenever f' has a well-defined sign on each side of the critical
+    point. It is the more robust of the two classification tools.
 
-3. WHY DOES + → - MEAN MAXIMUM?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Understanding why a change from positive to negative indicates a local maximum is straightforward when you think about the function's movement. If the derivative is positive before c, the function is increasing as x approaches c. If the derivative becomes negative after c, the function starts decreasing as x moves away from c. Thus, the function rises to a peak at c and then falls. This peak is exactly what we call a local maximum. The derivative being zero at c (or undefined) represents the instantaneous horizontal tangent at the peak. So the pattern + → 0 → - (or + → undefined → -) is the signature of a local maximum. This geometric interpretation helps in remembering the rule and in visualizing the graph.
-
-Suppose the derivative changes like this:
-  + → 0 → -
-
-Before c:
-  f'(x) > 0
-  So the function is increasing.
-
-After c:
-  f'(x) < 0
-  So the function is decreasing.
-
-Therefore, the function climbs up to c, reaches a peak, and then falls.
-
-Visually:
-  UP → PEAK → DOWN
-
-Therefore:
-  Local Maximum
+    The First Derivative Test also works at critical points where f'
+    is undefined (corners, cusps, vertical tangents), making it
+    applicable to a broader class of functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. WHY DOES - → + MEAN MINIMUM?
+2. THE FORMAL STATEMENT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Similarly, a change from negative to positive indicates a local minimum. Before c, the derivative is negative, so the function is decreasing. After c, the derivative is positive, so the function is increasing. This means the function falls to a low point at c and then rises. That low point is a local minimum. The derivative being zero at c (or undefined) corresponds to the bottom of the valley. The pattern - → 0 → + (or - → undefined → +) is the signature of a local minimum. This understanding is crucial because it reinforces that the First Derivative Test is not about the value of the derivative itself, but about how the function's direction changes. A minimum occurs when the function stops going down and starts going up.
+  FIRST DERIVATIVE TEST:
 
-Now suppose:
-  - → 0 → +
+    Suppose c is a critical number of a continuous function f that is,
+    f'(c) = 0 or f'(c) does not exist, and c is in the domain of f.
 
-Before c:
-  f'(x) < 0
-  The function is decreasing.
+    (1) LOCAL MAXIMUM:
+        If f'(x) > 0 for x in some interval immediately to the left of c
+        AND f'(x) < 0 for x in some interval immediately to the right of c
+        (i.e., f' changes from + to − at c), then f has a LOCAL MAXIMUM
+        at c.
 
-After c:
-  f'(x) > 0
-  The function is increasing.
+    (2) LOCAL MINIMUM:
+        If f'(x) < 0 for x in some interval immediately to the left of c
+        AND f'(x) > 0 for x in some interval immediately to the right of c
+        (i.e., f' changes from − to + at c), then f has a LOCAL MINIMUM
+        at c.
 
-Therefore, the function falls down to c, reaches a low point, and then rises.
+    (3) NEITHER:
+        If f'(x) has the same sign on both sides of c (both positive, or
+        both negative), then f has NEITHER a local maximum nor a local
+        minimum at c.
 
-Visually:
-  DOWN → VALLEY → UP
+  STRUCTURAL POINTS:
 
-Therefore:
-  Local Minimum
+    • The conclusion is one of three possibilities: max, min, or neither.
+      There is no fourth case.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    • The test requires only that f be CONTINUOUS at c and that f' have a
+      well-defined sign on each side. It does NOT require f to be
+      differentiable at c.
 
-5. FORMAL STATEMENT OF THE FIRST DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    • The test works for critical points where f'(c) = 0 (stationary
+      points) AND for critical points where f'(c) does not exist
+      (corners, cusps, vertical tangents).
 
-Let's state the test formally. Suppose c is a critical number of f (meaning f'(c) = 0 or f'(c) does not exist, but f is defined at c). Then we examine the sign of f'(x) on intervals immediately to the left and right of c. If f'(x) > 0 for x < c and f'(x) < 0 for x > c, then f has a local maximum at c. If f'(x) < 0 for x < c and f'(x) > 0 for x > c, then f has a local minimum at c. If the sign of f' is the same on both sides, then f has neither a local maximum nor a local minimum at c (the point may be an inflection point or a plateau). This formal statement is the foundation of the test and should be memorized.
+    • The test does NOT classify extrema at endpoints of the domain,
+      because endpoints have only one side. Endpoints are handled
+      separately (closed-interval method, §17).
 
-Suppose c is a critical number of f.
+    • The test is about LOCAL extrema, not absolute extrema. A local
+      maximum may or may not be the absolute maximum (§17).
 
-Local Maximum:
-  If f'(x) > 0 to the left of c, and f'(x) < 0 to the right of c, then:
-    f(c) is a local maximum.
+  WHAT "IMMEDIATELY TO THE LEFT/RIGHT" MEANS:
 
-Local Minimum:
-  If f'(x) < 0 to the left of c, and f'(x) > 0 to the right of c, then:
-    f(c) is a local minimum.
+    Strictly, the test requires the sign conditions to hold on an open
+    interval (c − δ, c) to the left and (c, c + δ) to the right, for
+    some δ > 0. In practice, for functions whose critical points are
+    isolated, we verify this by picking a test point in each interval
+    created by the critical numbers.
 
-Neither:
-  If the derivative does not change sign around c, then:
-    f(c) is neither a local maximum nor minimum.
+  THE MOST COMMON MISTAKE:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. HOW TO USE THE FIRST DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Applying the First Derivative Test involves a systematic procedure. First, compute the derivative f'(x). Then find all critical numbers by solving f'(x) = 0 and also identifying points where f'(x) does not exist but f(x) does. These critical numbers divide the domain into intervals. For each interval, choose a test point and evaluate the sign of f'(x). This gives the increasing/decreasing behavior. Then, look at each critical number and see if the sign of f' changes from positive to negative (local maximum), negative to positive (local minimum), or not at all (neither). This procedure is reliable and works for any differentiable function. It is often more straightforward than the Second Derivative Test when the second derivative is complicated or when the critical point is a cusp.
-
-Use this procedure:
-
-Step 1: Find the derivative
-  Calculate f'(x).
-
-Step 2: Find critical numbers
-  Solve f'(x) = 0 and identify points where f'(x) does not exist while f(x) exists.
-
-Step 3: Place critical numbers on a number line
-  These numbers divide the domain into intervals.
-
-Step 4: Determine the sign of f'(x)
-  Choose a test value from each interval.
-
-Step 5: Look for sign changes
-  Determine whether the derivative changes:
-    + → - or - → +
-
-Step 6: Classify the critical point
-  + → - ⇒ Local Maximum
-  - → + ⇒ Local Minimum
-  No sign change ⇒ Neither
+    Confusing the VALUE of f'(c) with the SIGN CHANGE of f'. A critical
+    point has f'(c) = 0 or f'(c) DNE, but that alone says nothing about
+    whether the point is a max, a min, or neither. You must check the
+    sign on both sides.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. EXAMPLE 1: FINDING A LOCAL MAXIMUM
+3. THE INTUITION WHY + → − MEANS MAXIMUM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's apply the test to a concrete function to see how it works. We'll use f(x) = x³ - 3x² + 2. This cubic polynomial has two critical points, and we will determine whether each is a max, min, or neither. By following the steps, we will see the sign changes that lead to the classification. This example illustrates the full process: computing the derivative, finding critical numbers, testing intervals, and interpreting sign changes. After classifying, we also find the actual coordinates of the extrema. This is a typical problem in calculus courses and demonstrates the power of the First Derivative Test.
+Understanding the max case is the key to remembering the whole test.
 
-Consider:
-  f(x) = x³ - 3x² + 2
+  THE REASONING:
 
-Find the local extrema using the First Derivative Test.
+    Before c:  f'(x) > 0  ⇒  f is increasing  ⇒  the graph is going up.
+    At c:      f'(c) = 0 or DNE  ⇒  the graph momentarily stops.
+    After c:   f'(x) < 0  ⇒  f is decreasing  ⇒  the graph is going down.
 
-Step 1: Find f'(x)
-  Differentiate:
-    f'(x) = 3x² - 6x
+    The function rises to c, then falls away. That is the definition of
+    a local maximum the highest point in a small neighbourhood.
 
-  Factor:
-    f'(x) = 3x(x - 2)
+  THE GEOMETRIC PICTURE:
 
-Step 2: Find Critical Numbers
-  Set:
-    f'(x) = 0
+    A peak (∧-shape). The tangent line (where it exists) is horizontal
+    at the peak; where f' is undefined, the peak may be a corner or a
+    cusp.
 
-  Therefore:
-    3x(x - 2) = 0
+  THE MEMORY PHRASE:
 
-  So:
-    x = 0 or x = 2
+    "Up then down that's a crown." (Or: "rising then falling a
+    peak is calling.")
 
-  The critical numbers are:
-    x = 0, 2
+  THE CONCRETE ILLUSTRATION:
 
-These divide the number line into:
-  (-∞, 0), (0, 2), (2, ∞)
+    Consider f(x) = x² − 2x + 3.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      f'(x) = 2x − 2.
 
-8. DETERMINE THE SIGN OF f'(x)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      Critical point at x = 1 (f'(1) = 0).
 
-Now we test each interval by picking a convenient test point. For x < 0, choose -1: f'(-1) = 3(-1)(-3) = 9 > 0, so the function is increasing on (-∞, 0). For 0 < x < 2, choose 1: f'(1) = 3(1)(-1) = -3 < 0, so the function is decreasing on (0, 2). For x > 2, choose 3: f'(3) = 3(3)(1) = 9 > 0, so the function is increasing on (2, ∞). This sign information is crucial for the next step, where we identify sign changes at the critical points.
+      For x < 1: f'(x) < 0 (decreasing).
+      For x > 1: f'(x) > 0 (increasing).
 
-Interval 1: x < 0
-  Choose x = -1.
-  Then:
-    f'(-1) = 3(-1)(-3) = 9
-  Therefore:
-    f'(x) > 0
-  So the function is increasing.
+      The sign changes from − to +, so by the First Derivative Test,
+      x = 1 is a local MINIMUM. f(1) = 2.
 
-Interval 2: 0 < x < 2
-  Choose x = 1.
-  Then:
-    f'(1) = 3(1)(-1) = -3
-  Therefore:
-    f'(x) < 0
-  So the function is decreasing.
+    Consider f(x) = −x² + 2x + 3.
 
-Interval 3: x > 2
-  Choose x = 3.
-  Then:
-    f'(3) = 3(3)(1) = 9
-  Therefore:
-    f'(x) > 0
-  So the function is increasing.
+      f'(x) = −2x + 2.
+
+      Critical point at x = 1 (f'(1) = 0).
+
+      For x < 1: f'(x) > 0 (increasing).
+      For x > 1: f'(x) < 0 (decreasing).
+
+      The sign changes from + to −, so by the First Derivative Test,
+      x = 1 is a local MAXIMUM. f(1) = 4.
+
+  WHY THIS IS MORE THAN MEMORIZATION:
+
+    The reasoning above ("rises to c, falls away") is not just a
+    mnemonic it is the geometric content of the test. The First
+    Derivative Test is, at bottom, a restatement of what "local maximum"
+    and "local minimum" mean, together with the sign-based
+    characterization of increasing and decreasing behaviour.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. BUILD THE SIGN CHART
+4. THE INTUITION WHY − → + MEANS MINIMUM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A sign chart organizes the derivative's sign on each interval. We place the critical numbers and record the sign of f' in each interval. At x = 0, the sign changes from + to -, so the function goes from increasing to decreasing. According to the First Derivative Test, this indicates a local maximum. At x = 2, the sign changes from - to +, so the function goes from decreasing to increasing, indicating a local minimum. This sign chart is a compact way to see all the information at once and is a standard tool in solving these problems.
+The minimum case is the mirror image of the maximum case.
 
-  Interval        |  Sign of f'(x)  |  Behavior
-  ─────────────────┼─────────────────┼─────────────────
-  (-∞, 0)         |  +              |  Increasing
-  x = 0           |  0              |  Critical
-  (0, 2)          |  -              |  Decreasing
-  x = 2           |  0              |  Critical
-  (2, ∞)          |  +              |  Increasing
+  THE REASONING:
 
-Now look at the changes.
+    Before c:  f'(x) < 0  ⇒  f is decreasing  ⇒  the graph is going down.
+    At c:      f'(c) = 0 or DNE  ⇒  the graph momentarily stops.
+    After c:   f'(x) > 0  ⇒  f is increasing  ⇒  the graph is going up.
 
-At x = 0:
-  + → -
+    The function falls to c, then rises away. That is the definition of
+    a local minimum the lowest point in a small neighbourhood.
 
-Therefore:
-  x = 0 is a local maximum.
+  THE GEOMETRIC PICTURE:
 
-At x = 2:
-  - → +
+    A valley (∨-shape). The tangent line (where it exists) is horizontal
+    at the valley; where f' is undefined, the valley may be a corner or
+    a cusp.
 
-Therefore:
-  x = 2 is a local minimum.
+  THE MEMORY PHRASE:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    "Down then up that's a cup." (Or: "falling then rising a valley
+    is arising.")
 
-10. FIND THE ACTUAL MAXIMUM AND MINIMUM POINTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE CONCRETE ILLUSTRATION:
 
-Once we know the x-values where the extrema occur, we compute the corresponding y-values to get the coordinates of the points. For x = 0, f(0) = 2, so the local maximum is at (0, 2). For x = 2, f(2) = -2, so the local minimum is at (2, -2). These points are the actual peaks and valleys of the graph. It is important to provide both the x and y values, as the problem often asks for the points. This step completes the analysis and gives the final answer.
+    Consider f(x) = x² (already discussed). f'(x) = 2x. Critical at
+    x = 0. f' < 0 for x < 0, f' > 0 for x > 0. So x = 0 is a local
+    minimum.
 
-We know the locations:
-  x = 0 and x = 2
+    Consider f(x) = |x|. f'(x) = −1 for x < 0, +1 for x > 0, and
+    undefined at x = 0. The sign changes from − to + at 0, so x = 0 is
+    a local minimum. Note that f' does not exist at 0 the First
+    Derivative Test still works.
 
-Now find their y-values.
+  WHY THIS IS IMPORTANT:
 
-At x = 0:
-  f(0) = 0³ - 3(0)² + 2 = 2
-
-Therefore:
-  (0, 2) is the local maximum point.
-
-At x = 2:
-  f(2) = 2³ - 3(2)² + 2
-  = 8 - 12 + 2
-  = -2
-
-Therefore:
-  (2, -2) is the local minimum point.
+    The minimum case is often confused with the "neither" case when
+    f' DNE. The key is that the sign still changes from − to + even
+    though f' is not defined AT the critical point. The First Derivative
+    Test only looks at the sign of f' on the two sides, so it handles
+    corners and cusps gracefully.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. EXAMPLE 2: A CRITICAL POINT THAT IS NEITHER
+5. THE FOUR SIGN PATTERNS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Not every critical point is an extremum. Consider f(x) = x³. Its derivative is f'(x) = 3x², which is zero at x = 0. However, the derivative is positive on both sides of 0 (since x² is positive for all x ≠ 0). Thus, the sign of f' does not change; it is + → +. According to the First Derivative Test, there is no local maximum or minimum at x = 0. This is an inflection point, where the concavity changes but the function continues to increase. This example is crucial because it demonstrates that f'(c) = 0 is a necessary but not sufficient condition for an extremum. You must always check the sign change.
+Every critical point falls into one of four sign patterns. The first two are extrema; the last two are not.
 
-Consider:
-  f(x) = x³
+  THE TABLE:
 
-Find the critical point and classify it.
+    Sign of f'    |  Sign of f'    |  Classification
+    before c      |  after c       |
+    ──────────────┼────────────────┼──────────────────────
+    +             |  −             |  Local Maximum
+    −             |  +             |  Local Minimum
+    +             |  +             |  Neither (increasing throughout)
+    −             |  −             |  Neither (decreasing throughout)
 
-Step 1: Derivative
-  f'(x) = 3x²
+  THE TWO IMPORTANT PATTERNS:
 
-Step 2: Critical number
-  3x² = 0
+    + → −  =  MAX  (a peak).
+    − → +  =  MIN  (a valley).
 
-Therefore:
-  x = 0
+  THE TWO "NEITHER" PATTERNS:
 
-Step 3: Test the signs
+    + → +  =  increasing, momentarily flat, still increasing. Example:
+              f(x) = x³ at x = 0 (f'(x) = 3x² ≥ 0, zero only at 0).
 
-Take x = -1:
-  f'(-1) = 3 > 0
+    − → −  =  decreasing, momentarily flat, still decreasing. Example:
+              f(x) = −x³ at x = 0 (f'(x) = −3x² ≤ 0, zero only at 0).
 
-Take x = 1:
-  f'(1) = 3 > 0
+  WHY THE "NEITHER" CASES MATTER:
 
-So the sign pattern is:
-  + → +
+    A function can have f'(c) = 0 without having an extremum at c. The
+    graph "wiggles" through the critical point without turning around.
+    The point is called an INFLECTION POINT with a horizontal tangent,
+    or a SADDLE POINT (in multivariable analogues).
 
-There is no sign change.
+    Examples:
+      f(x) = x³: f'(0) = 0, f' > 0 on both sides → neither.
+      f(x) = x⁵: f'(0) = 0, f' > 0 on both sides → neither.
+      f(x) = −x³: f'(0) = 0, f' < 0 on both sides → neither.
 
-Therefore:
-  x = 0 is neither a local maximum nor a local minimum.
+  THE RELATIONSHIP TO CONCAVITY:
 
-This is a very important example.
-
-Just because f'(0) = 0 doesn't mean x = 0 is automatically an extremum.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. EXAMPLE 3: ANOTHER "NEITHER" CASE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-There are also cases where the derivative is negative on both sides of a critical point. This would give a sign pattern of - → -. In such a case, the function is decreasing before and after, so it passes through the critical point without a peak or valley. This could occur at a point of inflection or a horizontal tangent that does not turn the direction. The First Derivative Test correctly identifies that no extremum exists. Understanding this reinforces that the test is about sign changes, not just the existence of a critical point. It also highlights the importance of analyzing the derivative's behavior on intervals, not just at isolated points.
-
-Consider a function whose derivative behaves like:
-  - → 0 → -
-
-Before the critical point, the function is decreasing.
-
-After the critical point, it is still decreasing.
-
-So the graph continues moving downward.
-
-There is no peak and no valley.
-
-Therefore:
-  Neither maximum nor minimum
+    In the "neither" cases with f'(c) = 0, the point is typically an
+    inflection point (the concavity changes there), but it is not always
+    e.g., f(x) = x⁶ at x = 0 has f'(0) = 0, f' > 0 on both sides, and
+    f is concave up on both sides (not an inflection either). The
+    classification "neither" simply means "not a local extremum" it
+    does not pin down the exact nature of the point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. CRITICAL NUMBER VS. LOCAL EXTREMUM
+6. CRITICAL NUMBERS THE CANDIDATES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is essential to distinguish between a critical number and a local extremum. A critical number is simply an x-value where the derivative is zero or undefined. It is a candidate for a local extremum, but it does not guarantee one. The First Derivative Test is the tool that determines whether that candidate is actually a maximum, minimum, or neither. This distinction is often tested in exams and is a common source of confusion. Remember: finding f'(c) = 0 is just the first step; you must then analyze the sign of f' around c to draw a conclusion. Always state both the critical number and its classification.
+A critical number is a point where the derivative is zero or undefined. These are the ONLY candidates for local extrema in the interior of the domain.
 
-These terms should not be confused.
+  DEFINITION:
 
-A critical number is a candidate.
+    c is a critical number of f if:
 
-A local maximum/minimum is a conclusion after analyzing the behavior around the candidate.
+      (1) c is in the interior of the domain of f, AND
+      (2) f'(c) = 0 OR f'(c) does not exist.
 
-For example:
-  f'(c) = 0
+  TWO TYPES:
 
-means:
-  c is a critical number
+    Type 1 STATIONARY POINT (f'(c) = 0):
+      The tangent line is horizontal. The function momentarily "flattens."
+      Examples: f(x) = x² at x = 0; f(x) = sin x at x = π/2.
 
-but it does not necessarily mean:
-  c is an extremum
+    Type 2 NON-DIFFERENTIABLE POINT (f'(c) DNE):
+      The graph has a corner, cusp, or vertical tangent at c.
+      Examples: f(x) = |x| at x = 0; f(x) = x^(2/3) at x = 0.
 
-We need to examine the derivative's sign.
+  WHY CRITICAL NUMBERS ARE THE ONLY INTERIOR CANDIDATES:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Fermat's theorem: if f has a local extremum at c and f is
+    differentiable at c, then f'(c) = 0. So if f has a local extremum
+    at an interior point c, then either f'(c) = 0 (stationary) or f'(c)
+    does not exist (non-differentiable). These are precisely the critical
+    numbers.
 
-14. FIRST DERIVATIVE TEST VS. SIMPLY FINDING f'(x) = 0
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Endpoints of the domain are handled separately (§17) because they
+    have only one side.
 
-A common mistake is to find the critical numbers and then immediately declare them as maxima or minima without checking the sign change. For example, if you solve f'(x) = 0 and get x = 4, you cannot simply say "there is a maximum at x = 4." You must determine the sign of f' on both sides. If it is positive on the left and negative on the right, then it's a maximum; if negative then positive, it's a minimum; if the same sign, it's neither. The First Derivative Test is the proper method to classify critical points. This is one of the most important lessons in this topic: the derivative's value at a point is not enough; its behavior around the point matters.
+  THE CRITICAL-NUMBER vs. EXTREMUM DISTINCTION:
 
-Suppose you solve:
-  f'(x) = 0
+    Being a critical number does NOT make a point a local extremum.
+    Every local extremum (in the interior of a differentiable
+    function) is a critical number, but not every critical number is a
+    local extremum.
 
-and obtain:
-  x = 4
+    Examples of critical numbers that are NOT extrema:
+      f(x) = x³ at x = 0 (f'(0) = 0, but not an extremum).
+      f(x) = x⁵ at x = 0 (f'(0) = 0, but not an extremum).
 
-You cannot immediately say:
-  "There is a maximum at x = 4."
+    The First Derivative Test is the tool that decides which critical
+    numbers are extrema.
 
-You must determine the signs around x = 4.
+  THE PROCEDURE FOR FINDING CRITICAL NUMBERS:
 
-If + → - then it is a maximum.
-If - → + then it is a minimum.
-If + → + or - → -, then it is neither.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-15. RELATIONSHIP WITH INCREASING AND DECREASING FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The First Derivative Test is a direct application of the increasing/decreasing concept. You already know that f'(x) > 0 means the function is increasing, and f'(x) < 0 means decreasing. The test simply asks what happens to that behavior at a critical point. If the function switches from increasing to decreasing, it's a maximum; if it switches from decreasing to increasing, it's a minimum; if it continues in the same direction, it's neither. This connection makes the test intuitive and easy to remember. It also shows how calculus concepts build on each other: first derivatives lead to monotonicity, which then leads to classification of extrema.
-
-This topic follows directly from the previous topic.
-
-You learned:
-  f'(x) > 0 ⇒ increasing
-and:
-  f'(x) < 0 ⇒ decreasing
-
-The First Derivative Test simply asks:
-  What happens to increasing/decreasing behavior around the critical point?
-
-So:
-  Increasing → Decreasing ⇒ Maximum
-and:
-  Decreasing → Increasing ⇒ Minimum
+    (1) Compute f'(x).
+    (2) Solve f'(x) = 0 for x in the domain. These are the stationary
+        critical numbers.
+    (3) Identify points in the domain where f'(x) does not exist (but f
+        is defined). These are the non-differentiable critical numbers.
+    (4) Combine both lists they are the full set of critical numbers.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. RELATIONSHIP WITH ABSOLUTE EXTREMA
+7. THE SYSTEMATIC PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-While the First Derivative Test identifies local extrema, it does not directly find absolute extrema. To find absolute extrema on a closed interval, you must also check the endpoints and compare all values. A local maximum may not be the absolute maximum if there is a higher value at an endpoint or at another point. However, the First Derivative Test is a crucial first step because it identifies all interior candidates for absolute extrema. Once you have the local extrema, you combine them with endpoints to find the absolute extrema. This distinction is important in optimization problems where you need the global best, not just a local peak.
+Every "find and classify the local extrema" problem follows the same eight-step procedure.
 
-The First Derivative Test is particularly useful for identifying local extrema.
+  STEP 1 FIND f'(x).
 
-However, remember the distinction between local and absolute extrema.
+    Differentiate f. Simplify and factor if possible.
 
-Local maximum:
-  A point that is higher than nearby points.
+  STEP 2 FIND ALL CRITICAL NUMBERS.
 
-Absolute maximum:
-  The highest point over the entire domain or specified interval.
+    Solve f'(x) = 0. Identify points where f'(x) does not exist (but f
+    is defined). List all critical numbers in the domain.
 
-For example, a function can have several local maxima but only one absolute maximum.
+  STEP 3 MARK THE CRITICAL NUMBERS ON A NUMBER LINE.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The critical numbers divide the domain into intervals. These
+    intervals are where the sign of f' is constant.
 
-17. EXAMPLE OF LOCAL VS. ABSOLUTE MAXIMUM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 4 DETERMINE THE SIGN OF f' ON EACH INTERVAL.
 
-Consider a function that has two peaks: a small one and a tall one. Both peaks are local maxima because they are higher than their immediate surroundings. However, only the taller peak is the absolute maximum if it is the highest point in the entire domain. The First Derivative Test will identify both as local maxima. To determine which is the absolute maximum, you must evaluate the function at all critical points and endpoints. This example illustrates the difference between local and absolute extrema and why both concepts are needed. In optimization, you often need the absolute maximum, so you must go beyond the First Derivative Test.
+    Pick a test point in each interval. Evaluate f' at that point.
+    Record whether f' is positive (+) or negative (−).
 
-Imagine a function with two peaks:
-  small peak and large peak.
+  STEP 5 CONSTRUCT A SIGN CHART.
 
-Both peaks can be local maxima.
+    List the intervals and the sign of f' on each, with the critical
+    numbers as boundaries.
 
-But only the taller peak is the absolute maximum if it is the highest point in the entire domain.
+  STEP 6 IDENTIFY THE SIGN CHANGE AT EACH CRITICAL NUMBER.
 
-The First Derivative Test tells us where local maxima and minima occur.
+    For each critical number c:
+      • Does f' change from + to − at c? → Local Maximum.
+      • Does f' change from − to + at c? → Local Minimum.
+      • Does f' fail to change sign at c? → Neither.
 
-To determine absolute extrema on a closed interval, we also need to compare:
-  • critical points
-  • endpoints
+  STEP 7 EVALUATE f AT EACH CLASSIFIED CRITICAL NUMBER.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    If the problem asks for the extrema points (not just x-values),
+    compute f(c) at each extremum.
 
-18. WHAT HAPPENS WHEN f'(x) DOES NOT EXIST?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 8 STATE THE CONCLUSION.
 
-The First Derivative Test also applies to critical points where the derivative does not exist, as long as the function is defined at that point. For example, f(x) = |x| has a sharp corner at x = 0; the derivative does not exist there. However, the function decreases on (-∞, 0) and increases on (0, ∞), so the derivative is negative on the left and positive on the right. This sign change (- → +) indicates a local minimum at x = 0. Thus, the test works even when the derivative is undefined. This is important because many functions have cusps or corners, and you must still be able to classify those points. Always check the signs of f' on each side, whether the derivative exists at the point or not.
+    List the local maxima and minima with their coordinates, and note
+    any "neither" critical points.
 
-A critical number can occur when f'(x) does not exist, provided the function itself is defined there.
+  A NOTE ON EFFICIENCY:
 
-For example:
-  f(x) = |x|
+    In practice, once you have the sign chart, steps 6–8 are quick.
+    The bulk of the work is Steps 1–4. Factoring f' (Step 1) is crucial
+    it makes solving f' = 0 (Step 2) and sign-testing (Step 4) much
+    easier.
 
-At x = 0, the derivative does not exist because of the sharp corner.
+  A NOTE ON CONTINUITY:
 
-But f(x) = |x| decreases before 0 and increases after 0.
-
-So the sign behavior is:
-  - → +
-
-Therefore:
-  x = 0 is a local minimum.
-
-This shows that the First Derivative Test can also be useful for critical points where the derivative does not exist.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-19. A COMPLETE FIRST DERIVATIVE TEST EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let's work through a more complex example to see the full power of the test. We'll analyze f(x) = x⁴ - 4x², which has three critical points. By finding the derivative, factoring, and testing intervals, we will determine the sign changes at each critical point. This function has two minima and one maximum, demonstrating that a function can have multiple local extrema. The process is the same as before: derivative, critical numbers, sign analysis, and classification. This example also shows how the First Derivative Test can handle functions with higher-degree polynomials and multiple turning points.
-
-Consider:
-  f(x) = x⁴ - 4x²
-
-Find all local extrema.
-
-Step 1: Derivative
-  f'(x) = 4x³ - 8x
-
-Factor:
-  f'(x) = 4x(x² - 2)
-
-So:
-  f'(x) = 4x(x - √2)(x + √2)
-
-Step 2: Critical Numbers
-  Set:
-    4x(x - √2)(x + √2) = 0
-
-Therefore:
-  x = -√2, 0, √2
-
-Step 3: Divide the number line
-
-The intervals are:
-  (-∞, -√2), (-√2, 0), (0, √2), (√2, ∞)
-
-Step 4: Determine signs
-
-For x < -√2, take x = -2:
-  f'(-2) = 4(-2)(4 - 2) = -16 < 0
-
-For -√2 < x < 0, take x = -1:
-  f'(-1) = 4(-1)(1 - 2) = 4 > 0
-
-For 0 < x < √2, take x = 1:
-  f'(1) = 4(1)(1 - 2) = -4 < 0
-
-For x > √2, take x = 2:
-  f'(2) = 4(2)(4 - 2) = 16 > 0
-
-So the actual sign pattern is:
-  - + - +
+    The First Derivative Test requires f to be continuous at c. If f is
+    discontinuous at c, the test cannot be applied the behaviour of f'
+    on the two sides does not determine anything about f at c.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. CLASSIFYING THE CRITICAL POINTS
+8. WORKED EXAMPLE 1 f(x) = x³ − 3x² + 2
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now we classify each critical point based on the sign changes. At x = -√2, the sign changes from - to +, so it is a local minimum. At x = 0, the sign changes from + to -, so it is a local maximum. At x = √2, the sign changes from - to +, so it is a local minimum. So the function has two local minima and one local maximum. This is a typical result for a quartic function with symmetry. The test works consistently and gives clear results. This example reinforces that the First Derivative Test is a reliable method for classifying critical points, regardless of the complexity of the function.
+A classic cubic with one maximum and one minimum.
 
-At x = -√2:
-  - → +
-  Therefore: Local Minimum
+  THE FUNCTION: f(x) = x³ − 3x² + 2.
 
-At x = 0:
-  + → -
-  Therefore: Local Maximum
+  STEP 1 FIND f'(x).
 
-At x = √2:
-  - → +
-  Therefore: Local Minimum
+    f'(x) = 3x² − 6x = 3x(x − 2).
 
-So the function has:
-  • two local minima
-  • one local maximum
+  STEP 2 FIND CRITICAL NUMBERS.
 
-This is a great example of why a function can have multiple local extrema.
+    f'(x) = 0  ⇒  3x(x − 2) = 0  ⇒  x = 0 or x = 2.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f is a polynomial, so f' exists everywhere. Critical numbers: x = 0,
+    x = 2.
 
-21. FINDING THE y-VALUES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 3 NUMBER LINE.
 
-After classification, we often need the actual points. For x = 0, f(0) = 0, so the local maximum is at (0, 0). For x = ±√2, we compute f(√2) = (√2)⁴ - 4(√2)² = 4 - 8 = -4. Thus, the local minima are at (-√2, -4) and (√2, -4). This gives the complete set of local extrema. It is important to include these coordinates when solving problems, as they are often the final answer. The First Derivative Test not only classifies the nature of the critical points but also leads to their exact location.
+    The critical numbers divide ℝ into three intervals:
 
-For x = 0:
-  f(0) = 0
-  So the local maximum is: (0, 0)
+      (−∞, 0), (0, 2), (2, ∞).
 
-For x = ±√2:
-  x² = 2 and x⁴ = 4
-  Therefore:
-    f(x) = 4 - 4(2) = 4 - 8 = -4
+  STEP 4 SIGN OF f' ON EACH INTERVAL.
 
-Thus, the local minima are:
-  (-√2, -4) and (√2, -4)
+    Test x = −1 (in (−∞, 0)):   f'(−1) = 3(−1)(−3) = 9 > 0 → +.
+    Test x = 1 (in (0, 2)):    f'(1) = 3(1)(−1) = −3 < 0 → −.
+    Test x = 3 (in (2, ∞)):    f'(3) = 3(3)(1) = 9 > 0 → +.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 5 SIGN CHART.
 
-22. FIRST DERIVATIVE TEST CHECKLIST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    x       | (−∞, 0) | 0 | (0, 2) | 2 | (2, ∞)
+    ────────┼─────────┼───┼────────┼───┼────────
+    f'(x)   |    +    | 0 |   −    | 0 |   +
+    f(x)    |   ↗     | max|  ↘    | min|  ↗
 
-To ensure you don't miss any steps, follow this checklist. It is a concise summary of the entire procedure. Start with finding the derivative, then find all critical numbers. Divide the domain into intervals using those numbers. Choose test points in each interval and determine the sign of f'. Then, at each critical number, note the sign change (or lack thereof). Finally, classify each point accordingly. This checklist is a reliable guide for any First Derivative Test problem. It helps prevent common mistakes such as forgetting to test intervals or misinterpreting sign changes.
+  STEP 6 CLASSIFY EACH CRITICAL NUMBER.
 
-When solving a problem, follow this checklist:
+    At x = 0: f' changes + to − ⇒ LOCAL MAXIMUM.
 
-  1. Find f'(x).
-  2. Find critical numbers.
-  3. Put critical numbers on a number line.
-  4. Choose test values in each interval.
-  5. Determine the sign of f'(x).
-  6. Look for sign changes.
-  7. Classify the critical points.
-  8. Evaluate f(c) if the actual coordinate is needed.
+    At x = 2: f' changes − to + ⇒ LOCAL MINIMUM.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 7 EVALUATE f AT EACH EXTREMUM.
 
-23. QUICK REFERENCE TABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(0) = 0 − 0 + 2 = 2  ⇒ local maximum at (0, 2).
+    f(2) = 8 − 12 + 2 = −2 ⇒ local minimum at (2, −2).
 
-For quick reference, memorize this table. It summarizes the three possible outcomes of the First Derivative Test. The two most important cases are + → - for a local maximum and - → + for a local minimum. If there is no sign change, the point is neither. This table is useful for exams and homework because it allows you to quickly classify critical points once you have determined the sign pattern.
+  STEP 8 STATE THE CONCLUSION.
 
-  Derivative before c     Derivative after c     Result
-  ──────────────────────────────────────────────────────────────
-  +                       -                      Local Maximum
-  -                       +                      Local Minimum
-  +                       +                      Neither
-  -                       -                      Neither
+    f has a local maximum of 2 at x = 0 and a local minimum of −2 at
+    x = 2.
 
-Memorize these two:
-  + → - = MAX
-  - → + = MIN
+  INTERPRETATION:
+
+    The graph rises from the far left, peaks at (0, 2), descends to the
+    valley at (2, −2), and then rises to the far right. This matches the
+    classic "cubic with two turning points" picture.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-24. CONNECTION TO THE TOPICS YOU'VE STUDIED
+9. WORKED EXAMPLE 2 f(x) = x³ (A "NEITHER" CASE)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The First Derivative Test is a natural progression from the previous topics. You learned how to find the derivative, then how to determine increasing/decreasing intervals. The test takes that knowledge and applies it to classify critical points. It also leads to the concept of local extrema, which is a prerequisite for optimization and the Second Derivative Test. This progression shows how calculus builds on itself: each new concept uses and extends the previous ones. Understanding this flow helps you appreciate the structure of calculus and makes it easier to remember the methods.
+The canonical example of a critical point that is not an extremum.
 
-You can now see how these calculus topics build on each other:
+  THE FUNCTION: f(x) = x³.
 
-  Derivative
-    ↓
-  Increasing/Decreasing Functions
-    ↓
-  Critical Numbers
-    ↓
-  First Derivative Test
-    ↓
-  Local Maximum/Minimum
-    ↓
-  Absolute Extrema
+  STEP 1 FIND f'(x).
 
-So the First Derivative Test is essentially the tool that turns derivative information into conclusions about maxima and minima.
+    f'(x) = 3x².
+
+  STEP 2 CRITICAL NUMBERS.
+
+    f'(x) = 0  ⇒  x = 0.
+
+    f' exists everywhere. Critical number: x = 0.
+
+  STEP 3 NUMBER LINE.
+
+    Intervals: (−∞, 0), (0, ∞).
+
+  STEP 4 SIGN OF f'.
+
+    Test x = −1: f'(−1) = 3(−1)² = 3 > 0 → +.
+    Test x = 1:  f'(1) = 3(1)² = 3 > 0 → +.
+
+  STEP 5 SIGN CHART.
+
+    x       | (−∞, 0) | 0 | (0, ∞)
+    ────────┼─────────┼───┼────────
+    f'(x)   |    +    | 0 |   +
+    f(x)    |   ↗     | flat| ↗
+
+  STEP 6 CLASSIFY.
+
+    At x = 0: f' does NOT change sign (both sides positive). ⇒ NEITHER.
+
+  STEP 7 CONCLUSION.
+
+    x = 0 is a critical point but NOT a local extremum. It is an
+    INFLECTION POINT with a horizontal tangent.
+
+  WHY THIS MATTERS:
+
+    This is the standard counterexample to "f'(c) = 0 means c is an
+    extremum." It does not. The derivative must CHANGE SIGN for an
+    extremum to exist. x = 0 has f'(0) = 0 but no sign change, so no
+    extremum.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-25. FINAL SUMMARY
+10. WORKED EXAMPLE 3 f(x) = x⁴ − 4x² (MULTIPLE EXTREMA)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In summary, the First Derivative Test is a method to classify critical points as local maxima, local minima, or neither by examining the sign change of the derivative around the point. The key rules are: + → - gives a local maximum, - → + gives a local minimum, and no sign change gives neither. The test is easy to apply once you understand the increasing/decreasing behavior of the function. It is a fundamental tool in calculus and is used extensively in curve sketching and optimization. The most important takeaway is that a critical point is not automatically an extremum; you must always check the sign of the derivative on both sides.
+A quartic with two minima and one maximum a complete illustration of multiple extrema.
 
-The First Derivative Test determines whether a critical point is a local maximum, local minimum, or neither by examining the sign of f'(x) immediately before and after the critical point.
+  THE FUNCTION: f(x) = x⁴ − 4x².
 
-The key rules are:
-  f'(x): + → - ⇒ Local Maximum
-  f'(x): - → + ⇒ Local Minimum
-and:
-  No sign change ⇒ Neither
+  STEP 1 FIND f'(x).
 
-Easy way to remember:
-  MAX: the graph goes UP then DOWN. ↑ → ↓
-  MIN: the graph goes DOWN then UP. ↓ → ↑
+    f'(x) = 4x³ − 8x = 4x(x² − 2) = 4x(x − √2)(x + √2).
 
-The most important thing is not simply finding f'(x) = 0. The real purpose of the First Derivative Test is to determine how the derivative changes sign around the critical point.
+  STEP 2 CRITICAL NUMBERS.
+
+    f'(x) = 0  ⇒  x = 0, x = √2, x = −√2.
+
+    f' exists everywhere (polynomial). All three are in the domain.
+
+  STEP 3 NUMBER LINE.
+
+    Critical numbers: −√2 ≈ −1.414, 0, √2 ≈ 1.414.
+
+    Intervals:
+      (−∞, −√2),  (−√2, 0),  (0, √2),  (√2, ∞).
+
+  STEP 4 SIGN OF f' ON EACH INTERVAL.
+
+    Test x = −2 (in (−∞, −√2)): f'(−2) = 4(−2)(4 − 2) = −16 < 0 → −.
+
+    Test x = −1 (in (−√2, 0)):  f'(−1) = 4(−1)(1 − 2) = 4 > 0 → +.
+
+    Test x = 1 (in (0, √2)):    f'(1) = 4(1)(1 − 2) = −4 < 0 → −.
+
+    Test x = 2 (in (√2, ∞)):    f'(2) = 4(2)(4 − 2) = 16 > 0 → +.
+
+  STEP 5 SIGN CHART.
+
+    x       | (−∞,−√2) | −√2 | (−√2,0) | 0 | (0,√2) | √2 | (√2,∞)
+    ────────┼──────────┼─────┼─────────┼───┼────────┼────┼───────
+    f'(x)   |    −     |  0  |    +    | 0 |   −    | 0  |   +
+    f(x)    |   ↘      | min |   ↗     | max|  ↘    | min|  ↗
+
+  STEP 6 CLASSIFY.
+
+    At x = −√2: f' changes − to + ⇒ LOCAL MINIMUM.
+
+    At x = 0:   f' changes + to − ⇒ LOCAL MAXIMUM.
+
+    At x = √2:  f' changes − to + ⇒ LOCAL MINIMUM.
+
+  STEP 7 EVALUATE f AT EACH EXTREMUM.
+
+    f(−√2) = (−√2)⁴ − 4(−√2)² = 4 − 4(2) = −4.
+    f(0) = 0.
+    f(√2) = (√2)⁴ − 4(√2)² = 4 − 4(2) = −4.
+
+  STEP 8 CONCLUSION.
+
+    Local minimum of −4 at x = −√2 and x = √2.
+    Local maximum of 0 at x = 0.
+
+  INTERPRETATION:
+
+    The graph is "W-shaped": two symmetric troughs at (±√2, −4) and a
+    central peak at (0, 0). This is a classic quartic with three
+    critical points a reminder that a function can have more than one
+    extremum of the same type.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE 4 f(x) = |x| (NON-DIFFERENTIABLE CRITICAL POINT)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A critical point where the derivative does not exist and the First Derivative Test still works.
+
+  THE FUNCTION: f(x) = |x|.
+
+  STEP 1 FIND f'(x) (PIECEWISE).
+
+    For x < 0: f'(x) = −1.
+    For x > 0: f'(x) = +1.
+    At x = 0: f'(x) does NOT exist (corner).
+
+  STEP 2 CRITICAL NUMBERS.
+
+    f'(x) = 0 has no solution (the derivative is never zero).
+    f'(x) does not exist at x = 0, and x = 0 is in the domain.
+
+    Critical number: x = 0.
+
+  STEP 3 NUMBER LINE.
+
+    Intervals: (−∞, 0), (0, ∞).
+
+  STEP 4 SIGN OF f'.
+
+    Test x = −1: f'(−1) = −1 < 0 → −.
+    Test x = 1:  f'(1) = +1 > 0 → +.
+
+  STEP 5 SIGN CHART.
+
+    x       | (−∞, 0) | 0     | (0, ∞)
+    ────────┼─────────┼───────┼────────
+    f'(x)   |    −    | DNE   |   +
+    f(x)    |   ↘     | min   |  ↗
+
+  STEP 6 CLASSIFY.
+
+    At x = 0: f' changes − to + ⇒ LOCAL MINIMUM.
+
+  STEP 7 EVALUATE.
+
+    f(0) = 0.
+
+  STEP 8 CONCLUSION.
+
+    Local minimum of 0 at x = 0.
+
+  WHY THIS IS IMPORTANT:
+
+    The First Derivative Test works here even though f'(0) does not
+    exist. The classification depends only on the SIGN of f' on the two
+    sides of the critical point, not on its value at the point. This
+    makes the First Derivative Test more general than the Second
+    Derivative Test (which requires f''(c) to exist and be nonzero).
+
+  THE SECOND DERIVATIVE TEST WOULD FAIL HERE:
+
+    f'(0) is not zero (it does not exist), so the Second Derivative
+    Test does not even apply. The First Derivative Test is the only
+    tool available.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. WORKED EXAMPLE 5 f(x) = x^(2/3) (CUSP CASE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A cusp example where the derivative is undefined and the sign changes in the opposite direction to what one might first guess.
+
+  THE FUNCTION: f(x) = x^(2/3).
+
+  STEP 1 FIND f'(x).
+
+    f'(x) = (2/3) x^(−1/3) = 2 / (3 x^(1/3)).
+
+    Defined for x ≠ 0; undefined at x = 0 (vertical tangent/cusp).
+
+  STEP 2 CRITICAL NUMBERS.
+
+    f'(x) = 0 has no solution (numerator 2 is never zero).
+    f'(x) does not exist at x = 0, and x = 0 is in the domain.
+
+    Critical number: x = 0.
+
+  STEP 3 NUMBER LINE.
+
+    Intervals: (−∞, 0), (0, ∞).
+
+  STEP 4 SIGN OF f'.
+
+    For x < 0: x^(1/3) < 0, so f'(x) = 2/(3 · negative) < 0 → −.
+
+    For x > 0: x^(1/3) > 0, so f'(x) = 2/(3 · positive) > 0 → +.
+
+  STEP 5 SIGN CHART.
+
+    x       | (−∞, 0) | 0     | (0, ∞)
+    ────────┼─────────┼───────┼────────
+    f'(x)   |    −    | DNE   |   +
+    f(x)    |   ↘     | min   |  ↗
+
+  STEP 6 CLASSIFY.
+
+    At x = 0: f' changes − to + ⇒ LOCAL MINIMUM.
+
+  STEP 7 EVALUATE.
+
+    f(0) = 0.
+
+  STEP 8 CONCLUSION.
+
+    Local minimum of 0 at x = 0 (at the cusp).
+
+  WHY THIS IS INTERESTING:
+
+    The graph of x^(2/3) has a cusp at the origin (pointed like a
+    "V" but with a vertical tangent). The First Derivative Test
+    classifies this as a local minimum despite the derivative being
+    undefined. Another example of the test's robustness.
+
+  CONTRAST WITH |x|:
+
+    Both |x| and x^(2/3) have critical points at x = 0 where f' DNE.
+    Both are local minima. But the "shape" of the corner/cusp is
+    different (|x| has a finite-angled corner; x^(2/3) has a vertical
+    tangent cusp). The First Derivative Test does not distinguish these
+    shapes it only classifies max/min/neither.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE 6 TRIGONOMETRIC FUNCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A trigonometric example with multiple critical points on a restricted interval.
+
+  THE FUNCTION: f(x) = sin x on [0, 2π].
+
+  STEP 1 FIND f'(x).
+
+    f'(x) = cos x.
+
+  STEP 2 CRITICAL NUMBERS IN (0, 2π).
+
+    cos x = 0  ⇒  x = π/2, 3π/2.
+
+    Both are in (0, 2π). Critical numbers: x = π/2, x = 3π/2.
+
+  STEP 3 NUMBER LINE.
+
+    Intervals: (0, π/2), (π/2, 3π/2), (3π/2, 2π).
+
+  STEP 4 SIGN OF f'.
+
+    Test x = π/4 (in (0, π/2)):     cos(π/4) = √2/2 > 0 → +.
+    Test x = π (in (π/2, 3π/2)):    cos(π) = −1 < 0 → −.
+    Test x = 7π/4 (in (3π/2, 2π)):  cos(7π/4) = √2/2 > 0 → +.
+
+  STEP 5 SIGN CHART.
+
+    x       | (0,π/2) | π/2 | (π/2,3π/2) | 3π/2 | (3π/2,2π)
+    ────────┼─────────┼─────┼────────────┼──────┼──────────
+    f'(x)   |    +    |  0  |     −      |  0   |    +
+    f(x)    |   ↗     | max |    ↘       | min  |   ↗
+
+  STEP 6 CLASSIFY.
+
+    At x = π/2:  f' changes + to − ⇒ LOCAL MAXIMUM.
+
+    At x = 3π/2: f' changes − to + ⇒ LOCAL MINIMUM.
+
+  STEP 7 EVALUATE.
+
+    f(π/2) = sin(π/2) = 1.
+    f(3π/2) = sin(3π/2) = −1.
+
+  STEP 8 CONCLUSION.
+
+    Local maximum of 1 at x = π/2.
+    Local minimum of −1 at x = 3π/2.
+
+  INTERPRETATION:
+
+    The sine wave rises from 0 (at x = 0) to the peak at (π/2, 1),
+    descends to the trough at (3π/2, −1), then rises back to 0 at
+    x = 2π. Both extrema are interior; both are correctly classified by
+    the First Derivative Test.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLE 7 PIECEWISE FUNCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A piecewise function whose "join point" is a critical point.
+
+  THE FUNCTION:
+
+    f(x) = { x²     for x ≤ 1
+             2 − x  for x > 1 }
+
+  on (−∞, ∞).
+
+  STEP 1 CHECK CONTINUITY AT x = 1.
+
+    f(1⁻) = 1² = 1.
+    f(1⁺) = 2 − 1 = 1.
+    f(1) = 1. So f is continuous at x = 1.
+
+  STEP 2 FIND f'(x) PIECEWISE.
+
+    For x < 1: f'(x) = 2x.
+    For x > 1: f'(x) = −1.
+    At x = 1: f' does not exist (the two one-sided derivatives are 2
+    and −1, which differ corner).
+
+  STEP 3 CRITICAL NUMBERS.
+
+    f'(x) = 0 in (−∞, 1): 2x = 0 ⇒ x = 0. This is a critical number.
+
+    f'(x) = 0 in (1, ∞): −1 = 0 has no solution.
+
+    f'(x) DNE at x = 1 (corner). x = 1 is a critical number.
+
+    Critical numbers: x = 0, x = 1.
+
+  STEP 4 SIGN OF f' ON EACH INTERVAL.
+
+    Test x = −1 (in (−∞, 0)): f'(−1) = 2(−1) = −2 < 0 → −.
+
+    Test x = 0.5 (in (0, 1)): f'(0.5) = 2(0.5) = 1 > 0 → +.
+
+    Test x = 2 (in (1, ∞)):   f'(2) = −1 < 0 → −.
+
+  STEP 5 SIGN CHART.
+
+    x       | (−∞, 0) | 0 | (0, 1) | 1 | (1, ∞)
+    ────────┼─────────┼───┼────────┼───┼────────
+    f'(x)   |    −    | 0 |   +    |DNE|   −
+    f(x)    |   ↘     |min|   ↗    |max|  ↘
+
+  STEP 6 CLASSIFY.
+
+    At x = 0: f' changes − to + ⇒ LOCAL MINIMUM.
+
+    At x = 1: f' changes + to − ⇒ LOCAL MAXIMUM (even though f' DNE
+    there the sign still changes).
+
+  STEP 7 EVALUATE.
+
+    f(0) = 0.
+    f(1) = 1.
+
+  STEP 8 CONCLUSION.
+
+    Local minimum of 0 at x = 0.
+    Local maximum of 1 at x = 1 (corner).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • The join point of a piecewise function is often a critical number
+      because f' is undefined there.
+
+    • The First Derivative Test handles the join point correctly
+      because it only requires the SIGN of f' on each side.
+
+    • Checking continuity first is essential: if f were discontinuous
+      at x = 1, the First Derivative Test would not apply.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. FIRST DERIVATIVE TEST VS. SECOND DERIVATIVE TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The two tests classify critical points, but they work differently and have different scopes of applicability.
+
+  FIRST DERIVATIVE TEST:
+
+    Method: examine the sign of f' on either side of c.
+    Conclusion:
+      + → − : max.
+      − → + : min.
+      no change : neither.
+
+    Applicability:
+      • Works for f'(c) = 0 (stationary points).
+      • Works for f'(c) DNE (corners, cusps, vertical tangents).
+      • Requires f continuous at c.
+
+    Advantages:
+      • More general than the Second Derivative Test.
+      • Always classifies (never inconclusive).
+      • Handles non-differentiable critical points.
+
+    Disadvantages:
+      • Requires a sign analysis (more work than evaluating f'').
+
+  SECOND DERIVATIVE TEST:
+
+    Method: evaluate f''(c) at a critical point where f'(c) = 0.
+    Conclusion:
+      f''(c) > 0 : min.
+      f''(c) < 0 : max.
+      f''(c) = 0 : inconclusive (use First Derivative Test).
+
+    Applicability:
+      • Works only when f'(c) = 0 (stationary points).
+      • Requires f'' to exist at c.
+      • Does NOT work at f'(c) DNE.
+
+    Advantages:
+      • Usually faster (evaluate a number, no sign analysis).
+
+    Disadvantages:
+      • Inconclusive when f''(c) = 0.
+      • Fails at non-differentiable critical points.
+      • Requires a second derivative (more computation).
+
+  WHEN TO USE WHICH:
+
+    • Use the Second Derivative Test when:
+        - f'(c) = 0 and f'' is easy to compute and evaluate.
+        - You need a quick classification for a stationary point.
+
+    • Use the First Derivative Test when:
+        - f''(c) = 0 (the Second Derivative Test is inconclusive).
+        - f'(c) does not exist (corner, cusp, vertical tangent).
+        - The sign analysis is easy and you want to be sure.
+        - You also need the increasing/decreasing intervals (e.g., for
+          curve sketching).
+
+  THE RELATIONSHIP:
+
+    Both tests classify LOCAL extrema. They should agree when both
+    apply (i.e., when f'(c) = 0 and f''(c) ≠ 0). If they disagree, you
+    have made an error.
+
+  THE EXAMPLE WHERE SECOND DERIVATIVE FAILS:
+
+    f(x) = x³: f'(0) = 0, f''(0) = 0.
+      Second Derivative Test: inconclusive.
+      First Derivative Test: f' > 0 on both sides, so NEITHER.
+
+    f(x) = |x|: f'(0) DNE.
+      Second Derivative Test: not applicable.
+      First Derivative Test: f' changes − to +, so MIN.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. CRITICAL NUMBER vs. LOCAL EXTREMUM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The distinction between "critical number" and "local extremum" is fundamental.
+
+  CRITICAL NUMBER:
+
+    A candidate location. Defined by f'(c) = 0 or f'(c) DNE (with c in
+    the domain). Says nothing about whether the point is a max, min, or
+    neither.
+
+  LOCAL EXTREMUM:
+
+    A classified point. A critical number that has been shown (by the
+    First Derivative Test or Second Derivative Test) to be a local
+    maximum or a local minimum.
+
+  THE RELATIONSHIP:
+
+    Every local extremum (in the interior of the domain) is a critical
+    number. But not every critical number is a local extremum.
+
+  THE COUNTEREXAMPLES:
+
+    • f(x) = x³ at x = 0: critical number, but not an extremum.
+    • f(x) = x⁵ at x = 0: critical number, but not an extremum.
+    • f(x) = x⁴ at x = 0: critical number, and it IS a local minimum
+      (even though f''(0) = 0 the First Derivative Test handles it).
+
+  THE DISCIPLINE:
+
+    Always classify critical numbers explicitly. Do not say "the
+    extrema are at x = 1 and x = 2" without checking that both are
+    actually extrema. Use the First Derivative Test (or Second
+    Derivative Test) to make the classification.
+
+  THE EXAM PHRASE:
+
+    "Find all critical numbers and classify each as a local maximum,
+    local minimum, or neither."
+
+    This is the standard form of a First Derivative Test problem. The
+    answer has two parts: the list of critical numbers, and the
+    classification of each.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. LOCAL VS. ABSOLUTE EXTREMA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The First Derivative Test classifies LOCAL extrema. It does not directly find ABSOLUTE extrema, which are the global maxima and minima over the entire domain.
+
+  LOCAL EXTREMUM:
+
+    A point that is higher (or lower) than nearby points.
+    Classified by the First Derivative Test (or Second Derivative Test).
+    Interior points only.
+
+  ABSOLUTE EXTREMUM:
+
+    The highest (or lowest) value over the entire domain or interval.
+    May occur at a critical number OR at an endpoint.
+    Found via the closed-interval method (for [a, b]): evaluate at all
+    critical numbers and both endpoints, then compare.
+
+  THE RELATIONSHIP:
+
+    • Every interior absolute extremum is also a local extremum.
+    • Not every local extremum is an absolute extremum.
+    • Absolute extrema at endpoints are NOT local extrema (no two-sided
+      neighbourhood).
+
+  THE IMPLICATION:
+
+    The First Derivative Test finds the local extrema, which are the
+    interior CANDIDATES for absolute extrema. To find the absolute
+    extrema on a closed interval [a, b], you must ALSO evaluate f at
+    the endpoints and compare.
+
+  EXAMPLE:
+
+    f(x) = x³ − 3x on [−2, 2].
+
+    First Derivative Test: f'(x) = 3x² − 3 = 3(x − 1)(x + 1). Critical
+    at x = ±1. Local max at x = −1 (value 2), local min at x = 1
+    (value −2).
+
+    But the absolute maximum on [−2, 2] is f(−1) = 2 AND f(2) = 2
+    the endpoint x = 2 ties the local max. The absolute minimum is
+    f(−2) = −2 AND f(1) = −2.
+
+    So the First Derivative Test found two of the four extremum
+    locations; the endpoints must be checked separately.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MISTAKE 1: Assuming f'(c) = 0 means c is an extremum.
+    The most common error. f'(c) = 0 is NECESSARY for an interior
+    extremum of a differentiable function, but NOT SUFFICIENT. The
+    derivative must also CHANGE SIGN. Example: f(x) = x³ at x = 0.
+
+  MISTAKE 2: Checking only the sign of f'(c), not the sign change.
+    The value f'(c) (zero, positive, negative) is irrelevant to the
+    classification. Only the SIGNS of f' on either side of c matter.
+
+  MISTAKE 3: Forgetting non-differentiable critical numbers.
+    If f'(c) DNE but f is continuous, c is still a critical number and
+    may be an extremum. Example: f(x) = |x| at x = 0. Solving only
+    f'(x) = 0 misses this.
+
+  MISTAKE 4: Not testing intervals properly.
+    Just finding f'(c) = 0 is not enough. You must pick test points in
+    each interval created by the critical numbers and evaluate f' there.
+
+  MISTAKE 5: Only checking one side of the critical point.
+    The classification requires the sign on BOTH sides. Checking only
+    the left or only the right gives at best half the information.
+
+  MISTAKE 6: Confusing the sign pattern.
+    + → − is MAX, not min. − → + is MIN, not max. This is easy to
+    reverse by accident. Mnemonic: "+ to − = going up then down = peak
+    = max."
+
+  MISTAKE 7: Treating "no sign change" as an extremum.
+    + → + or − → − means NEITHER. The function does not turn around.
+    Example: f(x) = x³ at x = 0.
+
+  MISTAKE 8: Applying the test at a discontinuity.
+    The First Derivative Test requires f to be continuous at c. If f
+    has a jump or vertical asymptote at c, the test cannot be applied.
+
+  MISTAKE 9: Applying the test at endpoints.
+    Endpoints have only one side, so the sign-change test does not
+    apply. Endpoints are handled by the closed-interval method
+    (evaluate and compare).
+
+  MISTAKE 10: Assuming "local max" = "absolute max".
+    The First Derivative Test finds LOCAL extrema. The absolute maximum
+    may occur at an endpoint or at another critical point. Always check
+    endpoints for absolute extrema problems.
+
+  MISTAKE 11: Reporting only the x-value, not the function value.
+    When the problem asks for extrema points, you must compute f(c).
+    Reporting "local max at x = 2" without giving f(2) is incomplete.
+
+  MISTAKE 12: Misinterpreting the sign chart.
+    Make sure the sign chart records the sign of f' on each OPEN
+    interval between critical numbers, not at the critical numbers
+    themselves.
+
+  MISTAKE 13: Applying the test to a non-continuous function at the
+    critical point.
+
+    For example, f(x) = 1/x on [−1, 1]: f'(0) DNE, but f is
+    discontinuous at x = 0, so the First Derivative Test does not
+    apply.
+
+  MISTAKE 14: Forgetting to include critical numbers outside a
+    restricted interval.
+
+    If the problem is on [a, b] and a critical number lies outside
+    [a, b], it is not relevant for the classification on [a, b]. But
+    its sign-analysis implications might still matter if it affects
+    the sign of f' inside [a, b].
+
+  MISTAKE 15: Skipping the factor-check.
+    If f' factors, use the factors to solve f'(c) = 0 and to sign-test.
+    Not factoring often leads to arithmetic errors.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE TEST
+    Suppose c is a critical number of continuous f.
+
+    f' changes + to − at c  ⇒  LOCAL MAXIMUM at c.
+    f' changes − to + at c  ⇒  LOCAL MINIMUM at c.
+    f' does not change sign ⇒  NEITHER.
+
+  THE SIGN TABLE
+    Before c  |  After c  |  Result
+    ──────────┼───────────┼────────────────
+    +         |  −        |  Local Maximum
+    −         |  +        |  Local Minimum
+    +         |  +        |  Neither
+    −         |  −        |  Neither
+
+  THE MEMORY PHRASES
+    + → − = MAX (up then down = peak).
+    − → + = MIN (down then up = valley).
+
+  THE PROCEDURE
+    1. Find f'(x).
+    2. Find critical numbers: f'(x) = 0 or f'(x) DNE (with f defined).
+    3. Place critical numbers on a number line.
+    4. Pick a test point in each interval.
+    5. Determine the sign of f' on each interval.
+    6. Look for sign changes at critical numbers.
+    7. Classify each critical number.
+    8. Evaluate f(c) if the extremum point is needed.
+
+  CRITICAL NUMBER vs. EXTREMUM
+    Every interior local extremum is a critical number.
+    Not every critical number is an extremum.
+    Use the First Derivative Test to classify.
+
+  NON-DIFFERENTIABLE CRITICAL POINTS
+    The First Derivative Test works even when f'(c) DNE
+    (corners, cusps, vertical tangents), provided f is continuous at c.
+
+  FIRST vs. SECOND DERIVATIVE TEST
+    First: uses sign change of f'; always classifies; works for f' DNE.
+    Second: uses sign of f''; fails when f''(c) = 0 or f' DNE.
+
+  LOCAL vs. ABSOLUTE
+    First Derivative Test: finds LOCAL extrema.
+    Closed-interval method: finds ABSOLUTE extrema (includes endpoints).
+
+  WORKED EXAMPLES (summary)
+    f(x) = x³ − 3x² + 2:  f' = 3x(x−2); x = 0 is max (f' + to −);
+                          x = 2 is min (f' − to +).
+    f(x) = x³:            f' = 3x²; x = 0 is neither (+ to +).
+    f(x) = x⁴ − 4x²:      f' = 4x(x−√2)(x+√2); x = −√2 is min;
+                          x = 0 is max; x = √2 is min.
+    f(x) = |x|:           f' DNE at 0; − to + ⇒ min.
+    f(x) = x^(2/3):       f' DNE at 0; − to + ⇒ min (cusp).
+    f(x) = sin x on [0,2π]: f' = cos x; x = π/2 is max; x = 3π/2 is min.
+    f(x) = piecewise:     f' DNE at join x = 1; + to − ⇒ max.
+
+  COMMON ERRORS
+    Assuming f'(c) = 0 means extremum (counterexample: x³ at 0).
+    Checking only f'(c), not the sign on both sides.
+    Forgetting f' DNE critical points (|x|, x^(2/3), corners).
+    Not testing intervals properly (just finding critical numbers).
+    Only checking one side.
+    Reversing the sign pattern (confusing + to − with − to +).
+    Treating "no sign change" as an extremum.
+    Applying the test at a discontinuity.
+    Applying the test at endpoints (use closed-interval method).
+    Confusing local with absolute extrema.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The First Derivative Test turns the qualitative information in the
+  sign of f' increasing or decreasing into a definitive
+  classification of every critical point: local maximum, local minimum,
+  or neither. It is the classification counterpart to the
+  increasing/decreasing analysis that precedes it.
+
+The five operational truths:
+
+  1. The test is about SIGN CHANGE, not value.
+       A critical point has f'(c) = 0 or f'(c) DNE. That fact alone
+       tells you nothing about whether the point is a max, a min, or
+       neither. The classification comes entirely from the SIGN of f'
+       immediately to the left and immediately to the right. The value
+       f'(c) itself is irrelevant.
+
+  2. The four sign patterns exhaust all possibilities.
+       + → − is a local maximum; − → + is a local minimum; + → + and
+       − → − are neither. There is no other case. Memorize the two
+       extremum patterns ("+ to − = peak; − to + = valley"), and any
+       other pattern is automatically "neither."
+
+  3. The test works at non-differentiable critical points.
+       Unlike the Second Derivative Test, the First Derivative Test does
+       not require f' to exist AT the critical point only that f' has
+       a well-defined sign on each side. This makes it applicable to
+       corners (|x| at 0), cusps (x^(2/3) at 0), and vertical tangents
+       (x^(1/3) at 0).
+
+  4. Every interior local extremum is a critical number, but not
+     conversely.
+       The test's classification has two parts: (a) find the critical
+       numbers, (b) classify each. Confusing the two produces errors
+       like "f'(c) = 0 means c is a max." The critical number is a
+       CANDIDATE; the First Derivative Test is what turns a candidate
+       into a classification.
+
+  5. The First Derivative Test finds LOCAL extrema, not absolute.
+       The absolute extrema on a closed interval require the
+       closed-interval method (evaluate at all critical numbers AND
+       both endpoints, then compare). The First Derivative Test is a
+       crucial step (it identifies the interior candidates), but it is
+       not the whole story for absolute extrema.
+
+The connection to the rest of calculus:
+
+  The chain of implications is:
+
+    Differentiation  →  f' is computable.
+    Increasing/decreasing  →  sign of f' reveals direction.
+    Critical points  →  f' = 0 or f' DNE; candidates for extrema.
+    First Derivative Test  →  classifies each candidate as max, min,
+                              or neither.
+    Curve sketching  →  local extrema are the peaks and valleys of
+                        the graph.
+    Closed-interval method  →  absolute extrema (uses the First
+                               Derivative Test plus endpoints).
+
+  The topic connects to:
+
+    • Increasing/decreasing functions: the sign of f' is the foundation
+      of the test.
+
+    • Concavity and the Second Derivative Test: the alternative
+      classification tool; the First Derivative Test is often used when
+      f''(c) = 0 or f' DNE.
+
+    • Curve sketching: local extrema are key features of the graph;
+      they are classified by the First Derivative Test (or Second
+      Derivative Test).
+
+    • Absolute extrema: the interior candidates for absolute extrema on
+      a closed interval are found by the First Derivative Test; then
+      endpoints are added for comparison.
+
+    • Optimization: in applied problems, the First Derivative Test
+      classifies the critical points of cost, revenue, profit, area,
+      volume, etc.
+
+  The single most important formula:
+    Sign of f' at c:   + → −   ⇒  MAX.
+                       − → +   ⇒  MIN.
+                       no change ⇒  NEITHER.
+
+  The single most important discipline:
+    Find f', find critical numbers (both kinds), test intervals, look
+    for sign changes, classify. Do not assume f'(c) = 0 is sufficient.
+    Do not skip the f' DNE critical points. Do not forget that
+    "no change" means "neither." Every First Derivative Test problem
+    reduces to this sequence, and every common error is a failure to
+    follow it.
   `,
   examples: [
-    "f(x) = x³ - 3x² + 2 → f'(x) = 3x(x-2), x=0 (max), x=2 (min)",
-    "f(x) = x³ → f'(x) = 3x², x=0 → + → + (neither)",
-    "f(x) = x⁴ - 4x² → f'(x) = 4x(x-√2)(x+√2), -√2 (min), 0 (max), √2 (min)",
-    "f(x) = |x| → f'(x) DNE at 0, - → + (min)",
-    "+ → - = Local Maximum",
-    "- → + = Local Minimum",
-    "No sign change = Neither (not an extremum)",
+    "f(x) = x³ − 3x² + 2: f'(x) = 3x(x−2), critical x = 0, 2; f' changes + to − at x = 0 → local max (0, 2); f' changes − to + at x = 2 → local min (2, −2)",
+    "f(x) = −x² + 2x + 3: f'(x) = −2x + 2, critical x = 1; f' changes + to − at x = 1 → local max (1, 4)",
+    "f(x) = x² − 2x + 3: f'(x) = 2x − 2, critical x = 1; f' changes − to + at x = 1 → local min (1, 2)",
+    "f(x) = x³: f'(x) = 3x², critical x = 0; f' is + on both sides (+ → +) → NEITHER (inflection point, not extremum)",
+    "f(x) = −x³: f'(x) = −3x², critical x = 0; f' is − on both sides (− → −) → NEITHER",
+    "f(x) = x⁵: f'(x) = 5x⁴, critical x = 0; f' is + on both sides (+ → +) → NEITHER",
+    "f(x) = x⁴ − 4x²: f'(x) = 4x(x−√2)(x+√2), critical x = −√2, 0, √2; f' changes − to + at x = −√2 → local min (−√2, −4); f' changes + to − at x = 0 → local max (0, 0); f' changes − to + at x = √2 → local min (√2, −4)",
+    "f(x) = x⁴: f'(x) = 4x³, critical x = 0; f' changes − to + at x = 0 → local min (0, 0) note f''(0) = 0 so Second Derivative Test would be inconclusive",
+    "f(x) = |x|: f'(x) = −1 for x < 0, +1 for x > 0, DNE at x = 0; f' changes − to + at x = 0 → local min (0, 0); First Derivative Test works even though f'(0) DNE",
+    "f(x) = x^(2/3): f'(x) = 2/(3·x^(1/3)) for x ≠ 0, DNE at x = 0; f' changes − to + at x = 0 → local min (0, 0) (cusp)",
+    "f(x) = sin x on [0, 2π]: f'(x) = cos x, critical x = π/2, 3π/2; f' changes + to − at x = π/2 → local max (π/2, 1); f' changes − to + at x = 3π/2 → local min (3π/2, −1)",
+    "f(x) = cos x on [0, 2π]: f'(x) = −sin x, critical x = 0, π, 2π (in [0,2π]); f' changes − to + at x = 0? Actually f'(x) = −sin x is negative on (0,π) and positive on (π,2π); so x = π is a local min (f' changes − to +); endpoints x = 0 and 2π are extrema by closed-interval method",
+    "f(x) = piecewise {x² for x ≤ 1; 2 − x for x > 1}: f'(x) = 2x for x < 1, −1 for x > 1, DNE at x = 1 (corner); critical x = 0, 1; f' changes − to + at x = 0 → local min (0, 0); f' changes + to − at x = 1 → local max (1, 1)",
+    "f(x) = x³ − 3x on [−2, 2]: f'(x) = 3(x−1)(x+1), critical x = ±1; local max (−1, 2), local min (1, −2); combined with endpoints f(−2) = −2 and f(2) = 2, absolute extrema: max 2 at x = −1 and x = 2; min −2 at x = −2 and x = 1",
+    "f(x) = x + 4/x on [1, 5]: f'(x) = 1 − 4/x², critical x = 2 (in (1,5)); f' changes − to + at x = 2 → local min (2, 4); endpoint f(1) = 5 and f(5) = 29/5 ≈ 5.8; absolute max at x = 5, absolute min at x = 2",
+    "The four sign patterns: + → − (max), − → + (min), + → + (neither), − → − (neither); only the first two are extrema",
+    "The First Derivative Test vs Second Derivative Test: First works at f'(c) = 0 AND f'(c) DNE; Second works only at f'(c) = 0 with f''(c) ≠ 0",
+    "Why f'(c) = 0 alone is not enough: f(x) = x³ at x = 0 has f'(0) = 0 but f' > 0 on both sides, so x = 0 is not an extremum need sign change",
+    "Critical number vs extremum: every interior local extremum is a critical number; not every critical number is an extremum First Derivative Test distinguishes",
+    "Local vs absolute: First Derivative Test finds LOCAL extrema; absolute extrema on [a,b] require the closed-interval method (critical numbers + endpoints, then compare)",
+    "Continuity requirement: f(x) = 1/x has f'(0) DNE but f is not continuous at 0, so the First Derivative Test does not apply at x = 0",
+    "Endpoints: f'(x) does not have a two-sided sign at x = a or x = b, so the First Derivative Test does not classify endpoints; use the closed-interval method",
+    "Sign chart for f(x) = x³ − 3x² + 2: (−∞,0) f' + (increasing), 0 (critical), (0,2) f' − (decreasing), 2 (critical), (2,∞) f' + (increasing); at 0: + to − → max; at 2: − to + → min",
+    "Test points: for f(x) = x⁴ − 4x², use x = −2, −1, 1, 2 in the intervals (−∞,−√2), (−√2,0), (0,√2), (√2,∞); signs are −, +, −, +; so minima at ±√2 and max at 0",
+    "Common error: assuming f'(c) = 0 means extremum counterexample x³ at 0 (neither)",
+    "Common error: checking only f'(c), not the sign on both sides must test intervals",
+    "Common error: forgetting f' DNE critical points |x| at 0, x^(2/3) at 0; First Derivative Test handles them",
+    "Common error: reversing the sign pattern + to − is MAX (not min); − to + is MIN (not max)",
+    "Common error: treating 'no sign change' as an extremum + to + and − to − are NEITHER",
+    "Common error: applying the test at a discontinuity f must be continuous at c",
+    "Common error: applying the test at endpoints endpoints have only one side; use closed-interval method",
+    "Common error: confusing local with absolute First Derivative Test is for LOCAL; absolute needs endpoints too",
+    "Common error: reporting only x-value for extrema point, compute f(c)",
+    "The Big Idea: First Derivative Test classifies critical points by sign change of f'; + to − = max, − to + = min, no change = neither; works for f' DNE as long as f is continuous; robust alternative to Second Derivative Test; foundation for local extrema and curve sketching",
   ],
 };
 

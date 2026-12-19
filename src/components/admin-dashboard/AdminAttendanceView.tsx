@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar,
@@ -637,11 +637,18 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
   // Filter students strictly by selected enrolled subject
   const subjectFilteredList = studentAttendanceList;
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [visibleRowLimit, setVisibleRowLimit] = useState(30);
+
+  useEffect(() => {
+    setVisibleRowLimit(30);
+  }, [selectedSubject, selectedDate, deferredSearchQuery, statusFilter]);
+
   // Filtered list with search & status filters
   const filteredList = useMemo(() => {
     return subjectFilteredList.filter((item) => {
       // Search
-      const q = searchQuery.toLowerCase().trim();
+      const q = deferredSearchQuery.toLowerCase().trim();
       if (q) {
         const nameMatch = item.student.name.toLowerCase().includes(q);
         const idMatch = item.student.studentId?.toLowerCase().includes(q);
@@ -660,7 +667,12 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
 
       return true;
     });
-  }, [subjectFilteredList, searchQuery, statusFilter]);
+  }, [subjectFilteredList, deferredSearchQuery, statusFilter]);
+
+  const visibleList = useMemo(
+    () => filteredList.slice(0, visibleRowLimit),
+    [filteredList, visibleRowLimit]
+  );
 
   // Statistics strictly for the current subject scope
   const stats = useMemo(() => {
@@ -1119,7 +1131,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
                 : "No students match the selected date or search filter."}
             </div>
           ) : (
-            filteredList.map((item, idx) => {
+            visibleList.map((item, idx) => {
               const { student, status, markedAt, markedBy } = item;
               return (
                 <div key={student.id} className="p-4 space-y-3 bg-white dark:bg-[#161F30]">
@@ -1277,7 +1289,7 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
                   </td>
                 </tr>
               ) : (
-                filteredList.map((item, idx) => {
+                visibleList.map((item, idx) => {
                   const { student, status, markedAt, markedBy } = item;
                   return (
                     <tr
@@ -1460,6 +1472,29 @@ export const AdminAttendanceView: React.FC<AdminAttendanceViewProps> = ({
             </tbody>
           </table>
         </div>
+        {filteredList.length > visibleList.length && (
+          <div className="px-4 py-3 border-t border-gray-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-gray-50/60 dark:bg-slate-800/30 text-xs">
+            <span className="text-gray-500 dark:text-slate-400 font-medium">
+              Showing {visibleList.length} of {filteredList.length} students
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleRowLimit((c) => c + 30)}
+                className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                Load 30 More
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleRowLimit(filteredList.length)}
+                className="px-3 py-1.5 rounded-lg bg-[#166534] text-white font-bold hover:bg-[#14532d] cursor-pointer"
+              >
+                Show All ({filteredList.length})
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Confirmation Modal for Self Attendance Toggle */}

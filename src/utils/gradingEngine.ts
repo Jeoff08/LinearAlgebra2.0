@@ -53,6 +53,12 @@ export function setScore(
   const existingIdx = scores.findIndex(
     (s) => s.studentId === studentId && s.activityId === activityId
   );
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    if (existingIdx >= 0) {
+      return scores.filter((_, idx) => idx !== existingIdx);
+    }
+    return scores;
+  }
   if (existingIdx >= 0) {
     const updated = [...scores];
     updated[existingIdx] = { ...updated[existingIdx], score: value };

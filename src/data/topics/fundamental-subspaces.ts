@@ -15,7 +15,28 @@ Suppose we have a matrix A ∈ ℝ^(m×n). The four fundamental subspaces associ
   • Null Space (Null A)
   • Left Null Space (Null Aᵀ)
 
-The first two are subspaces of the appropriate input/output spaces, while the null spaces describe vectors that are mapped to zero.
+Where each one lives is part of the definition, not an afterthought:
+
+  Subspace       Ambient space    Definition
+  ----------     -------------    ----------------------
+  Col(A)         ℝᵐ               span of the columns of A
+  Row(A)         ℝⁿ               span of the rows of A
+  Null(A)        ℝⁿ               { x : A x = 0 }
+  Null(Aᵀ)       ℝᵐ               { y : Aᵀ y = 0 }
+
+The domain is ℝⁿ and the codomain is ℝᵐ. Two of the four spaces live in the input space (Row A and Null A) and two live in the output space (Col A and Null Aᵀ). Keeping this straight prevents a large fraction of beginner errors.
+
+If r = rank(A), the dimensions are:
+
+  dim Col(A)    = r
+  dim Row(A)    = r
+  dim Null(A)   = n - r
+  dim Null(Aᵀ)  = m - r
+
+In the domain:   r + (n - r) = n
+In the codomain: r + (m - r) = m
+
+So the four subspaces, with multiplicities counted this way, account for all of ℝⁿ and all of ℝᵐ. That accounting is the content of the Fundamental Theorem of Linear Algebra.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -66,6 +87,13 @@ If A x = b, then a solution exists only if b ∈ Col(A).
 
 Therefore, the column space helps answer an important question: Can the system A x = b be solved?
 
+Here A is 3×2, so Col(A) ⊆ ℝ³ and Row(A) ⊆ ℝ². Since rank = 1:
+
+  dim Col(A)   = 1
+  dim Row(A)   = 1
+  dim Null(A)  = 2 - 1 = 1
+  dim Null(Aᵀ) = 3 - 1 = 2
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 2. ROW SPACE
@@ -109,6 +137,8 @@ can be reduced using R₂ → R₂ - 2R₁. This produces:
   [0  0]
 
 The nonzero row [1  2] forms a basis for the row space.
+
+Important caveat: row operations preserve the row space and the null space, but they do NOT preserve the column space. The column space of the RREF is a different subspace of ℝᵐ from the column space of A. What row operations do preserve is the dependency relationships among the columns, which is why pivot columns of the RREF tell you which columns of the original A form a basis for Col(A).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -160,6 +190,12 @@ So:
 
 This means that every multiple of [-2, 1]ᵀ is mapped to zero by A.
 
+A useful equivalent description: Null(A) is the set of all coefficients c such that
+
+  c₁a₁ + c₂a₂ + ... + cₙaₙ = 0
+
+where aᵢ are the columns of A. In other words, the null space encodes every linear dependency among the columns. When A has independent columns, the only such relation is the trivial one, and Null(A) = {0}.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 4. LEFT NULL SPACE
@@ -206,6 +242,30 @@ There are two free variables, so the left null space has dimension 2.
 
 The left null space is useful for understanding relationships among the rows and the constraints represented by a matrix.
 
+Concretely, the two equations
+
+  y₁ + 2y₂ + 3y₃ = 0
+  2y₁ + 4y₂ + 6y₃ = 0
+
+are the same equation, so the solution is the plane
+
+  y₁ = -2y₂ - 3y₃
+
+Choosing y₂ = 1, y₃ = 0 gives (-2, 1, 0)ᵀ.
+Choosing y₂ = 0, y₃ = 1 gives (-3, 0, 1)ᵀ.
+
+Therefore:
+
+  Null(Aᵀ) = span{ [-2]  [-3] }
+                   [ 1]  [ 0]
+                   [ 0]  [ 1]
+
+Every vector in Col(A) = span{(1, 2, 3)ᵀ} is orthogonal to both of these, for example:
+
+  (1, 2, 3) · (-2, 1, 0) = -2 + 2 + 0 = 0
+
+This orthogonality is the geometric content of the left null space.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 5. THE FOUR FUNDAMENTAL SUBSPACES SUMMARY
@@ -217,9 +277,18 @@ Subspace              Definition                                    Main Questio
 ---------             -----------                                   -------------
 Column Space (Col A)  Span of the columns of A                      What outputs can A produce?
 Row Space (Row A)     Span of the rows of A                         What independent equations does A contain?
-Null Space (Null A)   Solutions of A x = 0                         Which inputs become zero?
-Left Null Space       Solutions of Aᵀ y = 0                        Which vectors are orthogonal to the column space?
+Null Space (Null A)   Solutions of A x = 0                          Which inputs become zero?
+Left Null Space       Solutions of Aᵀ y = 0                         Which vectors are orthogonal to the column space?
 (Null Aᵀ)
+
+With ambient spaces and dimensions:
+
+  Subspace     Ambient    Dimension    Orthogonal complement of
+  ----------   -------    ----------   -------------------------
+  Col(A)       ℝᵐ         r            Null(Aᵀ)
+  Null(Aᵀ)     ℝᵐ         m - r        Col(A)
+  Row(A)       ℝⁿ         r            Null(A)
+  Null(A)      ℝⁿ         n - r        Row(A)
 
 These four spaces are deeply connected.
 
@@ -263,6 +332,42 @@ Therefore:
 
 Since A has 2 columns, the Rank-Nullity Theorem is satisfied.
 
+The same rank also controls the left null space:
+
+  rank(A) + nullity(Aᵀ) = m
+
+so here 1 + nullity(Aᵀ) = 2, giving nullity(Aᵀ) = 1.
+
+Other equivalent ways to compute the rank:
+
+  • The number of pivots in any row-echelon form of A.
+  • The number of nonzero rows in the RREF of A.
+  • The largest r for which some r×r submatrix has nonzero determinant.
+  • The number of nonzero singular values of A.
+  • rank(A) = rank(Aᵀ) = rank(AᵀA) = rank(AAᵀ).
+
+And the basic bound:
+
+  rank(A) ≤ min(m, n)
+
+Two important special cases:
+
+  Full column rank (r = n):
+    Null(A) = {0}
+    A x = b has at most one solution
+    The columns of A are linearly independent
+    AᵀA is invertible
+    nullity(Aᵀ) = m - n > 0 if m > n (so A cannot be surjective)
+
+  Full row rank (r = m):
+    Null(Aᵀ) = {0}
+    A x = b is consistent for every b
+    The rows of A are linearly independent
+    AAᵀ is invertible
+    nullity(A) = n - m > 0 if n > m (so A cannot be injective)
+
+A square matrix with r = n = m is invertible, and all four subspaces are as simple as possible: Col(A) = ℝⁿ, Row(A) = ℝⁿ, Null(A) = {0}, Null(Aᵀ) = {0}.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 7. FUNDAMENTAL SUBSPACES AND ORTHOGONALITY
@@ -299,6 +404,24 @@ Their dot product is:
 
 Therefore, the vectors are orthogonal.
 
+The orthogonality is not an accident, and it is easy to see why. If x ∈ Null(A) and rᵀ is any row of A, then
+
+  rᵀ x = 0
+
+because the i-th entry of A x is exactly the dot product of row i with x. Since A x = 0, every row of A is orthogonal to x, and therefore every linear combination of rows is orthogonal to x. That is the whole proof that Row(A) ⟂ Null(A).
+
+The same argument applied to Aᵀ gives Col(A) ⟂ Null(Aᵀ).
+
+Because the two spaces in each pair are orthogonal complements, we also get the dimension sums:
+
+  dim Row(A) + dim Null(A) = n
+  dim Col(A) + dim Null(Aᵀ) = m
+
+which is the Rank-Nullity Theorem read as a statement about orthogonal decompositions:
+
+  ℝⁿ = Row(A) ⊕ Null(A)
+  ℝᵐ = Col(A) ⊕ Null(Aᵀ)
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 8. GEOMETRIC INTERPRETATION
@@ -323,6 +446,18 @@ Think of a matrix as a machine:
   • The null space tells us which inputs produce A x = 0.
 
   • The column space tells us which outputs are possible.
+
+A picture of what happens to the domain:
+
+  ℝⁿ
+  ├── Row(A)    -- mapped isomorphically onto Col(A)
+  └── Null(A)   -- mapped entirely to 0
+
+Two vectors differ by an element of Null(A) if and only if A maps them to the same output. In symbols:
+
+  A x = A y  ⇔  x - y ∈ Null(A)
+
+That is why the null space measures the "many-to-oneness" of the transformation. If Null(A) = {0}, the map is injective. If Col(A) = ℝᵐ, the map is surjective. If both, the map is invertible.
 
 This provides a useful way to understand what a matrix transformation is actually doing.
 
@@ -368,44 +503,258 @@ Left Null Space:
 
 Thus, this matrix demonstrates all four fundamental subspaces.
 
+This example is symmetric, so Row(A) and Col(A) happen to be the same set, and Null(A) and Null(Aᵀ) happen to be the same set. Do not expect that in general. The following example is non-square and non-symmetric, so all four spaces are visibly different.
+
+────────────────────────────────────────────────────────────────────────────────
+
+A fuller example
+
+Consider:
+
+  A = [1  2  3]
+      [2  4  6]
+      [1  0  1]
+
+Row reduce:
+
+  R₂ → R₂ - 2R₁ gives [0  0  0]
+  R₃ → R₃ - R₁   gives [0 -2 -2]
+
+  Then divide R₃ by -2:        [0  1  1]
+  Then R₁ → R₁ - 2R₃:          [1  0  1]
+
+So:
+
+  RREF(A) = [1  0  1]
+            [0  1  1]
+            [0  0  0]
+
+Pivot columns are 1 and 2, so rank(A) = 2. Since n = 3 and m = 3:
+
+  dim Col(A)   = 2
+  dim Row(A)   = 2
+  dim Null(A)  = 3 - 2 = 1
+  dim Null(Aᵀ) = 3 - 2 = 1
+
+Basis for Col(A): take the pivot columns from the ORIGINAL A.
+
+  Col(A) = span{ [1]  [2] }
+                 [2]  [4]
+                 [1]  [0]
+
+Basis for Row(A): take the nonzero rows of the RREF.
+
+  Row(A) = span{ [1  0  1]  [0  1  1] }
+
+(Equivalently, the first and third rows of A, [1 2 3] and [1 0 1], work too.)
+
+Null(A): read off the equations from the RREF.
+
+  x₁ + x₃ = 0
+  x₂ + x₃ = 0
+
+With x₃ = t free:
+
+  x₁ = -t,  x₂ = -t,  x₃ = t
+
+  Null(A) = span{ [-1] }
+                   [-1]
+                   [ 1]
+
+Check: A times (-1, -1, 1)ᵀ = (-1 - 2 + 3, -2 - 4 + 6, -1 + 0 + 1) = (0, 0, 0). Correct.
+
+Left null space: solve Aᵀ y = 0.
+
+  Aᵀ = [1  2  1]
+       [2  4  0]
+       [3  6  1]
+
+  y₁ + 2y₂ + y₃ = 0
+  2y₁ + 4y₂ = 0        →  y₁ = -2y₂
+  3y₁ + 6y₂ + y₃ = 0
+
+Substituting y₁ = -2y₂ into the first equation gives y₃ = 0, and the third equation is then automatically satisfied. With y₂ = t free:
+
+  y = t[-2]
+       [ 1]
+       [ 0]
+
+  Null(Aᵀ) = span{ [-2] }
+                    [ 1]
+                    [ 0]
+
+Check orthogonality: both column-space generators are orthogonal to (-2, 1, 0)ᵀ.
+
+  (1, 2, 1) · (-2, 1, 0) = -2 + 2 + 0 = 0
+  (2, 4, 0) · (-2, 1, 0) = -4 + 4 + 0 = 0
+
+Check null-space orthogonality: (-1, -1, 1)ᵀ should be orthogonal to every row-space vector.
+
+  (1, 0, 1) · (-1, -1, 1) = -1 + 0 + 1 = 0
+  (0, 1, 1) · (-1, -1, 1) = 0 - 1 + 1 = 0
+
+All four dimensions add up as required:
+
+  2 + 1 = 3 = n        (Row + Null in ℝ³)
+  2 + 1 = 3 = m        (Col + Left Null in ℝ³)
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. APPLICATIONS OF FUNDAMENTAL SUBSPACES
+10. HOW TO COMPUTE ALL FOUR BASES FROM ONE ROW REDUCTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Fundamental Subspaces have many applications in mathematics, science, engineering, and computer science.
+A single RREF computation of A gives you most of the information, provided you are careful about what to read off where.
 
-  1. Solving Systems of Equations
-     • The column space determines whether a system has a solution
-     • The null space helps describe all possible solutions
+Step 1. Row reduce A to its RREF.
 
-  2. Data Science
-     • Identifying important directions in datasets
-     • Determining relationships among variables
+Step 2. Identify pivot columns.
 
-  3. Machine Learning
-     • Optimization problems
-     • Solving systems involving large datasets
+  • The pivot columns of the RREF are the same indices as the pivot columns of A.
+  • The rank r is the number of pivots.
 
-  4. Computer Graphics
-     • Representing objects and transformations
-     • Analyzing geometric relationships
+Step 3. Basis for Col(A): the r pivot columns of the ORIGINAL A.
 
-  5. Engineering
-     • Analyzing systems of equations
-     • Constraints, signals, and physical models
+  Warning: do not take columns from the RREF. Those span a different subspace of ℝᵐ. For example, with the matrix above, the RREF has columns (1,0,0)ᵀ and (0,1,0)ᵀ, which are not in Col(A) of the original matrix.
 
-  6. Least-Squares Problems
-     • Finding the best approximate solution
-     • When a system may not have an exact solution
+Step 4. Basis for Row(A): the r nonzero rows of the RREF.
 
-  7. Signal Processing
-     • Analyzing signals and noise
-     • Filtering and reconstruction
+  Row operations preserve the row space, so this is legitimate. Equivalently, take the corresponding rows of the original matrix, but the RREF version is usually cleaner.
 
-  8. Statistics
-     • Regression analysis
-     • Variance and covariance analysis
+Step 5. Basis for Null(A): from the RREF, write each pivot variable in terms of the free variables. For each free variable, set it to 1 and all other free variables to 0, then solve for the pivot variables. The resulting vectors form a basis. The number of free variables is n - r = nullity(A).
+
+Step 6. Basis for Null(Aᵀ): repeat steps 1 through 5 on Aᵀ. There are m - r of them.
+
+Step 7. Sanity checks:
+
+  • dim Col(A) = dim Row(A) = r.
+  • dim Null(A) = n - r.
+  • dim Null(Aᵀ) = m - r.
+  • Every null-space vector is orthogonal to every row-space vector.
+  • Every left-null vector is orthogonal to every column-space vector.
+
+A practical shortcut for the null space: once you have the RREF in the form
+
+  [ I    F ]
+  [ 0    0 ]
+
+where F is the pivot-by-free block, a basis for the null space is given by the columns of
+
+  [ -F ]
+  [  I ]
+
+This "block" formula is worth memorising; it is exactly the computation for each free variable written all at once.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE FUNDAMENTAL THEOREM OF LINEAR ALGEBRA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The four subspaces fit together into one diagram that summarises the entire action of A: ℝⁿ → ℝᵐ.
+
+  Domain ℝⁿ                             Codomain ℝᵐ
+  ─────────                             ─────────
+
+  Row(A)         ──── A ────►           Col(A)
+  dim r                                 dim r
+     │                                    │
+     ⟂                                    ⟂
+     │                                    │
+  Null(A)        ──── A ────►           Null(Aᵀ)
+  dim n - r         (to 0)              dim m - r
+
+Reading the diagram:
+
+  • A maps Row(A) isomorphically onto Col(A). On that piece, A is a one-to-one and onto map between the two r-dimensional spaces, so it is invertible when restricted to Row(A).
+  • A maps all of Null(A) to the zero vector.
+  • Row(A) ⟂ Null(A) in the domain.
+  • Col(A) ⟂ Null(Aᵀ) in the codomain.
+
+This is the complete structural description of A. Every claim about solvability, uniqueness, or existence that you will meet can be reduced to a statement about this picture.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. CONSISTENCY AND THE SHAPE OF THE SOLUTION SET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The four subspaces answer the two central questions about A x = b directly.
+
+Existence (is the system consistent?):
+
+  A x = b is consistent  ⇔  b ∈ Col(A)
+                        ⇔  b is orthogonal to every vector in Null(Aᵀ)
+
+The second form is often the fastest test. If you know a basis for Null(Aᵀ), you can simply check whether yᵀb = 0 for each left-null basis vector y. If any one of those dot products is nonzero, the system has no solution.
+
+Uniqueness (is the solution unique?):
+
+  If consistent, the solution is unique  ⇔  Null(A) = {0}
+                                        ⇔  rank(A) = n
+                                        ⇔  the columns of A are linearly independent
+
+Structure of the solution set:
+
+  If xₚ is one particular solution of A x = b, then every solution is
+
+    x = xₚ + xₕ,     where xₕ ∈ Null(A)
+
+So the solution set is the affine set
+
+  xₚ + Null(A)
+
+Geometrically it is a translate of the null space: the "line", "plane", or point obtained by pushing Null(A) through the point xₚ. In the fuller example above, Null(A) is one-dimensional, so if A x = b were consistent, the solution set would be a line.
+
+Counting free parameters:
+
+  number of free parameters in the general solution = nullity(A) = n - rank(A)
+
+This is the same nullity that appears in the Rank-Nullity Theorem, which is no coincidence: free parameters correspond precisely to directions in which you can move without leaving the solution set.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. COMPLEX AND NON-STANDARD FIELDS (A BRIEF NOTE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Everything above works over ℂ as well as over ℝ, with one adjustment: the dot product is replaced by the Hermitian inner product
+
+  ⟨u, v⟩ = uᵀ v̄ = sum of uᵢ times the conjugate of vᵢ
+
+and orthogonality becomes ⟨u, v⟩ = 0 rather than uᵀv = 0. The subspaces, the dimensions, the Rank-Nullity Theorem, and the orthogonal decomposition all remain valid. The Fundamental Theorem is therefore really a statement about inner product spaces, not specifically about Euclidean ℝⁿ.
+
+This matters later when you meet the Spectral Theorem and the singular value decomposition for complex matrices, where the transpose Aᵀ is replaced by the conjugate transpose A*, and the column space is orthogonal-complemented by Null(A*) rather than Null(Aᵀ).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. COMMON PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Taking a basis for Col(A) from the RREF instead of the original A. The RREF's columns generally do not lie in Col(A).
+  • Confusing Row(A) with Col(A). For a square symmetric matrix they coincide, which makes the error hard to notice at first. For a general matrix they live in different spaces, ℝⁿ and ℝᵐ.
+  • Forgetting that Col(A) ⊆ ℝᵐ and Null(A) ⊆ ℝⁿ, and then trying to add or compare vectors from the wrong spaces.
+  • Assuming dim Col(A) equals the number of columns. It equals the number of pivots, which is at most min(m, n).
+  • Assuming A x = 0 always has only x = 0 as a solution. That holds exactly when the columns are independent, i.e. rank(A) = n.
+  • Assuming a solution to A x = b exists because the matrix has enough columns. Existence requires b ∈ Col(A), which is a separate condition.
+  • Writing the left null space as Null(A) instead of Null(Aᵀ). The transpose matters.
+  • Mixing up "orthogonal complement" with "complement". Orthogonal complementation is a special case that depends on the inner product; a generic complement is not unique.
+  • Forgetting to check dimension counts. If your computed bases do not satisfy r + (n - r) = n and r + (m - r) = m, something is wrong.
+  • Expecting Null(Aᵀ) and Null(A) to have the same dimension. They have dimensions m - r and n - r respectively, which differ whenever m ≠ n.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. SELF-CHECK DIAGNOSTIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You have understood this topic if you can, for a given m×n matrix A:
+
+  1. State which ambient space each of the four subspaces lives in.
+  2. Compute a basis for each of the four subspaces from a single row reduction.
+  3. State the dimension of each and verify the sums against n and m.
+  4. Explain why row operations preserve Row(A) and Null(A) but not Col(A).
+  5. Verify explicitly that Null(A) ⟂ Row(A) and Col(A) ⟂ Null(Aᵀ).
+  6. Decide whether A x = b is consistent using only Col(A) or only Null(Aᵀ).
+  7. Write the general solution of A x = b as xₚ + xₕ with xₕ ∈ Null(A).
+  8. Explain the difference between full column rank and full row rank in terms of the four subspaces.
+  9. Draw the Fundamental Theorem diagram for a specific 2×3 matrix.
+ 10. Give an example of a matrix where Row(A) and Col(A) are different subspaces, and say why.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -414,10 +763,10 @@ SUMMARY
 
 In summary, the Fundamental Subspaces are four important vector spaces associated with a matrix:
 
-  • Col(A)  →  Column Space
-  • Row(A)  →  Row Space
-  • Null(A) →  Null Space
-  • Null(Aᵀ) → Left Null Space
+  • Col(A)   →  Column Space, in ℝᵐ
+  • Row(A)   →  Row Space, in ℝⁿ
+  • Null(A)  →  Null Space, in ℝⁿ
+  • Null(Aᵀ) →  Left Null Space, in ℝᵐ
 
 Summary of Each Subspace:
 
@@ -432,6 +781,8 @@ These spaces are connected through:
 
   nullity(A) = dim(Null(A))
 
+  nullity(Aᵀ) = dim(Null(Aᵀ)) = m - rank(A)
+
   rank(A) + nullity(A) = n  (Rank-Nullity Theorem)
 
 And through orthogonality:
@@ -440,21 +791,42 @@ And through orthogonality:
 
   Null(Aᵀ) ⟂ Col(A)
 
+With the orthogonal decompositions:
+
+  ℝⁿ = Row(A) ⊕ Null(A)
+
+  ℝᵐ = Col(A) ⊕ Null(Aᵀ)
+
 The key idea to remember:
 
   The four fundamental subspaces reveal the complete structure of a matrix what it can produce, what information it contains, what inputs disappear, and what relationships exist among its rows and columns.
+
+Further connections:
+
+  • Column space → consistency of A x = b
+  • Null space → uniqueness of solutions and the free parameters
+  • Left null space → the consistency constraints on b
+  • Row space → the independent equations encoded by A
+  • All four → projections, least squares, the pseudoinverse, the SVD, and the Rank-Nullity Theorem
   `,
   examples: [
     "Column Space: Find Col(A) for A = [[1,2],[2,4],[3,6]] → span{[1,2,3]ᵀ}",
     "Row Space: Find Row(A) for A = [[1,2],[2,4],[3,6]] → span{[1,2]}",
     "Null Space: Solve A x = 0 for A = [[1,2],[2,4]] → span{[-2,1]ᵀ}",
-    "Left Null Space: Solve Aᵀ y = 0 for A = [[1,2],[2,4],[3,6]]",
+    "Left Null Space: Solve Aᵀ y = 0 for A = [[1,2],[2,4],[3,6]] → dim 2",
     "Rank-Nullity Theorem: rank(A) + nullity(A) = n",
     "Orthogonality: Null(A) ⟂ Row(A)",
     "Find a basis for the column space.",
     "Compute the nullspace of a matrix",
     "Determine if a vector is in the column space",
     "Find the rank and nullity of a matrix",
+    "Col(A) ⊆ ℝᵐ, Row(A) ⊆ ℝⁿ, Null(A) ⊆ ℝⁿ, Null(Aᵀ) ⊆ ℝᵐ",
+    "dim Col = dim Row = r, dim Null = n - r, dim Null(Aᵀ) = m - r",
+    "A x = b consistent ⇔ b ∈ Col(A) ⇔ b ⟂ Null(Aᵀ)",
+    "General solution: x = xₚ + xₕ with xₕ ∈ Null(A)",
+    "Basis of Col(A) = pivot columns of original A; basis of Row(A) = nonzero rows of RREF",
+    "Full column rank: Null(A) = {0}; full row rank: Null(Aᵀ) = {0}",
+    "Col(A) and Row(A) need not be the same subspace when A is not symmetric",
   ],
 };
 

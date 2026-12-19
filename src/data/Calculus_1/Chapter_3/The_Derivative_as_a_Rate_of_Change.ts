@@ -2,565 +2,905 @@
 
 const topic = {
   id: "the-derivative-as-a-rate-of-change",
-  title: "The Derivative as a Rate of Change",
+  title: "The Derivative as a Rate of Change A Calculus Perspective",
   summary:
-    "The derivative represents the instantaneous rate of change of one quantity with respect to another, with applications in velocity, acceleration, economics, population growth, and more.",
+    "The derivative as the instantaneous rate of change of one quantity with respect to another: f'(x) = lim(h→0) [f(x+h) − f(x)]/h. This treatment develops the average-vs-instantaneous distinction, the limit definition as the collapse of the secant line to the tangent, the triple interpretation of the derivative (algebraic limit, geometric slope, applied rate), the computation of rates with differentiation rules, sign and unit analysis, and a systematic set of applications: velocity, speed, acceleration, marginal cost and revenue, population growth, temperature change, and any other case where a quantity varies with another.",
   details: `
-The derivative as a rate of change describes how quickly one quantity changes compared with another quantity. This is one of the most important interpretations of the derivative in Calculus. If y = f(x), then the derivative f'(x) = dy/dx represents the instantaneous rate of change of y with respect to x. In simple terms, the derivative tells us how fast the output of a function is changing when the input changes. For example, if s(t) represents the position of an object at time t, then s'(t) represents its instantaneous velocity. This interpretation bridges abstract mathematics with the physical world, allowing us to analyse motion, growth, decay, and countless other dynamic processes. Understanding the derivative as a rate of change is essential for applying calculus to real‑world problems in science, engineering, economics, and beyond.
+The derivative as a rate of change is the interpretation that makes calculus useful. Slope and limit are its formal and geometric identities; rate of change is its meaning. If y = f(x), then f'(x) = dy/dx is the instantaneous rate at which y changes as x changes the exact amount by which y increases or decreases per unit increase in x, at a given value of x.
 
-For example, if s(t) represents the position of an object at time t, then:
-  s'(t)
+The one-sentence idea:
 
-represents its instantaneous velocity.
+  The derivative is the instantaneous rate of change of one quantity with
+  respect to another.
 
-"image": "src/assets/123.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHAT DOES "RATE OF CHANGE" MEAN?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A rate of change compares how much one quantity changes relative to another. This is a fundamental concept in mathematics and science because it quantifies the relationship between two variables. For a function y = f(x), the average rate of change from x₁ to x₂ is (f(x₂) - f(x₁))/(x₂ - x₁). This tells us the average change in y for each unit of change in x over that interval. Rates of change appear everywhere: miles per gallon, dollars per hour, temperature change per minute, and population growth per year. The concept is intuitive and familiar, but calculus elevates it by allowing us to find the rate at a specific instant rather than over an interval. This distinction is what makes the derivative such a powerful tool.
-
-The general idea is:
-  Rate of Change = Change in Output / Change in Input
-
-For a function y = f(x), the average rate of change from x₁ to x₂ is:
-  (f(x₂) - f(x₁))/(x₂ - x₁)
-
-This tells us the average change in y for each unit of change in x.
-
-"image": "src/assets/129.png",
+  • Definition:   f'(x) = lim(h→0) [f(x + h) − f(x)] / h
+  • Geometric:    f'(x) = slope of the tangent line at (x, f(x))
+  • Applied:      f'(x) = amount of change in y per unit change in x, at x
+  • Units:        (units of y) / (units of x)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. AVERAGE RATE OF CHANGE
+1. WHAT IS A RATE OF CHANGE?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The average rate of change measures the overall change in a function over a specific interval. For example, suppose f(x) = x². To find the average rate of change from x = 1 to x = 3, we compute f(1) = 1 and f(3) = 9, then apply the formula: (9 - 1)/(3 - 1) = 8/2 = 4. This tells us that, on average, the function increases by 4 units for each 1‑unit increase in x over that interval. However, this average does not tell us about the variation within the interval the function may have been increasing faster or slower at different points. The average rate of change is useful for summarising overall behaviour, but it is limited because it smooths over local variations. This limitation is precisely what the instantaneous rate of change addresses.
+A rate of change is a ratio:
 
-Suppose f(x) = x².
+  Rate of Change = Change in Output / Change in Input.
 
-Find the average rate of change from x = 1 to x = 3.
+If y = f(x), and x changes from x₁ to x₂, then:
 
-First calculate:
-  f(1) = 1² = 1
-and:
-  f(3) = 3² = 9
+  Change in y:   Δy = f(x₂) − f(x₁).
+  Change in x:   Δx = x₂ − x₁.
 
-Therefore:
-  (f(3) - f(1))/(3 - 1) = (9 - 1)/2 = 8/2 = 4
+The average rate of change over the interval [x₁, x₂] is:
 
-So the average rate of change is: 4
+  Δy / Δx = [f(x₂) − f(x₁)] / (x₂ − x₁).
 
-"image": "src/assets/133.png",
+This is the amount by which y changes, on average, per unit change in x. Its units are (units of y) / (units of x). For example:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • miles per gallon      (distance per fuel)
+  • dollars per hour      (money per time)
+  • degrees per minute    (temperature per time)
+  • people per year       (population per time)
+  • meters per second     (distance per time)
+  • cost per unit         (money per item)
 
-3. AVERAGE VS. INSTANTANEOUS RATE OF CHANGE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+All of these are average rates of change. They describe how much one quantity changes relative to another over some interval. The concept is intuitive and familiar the fuel efficiency of a car, the hourly wage of a worker, the rate of population growth. Calculus elevates it by asking: what is the rate *at a specific instant*, rather than over an interval?
 
-There is an important difference between average and instantaneous rate of change. The average rate of change measures the change over a finite interval, giving a broad picture of how the function behaves between two points. It is calculated as Δy/Δx, the slope of the secant line connecting two points on the graph. The instantaneous rate of change, on the other hand, measures the change at one specific point, giving the exact rate at that instant. It is calculated as dy/dx, the slope of the tangent line at that point. The derivative provides this instantaneous rate. Understanding the distinction is crucial: average rate is useful for overall trends, while instantaneous rate is essential for precise analysis, such as determining velocity at a given moment or the marginal cost of producing one more unit.
-
-Average rate of change:
-  Measures the change over an interval:
-    Δy/Δx
-
-Instantaneous rate of change:
-  Measures the change at one specific point:
-    dy/dx
-
-The derivative gives us the instantaneous rate of change.
-
-"image": "src/assets/134.png",
+That question the instantaneous rate of change is the derivative.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. THE DERIVATIVE AS AN INSTANTANEOUS RATE OF CHANGE
+2. AVERAGE RATE OF CHANGE THE SECANT LINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The derivative is defined using a limit: f'(x) = lim(h→0) (f(x + h) - f(x))/h. The expression (f(x + h) - f(x))/h is an average rate of change over a very small interval from x to x + h. As h approaches zero, the interval shrinks to a single point, and the average rate of change approaches the instantaneous rate of change. This is the fundamental insight of differential calculus: by taking the limit of average rates of change as the interval goes to zero, we obtain the exact rate at a single point. Therefore, the derivative f'(x) is the instantaneous rate of change of the function at x. This definition unifies the concepts of slope, velocity, and rate of change into one powerful mathematical tool, making it indispensable for analysing dynamic systems.
+The average rate of change of f over [x₁, x₂] has a clean geometric interpretation: it is the slope of the secant line joining the two points (x₁, f(x₁)) and (x₂, f(x₂)) on the graph.
 
-The derivative is defined using a limit:
-  f'(x) = lim(h→0) (f(x + h) - f(x))/h
+Worked example: f(x) = x², average rate of change from x = 1 to x = 3.
 
-The expression:
-  (f(x + h) - f(x))/h
+  f(1) = 1
+  f(3) = 9
 
-is an average rate of change over a very small interval.
+  Δy / Δx = (9 − 1) / (3 − 1) = 8 / 2 = 4.
 
-As h → 0, the interval becomes extremely small.
+The average rate of change is 4: on average, the function grows by 4 units of output per unit of input over this interval.
 
-The average rate of change approaches the instantaneous rate of change.
+Geometric picture: the secant line through (1, 1) and (3, 9) has slope 4:
+  y − 1 = 4(x − 1)  ⇒  y = 4x − 3.
 
-Therefore:
-  f'(x) = instantaneous rate of change
+The secant line captures the *net* change over the interval, but it does not capture what happens *inside* the interval. In this example, the function x² is increasing throughout [1, 3], but it is increasing faster near x = 3 than near x = 1. The average rate of 4 is a summary an average and it hides the internal variation.
 
-"image": "src/assets/135.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. EXAMPLE: f(x) = x²
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let f(x) = x². Using the Power Rule, we find f'(x) = 2x. This means that 2x is the instantaneous rate of change of f(x) at any point x. At x = 1, the rate of change is f'(1) = 2(1) = 2, so the function is increasing at a rate of 2 units of output per unit of input. At x = 3, the rate is f'(3) = 2(3) = 6, so the function is increasing faster at 6 units per unit of input. This illustrates that the derivative is not constant; it depends on where we are on the function. The function is changing faster as x increases, which matches the shape of the parabola: it gets steeper as we move away from the origin. This example shows how the derivative provides a local measure of change that can vary from point to point, capturing the dynamic behaviour of the function.
-
-Let f(x) = x².
-
-Using the Power Rule:
-  f'(x) = 2x
-
-This means 2x is the instantaneous rate of change of f(x).
-
-At x = 1, the rate of change is:
-  f'(1) = 2(1) = 2
-
-At x = 3, the rate is:
-  f'(3) = 2(3) = 6
-
-So the function is changing faster as x increases.
+This limitation is not a defect of the average rate; it is what "average" means. The question that leads to the derivative is: what if we shrink the interval? As the interval shrinks, the average rate becomes a better and better approximation to the local behaviour of the function, and in the limit of zero width, it *is* the local behaviour.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. PHYSICAL INTERPRETATION: VELOCITY
+3. INSTANTANEOUS RATE OF CHANGE THE TANGENT LINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-One of the most important applications of derivatives is in the study of motion. Suppose s(t) represents the position of an object at time t. Then the derivative s'(t) gives the instantaneous velocity v(t). This is the rate at which position changes with respect to time. For example, if s(t) = t² + 3t, then differentiating gives s'(t) = 2t + 3, so v(t) = 2t + 3. At t = 2, v(2) = 2(2) + 3 = 7. This means the object is moving at 7 units of distance per unit of time at that exact moment. Velocity is a vector quantity it has both magnitude (speed) and direction. The sign of the derivative indicates the direction of motion: positive means moving in the positive direction, negative means moving in the opposite direction. This interpretation of the derivative is fundamental in physics and engineering.
+The instantaneous rate of change of f at x = a is the limit of average rates of change over shrinking intervals starting at a:
 
-Suppose s(t) represents the position of an object at time t.
+  f'(a) = lim(h→0) [f(a + h) − f(a)] / h.
 
-Then:
-  v(t) = s'(t)
+Geometrically, this is the limit of secant slopes as the second point slides toward (a, f(a)). The secant line approaches a limiting line the tangent line and the derivative is the slope of that tangent:
 
-where v(t) is the instantaneous velocity.
+  f'(a) = slope of the tangent line to y = f(x) at x = a.
 
-For example:
-  s(t) = t² + 3t
+Worked example: f(x) = x², instantaneous rate of change at x = 3.
 
-Differentiate:
-  s'(t) = 2t + 3
+  f'(3) = lim(h→0) [f(3 + h) − f(3)] / h
+        = lim(h→0) [(3 + h)² − 9] / h
+        = lim(h→0) [9 + 6h + h² − 9] / h
+        = lim(h→0) (6h + h²) / h
+        = lim(h→0) (6 + h)
+        = 6.
 
-Therefore:
-  v(t) = 2t + 3
+So the instantaneous rate of change at x = 3 is 6. Compare with the average rate over [1, 3], which was 4. The average is a sort of "blend" of the instantaneous rates across the interval; the instantaneous rate at x = 3 is the local value, at that exact point.
 
-At t = 2:
-  v(2) = 2(2) + 3 = 7
-
-The object is moving at an instantaneous velocity of:
-  7 units/time
-
-"image": "src/assets/136.png",
+Note the relationship to the average: at x = 3, f'(3) = 6; at x = 1, f'(1) = 2. The average rate over [1, 3] is 4 exactly halfway between 2 and 6, which is what one would expect for the symmetric parabola on this interval. In general, the average rate of change over an interval is a value between the instantaneous rates at the endpoints (for smooth functions; this is the content of the Mean Value Theorem).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. VELOCITY VS. SPEED
+4. THE THREE INTERPRETATIONS OF THE DERIVATIVE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is important to distinguish velocity from speed. Velocity is a vector quantity that includes direction, given by v(t) = s'(t). Speed, on the other hand, is a scalar quantity that measures only the magnitude of motion, regardless of direction. Speed is the absolute value of velocity: speed = |v(t)|. For example, if v(t) = -20, the object has a velocity of -20 (meaning it is moving in the negative direction), but its speed is 20. The negative sign in velocity indicates direction, not that the object is moving slower. In everyday language, people often use "speed" when they mean "velocity," but in physics and calculus, the distinction is crucial. Speed tells us how fast an object is going; velocity tells us both how fast and in which direction. This distinction is important for correctly interpreting the results of derivative calculations in motion problems.
+The derivative has three equivalent interpretations, and they are not separate concepts they are three ways of seeing the same thing.
 
-Velocity is:
-  v(t) = s'(t)
+  ALGEBRAIC (the limit):
 
-Velocity includes direction.
+    f'(x) = lim(h→0) [f(x + h) − f(x)] / h.
 
-Speed is the magnitude of velocity:
-  Speed = |v(t)|
+    The derivative is defined as a limit of a difference quotient. This is the
+    rigorous foundation, the definition from which every derivative rule is
+    derived.
 
-For example, if v(t) = -20, then the object has:
-  velocity = -20
-but its speed is:
-  20
+  GEOMETRIC (the tangent slope):
 
-The negative sign indicates direction.
+    f'(x) = slope of the tangent line to the graph at (x, f(x)).
 
-"image": "src/assets/130.png",
+    This is the visual reading of the derivative. The secant slope converges to
+    the tangent slope as the two points merge. The tangent line is the "best
+    straight-line approximation" to the curve at that point.
+
+  APPLIED (the rate of change):
+
+    f'(x) = instantaneous rate of change of f with respect to x.
+
+    This is the physical/economic/biological reading. If x measures time and f
+    measures position, the derivative is velocity. If x measures production and
+    f measures cost, the derivative is marginal cost. If x measures time and f
+    measures temperature, the derivative is the rate of heating or cooling.
+
+All three say the same thing:
+
+  Derivative = limit of the difference quotient
+             = slope of the tangent line
+             = instantaneous rate of change.
+
+The choice of which interpretation to invoke is a matter of context. In proving theorems, one uses the algebraic form. In visualising graph behaviour, one uses the geometric form. In applying calculus to the real world, one uses the rate-of-change form. Every problem can be reframed in any of the three, and knowing all three is the key to fluency.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. ACCELERATION AS A RATE OF CHANGE
+5. COMPUTING RATES WITH DIFFERENTIATION RULES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The derivative can be applied repeatedly to obtain higher‑order rates of change. If s(t) is the position function, then its derivative is velocity: v(t) = s'(t). The derivative of velocity, in turn, is acceleration: a(t) = v'(t) = s''(t). Acceleration tells us how quickly the velocity is changing that is, the rate at which speed or direction changes over time. This hierarchy position → velocity → acceleration is fundamental in kinematics. For example, if an object's position is given by s(t) = t³ - 6t² + 9t, then its velocity is v(t) = 3t² - 12t + 9, and its acceleration is a(t) = 6t - 12. Each derivative provides a deeper layer of information about the motion. This repeated application of the derivative is why calculus is so effective for analysing motion and other dynamic systems.
+Once the differentiation rules are known, finding an instantaneous rate of change is a matter of differentiating the function and evaluating at the point.
 
+  Power Rule:        d/dx (x^n)     = n x^(n−1)
+  Constant Rule:     d/dx (c)       = 0
+  Constant Multiple: d/dx (c f(x))  = c f'(x)
+  Sum Rule:          d/dx (f + g)   = f' + g'
+  Product Rule:      d/dx (f · g)   = f' g + f g'
+  Quotient Rule:     d/dx (f / g)   = (f' g − f g') / g²
+  Chain Rule:        d/dx (f(g(x))) = f'(g(x)) · g'(x)
+
+  Exponential:       d/dx (e^x)     = e^x
+  Trigonometric:     d/dx (sin x)   = cos x,   d/dx (cos x) = −sin x
+  Logarithmic:       d/dx (ln x)    = 1/x
+
+Worked example: f(x) = x². Differentiate: f'(x) = 2x.
+
+  Instantaneous rate at x = 1:     f'(1) = 2.
+  Instantaneous rate at x = 3:     f'(3) = 6.
+  Instantaneous rate at x = −2:    f'(−2) = −4.
+  Instantaneous rate at x = 0:     f'(0) = 0.
+
+The derivative is not a constant it varies with x. This is the essential point:
+the instantaneous rate of change is a *function* of x, giving the local behaviour
+at each point. The value at x = 1 (rate 2) is different from the value at x = 3
+(rate 6). The parabola gets steeper as you move away from the origin, and the
+derivative reports this increase in steepness quantitatively.
+
+Worked example: f(x) = x³ − 3x. Differentiate: f'(x) = 3x² − 3.
+
+  At x = 0:  f'(0) = −3  (decreasing rate 3).
+  At x = 1:  f'(1) = 0   (momentarily flat).
+  At x = 2:  f'(2) = 9   (increasing rate 9).
+
+The signs and magnitudes of these numbers describe the local behaviour completely.
+
+Worked example: f(x) = sin x. Differentiate: f'(x) = cos x.
+
+  At x = 0:   f'(0) = 1     (steepest increase).
+  At x = π/2: f'(π/2) = 0   (momentarily flat, maximum).
+  At x = π:   f'(π) = −1    (steepest decrease).
+  At x = 3π/2: f'(3π/2) = 0 (momentarily flat, minimum).
+
+The cosine function is exactly the rate at which sine is changing the derivative
+of sine is cosine, at every point. This is the analytic content of the fact that
+sine and cosine are "the same wave, shifted by a quarter period."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6. SIGN OF THE DERIVATIVE INCREASING, DECREASING, FLAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The sign of the derivative tells the direction of change.
+
+  f'(x) > 0:   f is increasing at x.
+               The tangent line slopes up to the right.
+               As x increases by a small amount, f increases by a positive
+               amount.
+
+  f'(x) < 0:   f is decreasing at x.
+               The tangent line slopes down to the right.
+               As x increases by a small amount, f decreases.
+
+  f'(x) = 0:   f is momentarily flat at x.
+               The tangent line is horizontal.
+               f is neither increasing nor decreasing at that instant.
+
+The magnitudes tell how steeply:
+
+  |f'(x)| large:   steep slope, fast change.
+  |f'(x)| small:   shallow slope, slow change.
+
+Worked example: f(x) = x². Then f'(x) = 2x.
+
+  x < 0:   f'(x) < 0    (decreasing).
+  x = 0:   f'(x) = 0    (flat, minimum of the parabola).
+  x > 0:   f'(x) > 0    (increasing).
+
+This sign analysis is the basis of curve sketching. To find where a function is
+increasing, solve f'(x) > 0. To find where it is decreasing, solve f'(x) < 0.
+To find its critical points, solve f'(x) = 0 (or where f' is undefined). The
+transition from positive to negative derivative at a critical point signals a
+local maximum; the transition from negative to positive signals a local minimum.
+This is the First Derivative Test.
+
+Note the crucial distinction:
+
+  • The sign of f(x) says whether the function value is positive or negative
+    (above or below the x-axis).
+  • The sign of f'(x) says whether the function is increasing or decreasing.
+
+These are independent. A function can be:
+  • Positive and increasing (e.g. x³ for x > 1).
+  • Positive and decreasing (e.g. 1/x for x > 0).
+  • Negative and increasing (e.g. −1/x for x > 0).
+  • Negative and decreasing (e.g. −x² for x > 0).
+
+Confusing these two is one of the most common errors in calculus (§17, Mistake 3).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7. UNITS OF THE DERIVATIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The units of the derivative are always:
+
+  (units of output) / (units of input).
+
+This is not a convention it is forced by the definition:
+
+  f'(x) = lim(h→0) [f(x + h) − f(x)] / h.
+
+The numerator has units of f (output); the denominator has units of x (input).
+The ratio therefore has units of output / input.
+
+Worked examples:
+
+  • s(t) is position in meters, t is time in seconds.
+    Then s'(t) has units of meters / second (m/s) velocity.
+
+  • C(x) is cost in dollars, x is units produced.
+    Then C'(x) has units of dollars / unit marginal cost.
+
+  • P(t) is population in people, t is time in years.
+    Then P'(t) has units of people / year population growth rate.
+
+  • T(t) is temperature in °C, t is time in minutes.
+    Then T'(t) has units of °C / minute heating or cooling rate.
+
+  • V(r) is volume in cm³, r is radius in cm.
+    Then V'(r) has units of cm³ / cm = cm² the rate of volume change
+    per unit change in radius (which happens to be the surface area for a
+    sphere a nice consistency check).
+
+The units are a powerful diagnostic. If the derivative of a position-in-meters
+function comes out in meters not m/s then either the differentiation was
+wrong or the interpretation is wrong. Units are a built-in check on every result.
+
+Additionally, the *sign* of the derivative, together with its units, tells the
+complete story: "3 m/s" does not say which direction; "+3 m/s" says moving in
+the positive direction at 3 m/s; "−3 m/s" says moving in the negative direction
+at 3 m/s. (This distinction between velocity and speed is treated in §10.)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. PHYSICAL INTERPRETATION VELOCITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The most classical application: if s(t) is the position of an object at time t,
+then s'(t) is its instantaneous velocity:
+
+  v(t) = s'(t).
+
+This is the rate at which position changes with respect to time. Its units are
+(distance) / (time) m/s, km/h, ft/s, etc.
+
+Worked example: s(t) = t² + 3t.
+
+  Differentiate: v(t) = s'(t) = 2t + 3.
+
+  At t = 0:  v(0) = 3     (moving forward at 3 units/s).
+  At t = 2:  v(2) = 7     (moving forward at 7 units/s).
+  At t = 5:  v(5) = 13    (moving forward at 13 units/s).
+
+The object is speeding up as time goes on the velocity is increasing.
+
+Worked example: s(t) = t³ − 6t² + 9t.
+
+  Differentiate: v(t) = 3t² − 12t + 9 = 3(t − 1)(t − 3).
+
+  Sign analysis of v(t):
+
+    t < 1:           v > 0    (moving forward).
+    1 < t < 3:       v < 0    (moving backward).
+    t > 3:           v > 0    (moving forward).
+
+  Zeros of v(t) at t = 1 and t = 3: the object is momentarily at rest at
+  those times turning points of the motion.
+
+The sign of the velocity is the physical direction of motion:
+  • Positive velocity: moving in the positive direction.
+  • Negative velocity: moving in the negative direction.
+  • Zero velocity: momentarily at rest.
+
+(For the full analysis of velocity, including speed, acceleration, and the
+kinematic hierarchy, see the dedicated topics on instantaneous velocity and
+derivatives of higher order.)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. VELOCITY VS. SPEED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Two quantities that are often confused:
+
+  Velocity:   v(t) = s'(t)   a signed quantity (in one dimension).
+                               Includes direction via its sign.
+
+  Speed:      |v(t)|         a non-negative scalar.
+                               The magnitude of velocity.
+
+Example: if s'(t) = −20, then:
+
+  • Velocity is −20 units/s (moving in the negative direction at 20 units/s).
+  • Speed is |−20| = 20 units/s.
+
+The negative sign is not "slower"; it is "backward." The speed at that moment
+is 20 units/s, regardless of direction. The speedometer in a car measures speed,
+not velocity which is why it is always non-negative and never says "−15 mph."
+
+For interpretation:
+  • A question asking "how fast?" wants speed, |v(t)|.
+  • A question asking "at what rate and in what direction?" wants velocity, v(t).
+  • A question asking "at what rate is the position changing?" also wants v(t),
+    which may be negative.
+
+The distinction matters because related-rates and optimisation problems often
+require the signed velocity, while ordinary-language questions about "speed"
+typically want the magnitude. Reading the problem carefully resolves the ambiguity.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. ACCELERATION THE RATE OF CHANGE OF VELOCITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The derivative can be applied to any function, including the derivative itself.
 If s(t) is position, then:
-  s'(t) = v(t)
 
-is velocity.
+  Position:       s(t)
+  Velocity:       v(t) = s'(t)
+  Acceleration:   a(t) = v'(t) = s''(t)
 
-Differentiate again:
-  s''(t) = v'(t)
+Acceleration is the rate of change of velocity how quickly the velocity itself is changing. Its units are distance / time² (m/s², ft/s²).
 
-This is acceleration:
-  a(t) = s''(t)
+Worked example: s(t) = t³ − 6t² + 9t.
 
-So:
-  Position → Velocity → Acceleration
+  v(t) = 3t² − 12t + 9.
+  a(t) = 6t − 12.
 
-or:
-  s(t) → s'(t) → s''(t)
+  At t = 0:  v = 9,   a = −12    (moving forward, slowing down).
+  At t = 1:  v = 0,   a = −6     (momentarily stopped, about to reverse).
+  At t = 2:  v = −3,  a = 0      (moving backward, speed momentarily constant).
+  At t = 3:  v = 0,   a = 6      (momentarily stopped, about to reverse).
+  At t = 4:  v = 9,   a = 12     (moving forward, speeding up).
 
-"image": "src/assets/131.png",
+The pattern: the sign of acceleration tells whether velocity is increasing (a > 0)
+or decreasing (a < 0). Whether the *speed* is increasing or decreasing depends on
+the signs of v and a together:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v and a same sign:   speeding up.
+  v and a opposite:    slowing down.
 
-9. EXAMPLE: POSITION, VELOCITY, AND ACCELERATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The hierarchy generalises:
 
-Let us work through a complete example to see how position, velocity, and acceleration are related through derivatives. Suppose s(t) = t³ - 6t² + 9t. This is a polynomial position function. The velocity is the first derivative: v(t) = s'(t) = 3t² - 12t + 9. The acceleration is the second derivative: a(t) = v'(t) = s''(t) = 6t - 12. At any time t, we can compute all three quantities. For instance, at t = 1, s(1) = 1 - 6 + 9 = 4, v(1) = 3 - 12 + 9 = 0, and a(1) = 6 - 12 = -6. This means the object is at position 4, momentarily at rest, but accelerating in the negative direction. This complete description of motion is made possible by the derivative as a rate of change. Understanding this hierarchy is essential for solving motion problems in physics and engineering.
+  • s(t)  position.
+  • s'(t) velocity (rate of change of position).
+  • s''(t) acceleration (rate of change of velocity).
+  • s'''(t) jerk (rate of change of acceleration).
+  • Higher derivatives if needed.
 
-Suppose s(t) = t³ - 6t² + 9t.
-
-Position:
-  s(t) = t³ - 6t² + 9t
-
-Velocity:
-  v(t) = 3t² - 12t + 9
-
-Acceleration:
-  a(t) = 6t - 12
-
-The derivative therefore tells us how position changes, while the second derivative tells us how velocity changes.
-
-"image": "src/assets/132.png",
+Every derivative is a rate of change of the previous quantity. This is the
+repeated-differentiation hierarchy, and it is the mathematical backbone of
+kinematics. (For a full treatment, see the derivatives of higher order topic.)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. DERIVATIVE AND SLOPE
+11. MARGINAL COST AND ECONOMIC RATES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The derivative also represents the slope of the tangent line to a graph. For y = f(x), the derivative f'(x) gives the slope of the tangent line at the point (x, f(x)). This slope is exactly the instantaneous rate of change of the function with respect to x. Therefore, the derivative can be interpreted in three equivalent ways: as the instantaneous rate of change, as the slope of the tangent line, and as the result of the limit definition. This triple interpretation is a cornerstone of calculus because it connects algebraic, geometric, and applied perspectives. The slope of the tangent line is a visual representation of the rate of change, making it easier to understand and communicate. For example, a steep positive tangent means the function is increasing rapidly, while a flat tangent means it is momentarily constant. This geometric intuition is invaluable for sketching graphs and understanding function behaviour.
+In economics, the derivative is called the *marginal* rate of change. If C(x) is
+the total cost of producing x units, then C'(x) is the marginal cost the rate
+at which cost is changing per additional unit of production.
 
-For y = f(x), the derivative f'(x) gives the slope at a particular point.
+Worked example: C(x) = 100 + 5x + 0.02x².
 
-Therefore:
-  Derivative = Instantaneous Rate of Change = Tangent Slope
+  Marginal cost: C'(x) = 5 + 0.04x.
 
-These are three different ways of interpreting the same mathematical concept.
+  At x = 100:  C'(100) = 5 + 4 = 9.
+  At x = 200:  C'(200) = 5 + 8 = 13.
+  At x = 0:    C'(0) = 5.
 
-"image": "src/assets/137.png",
+Interpretation: at 100 units of production, the cost is increasing at about
+9 cost units per additional unit produced. At 200 units, it is increasing at
+about 13 per unit. The cost accelerates as production grows the quadratic term
+0.02x² captures the increasing marginal cost (perhaps due to overtime, resource
+scarcity, or diminishing returns).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Note that C'(x) is not "the cost of producing the 101st unit" exactly that
+would be C(101) − C(100) = 5(101) + 0.02(101²) − [5(100) + 0.02(100²)] =
+505 + 204.02 − (500 + 200) = 9.02. The derivative C'(100) = 9 is the instantaneous
+rate, which is an approximation to the discrete increment 9.02 and a very good
+one, as expected since the difference C(x + 1) − C(x) ≈ C'(x) for smooth C.
 
-11. POSITIVE DERIVATIVE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Other economic rates:
 
-If f'(x) > 0, then the function is increasing at that point. This means that as x increases, f(x) also increases locally. A positive derivative indicates that the tangent line slopes upward to the right. For example, if f'(x) = 2x, then at x = 3, f'(3) = 6 > 0, so the function is increasing at x = 3. The larger the positive derivative, the steeper the increase. If the derivative is positive over an entire interval, the function is increasing throughout that interval. This information is useful for determining the behaviour of functions and for solving optimisation problems, where we often want to know where a function is increasing or decreasing. The sign of the derivative is one of the most basic and important tools in curve sketching and analysis.
+  R(x) = revenue from selling x units.    R'(x) = marginal revenue.
+  P(x) = R(x) − C(x) = profit.            P'(x) = marginal profit.
+  U(x, y) = utility from consuming x and y.  ∂U/∂x = marginal utility of x.
 
-If f'(x) > 0, then the function is increasing at that point.
+The optimisation of profit uses the derivative explicitly:
 
-For example:
-  f'(x) = 2x
+  Profit is maximised where P'(x) = 0 and P''(x) < 0
+ i.e., where marginal revenue equals marginal cost (R'(x) = C'(x)),
+    and the second derivative is negative (concave down a maximum, not a
+    minimum).
 
-At x = 3, we get:
-  f'(3) = 6
-
-Since 6 > 0, the function is increasing at x = 3.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. NEGATIVE DERIVATIVE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-If f'(x) < 0, then the function is decreasing at that point. This means that as x increases, f(x) decreases locally. A negative derivative indicates that the tangent line slopes downward to the right. For example, if f'(x) = 2x, then at x = -3, f'(-3) = -6 < 0, so the function is decreasing at x = -3. The magnitude of the negative derivative tells how steeply the function is decreasing. If the derivative is negative over an entire interval, the function is decreasing throughout that interval. Understanding where a function is decreasing is essential for finding local maxima and minima, as the transition from increasing to decreasing often signals a maximum. The sign of the derivative is a key tool in analysing the behaviour of functions.
-
-If f'(x) < 0, then the function is decreasing at that point.
-
-For example:
-  f'(x) = 2x
-
-At x = -3, we get:
-  f'(-3) = -6
-
-Since -6 < 0, the function is decreasing at x = -3.
+This is one of the most important applications of the derivative in economics.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. ZERO DERIVATIVE
+12. POPULATION GROWTH
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-If f'(x) = 0, then the tangent line is horizontal at that point. This means the function is neither increasing nor decreasing at that instant; it is momentarily "flat." For example, f(x) = x² has f'(x) = 2x, and f'(0) = 0. At x = 0, the graph of x² has a horizontal tangent, which corresponds to the vertex of the parabola. A zero derivative often indicates a critical point where the function may have a local maximum, local minimum, or a point of inflection. However, a zero derivative does not guarantee a local extremum; further analysis using the second derivative or the first derivative test is needed. The zero derivative is an important signal that something interesting is happening at that point, such as a turning point or a plateau. This is why finding critical points is a central task in optimisation.
+In biology and demography, the derivative of a population function P(t) gives
+the instantaneous growth rate:
 
-For example:
-  f(x) = x²
+  P'(t) = rate of change of population.
 
-has:
-  f'(x) = 2x
+  P'(t) > 0:   population increasing.
+  P'(t) < 0:   population decreasing.
+  P'(t) = 0:   population momentarily stable.
 
-At x = 0, we have:
-  f'(0) = 0
+Worked example: P(t) = 5000 + 200t + 10t² (people, t in years).
 
-Therefore, the graph has a horizontal tangent at (0, 0).
+  P'(t) = 200 + 20t.
 
-This can indicate a critical point.
+  At t = 0:  P'(0) = 200 (growing by 200 people per year).
+  At t = 5:  P'(5) = 300 (growing by 300 people per year).
+  At t = 10: P'(10) = 400 (growing by 400 people per year).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The growth rate is itself growing the population is accelerating. This is
+quadratic growth, faster than linear but slower than exponential.
 
-14. DERIVATIVE AS A MARGINAL RATE OF CHANGE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Contrast with the exponential model:
 
-Derivatives are also used extensively in economics to analyse marginal quantities. Suppose C(x) represents the total cost of producing x units of a product. Then C'(x) is the marginal cost, which approximates the cost of producing one additional unit. For example, if C(x) = 100 + 5x + 0.02x², then C'(x) = 5 + 0.04x. At x = 100, C'(100) = 5 + 4 = 9. This means that when production is at 100 units, the cost of producing the next unit is approximately 9 cost units. Similarly, marginal revenue and marginal profit are derivatives of revenue and profit functions. These marginal concepts are fundamental in business and economics for making decisions about production levels, pricing, and resource allocation. The derivative provides a precise way to measure the sensitivity of one economic quantity to changes in another.
+  P(t) = P₀ e^(kt)   ⇒   P'(t) = k P₀ e^(kt) = k P(t).
 
-Suppose C(x) represents the cost of producing x units.
+The growth rate is proportional to the current population the larger the
+population, the faster it grows. This is the Malthusian / exponential model.
+Its derivative P'(t) = k P(t) is a differential equation the rate is a
+scalar multiple of the quantity.
 
-Then C'(x) represents the marginal cost.
+In practice, models are often logistic (bounded growth):
 
-In other words:
-  C'(x) tells us approximately how much the total cost changes when production 
-  increases by one additional unit.
+  P(t) = K / (1 + A e^(−rt)),   where K is the carrying capacity.
 
-For example:
-  C(x) = 100 + 5x + 0.02x²
-
-Then:
-  C'(x) = 5 + 0.04x
-
-At x = 100, we have:
-  C'(100) = 5 + 4 = 9
-
-So near 100 units, the cost is increasing at approximately 9 cost units per additional unit produced.
+The logistic derivative has the form P'(t) = r P(t) (1 − P(t)/K), which is
+zero when P = 0 or P = K, and maximal at P = K/2. The derivative captures
+the "S-shaped" behaviour of the population curve.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. DERIVATIVE IN POPULATION GROWTH
+13. TEMPERATURE CHANGE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Derivatives are widely used to model population growth. Suppose P(t) represents the population of a city or a species at time t. Then P'(t) is the instantaneous rate at which the population is changing. If P'(t) > 0, the population is increasing; if P'(t) < 0, it is decreasing; if P'(t) = 0, the population is momentarily stable. For example, if P(t) = 5000 + 200t + 10t², then P'(t) = 200 + 20t. At t = 5, P'(5) = 200 + 100 = 300, so the population is increasing at a rate of 300 people per unit of time. This information is crucial for urban planning, resource management, and ecological studies. The derivative allows us to estimate future population trends and to understand the factors driving growth or decline. Population models often use derivatives to capture the dynamics of birth rates, death rates, and migration.
+If T(t) is the temperature at time t, then T'(t) is the rate of temperature
+change:
 
-Suppose P(t) represents the population of a city.
+  T'(t) > 0:   temperature rising (warming).
+  T'(t) < 0:   temperature falling (cooling).
+  T'(t) = 0:   temperature momentarily constant.
 
-Then P'(t) represents the instantaneous rate at which the population is changing.
+Worked example: T(t) = 25 + 4t − t² (°C, t in hours).
 
-If P'(t) > 0, the population is increasing.
-If P'(t) < 0, the population is decreasing.
+  T'(t) = 4 − 2t.
 
-For example:
-  P(t) = 5000 + 200t + 10t²
+  At t = 0:   T'(0) = 4     (warming at 4°C/hour).
+  At t = 1:   T'(1) = 2     (warming at 2°C/hour).
+  At t = 2:   T'(2) = 0     (momentarily constant turning point).
+  At t = 3:   T'(3) = −2    (cooling at 2°C/hour).
+  At t = 4:   T'(4) = −4    (cooling at 4°C/hour).
 
-Then:
-  P'(t) = 200 + 20t
+The temperature rises to a maximum at t = 2 (where T'(2) = 0) and then cools.
+This is the classic "warm up, peak, cool down" pattern, and the derivative
+marks exactly the peak.
 
-At t = 5:
-  P'(5) = 200 + 100 = 300
+Newton's law of cooling is a related-rates equation:
 
-The population is increasing at a rate of:
-  300 people per unit of time
+  dT/dt = −k (T − T_env),
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-16. DERIVATIVE IN TEMPERATURE CHANGE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Derivatives are also used to model temperature changes over time. Suppose T(t) represents the temperature at time t. Then T'(t) is the rate at which the temperature is changing. For example, if T(t) = 25 + 4t - t², then T'(t) = 4 - 2t. At t = 1, T'(1) = 4 - 2 = 2, so the temperature is increasing at 2 degrees per unit of time. At t = 2, T'(2) = 4 - 4 = 0, so the temperature has reached a maximum or minimum (it is momentarily constant). At t = 3, T'(3) = 4 - 6 = -2, so the temperature is decreasing at 2 degrees per unit of time. This kind of analysis is important in meteorology, climate science, and engineering, where understanding how temperature changes over time is essential. The derivative provides a precise measure of the rate of temperature change, which can be used for forecasting and control.
-
-Suppose T(t) represents temperature as a function of time.
-
-Then T'(t) represents the rate at which temperature changes.
-
-For example:
-  T(t) = 25 + 4t - t²
-
-Then:
-  T'(t) = 4 - 2t
-
-At t = 1:
-  T'(1) = 4 - 2 = 2
-
-So the temperature is increasing at 2° per unit of time.
+where T_env is the ambient temperature and k > 0 is a constant. The rate of
+cooling is proportional to the temperature excess above ambient. The derivative
+of T is what the law of cooling describes the rate of change of temperature,
+which decreases as T approaches T_env.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. UNITS OF A DERIVATIVE
+14. COMPARING AVERAGE AND INSTANTANEOUS RATES A WORKED EXAMPLE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The derivative's units are always the units of the output divided by the units of the input. This is extremely useful for interpreting derivatives because it tells us exactly what the derivative measures. For example, if s(t) is measured in meters and t is measured in seconds, then s'(t) has units of meters per second (m/s), which is velocity. If C(x) is measured in dollars and x is measured in products, then C'(x) has units of dollars per product, which is marginal cost. If P(t) is measured in people and t is measured in years, then P'(t) has units of people per year, which is population growth rate. Always check the units of a derivative to ensure that your interpretation makes sense. This is a simple but powerful check that can prevent errors and clarify the meaning of a derivative in context.
+Problem: analyze f(x) = x² on the interval [2, 4].
 
-For example, if s(t) is measured in meters and t is measured in seconds, then:
-  s'(t) has units: meters/second or m/s
+  Average rate of change over [2, 4]:
 
-If C(x) is measured in dollars and x is measured in products, then:
-  C'(x) has units: dollars/product
+    [f(4) − f(2)] / (4 − 2) = (16 − 4) / 2 = 12 / 2 = 6.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Instantaneous rates at the endpoints:
 
-18. A COMPLETE EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f'(x) = 2x.
+    f'(2) = 4.
+    f'(4) = 8.
 
-Let us work through a complete example of using the derivative as a rate of change in a physics context. Suppose the height of an object is given by h(t) = -16t² + 64t + 5, where h is measured in feet and t in seconds. This is a quadratic function modelling the height of a projectile. To find the instantaneous rate of change of height at t = 2, we differentiate: h'(t) = -32t + 64. Evaluating at t = 2 gives h'(2) = -32(2) + 64 = -64 + 64 = 0. This means that at t = 2 seconds, the object's instantaneous vertical velocity is 0 ft/s. It is neither moving upward nor downward at that instant; it has reached the highest point of its trajectory. This is a classic example of how the derivative tells us the rate of change, and a zero derivative indicates a turning point. This kind of analysis is essential for understanding projectile motion and optimisation problems.
+  Observations:
 
-Suppose the height of an object is:
-  h(t) = -16t² + 64t + 5
+    • The average rate is 6 between the endpoint rates 4 and 8.
+    • At x = 2, the function is growing at rate 4.
+    • At x = 4, it is growing at rate 8.
+    • The function is increasing throughout, and it is increasing faster as
+      x grows.
 
-where h is measured in feet and t in seconds.
+The Mean Value Theorem guarantees the existence of at least one point c in (2, 4)
+where f'(c) equals the average rate 6. Indeed, f'(c) = 2c = 6 ⇒ c = 3. So at
+x = 3, the instantaneous rate matches the average rate over [2, 4]. The tangent
+at x = 3 is parallel to the secant between x = 2 and x = 4.
 
-Find the instantaneous rate of change of height at t = 2.
-
-Step 1: Differentiate
-  h'(t) = -32t + 64
-
-Step 2: Evaluate at t = 2
-  h'(2) = -32(2) + 64
-  = -64 + 64
-  h'(2) = 0
-
-Therefore, at t = 2 seconds, the object's instantaneous vertical velocity is:
-  0 ft/s
-
-This means the object is momentarily neither moving upward nor downward.
-
-It is at the highest point of its motion.
-
-"image": "src/assets/138.png",
+This is the precise relationship between the average rate and the instantaneous
+rate: the average rate is the value achieved by the instantaneous rate at
+*some point* in the interval. The Mean Value Theorem is the theorem that
+guarantees this and it is exactly the statement that the secant slope is
+the tangent slope at some intermediate point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. AVERAGE RATE VS. INSTANTANEOUS RATE
+15. WORKED EXAMPLE PROJECTILE MOTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider f(x) = x² from x = 2 to x = 4. The average rate of change is (f(4) - f(2))/(4 - 2) = (16 - 4)/2 = 6. This tells us that over the interval, the function increases by an average of 6 units per unit of x. However, the instantaneous rate at x = 2 is f'(2) = 4, and at x = 4 it is f'(4) = 8. So the rate is not constant; it changes from 4 to 8 over the interval. The average rate of 6 is somewhere between these two values. This example illustrates that the average rate is a summary of the overall change, while the instantaneous rate gives the exact change at each point. Understanding this distinction is crucial for interpreting derivatives correctly and for applying calculus to problems where rates vary over time or space.
+Problem: an object is thrown vertically. Its height in feet after t seconds is:
 
-Consider f(x) = x² from x = 2 to x = 4.
+  h(t) = −16t² + 64t + 5.
 
-The average rate of change is:
-  (f(4) - f(2))/(4 - 2) = (16 - 4)/2 = 6
+Find and interpret the instantaneous rate of change of height at t = 2.
 
-So:
-  Average rate = 6
+  Step 1 Differentiate:
 
-But the instantaneous rate at x = 2 is:
-  f'(2) = 4
+    h'(t) = −32t + 64.
 
-and at x = 4:
-  f'(4) = 8
+  Step 2 Evaluate at t = 2:
 
-So the rate is changing throughout the interval.
+    h'(2) = −32(2) + 64 = −64 + 64 = 0.
 
-The derivative tells us the rate at a specific point, rather than the average rate over an interval.
+  Step 3 Interpret:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The instantaneous vertical velocity at t = 2 seconds is 0 ft/s. The object
+    is momentarily stationary at the peak of its trajectory neither rising
+    nor falling at that exact instant.
 
-20. GEOMETRIC INTERPRETATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Extending the analysis:
 
-The derivative can be understood geometrically through the concept of secant and tangent lines. The secant line connects two points on a curve, and its slope is the average rate of change over the interval between those points. As the second point moves closer to the first (i.e., as h approaches zero), the secant line approaches the tangent line. The slope of the tangent line is the derivative at that point. Therefore, f'(x) = slope of the tangent line. At the same time, f'(x) = instantaneous rate of change. These two interpretations are equivalent: the tangent slope is the visual representation of the instantaneous rate of change. This geometric interpretation is powerful because it allows us to see rates of change as slopes, making abstract concepts more intuitive. It is also the basis for many applications in physics, engineering, and computer graphics.
+  • The velocity function is h'(t) = −32t + 64.
 
-The secant line connects two points on a curve.
+  • The object is rising when h'(t) > 0:  −32t + 64 > 0  ⇒  t < 2.
 
-Its slope is:
-  (f(x + h) - f(x))/h
+  • The object is falling when h'(t) < 0:  −32t + 64 < 0  ⇒  t > 2.
 
-As h gets closer to zero, the second point moves closer to the first point.
+  • The peak height occurs at t = 2:
+    h(2) = −16(4) + 64(2) + 5 = −64 + 128 + 5 = 69 ft.
 
-The secant line approaches the tangent line.
+  • The acceleration is h''(t) = −32 ft/s² (constant, downward gravity).
 
-Therefore:
-  f'(x) = slope of the tangent line
+  • The initial velocity (at t = 0) is h'(0) = 64 ft/s upward.
 
-At the same time:
-  f'(x) = instantaneous rate of change
+  • The object hits the ground when h(t) = 0:
+    −16t² + 64t + 5 = 0  ⇒  t = [−64 ± √(64² + 4·16·5)] / (−32)
+    ⇒ t = [−64 ± √(4096 + 320)] / (−32)
+    ⇒ t = [−64 ± √4416] / (−32)
+    ⇒ t = [−64 ± 66.45] / (−32)
+    Taking the positive root: t = (−64 − 66.45)/(−32) ≈ 4.08 s.
 
-These are two interpretations of the same derivative.
+  • The impact velocity: h'(4.08) = −32(4.08) + 64 ≈ −66.56 ft/s (downward).
 
-"image": "src/assets/139.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-21. THE FUNDAMENTAL CONNECTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The derivative connects three major ideas in calculus. Algebraically, it is defined as a limit: f'(x) = lim(h→0) (f(x + h) - f(x))/h. Geometrically, it is the slope of the tangent line to the graph at a point. In applications, it is the instantaneous rate of change of one quantity with respect to another. These three perspectives are not separate; they are all expressions of the same underlying concept. The algebraic definition provides a rigorous foundation, the geometric interpretation gives visual intuition, and the rate‑of‑change interpretation makes the derivative useful for modelling real‑world phenomena. Understanding all three interpretations is essential for mastering calculus. They work together to make the derivative one of the most versatile and powerful tools in mathematics.
-
-Algebraically:
-  f'(x) = lim(h→0) (f(x + h) - f(x))/h
-
-Geometrically:
-  f'(x) = slope of the tangent line
-
-In applications:
-  f'(x) = instantaneous rate of change
-
-Understanding these three interpretations is essential for understanding Calculus.
+This is a complete kinematic analysis from a single function h(t). Every
+quantity velocity, acceleration, peak time, peak height, impact time,
+impact velocity is derived from derivatives (and, for the impact time,
+from solving the position equation). The derivative is the central tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. COMMON MISTAKES
+16. SECOND DERIVATIVES AS RATES OF CHANGE OF RATES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Several common mistakes occur when interpreting the derivative as a rate of change. One is confusing average and instantaneous rates. Average rate is Δy/Δx over an interval, while the derivative is dy/dx at a point. They are related but different. Another mistake is forgetting the units of the derivative. If f'(t) = 20, you should always ask: 20 what per what? For example, 20 meters per second is much clearer than just 20. A third mistake is thinking that a positive derivative means a positive function value. These are different things: a function can have f(x) < 0 while f'(x) > 0. The function value tells you where the graph is (above or below the x‑axis), while the derivative tells you how the graph is changing (increasing or decreasing). Being aware of these common errors will help you avoid them and interpret derivatives correctly.
+The second derivative f''(x) is the rate of change of the first derivative:
 
-"image": "src/assets/128.png",
+  f''(x) = d/dx [f'(x)].
 
-Mistake 1: Confusing average and instantaneous rate
-  Average rate: Δy/Δx
-  Derivative: dy/dx
-  The first describes an interval, while the second describes a specific point.
+Its interpretation:
 
-"image": "src/assets/125.png",
+  • It tells how quickly the *rate of change* is itself changing.
+  • Physically: if f'(t) is velocity, f''(t) is acceleration.
+  • Geometrically: f''(x) describes concavity.
+    f''(x) > 0: concave up (rate of change increasing).
+    f''(x) < 0: concave down (rate of change decreasing).
 
-Mistake 2: Forgetting the units
-  If f'(t) = 20, you should ask: 20 what per what?
-  For example:
-    20 meters per second
-  has a much clearer meaning than simply saying 20.
+Worked example: f(x) = x².
 
-"image": "src/assets/126.png",
+  f'(x) = 2x.
+  f''(x) = 2 (constant, positive).
 
-Mistake 3: Thinking a positive derivative means positive function value
-  These are different things.
-  A function can have f(x) < 0 while f'(x) > 0.
-  For example, the function could be below the x-axis but still increasing.
-  The function value tells you where the graph is.
-  The derivative tells you how the graph is changing.
+The derivative f'(x) = 2x is increasing as x grows the function is getting
+steeper. The second derivative measures this increase of steepness, and it is
+a constant 2 (for the parabola, the rate of increase of slope is constant
+this is the quadratic's characteristic behaviour).
 
-"image": "src/assets/127.png",
+Worked example: f(x) = x³.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f'(x) = 3x².
+  f''(x) = 6x.
 
-23. IMPORTANT RELATIONSHIPS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  x < 0:  f'' < 0     (derivative decreasing slope becoming less positive).
+  x = 0:  f'' = 0     (inflection point).
+  x > 0:  f'' > 0     (derivative increasing slope becoming more positive).
 
-The sign and behaviour of the derivative provide important information about the function. If f'(x) > 0 on an interval, the function is increasing on that interval. If f'(x) < 0, the function is decreasing. If f'(x) = 0, the tangent is horizontal, which may indicate a local maximum, local minimum, or a point of inflection. Furthermore, if f'(x) > 0 and f'(x) is itself increasing (i.e., f''(x) > 0), then the function is increasing at an increasing rate (concave up). If f'(x) > 0 but f'(x) is decreasing (f''(x) < 0), then the function is still increasing, but its rate of increase is slowing (concave down). These relationships are fundamental for curve sketching and for understanding the behaviour of functions. The derivative and its higher derivatives work together to paint a complete picture of a function's behaviour.
+The second derivative is 0 at x = 0, and it changes sign there so x = 0 is
+an inflection point. The first derivative f'(x) = 3x² has a minimum at 0 (it
+reaches 0 and goes back up), which corresponds to the function being flat
+(momentarily) but not changing its increasing/decreasing status (x³ is increasing
+everywhere except exactly at 0).
 
-If f'(x) > 0:
-  then f is generally increasing.
-
-If f'(x) < 0:
-  then f is generally decreasing.
-
-If f'(x) = 0:
-  then the tangent is horizontal, which may indicate a local maximum, local minimum, or another critical point.
-
-If f'(x) > 0 and becomes larger:
-  the function is increasing at an increasing rate.
-
-If f'(x) > 0 but becomes smaller:
-  the function is still increasing, but its rate of increase is slowing.
+The second derivative gives information the first derivative cannot. It tells not
+just *that* the function is changing, but *how the rate of change is changing*.
+This layered information is the full content of the higher-derivative hierarchy.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-24. QUICK REFERENCE TABLE
+17. COMMON MISTAKES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/124.png",
+  Mistake 1: Confusing average rate with instantaneous rate.
+    Average rate is over an interval: (f(x₂) − f(x₁))/(x₂ − x₁).
+    Instantaneous rate is at a point: f'(a) = lim(h→0) [f(a+h) − f(a)]/h.
+    These are different notions; one is a summary, the other is a local value.
+
+  Mistake 2: Confusing slope with rate of change.
+    Actually, these are the same thing but only when interpreted correctly.
+    The slope of the *secant line* is the average rate of change; the slope of
+    the *tangent line* is the instantaneous rate of change. Conflating the two
+    produces errors.
+
+  Mistake 3: Thinking f(x) > 0 means f'(x) > 0 (or vice versa).
+    These are independent. f(x) > 0 says the graph is above the x-axis;
+    f'(x) > 0 says the graph is going up. A function can be positive and
+    decreasing (e.g. 1/x for x > 0), or negative and increasing (e.g. −1/x).
+
+  Mistake 4: Forgetting units.
+    A derivative of "20" is incomplete it must be "20 meters per second,"
+    "20 dollars per unit," "20 degrees per hour," depending on the context.
+    Without units, the interpretation is unclear and errors are easy to make.
+
+  Mistake 5: Evaluating f(x) when f'(x) is intended (or vice versa).
+    f(x) is the function value (position); f'(x) is the rate of change
+    (velocity). Plugging t = 5 into f gives the position at t = 5; plugging
+    it into f' gives the velocity at t = 5. These are different quantities.
+
+  Mistake 6: Forgetting that a sign in the derivative has physical meaning.
+    A negative derivative means the function is decreasing moving backward,
+    cooling down, falling, losing money. The sign is not just algebra; it is
+    the direction of change.
+
+  Mistake 7: Confusing velocity with speed.
+    Velocity is signed; speed is not. A velocity of −20 means moving backward
+    at 20; the speed is 20. Question interpretation determines which one is
+    wanted.
+
+  Mistake 8: Assuming a zero derivative is always a local extremum.
+    f'(c) = 0 means the tangent is horizontal (or undefined) at c. It may be
+    a local maximum, a local minimum, or neither (e.g. a saddle point, as in
+    f(x) = x³ at x = 0). The first- or second-derivative test resolves the
+    ambiguity.
+
+  Mistake 9: Forgetting the Chain Rule for composite functions.
+    The derivative of f(g(x)) is f'(g(x)) · g'(x), not just f'(g(x)). For
+    example, d/dx [sin(2x)] = 2 cos(2x), not cos(2x). The inner rate multiplies
+    the outer rate.
+
+  Mistake 10: Treating the derivative as a constant.
+    The derivative is a function it varies with x. f'(1) and f'(3) are
+    generally different. The instantaneous rate at one point does not describe
+    the rate at another. (For linear functions the derivative is constant, but
+    that is the special case.)
+
+  Mistake 11: Confusing d/dx with Δy/Δx.
+    d/dx is the derivative the limit of Δy/Δx as Δx → 0. It is not the same
+    as a single finite difference. The derivative is the *limit* of average rates,
+    not the average rate over any particular interval.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-25. THE BIG IDEA
+18. QUICK REFERENCE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The derivative as a rate of change is one of the fundamental interpretations of differentiation. For y = f(x), the derivative f'(x) = dy/dx represents the instantaneous rate of change of y with respect to x. The main interpretations are: first, as an instantaneous rate of change f'(x) tells us how quickly f(x) is changing at a point. Second, as the slope of the tangent line to the graph. Third, in motion, if s(t) is position, then s'(t) is velocity and s''(t) is acceleration. In general, the derivative tells us not only where a function is, but how fast it is changing at a particular point. This is the essence of the derivative as a rate of change: it transforms a static relationship into a dynamic one, revealing the speed and direction of change at every instant. This concept is foundational for all of calculus and its applications.
+  THE DEFINITIONS
+    Average rate of change:       Δy/Δx = [f(x₂) − f(x₁)] / (x₂ − x₁)
+    Instantaneous rate of change: f'(x) = lim(h→0) [f(x+h) − f(x)]/h
+    Notations:                    f'(x), dy/dx, Df(x), (d/dx) f(x)
 
-In short:
-  the derivative tells us not only where a function is, but how fast it is 
-  changing at a particular point.
+  THE THREE INTERPRETATIONS
+    Algebraic:   limit of the difference quotient
+    Geometric:   slope of the tangent line at (x, f(x))
+    Applied:     instantaneous rate of change of f with respect to x
+
+  AVERAGE VS. INSTANTANEOUS
+    Average:       over an interval  →  slope of secant line
+    Instantaneous: at a single point →  slope of tangent line
+
+  SIGN CONVENTIONS
+    f'(x) > 0:  f increasing (moving forward, rising, growing)
+    f'(x) < 0:  f decreasing (moving backward, falling, shrinking)
+    f'(x) = 0:  f momentarily flat (turning point, maximum, minimum, or saddle)
+
+  UNITS
+    Always: (units of y) / (units of x)
+    Examples: m/s, $/unit, °C/min, people/year, cm³/cm
+
+  STANDARD DERIVATIVES
+    d/dx (x^n)     = n x^(n−1)
+    d/dx (c)       = 0
+    d/dx (sin x)   = cos x
+    d/dx (cos x)   = −sin x
+    d/dx (e^x)     = e^x
+    d/dx (a^x)     = (ln a) a^x
+    d/dx (ln x)    = 1/x
+    d/dx (√x)      = 1/(2√x)
+    d/dx (1/x)     = −1/x²
+
+  KINEMATIC HIERARCHY
+    Position:      s(t)
+    Velocity:      v(t) = s'(t)
+    Acceleration:  a(t) = v'(t) = s''(t)
+    Jerk:          j(t) = a'(t) = s'''(t)
+
+  VELOCITY VS. SPEED
+    Velocity:  v(t) = s'(t)   signed quantity
+    Speed:     |v(t)|          non-negative scalar
+    |−20| = 20; the object is moving backward at speed 20.
+
+  ECONOMIC INTERPRETATIONS
+    Marginal cost:     C'(x) for total cost C(x)
+    Marginal revenue:  R'(x) for revenue R(x)
+    Marginal profit:   P'(x) = R'(x) − C'(x)
+    Profit maximised:  P'(x) = 0 and P''(x) < 0 (concave down).
+
+  RELATED-RATES / CHAIN RULE
+    d/dt [f(x)] = f'(x) · dx/dt   (when x = x(t))
+    dy/dt = (dy/dx)(dx/dt)
+
+  SECOND DERIVATIVE
+    f''(x) = d/dx [f'(x)]
+    Concavity:  f'' > 0 (concave up),  f'' < 0 (concave down).
+    Inflection: where f'' changes sign.
+    Optimisation: f'(c) = 0 and f''(c) > 0 → local minimum;
+                  f'(c) = 0 and f''(c) < 0 → local maximum.
+
+  MEAN VALUE THEOREM
+    If f is continuous on [a, b] and differentiable on (a, b), there is c in (a, b)
+    with f'(c) = [f(b) − f(a)]/(b − a).
+   The instantaneous rate equals the average rate at some interior point.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The derivative as a rate of change is the interpretation that makes calculus
+  useful. For y = f(x), the derivative f'(x) = dy/dx is the instantaneous rate at
+  which y changes as x changes the local velocity, growth rate, cost rate,
+  cooling rate, or whatever physical quantity the function happens to represent.
+
+The five operational truths:
+
+  1. The derivative is a limit of average rates of change.
+       f'(a) = lim(h→0) [f(a + h) − f(a)]/h.
+       The average rate over a shrinking interval converges to the instantaneous
+       rate at the point. This is the definition the algebraic content of the
+       rate-of-change interpretation.
+
+  2. The three interpretations are one concept.
+       Limit, tangent slope, and instantaneous rate are not three things but
+       one seen from three angles. Every problem can be reframed in any of
+       the three, and fluency comes from switching between them at will.
+
+  3. The derivative is a function, not a constant.
+       f'(x) varies with x. It reports the local rate at each point. f'(1)
+       and f'(3) are generally different. This is why the derivative captures
+       the *dynamics* of a function, not just its overall trend.
+
+  4. The sign and magnitude carry information.
+       Sign: increasing, decreasing, or momentarily flat. Magnitude: steep or
+       shallow. Together, they describe the direction and rapidity of change.
+       The sign of the derivative is the first-derivative test for monotonicity
+       and critical points; the magnitude is the steepness.
+
+  5. Units and interpretation complete the answer.
+       A rate of "6" is incomplete. "6 m/s," "6 dollars per unit," "6 degrees
+       per hour" are complete because the units are part of the mathematical
+       content. A numerical derivative without units is like an equation
+       without its variables.
+
+The connection to the rest of calculus:
+
+  The rate-of-change interpretation is where calculus and the physical world
+  meet. Newton's fluxions, Leibniz's differentials, and every application of
+  the derivative in science and engineering rest on this reading. The slope
+  and the limit are the formal apparatus; the rate of change is the meaning.
+
+  The chain of implications flows in both directions:
+
+    • Differentiate a position → velocity.
+    • Differentiate a velocity → acceleration.
+    • Differentiate a cost → marginal cost.
+    • Differentiate a population → growth rate.
+    • Differentiate a temperature → rate of cooling.
+    • Differentiate any quantity → how fast it is changing.
+
+  Every such differentiation is an application of one idea: the derivative is
+  the instantaneous rate of change of one quantity with respect to another. The
+  chain rule extends this idea to compositions; the product rule to products;
+  the implicit differentiation to relations. Related rates applies it to systems
+  of interacting quantities; optimisation uses it to find extrema; Taylor series
+  uses it to reconstruct functions from their local behaviour. In every case,
+  the content is the same: the derivative measures *how fast* something is
+  changing.
+
+  The single most important formula:
+    f'(a) = lim(h→0) [f(a + h) − f(a)]/h.
+  Every rate-of-change computation is this formula, either evaluated directly
+  or implemented through the differentiation rules derived from it.
+
+  The single most important idea:
+    The derivative is the rate of change of one quantity with respect to another.
+    It measures how fast the output responds to a change in the input at a
+    specific point, at an exact instant. From this single idea, everything else
+    in differential calculus unfolds.
   `,
   examples: [
-    "Average rate of change for f(x) = x² from 1 to 3: (9-1)/(3-1) = 4",
-    "Instantaneous rate: f'(x) = 2x for f(x) = x²",
-    "Velocity: v(t) = s'(t) for position s(t)",
-    "Speed: |v(t)|",
-    "Acceleration: a(t) = v'(t) = s''(t)",
-    "Marginal cost: C'(x) for cost function C(x)",
-    "h(t) = -16t² + 64t + 5 → h'(2) = 0 ft/s (momentarily at rest)",
+    "Average rate for f(x) = x² on [1, 3]: (9−1)/(3−1) = 4",
+    "Instantaneous rate for f(x) = x² at x = 3 via limit: 6",
+    "f(x) = x²: f'(x) = 2x, so rate at x = 1 is 2, at x = 3 is 6, at x = −2 is −4",
+    "Sign analysis: f'(x) > 0 → increasing; f'(x) < 0 → decreasing; f'(x) = 0 → momentarily flat",
+    "Units: s(t) in meters, t in seconds → s'(t) has units m/s",
+    "Velocity: v(t) = s'(t); speed = |v(t)|",
+    "s(t) = t² + 3t → v(t) = 2t + 3; at t = 2, v = 7",
+    "s(t) = t³ − 6t² + 9t → v(t) = 3(t−1)(t−3); at rest at t = 1 and t = 3; forward t<1, backward 1<t<3, forward t>3",
+    "Acceleration: a(t) = s''(t); for s(t) = t³ − 6t² + 9t, a(t) = 6t − 12",
+    "Marginal cost: C(x) = 100 + 5x + 0.02x² → C'(x) = 5 + 0.04x; at x = 100, C'(100) = 9",
+    "Population: P(t) = 5000 + 200t + 10t² → P'(t) = 200 + 20t; at t = 5, P'(5) = 300 people/year",
+    "Temperature: T(t) = 25 + 4t − t² → T'(t) = 4 − 2t; at t = 1 rate is +2 (warming), at t = 2 rate is 0 (peak), at t = 3 rate is −2 (cooling)",
+    "Projectile: h(t) = −16t² + 64t + 5 → h'(t) = −32t + 64; h'(2) = 0 (peak of trajectory)",
+    "Average vs instantaneous: f(x) = x² on [2, 4] has average rate 6, f'(2) = 4, f'(4) = 8; Mean Value Theorem gives f'(3) = 6 in between",
+    "Geometric: f'(a) = slope of tangent line at (a, f(a)); average rate = slope of secant line",
+    "Three interpretations: algebraic (limit), geometric (tangent slope), applied (rate of change) all the same derivative",
+    "Units rule: (units of f) / (units of x) check every derivative's units for consistency",
+    "Velocity vs speed: velocity −20 m/s → speed 20 m/s; the sign gives direction",
+    "Second derivative as rate of rate: f''(x) describes concavity and acceleration",
+    "Mean Value Theorem: instantaneous rate equals average rate at some interior point c",
+    "Common error: f(x) > 0 does not imply f'(x) > 0 one says location, the other says direction",
+    "Common error: f'(c) = 0 does not guarantee a local extremum f(x) = x³ at x = 0 is a saddle point",
+    "Common error: d/dx (sin(2x)) = 2 cos(2x) the Chain Rule multiplies the inner derivative",
+    "Common error: omitting units a derivative of '20' means nothing without '20 what per what'",
+    "Common error: confusing the derivative at one point with a constant the derivative is a function, varying with x",
+    "Common error: forgetting that the derivative's sign has physical meaning decreasing, cooling, moving backward are all negative derivatives",
   ],
 };
 

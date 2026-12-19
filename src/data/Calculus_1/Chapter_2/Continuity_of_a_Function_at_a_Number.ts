@@ -1,402 +1,586 @@
-// filename: continuity-of-a-function-at-a-number.ts
+// filename: continuity-of-a-function-calculus.ts
 
 const topic = {
-  id: "continuity-of-a-function-at-a-number",
-  title: "Continuity of a Function at a Number",
+  id: "continuity-of-a-function-calculus",
+  title: "Continuity of a Function at a Number A Calculus Perspective",
   summary:
-    "A function is continuous at a number if its graph has no break, hole, or jump at that point, requiring f(a) exists, lim(x→a) f(x) exists, and lim(x→a) f(x) = f(a).",
+    "A function is continuous at a if f(a) exists, lim(x→a) f(x) exists, and lim(x→a) f(x) = f(a). In calculus, continuity is the hypothesis of the Intermediate Value Theorem and the Extreme Value Theorem, a necessary condition for differentiability (though not sufficient |x| at 0), the condition under which limits can be passed through functions, and the property that makes Riemann integration well-behaved. This treatment develops the ε–δ definition, the algebra of continuous functions, the classification of discontinuities, one-sided and endpoint continuity, and the role of continuity in every major theorem of calculus.",
   details: `
-A function is continuous at a number if its graph has no break, hole, or jump at that particular point. Informally, a continuous function can be drawn around that point without lifting your pencil. Continuity is closely related to limits. For a function to be continuous at a number, the function must have a value there, the limit must exist, and the limit must equal the actual value of the function. The most important condition is lim(x→a) f(x) = f(a). This means that as x approaches a, the value of the function must approach the same value as the actual function value at a. Understanding continuity is essential because it underpins many fundamental theorems in calculus, including the Intermediate Value Theorem, the Extreme Value Theorem, and the differentiability of functions.
+Continuity is introduced in Algebra as "the graph has no break, hole, or jump." In Calculus, continuity is the precise condition that makes the subject work: limits can be passed through continuous functions, the Intermediate Value Theorem and Extreme Value Theorem apply only to continuous functions, differentiability requires continuity, and Riemann integrals are defined for functions that are continuous (or nearly so). This expanded treatment traces continuity from its three-condition definition into the ε–δ formalism and the theorems it supports.
 
-The most important condition is:
-  lim(x→a) f(x) = f(a)
-
-This means:
-  As x approaches a, the value of the function must approach the same value 
-  as the actual function value at a.
-
-"image": "src/assets/98.png",
+  • Three-condition definition:  f(a) exists; lim(x→a) f(x) exists; lim(x→a) f(x) = f(a).
+  • ε–δ form:                   ∀ε > 0 ∃δ > 0: |x - a| < δ ⇒ |f(x) - f(a)| < ε.
+  • Key theorems:               IVT, EVT.
+  • Key relationship:           Differentiable ⇒ Continuous (but NOT conversely).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. DEFINITION OF CONTINUITY AT A NUMBER
+1. THE THREE-CONDITION DEFINITION (AND WHAT FAILS WHEN EACH FAILS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A function f is continuous at x = a if all three of the following conditions are satisfied. First, the function must be defined at a, meaning f(a) exists and is a real number. Second, the limit of f(x) as x approaches a must exist; this requires that the left-hand and right-hand limits are equal. Third, the value of the limit must equal the actual value of the function at a. If any of these three conditions fails, the function is discontinuous at x = a. This definition provides a precise mathematical way to describe the intuitive idea of a graph having no breaks or jumps. It is the foundation for many calculus concepts, as continuity ensures that small changes in the input produce small changes in the output, which is essential for differentiability and integrability.
+A function f is continuous at x = a if and only if all three conditions hold:
 
-Condition 1: The Function Exists at a
-  f(a) is defined
-  This means we must be able to substitute a into the function and get a valid value.
+  Condition 1:  f(a) is defined.
+  Condition 2:  lim(x→a) f(x) exists (finite).
+  Condition 3:  lim(x→a) f(x) = f(a).
 
-Condition 2: The Limit Exists
-  lim(x→a) f(x) exists
-  For this to happen, the left-hand and right-hand limits must be equal:
-    lim(x→a⁻) f(x) = lim(x→a⁺) f(x)
+What each failure produces:
 
-Condition 3: The Limit Equals the Function Value
-  lim(x→a) f(x) = f(a)
-  The value the function approaches must be the same as the actual value of the function.
+  • If Condition 1 fails (f(a) undefined) but Condition 2 holds,
+    the discontinuity is REMOVABLE. The limit exists; the value does not.
+    Example:  f(x) = (x² - 4)/(x - 2) at x = 2.
+      lim(x→2) f(x) = 4, but f(2) is undefined.
+      Redefine f(2) = 4 and the function becomes continuous.
 
-The Three Conditions of Continuity:
-  1. f(a) exists
-  2. lim(x→a) f(x) exists
-  3. lim(x→a) f(x) = f(a)
+  • If Condition 2 fails because one-sided limits disagree,
+    the discontinuity is a JUMP.
+    Example:  f(x) = { 1, x < 0 ; 3, x ≥ 0 } at x = 0.
+      lim(x→0⁻) = 1, lim(x→0⁺) = 3. No two-sided limit.
 
-If all three conditions are true, the function is continuous at x = a.
+  • If Condition 2 fails because the limit is infinite,
+    the discontinuity is INFINITE (vertical asymptote).
+    Example:  f(x) = 1/(x - 2) at x = 2.
+      lim(x→2⁻) = -∞, lim(x→2⁺) = +∞.
 
-If even one condition fails, the function is discontinuous at x = a.
+  • If Condition 3 fails (limit exists, f(a) exists, but they differ),
+    the discontinuity is also REMOVABLE redefine f(a) to equal the limit.
+    Example:  f(x) = { 3, x ≠ 2 ; 7, x = 2 } at x = 2.
+      lim(x→2) f(x) = 3, but f(2) = 7.
+      Redefine f(2) = 3 to remove the discontinuity.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. EXAMPLE OF A CONTINUOUS FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-To see how the three conditions work, consider a polynomial function. Polynomials are known to be continuous everywhere, but we can verify this at a specific point using the definition. Let f(x) = x² + 3x + 1. We want to check continuity at x = 2. First, f(2) = 4 + 6 + 1 = 11, so the function is defined at 2. Second, the limit as x approaches 2 is found by direct substitution: lim(x→2) (x² + 3x + 1) = 11. Third, the limit equals the function value: 11 = 11. Since all three conditions hold, the function is continuous at x = 2. This example illustrates the general rule that all polynomial functions are continuous for all real numbers, and the definition confirms this at any chosen point.
-
-Consider:
-  f(x) = x² + 3x + 1
-
-Determine whether the function is continuous at x = 2.
-
-Step 1: Find f(2)
-  f(2) = 2² + 3(2) + 1
-  = 4 + 6 + 1
-  f(2) = 11
-
-So, the function exists at x = 2.
-
-Step 2: Find the Limit
-  lim(x→2) (x² + 3x + 1)
-
-Since this is a polynomial, we can use direct substitution:
-  = 2² + 3(2) + 1
-  = 11
-
-Therefore:
-  lim(x→2) f(x) = 11
-
-Step 3: Compare the Limit and Function Value
-  We have:
-    lim(x→2) f(x) = 11
-  and:
-    f(2) = 11
-
-Since:
-  lim(x→2) f(x) = f(2)
-
-the function is continuous at x = 2.
+The classification of discontinuities is therefore a direct consequence of which condition fails, and in what way.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. CONTINUITY USING ONE-SIDED LIMITS
+2. THE ε–δ DEFINITION OF CONTINUITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Another way to check continuity is by using left-hand and right-hand limits. For a function to be continuous at x = a, the limit from the left must equal the limit from the right, and both must equal the function value at a. This is written as lim(x→a⁻) f(x) = lim(x→a⁺) f(x) = f(a). This approach is especially useful for piecewise functions, where the function is defined by different rules on different intervals. At the boundary between intervals, we must check that the two sides meet smoothly that is, that the limits from both directions agree and equal the actual value of the function at that boundary. If they agree, the function is continuous; if they differ, there is a jump discontinuity. Checking one-sided limits is also helpful when dealing with functions that have domain restrictions, such as square roots or rational functions.
+The three-condition definition is the *operational* version. The rigorous definition is ε–δ:
 
-For a function to be continuous at x = a:
-  lim(x→a⁻) f(x) = lim(x→a⁺) f(x) = f(a)
+  f is continuous at a  ⇔  for every ε > 0 there exists δ > 0 such that
+                            |x - a| < δ  ⇒  |f(x) - f(a)| < ε.
 
-This is especially useful for piecewise functions.
+Compare with the ε–δ definition of a limit:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  lim(x→a) f(x) = L  ⇔  for every ε > 0 there exists δ > 0 such that
+                         0 < |x - a| < δ  ⇒  |f(x) - L| < ε.
 
-4. EXAMPLE USING A PIECEWISE FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The two definitions differ in exactly two places:
+  (i)  Continuity does NOT require 0 < |x - a| (the point a itself is allowed).
+  (ii) Continuity requires the target value to be f(a), not an arbitrary L.
 
-Piecewise functions are defined by different expressions over different intervals, so continuity at a boundary point must be checked carefully. Consider f(x) = { x + 1, if x < 2; x² - 1, if x ≥ 2 }. To check continuity at x = 2, we first find the left-hand limit using the rule for x < 2: lim(x→2⁻) (x + 1) = 3. Then we find the right-hand limit using the rule for x ≥ 2: lim(x→2⁺) (x² - 1) = 3. Since the left and right limits are equal, the two-sided limit exists and is 3. Next, we evaluate the function at x = 2: since 2 belongs to the second rule, f(2) = 2² - 1 = 3. Because the limit (3) equals the function value (3), the function is continuous at x = 2. This example shows how piecewise functions can be continuous if the pieces connect smoothly at the boundary.
+The equivalence is exactly the statement "lim(x→a) f(x) = f(a)."
 
-Consider:
-  f(x) = { x + 1, x < 2; x² - 1, x ≥ 2 }
+Reading the ε–δ definition geometrically:
+  • For every vertical band of half-width ε around f(a), there is a horizontal
+    band of half-width δ around a such that the graph over that band stays
+    inside the vertical band.
+  • Continuity at a means: no matter how tight the vertical tolerance, we can
+    find a horizontal tolerance that keeps the output within it.
 
-Determine whether the function is continuous at x = 2.
+Worked example prove f(x) = 3x + 2 is continuous at x = 1 using ε–δ:
 
-Step 1: Find the Left-Hand Limit
-  For x < 2, we use f(x) = x + 1.
+  Need: for every ε > 0, find δ > 0 such that |x - 1| < δ ⇒ |(3x + 2) - 5| < ε.
+  Simplify:  |(3x + 2) - 5| = |3x - 3| = 3|x - 1|.
+  Want:      3|x - 1| < ε  ⇔  |x - 1| < ε/3.
+  Choose:    δ = ε/3.
+  Then |x - 1| < δ = ε/3 ⇒ 3|x - 1| < ε ⇒ |f(x) - f(1)| < ε.  ∎
 
-  Therefore:
-    lim(x→2⁻) f(x) = lim(x→2⁻) (x + 1)
-    = 2 + 1
-    = 3
-
-Step 2: Find the Right-Hand Limit
-  For x ≥ 2, we use f(x) = x² - 1.
-
-  Therefore:
-    lim(x→2⁺) f(x) = lim(x→2⁺) (x² - 1)
-    = 2² - 1
-    = 4 - 1
-    = 3
-
-Step 3: Find the Function Value
-  Since x = 2 belongs to the second rule:
-    f(2) = 2² - 1 = 3
-
-  Therefore:
-    f(2) = 3
-
-Step 4: Compare All Values
-  We found:
-    lim(x→2⁻) f(x) = 3
-    lim(x→2⁺) f(x) = 3
-    f(2) = 3
-
-  Therefore:
-    lim(x→2⁻) f(x) = lim(x→2⁺) f(x) = f(2)
-
-The function is:
-  Continuous at x = 2
+Every "prove continuity" exercise in a rigorous course is an ε–δ problem of this form solving |f(x) - f(a)| < ε for |x - a| < δ.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. GRAPHICAL MEANING OF CONTINUITY
+3. ONE-SIDED CONTINUITY AND ENDPOINT CONTINUITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Graphically, a function is continuous at a point if there is no interruption in the graph at that point. This means the graph has no holes, jumps, breaks, or vertical asymptotes at that location. As you trace the graph with your pencil, you do not need to lift the pencil to pass through the point. For example, the graph of f(x) = x² is continuous everywhere because it is a smooth, unbroken curve. In contrast, a function with a hole, such as f(x) = (x² - 4)/(x - 2), has a removable discontinuity at x = 2 because the graph is missing that point. A jump discontinuity, like a step function, shows an abrupt change in value, and a vertical asymptote, like f(x) = 1/(x - 2), shows the graph shooting off to infinity. Understanding these graphical interpretations helps us quickly identify continuity or discontinuity by inspecting a graph.
+Left-continuity at a:   lim(x→a⁻) f(x) = f(a).
+Right-continuity at a:  lim(x→a⁺) f(x) = f(a).
 
-A continuous graph has no:
-  • Hole
-  • Jump
-  • Break
-  • Vertical asymptote
+Full continuity at a  ⇔  both left- and right-continuous at a.
 
-Near the point being studied, the graph flows smoothly through the point.
+Why one-sided continuity matters:
 
-For example, the graph of f(x) = x² is continuous everywhere.
+  • Piecewise functions at a join point may be continuous from one side but
+    not the other.
+    Example:  f(x) = { x, x ≥ 0 ; x + 1, x < 0 } at x = 0.
+      Right-continuous: lim(x→0⁺) x = 0 = f(0). ✔
+      Left-continuous:  lim(x→0⁻) (x + 1) = 1 ≠ 0. ✘
+      So f is right-continuous but not continuous at 0.
 
-You can move along the graph without encountering any gaps or jumps.
+  • ENDPOINT CONTINUITY:  at a domain endpoint, only one-sided continuity is
+    meaningful.
+    Example:  f(x) = √x on [0, ∞).
+      At x = 0, only the right-hand limit exists: lim(x→0⁺) √x = 0 = f(0).
+      So f is continuous at 0 *relative to its domain*.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • EVT requires continuity on a CLOSED interval [a, b]. "Continuous on [a, b]"
+    means continuous on (a, b) plus one-sided continuity at a from the right
+    and at b from the left.
+    Without the endpoint condition, EVT fails: f(x) = x on (0, 1) is continuous
+    but attains neither max nor min.
 
-6. DISCONTINUITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-If a function is not continuous at a particular point, it is called discontinuous at that point. A discontinuity occurs when at least one of the three conditions for continuity fails. Discontinuities can be classified into different types based on how the function behaves near the point in question. Understanding the type of discontinuity is useful because it tells us whether the discontinuity can be "repaired" (removable) or whether it is inherent to the function's structure (non-removable). Discontinuities often arise from division by zero, piecewise definitions with mismatched values, or vertical asymptotes. In calculus, discontinuities must be handled carefully, especially when evaluating limits, derivatives, or integrals, as they can affect the validity of certain theorems.
-
-A discontinuity occurs when at least one of the three conditions for continuity fails.
-
-There are several common types of discontinuities.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. REMOVABLE DISCONTINUITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A removable discontinuity typically appears as a hole in the graph. It occurs when the limit exists at a point, but the function is either undefined or has a different value at that point. Consider f(x) = (x² - 4)/(x - 2). Factoring gives (x - 2)(x + 2)/(x - 2). For x ≠ 2, this simplifies to x + 2, and the limit as x approaches 2 is 4. However, the original function is undefined at x = 2 because the denominator is zero. Thus, the limit exists (4), but f(2) does not exist. This is a removable discontinuity because we could redefine f(2) = 4 to make the function continuous. Removable discontinuities are called "removable" because they can be eliminated by defining or redefining the function value at that point, effectively filling the hole.
-
-Consider:
-  f(x) = (x² - 4)/(x - 2)
-
-Factor the numerator:
-  x² - 4 = (x - 2)(x + 2)
-
-Therefore:
-  f(x) = ((x - 2)(x + 2))/(x - 2)
-
-For x ≠ 2, we can simplify:
-  f(x) = x + 2
-
-Now find the limit:
-  lim(x→2) f(x) = lim(x→2) (x + 2) = 4
-
-However, the original function is undefined at x = 2 because the denominator becomes zero.
-
-Therefore:
-  f(2) does not exist
-
-The limit exists, but the function value does not.
-
-Thus, the function is discontinuous at x = 2.
-
-This is called a removable discontinuity because we could make the function continuous by defining:
-  f(2) = 4
+One-sided continuity is not a technicality it is exactly what makes the Extreme Value Theorem and the Fundamental Theorem of Calculus work on closed intervals.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. JUMP DISCONTINUITY
+4. ALGEBRA OF CONTINUOUS FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A jump discontinuity occurs when the left-hand and right-hand limits exist but are not equal. This creates a sudden "jump" in the graph from one value to another. For example, consider the piecewise function f(x) = { 1, if x < 0; 3, if x ≥ 0 }. At x = 0, the left-hand limit is 1, and the right-hand limit is 3. Since 1 ≠ 3, the two-sided limit does not exist, and the function is discontinuous at x = 0. Jump discontinuities are common in piecewise functions where the pieces do not meet at the boundary. They are non-removable because no single value can make both one-sided limits equal simultaneously. In real-world applications, jump discontinuities can represent sudden changes, such as a tax rate change or a shipping cost threshold.
+Continuity is preserved by the basic operations and by composition:
 
-Consider:
-  f(x) = { 1, x < 0; 3, x ≥ 0 }
+  If f and g are continuous at a, then the following are also continuous at a:
 
-At x = 0, the left-hand limit is:
-  lim(x→0⁻) f(x) = 1
+    • f + g
+    • f - g
+    • f · g
+    • f / g,   provided g(a) ≠ 0
+    • |f|
+    • c · f,   for any constant c
+    • fⁿ,      for any positive integer n
+    • f(g(x))  (composition), provided f is continuous at g(a)
 
-The right-hand limit is:
-  lim(x→0⁺) f(x) = 3
+  If g is continuous at a and f is continuous at g(a), then f ∘ g is
+  continuous at a.
 
-Since:
-  1 ≠ 3
+This algebra is what allows us to conclude immediately that polynomials, rational functions (on their domains), exponentials, logarithms, and trigonometric functions are continuous everywhere on their domains.
 
-the two-sided limit does not exist.
+  Example:  h(x) = (x² + 1)/(x - 3)
+    Numerator x² + 1 is a polynomial continuous everywhere.
+    Denominator x - 3 is a polynomial continuous everywhere, nonzero for x ≠ 3.
+    So h is continuous on (-∞, 3) ∪ (3, ∞) its entire domain.
 
-Therefore:
-  The function is discontinuous at x = 0
+  Example:  h(x) = sin(x²)
+    x² is continuous; sin is continuous everywhere; composition is continuous
+    everywhere.
 
-The graph appears to "jump" from one value to another.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-9. INFINITE DISCONTINUITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-An infinite discontinuity occurs when a function approaches positive or negative infinity near a particular value, typically due to a vertical asymptote. Consider f(x) = 1/(x - 2). As x approaches 2 from the left, the denominator is negative and very small, so the function approaches -∞. As x approaches 2 from the right, the denominator is positive and very small, so the function approaches +∞. Since the function grows without bound, the limit does not exist as a finite number, and the function is discontinuous at x = 2. The graph has a vertical asymptote at x = 2, where it shoots off to infinity. Infinite discontinuities are non-removable and often occur in rational functions where the denominator is zero. They indicate a fundamental break in the function's behavior and require careful handling in calculus, especially when evaluating improper integrals or limits.
-
-Consider:
-  f(x) = 1/(x - 2)
-
-At x = 2, the denominator becomes zero.
-
-Approaching from the left:
-  lim(x→2⁻) 1/(x - 2) = -∞
-
-Approaching from the right:
-  lim(x→2⁺) 1/(x - 2) = ∞
-
-The graph has a vertical asymptote at x = 2.
-
-Therefore, the function is discontinuous at x = 2.
+The algebra of continuity is why, in practice, almost every function encountered in calculus is continuous on its domain the discontinuity exceptions are isolated and can be identified by finding where the operations break down (denominator zero, square root of negative, log of non-positive, etc.).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. CONTINUOUS FUNCTIONS
+5. CONTINUITY OF ELEMENTARY FUNCTIONS THE STANDARD LIST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Some types of functions are naturally continuous throughout most or all of their domains. Polynomial functions, such as f(x) = x² + 3x + 1, are continuous for all real numbers. Rational functions, like f(x) = (x + 1)/(x - 2), are continuous everywhere in their domain, but they are discontinuous at values that make the denominator zero. Square root functions, such as f(x) = √x, are continuous on their domain [0, ∞). Exponential functions, like f(x) = 2ˣ, are continuous for all real numbers. Trigonometric functions such as sin(x) and cos(x) are continuous for all real numbers, but tan(x) is discontinuous at x = π/2 + nπ (where n is an integer) because it has vertical asymptotes there. Knowing which functions are continuous helps us apply limit properties and calculus theorems with confidence.
+Every elementary function is continuous on its domain:
 
-Polynomial Functions:
-  Examples:
-    f(x) = x² + 3x + 1
-    f(x) = x³ - 4x + 7
-  Polynomial functions are continuous for all real numbers.
+  Polynomials:              continuous on ℝ.
+  Rational functions:       continuous on their domain (exclude zeros of denominator).
+  Exponential (aˣ, eˣ):     continuous on ℝ.
+  Logarithmic (logₐ x, ln x): continuous on (0, ∞).
+  Sine and cosine:          continuous on ℝ.
+  Tangent:                  continuous on ℝ \ {π/2 + nπ}.
+  Square root (√x):         continuous on [0, ∞).
+  Absolute value (|x|):     continuous on ℝ.
+  Inverse trig (arcsin, arctan): continuous on their domains.
 
-Rational Functions:
-  Example:
-    f(x) = (x + 1)/(x - 2)
-  Rational functions are continuous everywhere in their domain.
-  However, they are not continuous where the denominator equals zero.
+The key exception family: RATIONAL FUNCTIONS AT THEIR POLES. These are exactly the points where continuity fails infinite discontinuities at vertical asymptotes, or removable discontinuities at holes (where numerator and denominator vanish simultaneously).
 
-Square Root Functions:
-  Example:
-    f(x) = √x
-  The function is continuous within its domain: x ≥ 0
-
-Exponential Functions:
-  Example:
-    f(x) = 2ˣ
-  Exponential functions are continuous for all real numbers.
-
-Trigonometric Functions:
-  Functions such as sin(x) and cos(x) are continuous for all real numbers.
-  However, some trigonometric functions have restrictions.
-  For example, tan(x) is discontinuous when x = π/2 + nπ, where n is an integer.
+The standard list is the practical foundation of continuity checking: for any combination of elementary functions, identify the breakdown points of each operation, and the function is continuous everywhere else.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. CONTINUITY AT THE ENDPOINT OF A DOMAIN
+6. CONTINUITY AND DIFFERENTIABILITY THE ONE-WAY IMPLICATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-At an endpoint of a domain, we may only be able to approach the point from one side. For example, consider f(x) = √x, whose domain is x ≥ 0. At x = 0, there are no real values to the left of 0, so we cannot take a left-hand limit. Instead, we only consider the right-hand limit: lim(x→0⁺) √x = 0. Since f(0) = 0, the function is continuous at x = 0 relative to its domain. This is called one-sided continuity at an endpoint. It is important because functions defined on closed intervals often have endpoints that are only one-sidedly continuous. In calculus, this distinction is important when applying the Extreme Value Theorem or when defining the definite integral over a closed interval.
+The relationship between continuity and differentiability is directional:
 
-For example:
-  f(x) = √x
+  Theorem.  If f is differentiable at a, then f is continuous at a.
 
-The domain is:
-  x ≥ 0
+  Proof sketch:  If f'(a) exists, then
+    lim(h→0) [f(a + h) - f(a)] = lim(h→0) [ (f(a + h) - f(a))/h · h ]
+    = f'(a) · 0 = 0.
+    So lim(h→0) f(a + h) = f(a), which is continuity at a.  ∎
 
-At x = 0, there are no values in the real-number domain to the left.
+  The converse is FALSE: continuity does not imply differentiability.
 
-Therefore, we use the right-hand limit:
-  lim(x→0⁺) √x = 0
+  The canonical counterexample:
+    f(x) = |x| is continuous at 0 but not differentiable at 0.
+    f'(0⁺) = 1, f'(0⁻) = -1 the one-sided derivatives exist but differ,
+    so the two-sided derivative does not exist.
 
-Since:
-  f(0) = 0
+  Other continuous-but-not-differentiable examples:
+    • f(x) = √x at x = 0  (vertical tangent; f'(0⁺) = +∞)
+    • f(x) = x^(2/3) at x = 0  (cusp)
+    • Weierstrass function continuous everywhere, differentiable nowhere
+      (a pathological example showing the gap can be as wide as possible)
 
-the function is continuous at the endpoint x = 0 relative to its domain.
+This one-way implication is one of the first theorems of differential calculus, and it establishes the hierarchy:
 
-This means that at endpoints, one-sided continuity is used.
+  Differentiable at a  ⇒  Continuous at a  ⇒  lim(x→a) f(x) exists.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The reverse implications are all false:
+    Continuous ⇏ Differentiable
+    Limit exists ⇏ Continuous (if f(a) is undefined or wrong)
 
-12. WHY CONTINUITY IS IMPORTANT IN CALCULUS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Continuity is important because many major theorems in Calculus require functions to be continuous. Continuous functions are easier to analyze because their behavior does not suddenly break or jump. For example, the Intermediate Value Theorem states that if a continuous function on an interval takes two values, it must take every value between them. The Extreme Value Theorem guarantees that a continuous function on a closed interval attains a maximum and a minimum. Moreover, differentiability implies continuity: if a function is differentiable at a point, it must be continuous there. However, the converse is not true as in the case of f(x) = |x|, which is continuous at 0 but not differentiable there. Continuity is also essential for integration, as definite integrals are defined for continuous functions. Thus, understanding continuity is foundational for almost all calculus topics.
-
-Continuity is important in:
-  • Finding limits
-  • Differentiation
-  • Integration
-  • Optimization
-  • Graph analysis
-  • Mathematical modeling
-
-For example, if a function is differentiable at a point, then it must be continuous at that point.
-
-However:
-  Continuous does not always mean differentiable.
-
-For example:
-  f(x) = |x|
-
-is continuous at x = 0, but it is not differentiable there because the graph has a sharp corner.
+Continuity is the weaker, more prevalent condition. Most functions encountered in calculus are continuous on their domains; far fewer are differentiable at every point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. STEPS FOR CHECKING CONTINUITY
+7. CLASSIFYING DISCONTINUITIES FOUR TYPES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To determine whether a function is continuous at x = a, follow these steps systematically. First, find f(a) to ensure the function is defined at that point. Second, compute the left-hand limit as x approaches a from values less than a. Third, compute the right-hand limit as x approaches a from values greater than a. Fourth, compare the left and right limits; if they are equal, the two-sided limit exists. Finally, compare the two-sided limit with f(a). If they are equal, the function is continuous at x = a. If any step fails, the function is discontinuous. This procedure works for all types of functions, including polynomial, rational, piecewise, and trigonometric functions. Practicing these steps builds a solid understanding of continuity and prepares you for more advanced calculus topics.
+Discontinuities are classified by which condition fails and how:
 
-Step 1: Find f(a)
-  Check whether the function is defined.
+  REMOVABLE (hole):
+    lim(x→a) f(x) exists, but either f(a) is undefined or f(a) ≠ lim(x→a) f(x).
+    The discontinuity can be "removed" by redefining f(a) = lim(x→a) f(x).
+    Example:  f(x) = (x² - 4)/(x - 2) at x = 2.
 
-Step 2: Find the Left-Hand Limit
-  lim(x→a⁻) f(x)
+  JUMP (gap):
+    lim(x→a⁻) f(x) ≠ lim(x→a⁺) f(x), both finite.
+    The graph jumps from one value to another.
+    Example:  f(x) = { 1, x < 0 ; 3, x ≥ 0 } at x = 0.
 
-Step 3: Find the Right-Hand Limit
-  lim(x→a⁺) f(x)
+  INFINITE (vertical asymptote):
+    At least one one-sided limit is ±∞.
+    Example:  f(x) = 1/(x - 2) at x = 2; f(x) = tan x at x = π/2.
 
-Step 4: Compare the Limits
-  Check whether:
-    lim(x→a⁻) f(x) = lim(x→a⁺) f(x)
-  If they are equal, the two-sided limit exists.
+  OSCILLATING (essential):
+    The function oscillates infinitely often near a, with no limit.
+    Example:  f(x) = sin(1/x) at x = 0 as x → 0, sin(1/x) oscillates
+              between -1 and 1 infinitely often; lim does not exist.
 
-Step 5: Compare with the Function Value
-  Check whether:
-    lim(x→a) f(x) = f(a)
-  If yes, the function is continuous at x = a.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-14. QUICK REFERENCE TABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-"image": "src/assets/80.png",
+The four types exhaust all discontinuities of real functions and are precisely the four ways the limit conditions can fail.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. THE BIG IDEA
+8. CONTINUITY AND THE INTERMEDIATE VALUE THEOREM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A function f(x) is continuous at x = a if the following three conditions are satisfied: f(a) exists, the limit as x approaches a exists, and the limit equals the function value. Using one-sided limits, this can be expressed as lim(x→a⁻) f(x) = lim(x→a⁺) f(x) = f(a). Continuity means that the graph has no breaks, holes, jumps, or infinite interruptions at that point. There are three main types of discontinuities: removable (hole), jump (gap), and infinite (vertical asymptote). Continuity is a fundamental concept in Calculus because it connects directly to limits, derivatives, integrals, and the behavior of functions. It allows us to apply important theorems and guarantees that functions behave predictably within their domain. The most important idea to remember is that a function is continuous at a point when its graph flows smoothly through that point without interruption.
+The Intermediate Value Theorem (IVT):
 
-The most important idea to remember is:
+  If f is continuous on [a, b] and k is any number between f(a) and f(b),
+  then there exists at least one c ∈ (a, b) with f(c) = k.
 
-  A function is continuous at a point when there is no break, hole, jump, 
-  or interruption in its behavior at that point.
+Continuity is essential the theorem is FALSE without it:
 
-Continuity is one of the fundamental concepts of Calculus because it connects directly to limits, derivatives, integrals, and the behavior of functions.
+  Counterexample:  f(x) = { -1, x < 0 ; 1, x ≥ 0 } on [-1, 1].
+    f(-1) = -1, f(1) = 1, so k = 0 is "between" the endpoint values.
+    But there is no c with f(c) = 0 the function jumps over zero.
+    Continuity fails at x = 0, and the IVT conclusion fails.
+
+IVT is used to prove the existence of roots:
+  If f is continuous on [a, b] and f(a) and f(b) have opposite signs,
+  then there is a root in (a, b). This is the foundation of the bisection
+  method for numerical root-finding and of many existence proofs in analysis.
+
+IVT also guarantees that a continuous function defined on an interval takes
+every value between its extreme values i.e., its range is an interval.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. CONTINUITY AND THE EXTREME VALUE THEOREM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The Extreme Value Theorem (EVT):
+
+  If f is continuous on a CLOSED interval [a, b], then f attains both a
+  maximum value M and a minimum value m on [a, b].
+
+Both hypotheses are essential:
+
+  • Closed interval is essential:
+    f(x) = x on (0, 1) continuous but open interval has no maximum or
+    minimum on (0, 1).
+
+  • Continuity is essential:
+    f(x) = { 1/x, x ≠ 0 ; 0, x = 0 } on [-1, 1] discontinuous at 0 is
+    unbounded and has no maximum.
+
+EVT is the theoretical basis of optimization:
+
+  To find the absolute maximum and minimum of a continuous function on
+  [a, b], evaluate f at all critical points in (a, b) and at the endpoints.
+  The largest and smallest values are the absolute extrema.
+
+Without EVT, there is no guarantee that a maximum or minimum exists the optimization problem could have no solution. The theorem is what makes the closed-interval optimization algorithm valid.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. CONTINUITY AND INTEGRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The relationship between continuity and Riemann integration is:
+
+  Theorem.  If f is continuous on [a, b], then f is Riemann integrable on [a, b].
+
+More generally:
+
+  • A bounded function with finitely many discontinuities on [a, b] is
+    Riemann integrable.
+  • A function continuous on [a, b] except at finitely many points (or even
+    countably many points of measure zero) is Riemann integrable.
+
+Continuity ensures that the upper and lower Riemann sums converge to the same value, which is the definition of integrability. Discontinuities make the sums potentially disagree; the theorem says that finitely many discontinuities do not break integrability, only infinitely dense ones (like the Dirichlet function on [0, 1]: 1 on rationals, 0 on irrationals) do.
+
+The Fundamental Theorem of Calculus also uses continuity:
+
+  If f is continuous on [a, b] and F(x) = ∫ from a to x f(t) dt,
+  then F'(x) = f(x) on (a, b).
+
+Continuity of f is what makes F differentiable with F' = f.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. UNIFORM CONTINUITY (PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ordinary continuity is LOCAL it is a property of f at a point a. The δ may depend on both ε and a:
+
+  f is continuous on I  ⇔  for every a ∈ I and ε > 0, there exists δ(a, ε) > 0
+                           such that |x - a| < δ ⇒ |f(x) - f(a)| < ε.
+
+Uniform continuity is GLOBAL δ depends only on ε, not on a:
+
+  f is uniformly continuous on I  ⇔  for every ε > 0, there exists δ(ε) > 0
+                                     such that |x - y| < δ ⇒ |f(x) - f(y)| < ε,
+                                     for all x, y ∈ I.
+
+  Theorem.  If f is continuous on a closed interval [a, b], then f is uniformly
+            continuous on [a, b].
+
+Uniform continuity is the property needed for rigorous proofs of integrability and for the interchange of limits. It is the strongest form of continuity that can be guaranteed on a closed interval, and it connects continuity to the completeness of ℝ.
+
+  Example a function continuous but NOT uniformly continuous:
+    f(x) = 1/x on (0, 1) is continuous, but not uniformly continuous.
+    As x → 0⁺, the graph gets arbitrarily steep; for any fixed δ, we can find
+    two points within δ of each other whose f-values differ by more than 1.
+    On [1, ∞) the same function is uniformly continuous the domain matters.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. THE CHECKING PROCEDURE (CALCULUS-LEVEL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Given f and a point a, check continuity as follows:
+
+  Step 1 Compute f(a). If it is undefined, the function is not continuous
+           at a. (Classify: removable if the limit exists; otherwise, jump/
+           infinite/oscillating depending on the limit behaviour.)
+
+  Step 2 Compute lim(x→a⁻) f(x), using the appropriate piece of the function.
+           If it is ±∞, the discontinuity is infinite.
+
+  Step 3 Compute lim(x→a⁺) f(x).
+
+  Step 4 Compare the two one-sided limits. If unequal (and both finite), the
+           discontinuity is a jump. If equal, set L = that common value.
+
+  Step 5 Compare L with f(a). If L = f(a), the function is continuous at a.
+           If L ≠ f(a), the discontinuity is removable.
+
+  Step 6 Confirm: f(a) exists, lim(x→a) f(x) exists, lim(x→a) f(x) = f(a).
+           All three must hold.
+
+For a continuous function defined by an expression on an interval, continuity is automatic by the algebra of continuous functions (§4). The procedure is needed only at piecewise boundaries, at domain endpoints, and at points where the expression's operations break down.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. FULL WORKED EXAMPLE PIECEWISE CONTINUITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem:  Determine whether f is continuous at x = 2, where
+
+  f(x) = { x² - 1,    if x < 2
+         { 3,         if x = 2
+         { 2x - 1,   if x > 2
+
+  Step 1 f(2):
+    By the definition, f(2) = 3.
+
+  Step 2 Left-hand limit:
+    For x < 2, f(x) = x² - 1.
+    lim(x→2⁻) (x² - 1) = 4 - 1 = 3.
+
+  Step 3 Right-hand limit:
+    For x > 2, f(x) = 2x - 1.
+    lim(x→2⁺) (2x - 1) = 4 - 1 = 3.
+
+  Step 4 Compare one-sided limits:
+    Both are 3. So lim(x→2) f(x) = 3 exists.
+
+  Step 5 Compare limit with function value:
+    lim(x→2) f(x) = 3 = f(2).
+
+  Conclusion: f is continuous at x = 2.
+
+Now modify the function to create a removable discontinuity:
+
+  f(x) = { x² - 1,    if x < 2
+         { 5,         if x = 2
+         { 2x - 1,   if x > 2
+
+  Same left-hand limit 3, same right-hand limit 3, same limit 3.
+  But f(2) = 5 ≠ 3.
+
+  Conclusion: f is discontinuous at x = 2, and the discontinuity is
+  REMOVABLE (redefine f(2) = 3 to repair).
+
+Now create a jump discontinuity:
+
+  f(x) = { x² - 1,    if x < 2
+         { 5,         if x ≥ 2
+
+  Left-hand limit:  3.  Right-hand limit:  f(2) = 5.
+  The one-sided limits disagree, so the discontinuity is a JUMP.
+
+Now create an infinite discontinuity:
+
+  f(x) = { 1/(x - 2),    if x ≠ 2
+         { 0,           if x = 2
+
+  Left-hand limit: -∞.  Right-hand limit: +∞.
+  The discontinuity is INFINITE (vertical asymptote at x = 2).
+
+This single family of examples exhibits the entire classification.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. CONTINUITY IN MULTIVARIABLE CALCULUS (PREVIEW)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The definition extends naturally to functions of several variables:
+
+  f(x, y) is continuous at (a, b)  ⇔  lim((x, y)→(a, b)) f(x, y) = f(a, b).
+
+The ε–δ form uses the Euclidean distance:
+
+  ∀ε > 0 ∃δ > 0:  √((x - a)² + (y - b)²) < δ ⇒ |f(x, y) - f(a, b)| < ε.
+
+The complications of multivariable limits make multivariable continuity subtler:
+  • The limit must exist and be the same along every path approaching (a, b).
+  • Path-dependent limits (e.g., f(x, y) = xy/(x² + y²) at the origin limit
+    is 0 along axes but 1/2 along y = x) are the source of discontinuities.
+  • The algebra of continuity (sums, products, quotients, compositions) carries
+    over verbatim.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THREE-CONDITION DEFINITION
+    f continuous at a  ⇔  f(a) exists  AND  lim(x→a) f(x) exists
+                          AND  lim(x→a) f(x) = f(a).
+
+  ε–δ DEFINITION
+    f continuous at a  ⇔  ∀ε > 0 ∃δ > 0: |x - a| < δ ⇒ |f(x) - f(a)| < ε.
+
+  ONE-SIDED CONTINUITY
+    Left-continuous:   lim(x→a⁻) f(x) = f(a)
+    Right-continuous:  lim(x→a⁺) f(x) = f(a)
+    Full continuity:   both.
+
+  DISCONTINUITY TYPES
+    Removable:    limit exists but f(a) undefined or f(a) ≠ limit.
+    Jump:         one-sided limits exist and are unequal.
+    Infinite:     at least one one-sided limit is ±∞.
+    Oscillating:  the limit does not exist for any other reason.
+
+  CONTINUOUS ELEMENTARY FUNCTIONS
+    Polynomials:             continuous on ℝ.
+    Rational:                continuous on domain (exclude zeros of denominator).
+    Exponential, sine, cosine: continuous on ℝ.
+    Logarithmic:             continuous on (0, ∞).
+    Square root:             continuous on [0, ∞).
+    Tangent:                 continuous on ℝ \ {π/2 + nπ}.
+    Absolute value:          continuous on ℝ.
+
+  ALGEBRA OF CONTINUITY
+    Sum, difference, product, quotient (denominator ≠ 0), absolute value,
+    constant multiple, positive integer power, and composition of continuous
+    functions are continuous.
+
+  CONTINUITY AND DIFFERENTIABILITY
+    Differentiable at a  ⇒  Continuous at a.   (Converse false: |x| at 0.)
+
+  KEY THEOREMS (all require continuity)
+    IVT:  f continuous on [a, b]  ⇒  f takes every value between f(a) and f(b).
+    EVT:  f continuous on [a, b]  ⇒  f attains a max and a min on [a, b].
+    Integrability:  f continuous on [a, b]  ⇒  f is Riemann integrable on [a, b].
+    FTC:  f continuous  ⇒  F(x) = ∫ from a to x f(t) dt is differentiable with F' = f.
+
+  UNIFORM CONTINUITY
+    Continuous on a closed [a, b]  ⇒  uniformly continuous on [a, b].
+
+  CONTINUITY IN HIGHER DIMENSIONS
+    f(x, y) continuous at (a, b)  ⇔  limit exists and equals f(a, b),
+    regardless of the path of approach.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A function is continuous at a point when the limit and the function value agree.
+  Continuity is the condition that makes limits well-behaved and the hypothesis
+  of the central theorems of calculus.
+
+The five operational truths:
+
+  1. Continuity is "lim f = f(a)."
+       The three-condition definition (f(a) exists, lim exists, lim = f(a))
+       and the ε–δ definition are two faces of the same statement.
+       Continuity means: as x approaches a, f(x) approaches f(a).
+
+  2. Discontinuities are classified by which condition fails.
+       Removable (limit exists, value doesn't match).
+       Jump (one-sided limits disagree).
+       Infinite (limit is ±∞).
+       Oscillating (limit does not exist).
+     Each type is a specific failure of the limit conditions.
+
+  3. Differentiable ⇒ Continuous, but NOT conversely.
+       Continuity is the necessary but insufficient condition for differentiability.
+       The absolute value at 0 is the canonical counterexample.
+       The hierarchy is:  differentiable  ⇒  continuous  ⇒  limit exists.
+
+  4. Continuity is the hypothesis of the big theorems.
+       IVT (every intermediate value is attained).
+       EVT (max and min exist on closed intervals).
+       Riemann integrability (continuous functions are integrable).
+       FTC (the antiderivative is differentiable with F' = f).
+     Every theorem that guarantees the existence of something uses continuity
+     as its hypothesis.
+
+  5. The algebra of continuity makes almost everything continuous.
+       Polynomials, rationals, exponentials, logarithms, sines, cosines, and
+       compositions thereof are continuous on their domains. Discontinuities
+       appear only where operations break down denominators, radicals,
+       logarithms, piecewise boundaries, and domain endpoints.
+
+Continuity is not a technical condition to be checked and forgotten. It is the
+property that guarantees that limits pass through functions, that equations have
+solutions, that extrema exist, and that integrals are defined. It is the first
+major concept of calculus because almost everything else depends on it.
   `,
   examples: [
-    "f(x) = x² + 3x + 1 is continuous at x = 2 (limit = f(2) = 11)",
-    "Piecewise: f(x) = {x+1, x<2; x²-1, x≥2} is continuous at x = 2",
-    "Removable discontinuity: f(x) = (x²-4)/(x-2) has a hole at x = 2",
-    "Jump discontinuity: f(x) = {1, x<0; 3, x≥0} jumps at x = 0",
-    "Infinite discontinuity: f(x) = 1/(x-2) has vertical asymptote at x = 2",
-    "f(x) = √x is continuous on its domain [0, ∞)",
-    "f(x) = |x| is continuous but not differentiable at x = 0",
+    "f(x) = x² + 3x + 1 is continuous at x = 2: f(2) = 11, lim(x→2) f(x) = 11 (all three conditions hold)",
+    "ε–δ proof that f(x) = 3x + 2 is continuous at x = 1: choose δ = ε/3, from |3x - 3| < ε ⇔ |x - 1| < ε/3",
+    "Piecewise continuity: f(x) = {x + 1, x < 2; x² - 1, x ≥ 2} is continuous at x = 2 (both sides = 3, f(2) = 3)",
+    "One-sided continuity: f(x) = {x, x ≥ 0; x + 1, x < 0} is right-continuous at 0 but not left-continuous",
+    "Endpoint continuity: f(x) = √x is continuous at 0 relative to its domain [0, ∞)",
+    "Algebra of continuity: h(x) = (x² + 1)/(x - 3) is continuous on (-∞, 3) ∪ (3, ∞)",
+    "Algebra of continuity: h(x) = sin(x²) is continuous everywhere (composition of continuous functions)",
+    "Removable discontinuity: f(x) = (x² - 4)/(x - 2) at x = 2 limit = 4, f(2) undefined; repair by defining f(2) = 4",
+    "Removable discontinuity (value mismatch): f(x) = {3, x ≠ 2; 7, x = 2} at x = 2 limit = 3 ≠ f(2) = 7",
+    "Jump discontinuity: f(x) = {1, x < 0; 3, x ≥ 0} at x = 0 lim(x→0⁻) = 1 ≠ lim(x→0⁺) = 3",
+    "Infinite discontinuity: f(x) = 1/(x - 2) at x = 2 lim(x→2⁻) = -∞, lim(x→2⁺) = +∞ (vertical asymptote)",
+    "Infinite discontinuity: tan x at x = π/2 vertical asymptote; undefined at the pole",
+    "Oscillating discontinuity: f(x) = sin(1/x) at x = 0 oscillates between -1 and 1, no limit",
+    "Differentiable ⇒ continuous: if f'(a) exists, then lim(h→0) [f(a+h) - f(a)] = f'(a)·0 = 0",
+    "Continuous ⇏ differentiable: f(x) = |x| is continuous at 0 but f'(0⁺) = 1 ≠ f'(0⁻) = -1",
+    "Continuous but not differentiable: f(x) = √x at 0 (vertical tangent); f(x) = x^(2/3) at 0 (cusp)",
+    "IVT: if f is continuous on [a,b] and f(a) < 0 < f(b), there is c with f(c) = 0",
+    "IVT fails without continuity: f(x) = {-1, x<0; 1, x≥0} on [-1,1] jumps over 0, no root of f(c) = 0",
+    "EVT: f continuous on closed [a,b] ⇒ attains max and min; f(x) = x on (0,1) has no extrema because the interval is open",
+    "Riemann integrability: f continuous on [a,b] ⇒ f is Riemann integrable on [a,b]",
+    "FTC: if f is continuous on [a,b], then F(x) = ∫ from a to x f(t) dt is differentiable with F'(x) = f(x)",
+    "Uniform continuity: f continuous on closed [a,b] ⇒ uniformly continuous on [a,b]; f(x) = 1/x on (0,1) is not uniformly continuous",
+    "Piecewise discontinuity modification: f(x) = {x²-1, x<2; 5, x=2; 2x-1, x>2} has removable discontinuity at x=2 (limit = 3, f(2) = 5)",
+    "Jump modification: f(x) = {x²-1, x<2; 5, x≥2} has jump discontinuity at x=2 (lim from left = 3, lim from right = 5)",
+    "Multivariable continuity: f(x,y) = xy/(x²+y²) at origin limit 0 along axes, 1/2 along y=x ⇒ not continuous",
+    "Continuity and sign preservation: if f is continuous at a and f(a) > 0, then f > 0 on some neighborhood of a",
+    "Continuity of inverse: if f is continuous and strictly monotone on an interval, its inverse is continuous",
   ],
 };
 

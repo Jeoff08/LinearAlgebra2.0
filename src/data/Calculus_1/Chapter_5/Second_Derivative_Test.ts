@@ -4,700 +4,1147 @@ const topic = {
   id: "second-derivative-test",
   title: "Second Derivative Test",
   summary:
-    "A method to determine whether a critical point is a local maximum or minimum using the second derivative: f''(c) > 0 means local minimum, f''(c) < 0 means local maximum, and f''(c) = 0 is inconclusive.",
+    "A method to determine whether a critical point is a local maximum or minimum using the second derivative: if f'(c) = 0 and f''(c) > 0, then f has a LOCAL MINIMUM at c (concave up, cup-shaped); if f'(c) = 0 and f''(c) < 0, then f has a LOCAL MAXIMUM at c (concave down, cap-shaped); if f''(c) = 0, the test is INCONCLUSIVE (the point could be a max, a min, or neither use the First Derivative Test instead). The Second Derivative Test is a direct application of concavity: at a stationary point (f'(c) = 0), the horizontal tangent sits at the bottom of a cup if f''(c) > 0 (local minimum) or at the top of a cap if f''(c) < 0 (local maximum). It is typically faster than the First Derivative Test because it requires only ONE evaluation of f'' at the critical point rather than a full sign chart, but it has two important limitations: (1) it applies only at stationary points (f'(c) = 0), so it cannot classify critical points where f' does not exist (corners, cusps, vertical tangents); and (2) it is inconclusive when f''(c) = 0, which happens in the classic examples f(x) = x⁴ (local min with f''(0) = 0), f(x) = −x⁴ (local max with f''(0) = 0), and f(x) = x³ (neither an inflection point with f''(0) = 0). This treatment develops the formal statement, the geometric intuition via concavity, the connection to the First Derivative Test, a full catalogue of worked examples (quadratic minima and maxima, quartic inconclusive cases, cubic inflection, multiple critical points), the in-depth analysis of why f''(c) = 0 is inconclusive, the comparison with the First Derivative Test (including when to use which), the role of the test in curve sketching and optimization, and the fifteen common mistakes that produce wrong classifications.",
   details: `
-The Second Derivative Test is a method used to determine whether a critical point is a local maximum, a local minimum, or sometimes inconclusive.
+The Second Derivative Test is the faster cousin of the First Derivative Test. It classifies a stationary point (where f'(c) = 0) by evaluating the concavity at c a single number f''(c) that tells you whether the horizontal tangent is at the bottom of a cup (minimum) or the top of a cap (maximum). When it applies, it is the quickest classification tool in calculus. When f''(c) = 0 or when f'(c) does not exist, it is silent, and the First Derivative Test takes over.
 
-It is closely related to the First Derivative Test, but instead of examining whether f'(x) changes from positive to negative or negative to positive, we examine the second derivative:
-  f''(x)
+The one-sentence idea:
 
-The second derivative tells us about the concavity of the graph.
+  At a stationary point c, the sign of the second derivative f''(c)
+  determines the type of critical point: positive means concave up
+  (local minimum), negative means concave down (local maximum), zero
+  means inconclusive.
+
+The one-formula summary:
+
+  SECOND DERIVATIVE TEST:
+
+    Suppose f'(c) = 0 and f''(c) exists.
+
+      f''(c) > 0  ⇒  LOCAL MINIMUM at c (concave up, ∪).
+      f''(c) < 0  ⇒  LOCAL MAXIMUM at c (concave down, ∩).
+      f''(c) = 0  ⇒  INCONCLUSIVE (use First Derivative Test).
+
+  THE MEMORY RULE:
+
+    Positive second derivative = concave up (bowl) = MINIMUM.
+    Negative second derivative = concave down (cap) = MAXIMUM.
+    Zero second derivative = no information = INCONCLUSIVE.
+
+  THE LIMITATIONS:
+
+    (1) Requires f'(c) = 0. Does not apply at corners, cusps, or
+        points where f'(c) does not exist.
+    (2) Inconclusive when f''(c) = 0. Use the First Derivative Test.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. THE MAIN IDEA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Second Derivative Test is based on the relationship between the second derivative and concavity. The first derivative f'(x) gives the slope of the tangent line at any point, which tells us whether the function is increasing or decreasing. The second derivative f''(x) tells us how that slope is changing it measures the curvature or concavity of the graph. At a critical point where f'(c) = 0, the slope is zero, meaning the tangent is horizontal. By evaluating the second derivative at that point, we can determine whether the graph is concave up or concave down. If f''(c) > 0, the graph is concave up (cup-shaped), so the critical point is a local minimum. If f''(c) < 0, the graph is concave down (cap-shaped), so it is a local maximum. If f''(c) = 0, the concavity is not determined by the second derivative, so the test is inconclusive. This test provides a quick and efficient way to classify critical points without constructing a full sign chart.
+The Second Derivative Test classifies stationary points by looking at the concavity of the graph at the point. It is a direct application of the geometry of cup-shaped and cap-shaped curves.
 
-Remember:
-  f'(x) = slope of the graph
-while:
-  f''(x) = how the slope is changing.
+  THE PICTURE:
 
-The Second Derivative Test uses this information at a critical point.
+    At a stationary point c (where f'(c) = 0), the tangent line is
+    horizontal. The question is: what kind of extremum is it?
 
-Suppose:
-  f'(c) = 0
+    • If the graph is concave up at c (f''(c) > 0), the horizontal
+      tangent sits at the bottom of a cup. The function rises away
+      from c in both directions. So c is a LOCAL MINIMUM.
 
-Then calculate:
-  f''(c)
+    • If the graph is concave down at c (f''(c) < 0), the horizontal
+      tangent sits at the top of a cap. The function falls away from
+      c in both directions. So c is a LOCAL MAXIMUM.
 
-There are three possibilities.
+    • If f''(c) = 0, the concavity at c is not determined by the
+      second derivative (it could be changing, or it could be
+      non-standard). The test gives no information, and we must use
+      the First Derivative Test.
 
-  If f''(c) > 0, then f(c) is a local minimum.
-  If f''(c) < 0, then f(c) is a local maximum.
-  If f''(c) = 0, the test is inconclusive.
+  WHY THE TEST WORKS:
 
-That last case is extremely important.
+    Concavity is a local property: if f''(c) > 0, then (by continuity
+    of f'' for elementary functions) f'' > 0 on a small interval
+    around c, so f is concave up on that interval. Combined with
+    f'(c) = 0, the graph has a horizontal tangent at the bottom of a
+    cup a local minimum.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WHY THE TEST IS FAST:
 
-2. THE SECOND DERIVATIVE TEST FORMULA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    It requires only one evaluation of f'' at c, not a full sign
+    chart. For example, if you have already computed f'(c) = 0 and
+    f''(x) is easy to compute, a single evaluation f''(c) classifies
+    the point immediately.
 
-The Second Derivative Test is summarized by a simple set of rules. If f'(c) = 0 and f''(c) > 0, then the function has a local minimum at c. If f'(c) = 0 and f''(c) < 0, then it has a local maximum. If f''(c) = 0, the test is inconclusive, meaning we cannot determine the nature of the critical point using this test alone. This formula is easy to remember and apply, making the Second Derivative Test a favorite among students and instructors alike. However, it is important to remember that it only applies when f'(c) = 0. You cannot use the second derivative test on points that are not critical points. The formula also highlights the role of concavity: a positive second derivative (concave up) corresponds to a minimum, while a negative second derivative (concave down) corresponds to a maximum.
+  WHY THE TEST IS LIMITED:
 
-If f'(c) = 0, then:
+    • It applies only at STATIONARY points (f'(c) = 0). At a corner or
+      cusp (where f'(c) does not exist), the test does not apply, even
+      though the point may be a relative extremum.
+    • It is INCONCLUSIVE when f''(c) = 0. In that case, the concavity
+      does not determine the classification (see §7).
 
-  f''(c) > 0 ⇒ Local Minimum
-  f''(c) < 0 ⇒ Local Maximum
-  f''(c) = 0 ⇒ Test Inconclusive
+  THE RELATIONSHIP TO THE FIRST DERIVATIVE TEST:
 
-This is the main rule you should memorize.
+    Both tests classify the same critical points, but they use
+    different information:
+      • First Derivative Test: uses the SIGN CHANGE of f' on either
+        side of c.
+      • Second Derivative Test: uses the VALUE of f'' at c.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. WHY DOES f''(c) > 0 MEAN A MINIMUM?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When f''(c) > 0, the function is concave upward at c. A concave‑up graph is shaped like a bowl ∪, and at the bottom of the bowl, the slope is zero exactly the condition for a critical point. Since the bowl opens upward, any small movement away from c results in a higher function value, so f(c) is lower than all nearby values. This means f(c) is a local minimum. This geometric interpretation makes the rule intuitive: positive concavity means the graph bends upward, so the critical point is at the bottom of a valley. This is why we say f''(c) > 0 implies a local minimum. The shape of the graph confirms the algebraic condition.
-
-When f''(x) > 0, the graph is concave upward.
-
-A concave-up graph looks approximately like:
-  ∪
-
-Think of a bowl.
-
-If the critical point is at the bottom of the bowl, it is a local minimum.
-
-Therefore:
-  f''(c) > 0 ⇒ Local Minimum
+    They give the same classification when both apply. When the Second
+    Derivative Test is inconclusive (f''(c) = 0), the First Derivative
+    Test must be used.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. WHY DOES f''(c) < 0 MEAN A MAXIMUM?
+2. THE FORMAL STATEMENT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Similarly, when f''(c) < 0, the function is concave downward at c. A concave‑down graph is shaped like an upside‑down bowl ∩, and at the top of this cap, the slope is zero. Since the cap opens downward, any small movement away from c results in a lower function value, so f(c) is higher than all nearby values. This means f(c) is a local maximum. The geometric interpretation is clear: negative concavity means the graph bends downward, so the critical point is at the top of a hill. This is why f''(c) < 0 implies a local maximum. The shape of the graph provides an intuitive check for the algebraic rule.
+  SECOND DERIVATIVE TEST:
 
-When f''(x) < 0, the graph is concave downward.
+    Let f be a function such that f'(c) = 0 (so c is a stationary
+    point) and f''(c) exists.
 
-It looks approximately like:
-  ∩
+    (1) LOCAL MINIMUM:
+        If f''(c) > 0, then f has a LOCAL MINIMUM at c.
 
-Think of an upside-down bowl.
+    (2) LOCAL MAXIMUM:
+        If f''(c) < 0, then f has a LOCAL MAXIMUM at c.
 
-If the critical point is at the top, it is a local maximum.
+    (3) INCONCLUSIVE:
+        If f''(c) = 0, the test gives no information. The critical
+        point could be a local maximum, a local minimum, or neither.
+        Use the First Derivative Test.
 
-Therefore:
-  f''(c) < 0 ⇒ Local Maximum
+  STRUCTURAL POINTS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    • The precondition is f'(c) = 0. Without a stationary point, the
+      test does not apply.
 
-5. CONNECTION BETWEEN FIRST AND SECOND DERIVATIVES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    • The test is a statement about LOCAL extrema, not absolute
+      extrema. A local maximum might not be the absolute maximum.
 
-The first and second derivatives provide complementary information about a function. The first derivative f'(x) tells us the direction of the graph: positive means increasing, negative means decreasing. The second derivative f''(x) tells us about the curvature: positive means concave up, negative means concave down. At a critical point (f'(c) = 0), the first derivative is zero, meaning the graph is momentarily flat. The second derivative then determines whether that flat point is a minimum (concave up, f'' > 0), a maximum (concave down, f'' < 0), or inconclusive (f'' = 0). This relationship is summarized in the table below. Understanding the connection between the first and second derivatives is essential for applying the Second Derivative Test correctly and for understanding the geometry of the graph.
+    • The test depends on f''(c) existing. If f''(c) does not exist,
+      the test is silent (use the First Derivative Test).
 
-The first derivative tells us:
-  Is the function increasing or decreasing?
+    • The test is SUFFICIENT but not NECESSARY: if f''(c) ≠ 0, the
+      classification is definitive. If f''(c) = 0, the classification
+      is not determined by the test, but the point could still be an
+      extremum (see f(x) = x⁴).
 
-The second derivative tells us:
-  How is the slope changing?
+  THE THREE CASES IN WORDS:
 
-So:
+    f''(c) > 0: the graph is concave up at c → local minimum.
+    f''(c) < 0: the graph is concave down at c → local maximum.
+    f''(c) = 0: the concavity does not determine the answer →
+                inconclusive.
 
-  Derivative        |  What it tells us
-  ───────────────────┼─────────────────────────────────
-  f'(x)             |  Increasing/decreasing
-  f''(x)            |  Concavity
-  f'(c) = 0         |  Critical point
-  f''(c) > 0        |  Local minimum
-  f''(c) < 0        |  Local maximum
+  THE CONTRAST WITH THE FIRST DERIVATIVE TEST:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    First Derivative Test: looks at f' on both sides of c (SIGN CHANGE).
+    Second Derivative Test: looks at f'' at c (VALUE, via CONCAVITY).
 
-6. HOW TO APPLY THE SECOND DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Applying the Second Derivative Test involves a straightforward procedure. First, find the first derivative f'(x) and solve f'(x) = 0 to find all critical numbers. Also consider points where f'(x) does not exist but f(x) is defined (though the test may not apply at such points if the second derivative also does not exist). Next, find the second derivative f''(x). Then, evaluate f''(x) at each critical number c. If f''(c) > 0, the critical point is a local minimum; if f''(c) < 0, it is a local maximum; if f''(c) = 0, the test is inconclusive. This procedure is efficient and can classify multiple critical points quickly. However, remember that if f''(c) = 0, you must use the First Derivative Test to determine the nature of the critical point.
-
-Follow these steps.
-
-Step 1: Find the first derivative
-  Calculate f'(x).
-
-Step 2: Find the critical numbers
-  Solve f'(x) = 0.
-  Also consider points where f'(x) does not exist, provided f(x) is defined there.
-
-Step 3: Find the second derivative
-  Calculate f''(x).
-
-Step 4: Evaluate the second derivative at each critical number
-  Calculate f''(c).
-
-Step 5: Classify the critical point
-  If f''(c) > 0, then Local Minimum.
-  If f''(c) < 0, then Local Maximum.
-  If f''(c) = 0, then Inconclusive.
+    The First Derivative Test always classifies (given a sign change of
+    f' or the lack thereof); the Second Derivative Test sometimes
+    cannot (when f''(c) = 0).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. EXAMPLE 1: LOCAL MINIMUM
+3. THE GEOMETRIC INTUITION WHY f''(c) > 0 MEANS MINIMUM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's apply the Second Derivative Test to a simple quadratic function. Consider f(x) = x² - 4x + 3. The first derivative is f'(x) = 2x - 4. Setting this to zero gives x = 2, which is the critical number. The second derivative is f''(x) = 2, which is positive. Evaluating at x = 2 gives f''(2) = 2 > 0, so the test indicates a local minimum. The actual minimum point is (2, f(2)) = (2, -1). This example shows how quickly the test works: we found the critical point, evaluated the second derivative, and classified it immediately. The positive second derivative confirms that the graph is concave up, so the critical point is a minimum. This is the simplest case of the Second Derivative Test.
+The maximum case and the minimum case are mirror images. The minimum case is the one to internalize first, since it is the "cup" shape.
 
-Consider:
-  f(x) = x² - 4x + 3
+  THE PICTURE:
 
-Find and classify the critical point.
+    A concave-up graph is cup-shaped (∪). At the bottom of the cup,
+    the tangent line is horizontal (f'(c) = 0), and the function is at
+    its lowest point in a small neighbourhood.
 
-Step 1: Find f'(x)
-  f'(x) = 2x - 4
+  THE REASONING:
 
-Set:
-  f'(x) = 0
+    • f''(c) > 0 means f' is INCREASING at c.
+    • Since f'(c) = 0, the derivative f' changes from negative (before
+      c) to positive (after c).
+    • A change of f' from − to + means f is decreasing before c and
+      increasing after c the definition of a local minimum.
 
-Therefore:
-  2x - 4 = 0
+  THE CONCRETE EXAMPLE:
 
-So:
-  x = 2
+    f(x) = x² − 4x + 3.
 
-Thus:
-  c = 2
+    f'(x) = 2x − 4, critical point x = 2 (f'(2) = 0).
+    f''(x) = 2 > 0 for all x, so f''(2) = 2 > 0.
 
-Step 2: Find the Second Derivative
-  Differentiate:
-    f'(x) = 2x - 4
+    Conclusion: local MINIMUM at x = 2. The minimum value is
+    f(2) = 4 − 8 + 3 = −1, so the minimum point is (2, −1).
 
-Therefore:
-  f''(x) = 2
+  WHY THIS IS INTUITIVE:
 
-Evaluate at c = 2:
-  f''(2) = 2
-
-Since 2 > 0, the Second Derivative Test tells us:
-  x = 2 is a local minimum.
-
-Step 3: Find the Minimum Point
-  Calculate:
-    f(2) = 2² - 4(2) + 3
-    = 4 - 8 + 3
-    = -1
-
-Therefore, the local minimum point is:
-  (2, -1)
+    A positive second derivative means the graph is "smiling" the
+    slope is getting more positive (going from negative through zero
+    to positive). A smile has its minimum at the bottom of the smile.
+    So a critical point where f'' > 0 is a local minimum.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. EXAMPLE 2: LOCAL MAXIMUM
+4. THE GEOMETRIC INTUITION WHY f''(c) < 0 MEANS MAXIMUM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now let's apply the test to a function that opens downward. For f(x) = -x² + 4x + 1, the first derivative is f'(x) = -2x + 4. Setting this to zero gives x = 2. The second derivative is f''(x) = -2, which is negative. Evaluating at x = 2 gives f''(2) = -2 < 0, so the test indicates a local maximum. The maximum point is (2, 5). This is the mirror image of the previous example: a negative second derivative means concave down, so the critical point is a maximum. The Second Derivative Test works equally well for both maxima and minima, provided f''(c) ≠ 0. This example reinforces the rule: negative second derivative → maximum.
+The maximum case is the mirror image of the minimum case.
 
-Consider:
-  f(x) = -x² + 4x + 1
+  THE PICTURE:
 
-Step 1: First derivative
-  f'(x) = -2x + 4
+    A concave-down graph is cap-shaped (∩). At the top of the cap,
+    the tangent line is horizontal (f'(c) = 0), and the function is at
+    its highest point in a small neighbourhood.
 
-Set equal to zero:
-  -2x + 4 = 0
+  THE REASONING:
 
-Therefore:
-  x = 2
+    • f''(c) < 0 means f' is DECREASING at c.
+    • Since f'(c) = 0, the derivative f' changes from positive (before
+      c) to negative (after c).
+    • A change of f' from + to − means f is increasing before c and
+      decreasing after c the definition of a local maximum.
 
-Step 2: Second derivative
-  f''(x) = -2
+  THE CONCRETE EXAMPLE:
 
-Therefore:
-  f''(2) = -2
+    f(x) = −x² + 4x + 1.
 
-Since -2 < 0, we conclude:
-  x = 2 is a local maximum.
+    f'(x) = −2x + 4, critical point x = 2 (f'(2) = 0).
+    f''(x) = −2 < 0 for all x, so f''(2) = −2 < 0.
 
-Step 3: Find the point
-  f(2) = -(2)² + 4(2) + 1
-  = -4 + 8 + 1
-  = 5
+    Conclusion: local MAXIMUM at x = 2. The maximum value is
+    f(2) = −4 + 8 + 1 = 5, so the maximum point is (2, 5).
 
-Therefore:
-  (2, 5) is the local maximum point.
+  WHY THIS IS INTUITIVE:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A negative second derivative means the graph is "frowning" the
+    slope is getting more negative (going from positive through zero
+    to negative). A frown has its maximum at the top of the frown.
+    So a critical point where f'' < 0 is a local maximum.
 
-9. EXAMPLE 3: SECOND DERIVATIVE TEST IS INCONCLUSIVE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE MEMORY PATTERN:
 
-The Second Derivative Test is not always conclusive. Consider f(x) = x⁴. The first derivative is f'(x) = 4x³, and setting this to zero gives x = 0. The second derivative is f''(x) = 12x², and evaluating at x = 0 gives f''(0) = 0. According to the test, this is inconclusive. However, by examining the function itself, we know that x⁴ ≥ 0 for all x, with equality only at x = 0. Therefore, f(0) = 0 is actually a local minimum. The Second Derivative Test could not determine this because the second derivative is zero at the critical point. This example is crucial because it shows that "inconclusive" does not mean "no extremum." It simply means we need to use another method, such as the First Derivative Test, to classify the point.
+    + second derivative → smile (∪) → minimum (bowl bottom).
+    − second derivative → frown (∩) → maximum (cap top).
 
-Consider:
-  f(x) = x⁴
-
-Step 1: First derivative
-  f'(x) = 4x³
-
-Set equal to zero:
-  4x³ = 0
-
-Therefore:
-  x = 0
-
-So:
-  c = 0
-
-Step 2: Second derivative
-  f''(x) = 12x²
-
-Evaluate at 0:
-  f''(0) = 12(0)² = 0
-
-Therefore:
-  f''(0) = 0
-
-The Second Derivative Test says:
-  Inconclusive
-
-But this does not mean there is no extremum.
-
-We need another method.
-
-Looking at f(x) = x⁴, we know that:
-  f(x) ≥ 0
-
-for every x.
-
-Therefore:
-  f(0) = 0
-
-is actually a local minimum.
-
-So:
-  x = 0 is a local minimum
-
-even though the Second Derivative Test could not determine it.
-
-This is why inconclusive does not mean "neither."
+    OR: "positive = cup = holds water = minimum."
+        "negative = cap = sheds water = maximum."
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. ANOTHER INCONCLUSIVE EXAMPLE
+5. THE RELATIONSHIP TO CONCAVITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Similarly, consider f(x) = -x⁴. The first derivative is f'(x) = -4x³, and the critical number is x = 0. The second derivative is f''(x) = -12x², and f''(0) = 0, so the test is again inconclusive. However, f(x) = -x⁴ ≤ 0 for all x, with equality only at x = 0. Therefore, f(0) = 0 is a local maximum. This example shows that when f''(c) = 0, the critical point could be a maximum, a minimum, or neither. The Second Derivative Test cannot distinguish between these possibilities, so we must turn to the First Derivative Test. These examples emphasize the importance of having multiple tools in your calculus toolkit. When one test fails, another may provide the answer.
+The Second Derivative Test is a direct corollary of the concavity story.
 
-Consider:
-  f(x) = -x⁴
+  THE CONCAVITY RECAP:
 
-First derivative:
-  f'(x) = -4x³
+    f''(x) > 0 on an interval  ⇒  concave up on that interval (∪).
+    f''(x) < 0 on an interval  ⇒  concave down on that interval (∩).
 
-Critical number:
-  x = 0
+  HOW CONCAVITY CLASSIFIES STATIONARY POINTS:
 
-Second derivative:
-  f''(x) = -12x²
+    At a stationary point c:
+      • If the graph is concave up at c, the horizontal tangent is at
+        the bottom of a cup ⇒ local minimum.
+      • If the graph is concave down at c, the horizontal tangent is
+        at the top of a cap ⇒ local maximum.
 
-Therefore:
-  f''(0) = 0
+  WHY CONCAVITY IS THE KEY:
 
-Again, the test is inconclusive.
+    Concavity tells you whether the graph "holds water" (cup) or
+    "sheds water" (cap). At a horizontal tangent, this distinction
+    determines the type of extremum.
 
-However, f(x) = -x⁴ ≤ 0.
+  THE CONNECTION TO THE SIGN OF f'':
 
-So:
-  f(0) = 0
+    Concavity is determined by the sign of f''. So evaluating f'' at
+    c is exactly the same as determining the concavity at c, which in
+    turn determines the type of stationary point.
 
-is actually a local maximum.
+  THE PRACTICAL CONSEQUENCE:
 
-Thus:
-  Second derivative test inconclusive
+    Whenever you can compute f'' and evaluate it at a stationary
+    point (getting a nonzero number), the classification is immediate
+   you do not need a sign chart.
 
-doesn't tell us that the point isn't an extremum.
+  WHEN CONCAVITY DOES NOT DETERMINE THE ANSWER:
 
-It simply tells us:
-  This particular test cannot decide.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-11. WHY IS THE TEST INCONCLUSIVE WHEN f''(c) = 0?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The Second Derivative Test relies on the concavity at the critical point. If f''(c) > 0, the graph is concave up, which guarantees a minimum. If f''(c) < 0, the graph is concave down, which guarantees a maximum. But when f''(c) = 0, the concavity is not determined by the second derivative. The graph could be concave up, concave down, or have an inflection point. For example, for f(x) = x⁴, the graph is concave up on both sides, so the critical point is a minimum. For f(x) = -x⁴, the graph is concave down on both sides, so it's a maximum. For f(x) = x³, the graph changes concavity at x = 0, so there is neither a maximum nor a minimum (it's an inflection point). In all three cases, f''(0) = 0, yet the behavior is different. Therefore, when f''(c) = 0, the test is inconclusive because the concavity does not provide enough information to classify the critical point. The safest approach is to use the First Derivative Test, which analyzes the sign of f' on both sides.
-
-The second derivative measures concavity.
-
-If f''(c) > 0, we have strong evidence of concave-up behavior.
-
-If f''(c) < 0, we have strong evidence of concave-down behavior.
-
-But if f''(c) = 0, the graph may have:
-  • a minimum,
-  • a maximum,
-  • or neither.
-
-Therefore, we need another method.
-
-The safest alternative is the First Derivative Test.
+    When f''(c) = 0, the concavity at c is not pinned down by the
+    second derivative alone. The graph could be concave up (x⁴ at 0),
+    concave down (−x⁴ at 0), or transitioning (x³ at 0). So the test
+    is inconclusive, and you must look elsewhere (First Derivative
+    Test).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. EXAMPLE WHERE f''(c) = 0 AND THERE IS NO EXTREMUM
+6. THE SYSTEMATIC PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The function f(x) = x³ is the classic example of a critical point that is neither a maximum nor a minimum. Its derivative is f'(x) = 3x², so the critical number is x = 0. The second derivative is f''(x) = 6x, and f''(0) = 0, so the Second Derivative Test is inconclusive. Using the First Derivative Test, we check the sign of f' on both sides: for x < 0, f'(x) > 0; for x > 0, f'(x) > 0. The sign pattern is + → +, meaning the function is increasing on both sides. There is no sign change, so there is no local maximum or minimum at x = 0. This point is an inflection point, where the concavity changes but the function continues to increase. This example reinforces the message: f''(c) = 0 does not guarantee an extremum; it only indicates that the Second Derivative Test cannot decide.
+Every "use the Second Derivative Test" problem follows the same five-step procedure.
 
-Consider:
-  f(x) = x³
+  STEP 1 COMPUTE f'(x).
 
-First derivative:
-  f'(x) = 3x²
+    Differentiate f. Factor or simplify if possible.
 
-Critical number:
-  x = 0
+  STEP 2 FIND CRITICAL NUMBERS.
 
-Second derivative:
-  f''(x) = 6x
+    Solve f'(x) = 0 to find stationary points. (For this test, we
+    focus on stationary points; points where f' DNE are not directly
+    handled by the Second Derivative Test.)
 
-Therefore:
-  f''(0) = 0
+  STEP 3 COMPUTE f''(x).
 
-The Second Derivative Test is inconclusive.
+    Differentiate f' to get f''.
 
-Now use the First Derivative Test.
+  STEP 4 EVALUATE f''(c) AT EACH CRITICAL NUMBER.
 
-For x < 0:
-  f'(x) > 0
+    For each stationary point c, compute f''(c).
 
-For x > 0:
-  f'(x) > 0
+  STEP 5 CLASSIFY.
 
-So the sign pattern is:
-  + → +
+    f''(c) > 0  ⇒  LOCAL MINIMUM.
+    f''(c) < 0  ⇒  LOCAL MAXIMUM.
+    f''(c) = 0  ⇒  INCONCLUSIVE (use First Derivative Test).
 
-Therefore:
-  x = 0 is neither a local maximum nor a local minimum.
+  STEP 6 (OPTIONAL) COMPUTE THE y-COORDINATES.
 
-Again, this demonstrates why f''(c) = 0 does not give a definite answer.
+    For each classified extremum, compute f(c) to get the point
+    (c, f(c)).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 7 (OPTIONAL) REPORT.
 
-13. SECOND DERIVATIVE TEST VS. FIRST DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    List all local maxima and minima with their coordinates.
 
-Both the First and Second Derivative Tests are used to classify critical points, but they approach the problem differently. The First Derivative Test examines the sign of f'(x) on both sides of the critical point. It asks whether the function changes from increasing to decreasing (maximum) or decreasing to increasing (minimum). This test is reliable and works even when the second derivative is zero or undefined. The Second Derivative Test examines the concavity at the critical point by evaluating f''(c). It is often faster and requires less work because you only need one value, not a whole sign chart. However, it only works when f''(c) ≠ 0. If f''(c) = 0, the test is inconclusive, and you must use the First Derivative Test. In practice, the Second Derivative Test is convenient when it applies, but the First Derivative Test is more robust.
+  A NOTE ON THE TWO CLASSIFICATION PATHS:
 
-Both tests can classify local extrema.
+    The Second Derivative Test handles the STATIONARY points
+    efficiently. If any critical point has f'(c) DNE, the Second
+    Derivative Test cannot classify it use the First Derivative Test
+    for that point.
 
-First Derivative Test:
-  Look at f'(x) on both sides of c.
-  It asks: Does the function change from increasing to decreasing, or decreasing to increasing?
-
-Second Derivative Test:
-  Look at f''(c).
-  It asks: Is the graph concave upward or downward at the critical point?
+    If any critical point has f''(c) = 0, the Second Derivative Test
+    is inconclusive for that point use the First Derivative Test
+    for that point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. COMPARISON
+7. WHY f''(c) = 0 IS INCONCLUSIVE THE THREE POSSIBILITIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes the differences between the First and Second Derivative Tests. The First Derivative Test uses f'(x) and checks the sign on both sides of c; it works even if f''(c) = 0 or undefined. The Second Derivative Test uses f''(x) and checks the value at c; it is faster but fails when f''(c) = 0. Both tests can classify critical points as maxima or minima, but the First Derivative Test is more universally applicable. In practice, you should be comfortable with both methods and choose the one that is more convenient for the given function.
+The inconclusive case is the most important subtlety of the Second Derivative Test. When f''(c) = 0, the test cannot determine the classification but the point may still be an extremum.
 
-  Feature                   First Derivative Test      Second Derivative Test
-  ─────────────────────────────────────────────────────────────────────────────────────
-  Uses                      f'(x)                      f''(x)
-  Checks                    Sign before and after c    Value at c
-  + → - = max               f''(c) < 0 = max
-  - → + = min               f''(c) > 0 = min
-  Can handle f''(c) = 0     Yes                        Inconclusive if f''(c) = 0
-  Usually                   More work                  Often faster
+  THE THREE POSSIBILITIES AT A STATIONARY POINT WITH f''(c) = 0:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    (1) LOCAL MINIMUM:  Example f(x) = x⁴ at x = 0.
+        f'(x) = 4x³, f'(0) = 0.
+        f''(x) = 12x², f''(0) = 0.
+        f(x) = x⁴ ≥ 0 everywhere with equality at 0 ⇒ LOCAL MINIMUM.
+        (The First Derivative Test: f' < 0 before 0, f' > 0 after 0
+        ⇒ min.)
 
-15. WHY IS THE SECOND DERIVATIVE TEST FASTER?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    (2) LOCAL MAXIMUM:  Example f(x) = −x⁴ at x = 0.
+        f'(x) = −4x³, f'(0) = 0.
+        f''(x) = −12x², f''(0) = 0.
+        f(x) = −x⁴ ≤ 0 everywhere with equality at 0 ⇒ LOCAL MAXIMUM.
+        (The First Derivative Test: f' > 0 before 0, f' < 0 after 0
+        ⇒ max.)
 
-The Second Derivative Test is often faster because it requires only one evaluation of the second derivative at the critical point, rather than constructing a full sign chart. For example, if f'(x) = 2x - 8, the critical number is x = 4. The second derivative is f''(x) = 2, which is constant and positive. Evaluating at c = 4 gives f''(4) = 2 > 0, so immediately we know it's a local minimum. There is no need to test points on either side of 4. This efficiency is especially valuable when there are multiple critical points; you can classify each one quickly with a single calculation. However, this speed comes at the cost of not working when f''(c) = 0. In such cases, you must fall back to the First Derivative Test, which is more work but always reliable.
+    (3) NEITHER:  Example f(x) = x³ at x = 0.
+        f'(x) = 3x², f'(0) = 0.
+        f''(x) = 6x, f''(0) = 0.
+        f'(x) = 3x² ≥ 0 on both sides of 0 ⇒ NEITHER (inflection
+        point with horizontal tangent).
 
-Suppose you have:
-  f'(x) = 2x - 8
+  WHY THE TEST IS INCONCLUSIVE:
 
-You find:
-  c = 4
+    When f''(c) = 0, the concavity at c could be:
+      • Concave up everywhere (x⁴ case: f'' > 0 for x ≠ 0, though
+        f''(0) = 0) ⇒ minimum.
+      • Concave down everywhere (−x⁴ case: f'' < 0 for x ≠ 0, though
+        f''(0) = 0) ⇒ maximum.
+      • Changing sign (x³ case: f'' < 0 before 0, f'' > 0 after 0)
+        ⇒ neither (inflection).
 
-Now calculate:
-  f''(x) = 2
+    A single value f''(0) = 0 does not distinguish these cases. The
+    second derivative is identically zero at the point but behaves
+    differently nearby.
 
-Therefore:
-  f''(4) = 2 > 0
+  THE REMEDY:
 
-Immediately:
-  Local minimum
+    Use the First Derivative Test: look at the sign of f' on both
+    sides of c. This always classifies the point (given f is
+    continuous at c and the sign of f' is well-defined on each side).
 
-You don't need to construct a complete sign chart.
+  THE GENERAL LESSON:
 
-That's one major advantage of the Second Derivative Test.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-16. EXAMPLE WITH MULTIPLE CRITICAL POINTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let's apply the Second Derivative Test to a function with two critical points. Consider f(x) = x³ - 3x² - 9x + 5. The first derivative is f'(x) = 3x² - 6x - 9 = 3(x - 3)(x + 1), so the critical numbers are x = -1 and x = 3. The second derivative is f''(x) = 6x - 6. Evaluating at x = -1 gives f''(-1) = -12 < 0, so x = -1 is a local maximum. Evaluating at x = 3 gives f''(3) = 12 > 0, so x = 3 is a local minimum. This is a quick and efficient way to classify both critical points. The Second Derivative Test works well when the second derivative is easy to compute and nonzero at all critical points. It saves time compared to constructing a sign chart for the first derivative.
-
-Consider:
-  f(x) = x³ - 3x² - 9x + 5
-
-First derivative:
-  f'(x) = 3x² - 6x - 9
-
-Factor:
-  f'(x) = 3(x - 3)(x + 1)
-
-Critical numbers:
-  x = -1, x = 3
-
-Now find the second derivative:
-  f''(x) = 6x - 6
-
-At x = -1:
-  f''(-1) = 6(-1) - 6 = -12
-
-Since -12 < 0, we have:
-  x = -1 is a local maximum.
-
-At x = 3:
-  f''(3) = 6(3) - 6 = 12
-
-Since 12 > 0, we have:
-  x = 3 is a local minimum.
-
-So we can classify both critical points quickly.
+    "f''(c) = 0" does NOT mean "neither max nor min." It means
+    "inconclusive use another method." The point could be any of
+    the three possibilities.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. FINDING THE ACTUAL COORDINATES
+8. WORKED EXAMPLE 1 f(x) = x² − 4x + 3 (LOCAL MINIMUM)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-After classifying the critical points using the Second Derivative Test, you may need to find the actual coordinates of the extrema. To do this, evaluate the original function at each critical number. For f(x) = x³ - 3x² - 9x + 5, at x = -1, f(-1) = 10, so the local maximum is at (-1, 10). At x = 3, f(3) = -22, so the local minimum is at (3, -22). These coordinates are the points on the graph where the extrema occur. It is important to provide both the x and y values when reporting relative extrema, as the problem often asks for the points. The Second Derivative Test gives the classification, and the function evaluation gives the location.
+The simplest example a quadratic with a single local minimum.
 
-Remember that the Second Derivative Test gives us the type of critical point, but you may also need the actual coordinates.
+  THE FUNCTION: f(x) = x² − 4x + 3.
 
-For f(x) = x³ - 3x² - 9x + 5:
+  STEP 1 FIRST DERIVATIVE.
 
-At x = -1:
-  f(-1) = (-1)³ - 3(-1)² - 9(-1) + 5
-  = -1 - 3 + 9 + 5
-  = 10
+    f'(x) = 2x − 4.
 
-Therefore:
-  (-1, 10) is the local maximum.
+  STEP 2 CRITICAL NUMBER.
 
-At x = 3:
-  f(3) = 27 - 27 - 27 + 5
-  = -22
+    f'(x) = 0  ⇒  2x − 4 = 0  ⇒  x = 2.
 
-Therefore:
-  (3, -22) is the local minimum.
+    Critical number: c = 2.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 3 SECOND DERIVATIVE.
 
-18. IMPORTANT WARNING
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f''(x) = 2.
 
-The Second Derivative Test can only be used directly when f'(c) = 0. You must first find a critical point before you can apply the test. You cannot simply calculate f''(x) and look for positive or negative values to claim a maximum or minimum. The correct order is: find f'(x), find critical numbers, then evaluate f''(c). If you skip the critical point step, you may incorrectly classify a point that is not an extremum. This warning is important because it reminds us that the Second Derivative Test is not a standalone test; it is a test applied to critical points. Always verify that f'(c) = 0 before using the test. If f'(c) ≠ 0, the point is not a candidate for a local extremum, and the test does not apply.
+  STEP 4 EVALUATE f''(c).
 
-The Second Derivative Test can only be used directly when:
-  f'(c) = 0
+    f''(2) = 2 > 0.
 
-You first need a critical point.
+  STEP 5 CLASSIFY.
 
-You cannot simply calculate f''(x) and look for positive or negative values to claim a maximum or minimum.
+    f''(2) > 0  ⇒  LOCAL MINIMUM at x = 2.
 
-The correct order is:
-  f'(c) = 0 → calculate f''(c) → classify
+  STEP 6 COORDINATE.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f(2) = 4 − 8 + 3 = −1.
 
-19. CONCAVITY CONNECTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Local minimum point: (2, −1).
 
-The Second Derivative Test is a direct application of the concept of concavity. Recall that f''(x) > 0 means the graph is concave up (like a cup), and f''(x) < 0 means concave down (like a cap). At a critical point where the slope is zero, the graph is horizontal. If the graph is concave up, the horizontal point is at the bottom of a valley, which is a minimum. If concave down, it is at the top of a hill, which is a maximum. This connection makes the test intuitive: the shape of the graph determines the type of extremum. Understanding concavity is essential for applying the Second Derivative Test correctly and for interpreting its results. It also links this test to the broader topic of curve sketching.
+  INTERPRETATION:
 
-The Second Derivative Test comes directly from the concept of concavity.
-
-Concave upward:
-  If f''(x) > 0, the graph is concave upward: ∪
-  At a critical point, this corresponds to a local minimum.
-
-Concave downward:
-  If f''(x) < 0, the graph is concave downward: ∩
-  At a critical point, this corresponds to a local maximum.
-
-Therefore:
-  f''(c) > 0 ⇒ minimum
-  f''(c) < 0 ⇒ maximum
+    The parabola opens upward (f'' = 2 > 0 everywhere), so the vertex
+    at (2, −1) is the global minimum on ℝ. The Second Derivative Test
+    confirmed this in a single evaluation of f''.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. COMMON MISTAKES
+9. WORKED EXAMPLE 2 f(x) = −x² + 4x + 1 (LOCAL MAXIMUM)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-There are several common mistakes when using the Second Derivative Test. One is thinking that f''(c) = 0 means the critical point is neither a maximum nor a minimum. This is incorrect: the test is inconclusive, meaning we cannot determine the nature of the point using this test. The point could still be a maximum, minimum, or neither. Another mistake is forgetting to find the critical points first and applying the test to non-critical points. Some students also reverse the signs: remember that f''(c) > 0 means minimum, and f''(c) < 0 means maximum. To avoid these errors, always follow the systematic procedure: find f'(x), find critical numbers, find f''(x), evaluate at c, and then classify. If f''(c) = 0, switch to the First Derivative Test. Being aware of these common pitfalls will help you avoid them.
+The mirror image a downward parabola with a single local maximum.
 
-Mistake 1: Thinking f''(c) = 0 means neither
-  Wrong.
-  It means: The test is inconclusive.
-  The point could still be a maximum, minimum, or neither.
+  THE FUNCTION: f(x) = −x² + 4x + 1.
 
-Mistake 2: Forgetting to find critical points first
-  You must first solve f'(x) = 0.
-  Then evaluate f''(c).
+  STEP 1 FIRST DERIVATIVE.
 
-Mistake 3: Reversing the signs
-  Remember:
-    f''(c) > 0 ⇒ Minimum
-  and:
-    f''(c) < 0 ⇒ Maximum
+    f'(x) = −2x + 4.
 
-A useful memory trick:
-  Positive = Bowl = Bottom = Minimum
-  + → ∪ → MIN
+  STEP 2 CRITICAL NUMBER.
 
-  Negative = Cap = Top = Maximum
-  - → ∩ → MAX
+    f'(x) = 0  ⇒  −2x + 4 = 0  ⇒  x = 2.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Critical number: c = 2.
 
-21. FIRST DERIVATIVE TEST VS. SECOND DERIVATIVE TEST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 3 SECOND DERIVATIVE.
 
-Think of the First and Second Derivative Tests as two different ways of looking at the same situation. The First Derivative Test asks: "Is the function going up or down before and after the critical point?" A change from + to - indicates a maximum; a change from - to + indicates a minimum. The Second Derivative Test asks: "What is the concavity at the critical point?" A negative second derivative indicates a maximum; a positive second derivative indicates a minimum. Both tests yield the same classification when they are applicable. The First Derivative Test is more general because it works even when the second derivative is zero or undefined. The Second Derivative Test is faster when it works. Knowing both methods gives you flexibility and allows you to choose the most efficient approach for each problem.
+    f''(x) = −2.
 
-Think of them as two different ways of looking at the same situation.
+  STEP 4 EVALUATE f''(c).
 
-First Derivative Test asks:
-  "Is the function going up or down before and after the critical point?"
-  + → - = MAX
-  - → + = MIN
+    f''(2) = −2 < 0.
 
-Second Derivative Test asks:
-  "What is the concavity at the critical point?"
-  f''(c) < 0 = MAX
-  f''(c) > 0 = MIN
+  STEP 5 CLASSIFY.
+
+    f''(2) < 0  ⇒  LOCAL MAXIMUM at x = 2.
+
+  STEP 6 COORDINATE.
+
+    f(2) = −4 + 8 + 1 = 5.
+
+    Local maximum point: (2, 5).
+
+  INTERPRETATION:
+
+    The parabola opens downward (f'' = −2 < 0 everywhere), so the
+    vertex at (2, 5) is the global maximum on ℝ. The Second Derivative
+    Test classified it in a single evaluation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. COMPLETE PROBLEM-SOLVING STRATEGY
+10. WORKED EXAMPLE 3 f(x) = x⁴ (INCONCLUSIVE, ACTUALLY MINIMUM)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For a typical problem that asks you to find and classify critical points, you have two main methods. The First Derivative Test involves finding f'(x), solving f'(x) = 0, creating a sign chart, and then classifying based on sign changes. The Second Derivative Test involves finding f'(x), solving f'(x) = 0, finding f''(x), and then evaluating f'' at each critical number. Both methods are valid, and you should be comfortable with both. If the second derivative is easy to compute and nonzero at all critical points, the Second Derivative Test is usually faster. If f''(c) = 0 or difficult to compute, the First Derivative Test is more reliable. The choice depends on the specific function and the context of the problem.
+The canonical example of an inconclusive case that is actually a minimum.
 
-For a typical problem:
-  Find and classify the critical points of f(x).
+  THE FUNCTION: f(x) = x⁴.
 
-You can use:
+  STEP 1 FIRST DERIVATIVE.
 
-Method 1   First Derivative Test:
-  f(x) → f'(x) → f'(x) = 0 → Critical numbers → Sign chart → Maximum/minimum
+    f'(x) = 4x³.
 
-Method 2   Second Derivative Test:
-  f(x) → f'(x) → f'(x) = 0 → Critical numbers → f''(x) → Evaluate f''(c) → Maximum/minimum
+  STEP 2 CRITICAL NUMBER.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f'(x) = 0  ⇒  4x³ = 0  ⇒  x = 0.
 
-23. WHEN SHOULD YOU USE EACH TEST?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Critical number: c = 0.
 
-The Second Derivative Test is often more convenient when f''(x) is easy to calculate, there are only a few critical points, and f''(c) ≠ 0. In such cases, it provides a quick and efficient classification. The First Derivative Test is especially useful when f''(c) = 0, when f'' is difficult to compute, or when you want a more direct analysis of the increasing/decreasing behavior. The First Derivative Test is also the only option when the function is not twice differentiable at the critical point. In practice, you should know both methods and be able to choose the one that is most appropriate for the problem at hand. Having both tools in your arsenal makes you a more versatile problem solver.
+  STEP 3 SECOND DERIVATIVE.
 
-The Second Derivative Test is often convenient when:
-  • f''(x) is easy to calculate,
-  • there are only a few critical points,
-  • and f''(c) ≠ 0.
+    f''(x) = 12x².
 
-The First Derivative Test is especially useful when:
-  • f''(c) = 0,
-  • you want to directly analyze increasing/decreasing behavior,
-  • or you want a more definitive sign-based analysis.
+  STEP 4 EVALUATE f''(c).
 
-In practice, you should know both methods.
+    f''(0) = 12(0)² = 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 5 CLASSIFY (SECOND DERIVATIVE TEST).
 
-24. QUICK REFERENCE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    f''(0) = 0  ⇒  INCONCLUSIVE.
 
-This quick reference summarizes the Second Derivative Test. The conditions are simple: if f'(c) = 0 and f''(c) > 0, it's a local minimum; if f'(c) = 0 and f''(c) < 0, it's a local maximum; if f'(c) = 0 and f''(c) = 0, the test is inconclusive. This table is a handy reminder for solving problems. Keep it in mind when you are classifying critical points. The key is to remember that f''(c) > 0 means minimum, f''(c) < 0 means maximum, and f''(c) = 0 means inconclusive. This simple rule is the heart of the Second Derivative Test.
+  STEP 6 USE FIRST DERIVATIVE TEST.
 
-  Condition                   Result
-  ────────────────────────────────────────────
-  f'(c) = 0, f''(c) > 0       Local Minimum
-  f'(c) = 0, f''(c) < 0       Local Maximum
-  f'(c) = 0, f''(c) = 0       Inconclusive
+    For x < 0: f'(x) = 4x³ < 0 (decreasing).
+    For x > 0: f'(x) = 4x³ > 0 (increasing).
 
-And remember:
-  f''(c) > 0 ⇒ MIN
-  f''(c) < 0 ⇒ MAX
-  f''(c) = 0 ⇒ INCONCLUSIVE
+    Sign change: − → + ⇒ LOCAL MINIMUM at x = 0.
+
+  STEP 7 COORDINATE.
+
+    f(0) = 0.
+
+    Local minimum point: (0, 0).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • f''(0) = 0 made the Second Derivative Test inconclusive.
+    • The First Derivative Test resolved the ambiguity.
+    • "Inconclusive" is not "neither" the point IS a minimum.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-25. CONNECTION TO YOUR PREVIOUS TOPICS
+11. WORKED EXAMPLE 4 f(x) = −x⁴ (INCONCLUSIVE, ACTUALLY MAXIMUM)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The concepts you've covered are now connecting together. You started with the derivative, then learned about increasing/decreasing functions, critical points, the First Derivative Test, and now the Second Derivative Test. This progression shows how each topic builds on the previous one. The Second Derivative Test is a direct application of concavity, which you have also studied. It provides a faster way to classify critical points than the First Derivative Test, but it is not always conclusive. Together, these topics form the foundation for understanding local extrema, which is essential for curve sketching and optimization. The next major idea is concavity and inflection points, because the Second Derivative Test is built directly on the behavior of f''(x). Understanding this flow helps you see the big picture of calculus.
+The mirror-image inconclusive case a maximum with f''(0) = 0.
 
-The concepts you've covered are now connecting together:
+  THE FUNCTION: f(x) = −x⁴.
 
-  Derivative
-    ↓
-  Increasing/Decreasing Functions
-    ↓
-  Critical Points
-    ↓
-  First Derivative Test
-    ↓
-  Second Derivative Test
-    ↓
-  Local Max/Min
-    ↓
-  Absolute Extrema
+  STEP 1 FIRST DERIVATIVE.
 
-And the next major idea is concavity and inflection points, because the Second Derivative Test is built directly on the behavior of f''(x).
+    f'(x) = −4x³.
+
+  STEP 2 CRITICAL NUMBER.
+
+    f'(x) = 0  ⇒  −4x³ = 0  ⇒  x = 0.
+
+    Critical number: c = 0.
+
+  STEP 3 SECOND DERIVATIVE.
+
+    f''(x) = −12x².
+
+  STEP 4 EVALUATE f''(c).
+
+    f''(0) = −12(0)² = 0.
+
+  STEP 5 SECOND DERIVATIVE TEST: INCONCLUSIVE.
+
+  STEP 6 FIRST DERIVATIVE TEST.
+
+    For x < 0: f'(x) = −4x³ > 0 (increasing).
+    For x > 0: f'(x) = −4x³ < 0 (decreasing).
+
+    Sign change: + → − ⇒ LOCAL MAXIMUM at x = 0.
+
+  STEP 7 COORDINATE.
+
+    f(0) = 0.
+
+    Local maximum point: (0, 0).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • f''(0) = 0 again, and the Second Derivative Test is inconclusive.
+    • But the point IS a local maximum, showing once more that
+      "inconclusive" does not mean "neither."
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-26. FINAL SUMMARY
+12. WORKED EXAMPLE 5 f(x) = x³ (INCONCLUSIVE, NEITHER)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Second Derivative Test is a quick and efficient way to classify critical points. The rules are: if f'(c) = 0 and f''(c) > 0, then f(c) is a local minimum; if f'(c) = 0 and f''(c) < 0, then f(c) is a local maximum; if f''(c) = 0, the test is inconclusive. The test is based on the concept of concavity: f''(c) > 0 means concave up (cup) → minimum; f''(c) < 0 means concave down (cap) → maximum. The Second Derivative Test is often faster than the First Derivative Test, but it does not work when f''(c) = 0. In such cases, you must use the First Derivative Test. The final memory rule is: first derivative = direction, second derivative = curvature. Positive second derivative = bowl = minimum. Negative second derivative = cap = maximum. This simple framework will help you remember and apply the Second Derivative Test effectively.
+The third possibility at an inconclusive point neither max nor min.
 
-Final memory rule:
-  First derivative = direction.
-  Second derivative = curvature.
+  THE FUNCTION: f(x) = x³.
 
-  f'(x) > 0 ⇒ UP
-  f'(x) < 0 ⇒ DOWN
-  f''(x) > 0 ⇒ BOWL ⇒ MIN
-  f''(x) < 0 ⇒ CAP ⇒ MAX
+  STEP 1 FIRST DERIVATIVE.
 
-  The Second Derivative Test is a fast way to classify critical points, but remember that if f''(c) = 0, the test is inconclusive and you should use the First Derivative Test instead.
+    f'(x) = 3x².
+
+  STEP 2 CRITICAL NUMBER.
+
+    f'(x) = 0  ⇒  3x² = 0  ⇒  x = 0.
+
+    Critical number: c = 0.
+
+  STEP 3 SECOND DERIVATIVE.
+
+    f''(x) = 6x.
+
+  STEP 4 EVALUATE f''(c).
+
+    f''(0) = 6(0) = 0.
+
+  STEP 5 SECOND DERIVATIVE TEST: INCONCLUSIVE.
+
+  STEP 6 FIRST DERIVATIVE TEST.
+
+    For x < 0: f'(x) = 3x² > 0 (increasing).
+    For x > 0: f'(x) = 3x² > 0 (increasing).
+
+    No sign change (+ → +) ⇒ NEITHER local max nor min.
+
+  STEP 7 INTERPRET.
+
+    x = 0 is a critical point but NOT an extremum. It is an INFLECTION
+    POINT with a horizontal tangent. The function is increasing
+    throughout ℝ (f' = 3x² ≥ 0 everywhere).
+
+  THE THREE INCONCLUSIVE EXAMPLES TOGETHER:
+
+    f(x) = x⁴:   f''(0) = 0 ⇒ inconclusive ⇒ actually MIN (via FDT).
+    f(x) = −x⁴:  f''(0) = 0 ⇒ inconclusive ⇒ actually MAX (via FDT).
+    f(x) = x³:   f''(0) = 0 ⇒ inconclusive ⇒ actually NEITHER (via FDT).
+
+    All three have f''(0) = 0, but the First Derivative Test
+    distinguishes all three cases. This is why the First Derivative
+    Test is called the "more robust" tool.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLE 6 f(x) = x³ − 3x² − 9x + 5 (MULTIPLE CRITICAL POINTS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A cubic with two critical points, both classified by the Second Derivative Test.
+
+  THE FUNCTION: f(x) = x³ − 3x² − 9x + 5.
+
+  STEP 1 FIRST DERIVATIVE.
+
+    f'(x) = 3x² − 6x − 9 = 3(x² − 2x − 3) = 3(x − 3)(x + 1).
+
+  STEP 2 CRITICAL NUMBERS.
+
+    f'(x) = 0  ⇒  x = 3 or x = −1.
+
+    Critical numbers: c = −1, c = 3.
+
+  STEP 3 SECOND DERIVATIVE.
+
+    f''(x) = 6x − 6.
+
+  STEP 4 EVALUATE f''(c).
+
+    f''(−1) = 6(−1) − 6 = −12 < 0  ⇒ LOCAL MAXIMUM at x = −1.
+    f''(3) = 6(3) − 6 = 12 > 0    ⇒ LOCAL MINIMUM at x = 3.
+
+  STEP 5 COORDINATES.
+
+    f(−1) = −1 − 3 + 9 + 5 = 10  ⇒ ( −1, 10) is the local maximum.
+    f(3) = 27 − 27 − 27 + 5 = −22 ⇒ (3, −22) is the local minimum.
+
+  INTERPRETATION:
+
+    The Second Derivative Test classified both critical points with
+    two evaluations of f''. A sign chart of f' would have required
+    testing three intervals. This illustrates the efficiency of the
+    Second Derivative Test when f'' is easy to compute and nonzero at
+    all critical points.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLE 7 SECOND DERIVATIVE TEST FAILS AT A CORNER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An example showing when the Second Derivative Test does not apply.
+
+  THE FUNCTION: f(x) = |x|.
+
+  STEP 1 FIRST DERIVATIVE (PIECEWISE).
+
+    f'(x) = −1 for x < 0.
+    f'(x) = +1 for x > 0.
+    f'(x) DNE at x = 0 (corner).
+
+  STEP 2 CRITICAL NUMBER.
+
+    f'(x) = 0 has no solution.
+    f'(x) DNE at x = 0 (in domain).
+
+    Critical number: c = 0.
+
+  STEP 3 CAN WE USE THE SECOND DERIVATIVE TEST?
+
+    The test requires f'(c) = 0. Here f'(0) does not exist, so the
+    Second Derivative Test does not apply.
+
+    We must use the First Derivative Test.
+
+  STEP 4 FIRST DERIVATIVE TEST.
+
+    f'(x) < 0 for x < 0 (decreasing).
+    f'(x) > 0 for x > 0 (increasing).
+
+    Sign change: − → + ⇒ LOCAL MINIMUM at x = 0.
+
+  STEP 5 COORDINATE.
+
+    f(0) = 0.
+
+    Local minimum point: (0, 0).
+
+  WHY THIS IS INSTRUCTIVE:
+
+    • The Second Derivative Test is silent at corners because it
+      requires f'(c) = 0. At |x|, f'(0) does not exist.
+    • The First Derivative Test handles the corner correctly.
+    • In general, whenever f' does not exist at a critical point,
+      the Second Derivative Test does not apply.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. SECOND DERIVATIVE TEST VS. FIRST DERIVATIVE TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The two tests are complementary tools. Understanding their differences helps you choose the right one.
+
+  THE COMPARISON TABLE:
+
+    Feature                  First Derivative Test      Second Derivative Test
+    ────────────────────────┼───────────────────────────┼─────────────────────────
+    Uses                     f' (sign change)           f'' (value at c)
+    Precondition             f continuous at c          f'(c) = 0 and f''(c) exists
+    Speed                    Requires sign chart         One evaluation
+    Handles f'(c) DNE?       Yes                        No
+    Handles f''(c) = 0?      Yes (via sign of f')       No (inconclusive)
+    Always classifies?       Yes                        No (inconclusive when f''(c) = 0)
+    When to use              Always                     When f'(c) = 0 and f'' easy
+
+  THE ADVANTAGES OF THE SECOND DERIVATIVE TEST:
+
+    • Faster when it applies (one evaluation, no sign chart).
+    • Clean for polynomials and functions with easy f''.
+    • Directly connected to the geometry of concavity.
+
+  THE ADVANTAGES OF THE FIRST DERIVATIVE TEST:
+
+    • Works at ALL critical points, including corners and cusps.
+    • Always gives a definitive answer (given f continuous at c).
+    • Provides the increasing/decreasing information needed for curve
+      sketching.
+
+  WHEN TO USE WHICH:
+
+    • Use the Second Derivative Test when:
+        - f'(c) = 0 (stationary point).
+        - f''(c) is easy to compute and evaluate.
+        - You are confident f''(c) ≠ 0.
+
+    • Use the First Derivative Test when:
+        - f''(c) = 0 (the Second Derivative Test is inconclusive).
+        - f'(c) does not exist (corner, cusp, vertical tangent).
+        - You also need the increasing/decreasing intervals.
+        - You want a more general, always-works classification.
+
+  THE CONSISTENCY CHECK:
+
+    When both tests apply (f'(c) = 0 and f''(c) ≠ 0), they must agree.
+    If they disagree, you have made an arithmetic error.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE SECOND DERIVATIVE TEST IN CURVE SKETCHING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The Second Derivative Test plays two roles in curve sketching: classifying critical points and revealing the concavity structure.
+
+  THE TWO ROLES:
+
+    (1) Classifying stationary points: after finding f'(x) = 0, use
+        f''(c) to determine whether each is a local max or min.
+
+    (2) Revealing concavity: the sign of f'' on each interval tells
+        you whether the graph is cup-shaped or cap-shaped. This is the
+        same information that classifies stationary points, so the
+        Second Derivative Test is naturally embedded in the curve-
+        sketching workflow.
+
+  THE CURVE ANALYSIS TABLE (WITH SECOND DERIVATIVE COLUMN):
+
+    Interval    | f'    | Behaviour    | f''    | Concavity | Shape
+    ────────────┼───────┼──────────────┼────────┼───────────┼───────
+    ...         | +/−   | incr/decr    | +/−    | up/down   | ...
+
+    The f'' column serves double duty: it tells you the concavity on
+    each interval AND, at stationary points, it classifies the type of
+    extremum.
+
+  THE WORKFLOW:
+
+    1. Domain and asymptotes.
+    2. Intercepts and symmetry.
+    3. f' analysis: critical points, increase/decrease.
+    4. f'' analysis: concavity, inflection points. ALSO classify
+       stationary points via the Second Derivative Test (if f'' ≠ 0).
+    5. Combined curve analysis table.
+    6. Sketch.
+
+  WHY THE SECOND DERIVATIVE TEST IS INTRINSIC TO SKETCHING:
+
+    In curve sketching, you are already computing f'' for the
+    concavity analysis. Using it to classify stationary points is
+    essentially free the same f''(c) values serve both purposes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. THE SECOND DERIVATIVE TEST IN OPTIMIZATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In applied optimization problems, the Second Derivative Test is often the fastest way to confirm that a critical point is a maximum or minimum.
+
+  THE ROLE IN OPTIMIZATION:
+
+    After setting up the objective function f(x) and solving f'(x) = 0
+    for the critical points, you need to classify each. The Second
+    Derivative Test:
+      • Confirms a MAXIMUM (f''(c) < 0) useful for profit, area,
+        volume, revenue maximization.
+      • Confirms a MINIMUM (f''(c) > 0) useful for cost, distance,
+        time minimization.
+      • Is inconclusive when f''(c) = 0 fall back to the First
+        Derivative Test or comparison of candidate values.
+
+  WHY IT IS ESPECIALLY USEFUL IN OPTIMIZATION:
+
+    Most optimization problems have a single critical point, and the
+    objective function is often a quadratic or a simple polynomial.
+    For these, f'' is easy to compute, and the Second Derivative Test
+    gives the classification immediately.
+
+  THE TYPICAL PATTERN:
+
+    Objective: maximize area A(x) = x(50 − x).
+    A'(x) = 50 − 2x, critical x = 25.
+    A''(x) = −2 < 0 ⇒ x = 25 is a local (and global) maximum.
+
+    This pattern (quadratic objective, f'' a nonzero constant)
+    covers most textbook optimization problems.
+
+  WHEN THE TEST FAILS IN OPTIMIZATION:
+
+    • When f''(c) = 0 e.g., a cost function with a flat critical
+      point. Use the First Derivative Test or compare boundary values.
+    • When the objective is not twice differentiable at the critical
+      point e.g., a piecewise objective with a corner. Use the
+      First Derivative Test.
+
+  THE CLOSED-INTERVAL COMPARISON:
+
+    Even when the Second Derivative Test works, you must still check
+    endpoints for absolute extrema on a closed interval. The test
+    classifies LOCAL extrema; the absolute extremum might be at a
+    boundary.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MISTAKE 1: Thinking f''(c) = 0 means "neither max nor min."
+    The most common error. f''(c) = 0 means the test is INCONCLUSIVE,
+    not that the point is neither. The point could be a max (f(x) =
+    −x⁴ at 0), a min (f(x) = x⁴ at 0), or neither (f(x) = x³ at 0).
+    Use the First Derivative Test to find out.
+
+  MISTAKE 2: Forgetting to find critical points first.
+    The test requires f'(c) = 0. You cannot apply the test without
+    first finding the stationary points. Evaluating f''(a) at a
+    non-critical point a tells you nothing about extrema.
+
+  MISTAKE 3: Reversing the signs.
+    f''(c) > 0 means MINIMUM (concave up, cup). f''(c) < 0 means
+    MAXIMUM (concave down, cap). This is easy to reverse by accident.
+    Memory: positive = bowl = bottom = min.
+
+  MISTAKE 4: Applying the test at a point where f'(c) does not exist.
+    The Second Derivative Test requires f'(c) = 0. At a corner (|x|
+    at 0), f'(0) does not exist, so the test is not applicable. Use
+    the First Derivative Test.
+
+  MISTAKE 5: Not computing the y-coordinate.
+    The test classifies the x-value, but the extremum is the point
+    (c, f(c)). Always compute f(c) for the final answer.
+
+  MISTAKE 6: Assuming the test classifies all critical points.
+    The test handles stationary points where f''(c) ≠ 0. It does not
+    handle f' DNE points or f''(c) = 0 points. For those, use the
+    First Derivative Test.
+
+  MISTAKE 7: Forgetting to check whether f''(c) exists.
+    If f'' does not exist at c, the test is silent. For example,
+    f(x) = x^(4/3) at x = 0 has f'(0) = 0 but f''(0) does not exist
+    (f''(x) = (4/9)x^(−2/3) → ∞ as x → 0). Use the First Derivative
+    Test.
+
+  MISTAKE 8: Applying the test to find ABSOLUTE extrema.
+    The Second Derivative Test finds LOCAL extrema. For absolute
+    extrema on a closed interval, also check endpoints. A local
+    maximum may not be the absolute maximum.
+
+  MISTAKE 9: Miscomputing f''(c).
+    Arithmetic errors in f''(c) lead to wrong classifications. Show
+    the computation clearly.
+
+  MISTAKE 10: Confusing the test with the concavity analysis.
+    The test uses concavity AT A POINT (f''(c)) to classify a
+    stationary point. The concavity analysis uses the sign of f'' on
+    INTERVALS to determine where the graph bends up or down. They are
+    related but distinct.
+
+  MISTAKE 11: Skipping the First Derivative Test when inconclusive.
+    When f''(c) = 0, you must switch to the First Derivative Test.
+    Stopping at "inconclusive" leaves the problem unsolved.
+
+  MISTAKE 12: Assuming the test works for every differentiable
+    function.
+
+    The test requires f'' to exist at the critical point. For
+    functions with vertical tangents or cusps at the critical point,
+    f'' may not exist, and the test does not apply.
+
+  MISTAKE 13: Forgetting that the test gives a NECESSARY but not
+    SUFFICIENT condition at f''(c) = 0.
+
+    When f''(c) ≠ 0, the test is definitive. When f''(c) = 0, it is
+    inconclusive, and the actual classification requires additional
+    analysis.
+
+  MISTAKE 14: Misidentifying the critical point.
+    The critical number must satisfy f'(c) = 0. Solving f'(x) = 0
+    incorrectly (algebra error) leads to wrong critical points and
+    wrong classifications.
+
+  MISTAKE 15: Using the test when f is not twice differentiable.
+    If f is not differentiable twice at c (e.g., piecewise functions
+    with kinks), the Second Derivative Test may not apply. Check the
+    differentiability before using the test.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE TEST
+    Suppose f'(c) = 0 and f''(c) exists.
+
+    f''(c) > 0  ⇒  LOCAL MINIMUM (concave up, cup).
+    f''(c) < 0  ⇒  LOCAL MAXIMUM (concave down, cap).
+    f''(c) = 0  ⇒  INCONCLUSIVE (use First Derivative Test).
+
+  THE MEMORY RULE
+    Positive second derivative = bowl = bottom = MIN.
+    Negative second derivative = cap = top = MAX.
+    Zero second derivative = no info = INCONCLUSIVE.
+
+  THE PRECONDITIONS
+    (1) f'(c) = 0 (stationary point).
+    (2) f''(c) exists.
+    If either fails, the test does not apply.
+
+  THE LIMITATIONS
+    Does not apply at f'(c) DNE (corners, cusps, vertical tangents).
+    Inconclusive when f''(c) = 0.
+    Does not find absolute extrema (need endpoint check).
+
+  THE THREE INCONCLUSIVE EXAMPLES
+    f(x) = x⁴:   f''(0) = 0 ⇒ inconclusive ⇒ actually MIN (via FDT).
+    f(x) = −x⁴:  f''(0) = 0 ⇒ inconclusive ⇒ actually MAX (via FDT).
+    f(x) = x³:   f''(0) = 0 ⇒ inconclusive ⇒ actually NEITHER (via FDT).
+
+  THE COMPARISON WITH THE FIRST DERIVATIVE TEST
+    Feature                  First Derivative Test      Second Derivative Test
+    ────────────────────────┼───────────────────────────┼─────────────────────────
+    Uses                     f' (sign change)           f'' (value at c)
+    Handles f'(c) DNE?       Yes                        No
+    Handles f''(c) = 0?      Yes                        No (inconclusive)
+    Always classifies?       Yes                        No
+    Speed                    Sign chart                 One evaluation
+    When to use              Always                     When f'(c) = 0 and f'' easy
+
+  THE PROCEDURE
+    1. Compute f'(x).
+    2. Solve f'(x) = 0 for critical numbers.
+    3. Compute f''(x).
+    4. Evaluate f''(c) at each critical number.
+    5. Classify: f''(c) > 0 ⇒ min; f''(c) < 0 ⇒ max; f''(c) = 0 ⇒
+       inconclusive.
+    6. For inconclusive points, use the First Derivative Test.
+    7. Compute f(c) for the extremum points.
+
+  WORKED EXAMPLES (summary)
+    f(x) = x² − 4x + 3:      f'(2) = 0, f''(2) = 2 > 0 ⇒ local min (2, −1).
+    f(x) = −x² + 4x + 1:     f'(2) = 0, f''(2) = −2 < 0 ⇒ local max (2, 5).
+    f(x) = x⁴:               f'(0) = 0, f''(0) = 0 ⇒ inconclusive ⇒
+                             FDT: − → + ⇒ local min (0, 0).
+    f(x) = −x⁴:              f'(0) = 0, f''(0) = 0 ⇒ inconclusive ⇒
+                             FDT: + → − ⇒ local max (0, 0).
+    f(x) = x³:               f'(0) = 0, f''(0) = 0 ⇒ inconclusive ⇒
+                             FDT: + → + ⇒ neither (inflection).
+    f(x) = x³ − 3x² − 9x + 5:
+                             f'(−1) = 0, f''(−1) = −12 < 0 ⇒ local max (−1, 10);
+                             f'(3) = 0, f''(3) = 12 > 0 ⇒ local min (3, −22).
+    f(x) = |x|:              f'(0) DNE ⇒ Second Derivative Test does
+                             not apply; FDT: − → + ⇒ local min (0, 0).
+
+  COMMON ERRORS
+    Thinking f''(c) = 0 means "neither" (it means inconclusive).
+    Forgetting to find f'(c) = 0 first.
+    Reversing the sign convention (f'' > 0 = min, not max).
+    Applying the test at f'(c) DNE.
+    Forgetting the y-coordinate.
+    Assuming the test handles all critical points.
+    Forgetting to check f''(c) exists.
+    Applying the test to find absolute extrema.
+    Skipping the First Derivative Test when inconclusive.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The Second Derivative Test is the fast classifier of stationary
+  points. It uses the concavity of the graph the sign of f'' at the
+  critical point to decide whether a horizontal tangent is at the
+  bottom of a cup (minimum) or the top of a cap (maximum). When it
+  applies, it is one evaluation away from the answer. When it does
+  not (f'(c) DNE or f''(c) = 0), it is silent, and the First
+  Derivative Test takes over.
+
+The five operational truths:
+
+  1. The test is about concavity at the critical point.
+       f''(c) > 0 means the graph is concave up at c, so the horizontal
+       tangent sits at the bottom of a cup a local minimum.
+       f''(c) < 0 means concave down, so the tangent sits at the top
+       of a cap a local maximum. This is the whole test.
+
+  2. The precondition is f'(c) = 0.
+       The test applies only at stationary points. It does not
+       classify critical points where f' does not exist (corners,
+       cusps, vertical tangents). For those, use the First Derivative
+       Test.
+
+  3. f''(c) = 0 means INCONCLUSIVE, not "neither."
+       The test gives no information when f''(c) = 0. The point could
+       be a local minimum (x⁴ at 0), a local maximum (−x⁴ at 0), or
+       neither (x³ at 0). All three cases have f''(0) = 0, but the
+       First Derivative Test distinguishes them.
+
+  4. The test is faster but less general.
+       One evaluation of f'' classifies a stationary point, versus a
+       full sign chart for the First Derivative Test. But the Second
+       Derivative Test fails when f''(c) = 0 or f'(c) DNE. Knowing
+       both tests gives you flexibility.
+
+  5. The First Derivative Test is the reliable fallback.
+       Whenever the Second Derivative Test is inconclusive or
+       inapplicable, use the First Derivative Test. It always
+       classifies (given f continuous at c and the sign of f' is
+       testable on both sides).
+
+The connection to the rest of calculus:
+
+  The chain of implications is:
+
+    Differentiation  →  f' computable.
+    Stationary points  →  f'(c) = 0; candidates for extrema.
+    Second derivative  →  f''(c); concavity at c.
+    Second Derivative Test  →  classify the stationary points as max,
+                               min, or inconclusive.
+    First Derivative Test  →  fallback for inconclusive cases.
+    Curve sketching  →  integrate extrema, concavity, and inflection
+                        points into a complete picture.
+    Optimization  →  classify the critical points of the objective.
+
+  The topic connects to:
+
+    • Concavity: the second derivative measures concavity, and the
+      test uses concavity at the critical point to classify it.
+
+    • First Derivative Test: the more general classification tool;
+      the Second Derivative Test is often faster when it applies.
+
+    • Points of Inflection: where concavity changes; the Second
+      Derivative Test is inconclusive at some inflection points
+      (e.g., f(x) = x³ at 0).
+
+    • Relative Maximum and Minimum: the test classifies relative
+      extrema at stationary points.
+
+    • Curve sketching: the test is embedded in the curve analysis
+      (classifying extrema and revealing concavity simultaneously).
+
+    • Optimization: the test is the standard quick check for whether
+      a critical point of an objective function is a maximum or
+      minimum.
+
+  The single most important formula:
+    f'(c) = 0 and f''(c) > 0  ⇒  LOCAL MINIMUM.
+    f'(c) = 0 and f''(c) < 0  ⇒  LOCAL MAXIMUM.
+    f'(c) = 0 and f''(c) = 0  ⇒  INCONCLUSIVE (use First Derivative Test).
+
+  The single most important discipline:
+    Find f'(x), solve f'(x) = 0, compute f''(x), evaluate f''(c) at
+    each critical point, and classify. When f''(c) = 0 or f'(c) DNE,
+    switch to the First Derivative Test. Do not confuse "inconclusive"
+    with "neither." Do not apply the test without first checking
+    f'(c) = 0. Every Second Derivative Test problem reduces to this
+    sequence, and every common error is a failure to follow it.
   `,
   examples: [
-    "f(x) = x² - 4x + 3 → f'(x) = 2x - 4, c = 2, f''(x) = 2 > 0 → local min at (2,-1)",
-    "f(x) = -x² + 4x + 1 → f'(x) = -2x + 4, c = 2, f''(x) = -2 < 0 → local max at (2,5)",
-    "f(x) = x⁴ → f'(x) = 4x³, c = 0, f''(0) = 0 → inconclusive (actually local min)",
-    "f(x) = -x⁴ → f'(x) = -4x³, c = 0, f''(0) = 0 → inconclusive (actually local max)",
-    "f(x) = x³ → f'(x) = 3x², c = 0, f''(0) = 0 → inconclusive (neither)",
-    "f(x) = x³ - 3x² - 9x + 5 → f''(-1) = -12 → local max, f''(3) = 12 → local min",
-    "f''(c) > 0 → MIN, f''(c) < 0 → MAX, f''(c) = 0 → INCONCLUSIVE",
+    "f(x) = x² − 4x + 3: f'(x) = 2x − 4, critical x = 2; f''(x) = 2 > 0 ⇒ local minimum at (2, −1)",
+    "f(x) = −x² + 4x + 1: f'(x) = −2x + 4, critical x = 2; f''(x) = −2 < 0 ⇒ local maximum at (2, 5)",
+    "f(x) = x⁴: f'(x) = 4x³, critical x = 0; f''(x) = 12x², f''(0) = 0 ⇒ INCONCLUSIVE; First Derivative Test: f' < 0 on (−∞, 0), f' > 0 on (0, ∞) ⇒ local minimum at (0, 0)",
+    "f(x) = −x⁴: f'(x) = −4x³, critical x = 0; f''(x) = −12x², f''(0) = 0 ⇒ INCONCLUSIVE; First Derivative Test: f' > 0 on (−∞, 0), f' < 0 on (0, ∞) ⇒ local maximum at (0, 0)",
+    "f(x) = x³: f'(x) = 3x², critical x = 0; f''(x) = 6x, f''(0) = 0 ⇒ INCONCLUSIVE; First Derivative Test: f' > 0 on both sides ⇒ NEITHER (inflection point at (0, 0))",
+    "f(x) = x³ − 3x² − 9x + 5: f'(x) = 3(x − 3)(x + 1), critical x = −1, 3; f''(x) = 6x − 6; f''(−1) = −12 < 0 ⇒ local max (−1, 10); f''(3) = 12 > 0 ⇒ local min (3, −22)",
+    "f(x) = |x|: f'(x) DNE at x = 0 ⇒ Second Derivative Test does NOT apply; First Derivative Test: f' − → + ⇒ local minimum at (0, 0)",
+    "f(x) = x^(4/3): f'(x) = (4/3)x^(1/3), critical x = 0 (f'(0) = 0); f''(x) = (4/9)x^(−2/3), f''(0) DNE ⇒ Second Derivative Test does not apply; First Derivative Test: f' − → + ⇒ local min (0, 0)",
+    "f(x) = x³ + x: f'(x) = 3x² + 1 > 0 everywhere; no critical numbers; no extrema; Second Derivative Test not applicable",
+    "f(x) = e^x: f'(x) = e^x > 0; no critical numbers; no extrema",
+    "f(x) = e^(−x²): f'(x) = −2x e^(−x²), critical x = 0; f''(x) = (4x² − 2) e^(−x²), f''(0) = −2 < 0 ⇒ local maximum at (0, 1)",
+    "f(x) = ln x: f'(x) = 1/x > 0 on (0, ∞); no critical numbers; no extrema",
+    "The procedure: f'(x) → solve f'(x) = 0 → f''(x) → f''(c) → classify → compute f(c) → report (c, f(c))",
+    "The memory rule: positive second derivative = bowl = minimum; negative second derivative = cap = maximum; zero second derivative = inconclusive",
+    "The three cases: f''(c) > 0 ⇒ min; f''(c) < 0 ⇒ max; f''(c) = 0 ⇒ inconclusive",
+    "The preconditions: f'(c) = 0 (stationary point) AND f''(c) exists. If either fails, the test does not apply",
+    "The limitation at corners: f'(c) DNE ⇒ Second Derivative Test cannot be used; use First Derivative Test (e.g., |x| at 0, x^(4/3) at 0)",
+    "The limitation at f''(c) = 0: inconclusive; three possibilities (min, max, neither) distinguished by First Derivative Test",
+    "Three canonical inconclusive examples: x⁴ at 0 (actually min); −x⁴ at 0 (actually max); x³ at 0 (actually neither)",
+    "The comparison: Second Derivative Test is faster when it applies; First Derivative Test is more general (handles f' DNE and f'' = 0)",
+    "The consistency check: when both tests apply, they must agree if not, check the arithmetic",
+    "In curve sketching: the Second Derivative Test classifies stationary points AND reveals concavity the f'' computation serves both purposes",
+    "In optimization: the Second Derivative Test quickly confirms whether a critical point is a max (f'' < 0) or min (f'' > 0); must still check endpoints for absolute extrema",
+    "Common error: assuming f''(c) = 0 means 'neither' it means inconclusive; the point could be a min, max, or neither",
+    "Common error: applying the test without first finding f'(c) = 0 the test requires a stationary point",
+    "Common error: reversing the signs f''(c) > 0 is MINIMUM (not maximum)",
+    "Common error: applying the test at f'(c) DNE (corner, cusp) the test requires f'(c) = 0",
+    "Common error: forgetting the y-coordinate the extremum is the point (c, f(c))",
+    "Common error: assuming the test handles all critical points it does not handle f'(c) DNE or f''(c) = 0",
+    "Common error: applying the test to find absolute extrema the test finds LOCAL extrema; use closed-interval method for absolute",
+    "The Big Idea: the Second Derivative Test classifies stationary points by concavity (f''(c) > 0 = min, f''(c) < 0 = max, f''(c) = 0 = inconclusive); it is fast when it applies, but must be complemented by the First Derivative Test for corners and inconclusive cases",
   ],
 };
 

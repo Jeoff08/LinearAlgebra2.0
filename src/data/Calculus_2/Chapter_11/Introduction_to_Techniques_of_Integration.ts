@@ -1,575 +1,816 @@
-// filename: IntroductionToTechniquesOfIntegration.ts
+// filename: introduction-to-techniques-of-integration-calculus.ts
 
 const topic = {
-  id: "introduction-to-techniques-of-integration",
-  title: "Introduction to Techniques of Integration",
+  id: "introduction-to-techniques-of-integration-calculus",
+  title: "Introduction to Techniques of Integration — A Calculus Perspective",
   summary:
-    "A comprehensive overview of the major integration techniques used in Calculus 2, including substitution, integration by parts, trigonometric integrals, trigonometric substitution, partial fractions, reduction formulas, improper integrals, and numerical integration.",
+    "Techniques of integration are the systematic methods for finding antiderivatives when the basic rules (power rule, constant multiple, sum rule) are not enough. In calculus, the whole toolkit is organised by one principle: every integration technique is a differentiation rule read backwards. Substitution reverses the chain rule; integration by parts reverses the product rule; trigonometric techniques reverse trigonometric differentiation; partial fractions reverses the algebra of rational combination; reduction formulas are repeated applications of the product rule or substitution; improper integrals are limits of definite integrals; numerical integration approximates the definite integral. This treatment develops the unifying principle, the full technique catalogue, the pattern-recognition decision tree, the worked examples for each technique, and the standard pitfalls.",
   details: `
-Techniques of Integration are methods used to find antiderivatives when the basic integration rules—such as the Power Rule, Constant Multiple Rule, and Sum Rule—are not enough.
+Integration is the reverse of differentiation. For simple functions, the basic rules — power rule, constant multiple rule, sum rule, and the standard antiderivative formulas — suffice. But most integrals require one of a small set of systematic techniques. The entire toolkit is organised by a single unifying principle: **every integration technique is a differentiation rule read backwards**. This expanded treatment develops the unifying principle, the complete catalogue of techniques, the pattern-recognition decision tree, worked examples for each technique, and the standard pitfalls.
 
-Recall that integration is the reverse process of differentiation:
-
-  ∫ f(x) dx = F(x) + C
-
-if:
-
-  F'(x) = f(x).
-
-For simple functions, integration is straightforward. For example:
-
-  ∫ x⁴ dx = x⁵/5 + C.
-
-But many integrals cannot be solved directly with the Power Rule. For these, we use specialized integration techniques.
+  • Substitution:         reverses the Chain Rule.
+  • Integration by parts: reverses the Product Rule.
+  • Trigonometric integrals: reverses the differentiation of sin^m x cos^n x.
+  • Trigonometric substitution: reverses the differentiation of radical functions.
+  • Partial fractions:    reverses the algebra of combining rational functions.
+  • Reduction formulas:   reverses repeated differentiation (or repeated integration by parts).
+  • Improper integrals:   extends the definite integral to infinite limits or unbounded integrands.
+  • Numerical integration: approximates the definite integral when no elementary
+                            antiderivative exists.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHY DO WE NEED TECHNIQUES OF INTEGRATION?
+1. THE UNIFYING PRINCIPLE — EVERY TECHNIQUE IS A DIFFERENTIATION RULE REVERSED
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider:
+Differentiation has a small set of rules:
 
-  ∫ x cos(x²) dx
+  • Sum Rule:        (f + g)' = f' + g'
+  • Constant Multiple: (cf)' = cf'
+  • Power Rule:      (x^n)' = n x^(n−1)
+  • Product Rule:    (fg)' = f'g + fg'
+  • Quotient Rule:   (f/g)' = (f'g − fg')/g²
+  • Chain Rule:      (f(g(x)))' = f'(g(x)) g'(x)
+  • Trigonometric rules: sin' = cos, cos' = −sin, tan' = sec², …
+  • Exponential and log: (e^x)' = e^x, (ln x)' = 1/x
+  • Inverse trigonometric: (arctan x)' = 1/(1 + x²), (arcsin x)' = 1/√(1 − x²), …
 
-The Power Rule cannot be applied directly because x² appears inside the cosine function.
+Every integration technique is one of these rules read backwards:
 
-Or consider:
+  Sum Rule         ↔  Sum Rule for integration
+  Constant Multiple ↔  Constant Multiple for integration
+  Power Rule       ↔  Reverse Power Rule
+  Product Rule     ↔  Integration by Parts
+  Quotient Rule    ↔  Partial Fractions (and the quotient-rule-derived identities)
+  Chain Rule       ↔  Integration by Substitution
+  Trig rules       ↔  Trigonometric Integrals and Trigonometric Substitution
+  Exp/Log rules    ↔  ∫ e^x dx, ∫ dx/x
+  Inverse trig     ↔  ∫ dx/(1 + x²), ∫ dx/√(1 − x²)
 
-  ∫ x eˣ dx
+The practical consequence: when you see an integral, you identify the differentiation rule that *would have produced* the integrand, and you reverse it.
 
-There is no single basic rule that immediately solves this.
+  • Integrand is a composition times the derivative of the inside → reverse the Chain Rule → **substitution**.
+  • Integrand is a product of two functions of different kinds → reverse the Product Rule → **integration by parts**.
+  • Integrand is a rational function → reverse the combination of partial fractions → **partial fractions**.
+  • Integrand is a trigonometric power → reverse the trigonometric differentiation rules → **trigonometric integrals / identities**.
+  • Integrand involves a radical √(a² ± x²) → reverse the trigonometric substitution → **trig substitution**.
+  • Integrand is a high power → reverse repeated differentiation → **reduction formulas**.
 
-Another example is:
-
-  ∫ 1/(x² + 1) dx
-
-This requires recognizing the derivative pattern of the inverse tangent function.
-
-Therefore, techniques of integration help us transform a complicated integral into a form that we already know how to integrate.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. THE MAIN TECHNIQUES OF INTEGRATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The major techniques commonly studied in Calculus 2 include:
-
-  • Integration by Substitution
-  • Integration by Parts
-  • Trigonometric Integrals
-  • Trigonometric Substitution
-  • Integration of Rational Functions (Partial Fractions)
-  • Reduction Formulas
-  • Improper Integrals
-  • Numerical Integration
-
-Each technique is useful for a different type of integral.
+The whole topic is therefore a catalogue of "reverse the rule" techniques, organised by the structure of the integrand.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. INTEGRATION BY SUBSTITUTION
+2. THE COMPLETE TECHNIQUE CATALOGUE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The substitution method, often called u-substitution, is one of the most important integration techniques.
+The standard Calculus 2 techniques, in the order in which they are usually taught:
 
-It is essentially the reverse of the Chain Rule.
+  BASIC RULES
+    Power Rule:            ∫ x^n dx = x^(n+1)/(n+1) + C,  n ≠ −1.
+    Constant Multiple:     ∫ c f dx = c ∫ f dx.
+    Sum and Difference:    ∫ (f ± g) dx = ∫ f dx ± ∫ g dx.
+    Standard formulas:     ∫ e^x dx = e^x + C, ∫ sin x dx = −cos x + C,
+                           ∫ dx/x = ln|x| + C, ∫ dx/(1 + x²) = arctan x + C,
+                           ∫ dx/√(1 − x²) = arcsin x + C.
 
-Recall:
+  SUBSTITUTION (u-substitution)
+    Reverses the Chain Rule. Used when the integrand is f(g(x))·g'(x).
+    Formula: ∫ f(g(x)) g'(x) dx = ∫ f(u) du,  u = g(x), du = g'(x) dx.
 
-  d/dx [F(g(x))] = F'(g(x)) · g'(x).
+  INTEGRATION BY PARTS
+    Reverses the Product Rule. Used when the integrand is a product of two
+    functions of different kinds (algebraic × exponential, algebraic × trig,
+    logarithmic, inverse trig).
+    Formula: ∫ u dv = u v − ∫ v du.
 
-Therefore, when integrating something that looks like:
+  TRIGONOMETRIC INTEGRALS
+    Handles powers and products of sin x, cos x, tan x, sec x, csc x, cot x.
+    Uses Pythagorean identities (sin² x + cos² x = 1, 1 + tan² x = sec² x,
+    1 + cot² x = csc² x) and half-angle identities
+    (sin² x = (1 − cos 2x)/2, cos² x = (1 + cos 2x)/2).
 
-  F'(g(x)) · g'(x),
+  TRIGONOMETRIC SUBSTITUTION
+    Handles integrands containing √(a² − x²), √(a² + x²), √(x² − a²).
+    Substitutions:
+      √(a² − x²):  x = a sin θ,  dx = a cos θ dθ.
+      √(a² + x²):  x = a tan θ,  dx = a sec² θ dθ.
+      √(x² − a²):  x = a sec θ,  dx = a sec θ tan θ dθ.
 
-we can substitute:
+  PARTIAL FRACTIONS
+    Handles rational functions P(x)/Q(x). Decomposes the integrand into simpler
+    fractions that integrate to logarithms and arctangents. The four cases:
+    distinct linear, repeated linear, distinct irreducible quadratic, repeated
+    irreducible quadratic.
 
-  u = g(x).
+  REDUCTION FORMULAS
+    Express a family of integrals I_n in terms of lower-order integrals. Derived
+    by integration by parts or substitution. Example:
+      ∫ sin^n x dx = −(1/n) sin^(n−1) x cos x + ((n − 1)/n) ∫ sin^(n−2) x dx.
 
-Then:
+  IMPROPER INTEGRALS
+    Extend the definite integral to infinite limits or unbounded integrands by
+    taking a limit:
+      ∫ from a to ∞ f dx = lim(t→∞) ∫ from a to t f dx.
+      ∫ from a to b f dx (singular at a) = lim(t→a⁺) ∫ from t to b f dx.
+    The integral converges if the limit is finite; otherwise it diverges.
 
-  du = g'(x) dx.
+  NUMERICAL INTEGRATION
+    Approximates the definite integral when no elementary antiderivative exists:
+      Trapezoidal Rule, Midpoint Rule, Simpson's Rule.
+    Each is a weighted Riemann sum with a known error order.
 
-Example
-
-Evaluate:
-
-  ∫ 2x cos(x²) dx.
-
-Let:
-
-  u = x².
-
-Then:
-
-  du = 2x dx.
-
-Therefore:
-
-  ∫ 2x cos(x²) dx = ∫ cos u du.
-
-Since:
-
-  ∫ cos u du = sin u + C,
-
-we substitute u = x²:
-
-  sin(x²) + C
-
-When should you use substitution?
-
-Look for:
-
-  • A function inside another function
-  • The derivative of the inside function appearing outside
-  • Expressions such as ∫ 2x(x² + 1)⁵ dx or ∫ 3x²/(x³ + 4) dx.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-4. INTEGRATION BY PARTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Integration by parts is useful when the integrand is a product of two functions.
-
-It is based on the Product Rule:
-
-  d/dx [u v] = u dv/dx + v du/dx.
-
-The integration formula is:
-
-  ∫ u dv = u v - ∫ v du
-
-A common situation is:
-
-  ∫ x eˣ dx.
-
-Choose:
-
-  u = x
-
-and:
-
-  dv = eˣ dx.
-
-Then:
-
-  du = dx
-
-and:
-
-  v = eˣ.
-
-Using integration by parts:
-
-  ∫ x eˣ dx = x eˣ - ∫ eˣ dx.
-
-Therefore:
-
-  ∫ x eˣ dx = x eˣ - eˣ + C
-
-or:
-
-  eˣ(x - 1) + C
-
-Choosing u
-
-A useful guideline is LIATE:
-
-  L — Logarithmic functions
-  I — Inverse trigonometric functions
-  A — Algebraic functions
-  T — Trigonometric functions
-  E — Exponential functions
-
-Functions appearing earlier in this list are generally good choices for u.
+Each technique is a "reverse the rule" method, and together they cover every
+elementary antiderivative that exists in closed form.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. TRIGONOMETRIC INTEGRALS
+3. SUBSTITUTION — REVERSING THE CHAIN RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Some integrals contain powers of sine, cosine, tangent, secant, and other trigonometric functions.
+The Chain Rule states: (f(g(x)))' = f'(g(x))·g'(x). Read backwards:
 
-For example:
+  ∫ f(g(x)) · g'(x) dx = ∫ f(u) du,   with u = g(x), du = g'(x) dx.
 
-  ∫ sin³ x cos x dx.
+The integrand must contain a composition f(g(x)) *and* the derivative g'(x) of the inner function (up to a constant multiple). The substitution u = g(x) removes the composition and leaves an integral in u.
 
-Because the derivative of sin x is cos x, substitution works:
+Worked example — ∫ 2x cos(x²) dx:
 
-  u = sin x
+  u = x²,  du = 2x dx.
+  ∫ 2x cos(x²) dx = ∫ cos u du = sin u + C = sin(x²) + C.
 
-so:
+Worked example — ∫ x e^(x²) dx:
 
-  du = cos x dx.
+  u = x²,  du = 2x dx  ⇒  x dx = du/2.
+  ∫ x e^(x²) dx = (1/2) ∫ e^u du = (1/2) e^u + C = (1/2) e^(x²) + C.
 
-Therefore:
+Worked example — ∫ 3x²/(x³ + 4) dx:
 
-  ∫ sin³ x cos x dx = ∫ u³ du.
+  u = x³ + 4,  du = 3x² dx.
+  ∫ 3x²/(x³ + 4) dx = ∫ du/u = ln|u| + C = ln|x³ + 4| + C.
 
-Thus:
+Worked example — ∫ cos x/(1 + sin² x) dx:
 
-  = u⁴/4 + C
+  u = sin x,  du = cos x dx.
+  ∫ cos x/(1 + sin² x) dx = ∫ du/(1 + u²) = arctan u + C = arctan(sin x) + C.
 
-and:
-
-  sin⁴ x/4 + C
-
-However, other trigonometric integrals may require identities such as:
-
-  sin² x + cos² x = 1
-
-and:
-
-  1 + tan² x = sec² x.
+The recognition pattern: a composition plus the derivative of the inside.
+The most common error: forgetting the constant-multiple adjustment when
+g'(x) is not exactly present.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. TRIGONOMETRIC IDENTITIES IN INTEGRATION
+4. INTEGRATION BY PARTS — REVERSING THE PRODUCT RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Trigonometric identities allow us to rewrite an integral into a form that is easier to integrate.
+The Product Rule states: (uv)' = u v' + v u'. Read backwards:
 
-Important identities include:
+  ∫ u dv = u v − ∫ v du.
 
-Pythagorean identities
+The formula converts a difficult product integral into a boundary term and a
+hopefully simpler integral. The choice of u and dv is guided by LIATE (Log,
+Inverse trig, Algebraic, Trig, Exponential): choose u as the highest-priority
+function.
 
-  sin² x + cos² x = 1
-  1 + tan² x = sec² x
-  1 + cot² x = csc² x
+Worked example — ∫ x e^x dx:
 
-Double-angle identities
+  u = x,  dv = e^x dx,  du = dx,  v = e^x.
+  ∫ x e^x dx = x e^x − ∫ e^x dx = x e^x − e^x + C = e^x(x − 1) + C.
 
-  sin² x = (1 - cos 2x)/2
-  cos² x = (1 + cos 2x)/2
+Worked example — ∫ x sin x dx:
 
-For example:
+  u = x,  dv = sin x dx,  du = dx,  v = −cos x.
+  ∫ x sin x dx = −x cos x − ∫ (−cos x) dx = −x cos x + sin x + C.
 
-  ∫ cos² x dx
+Worked example — ∫ ln x dx:
 
-cannot be directly solved using the basic Power Rule because the variable is inside a trigonometric function.
+  u = ln x,  dv = dx,  du = dx/x,  v = x.
+  ∫ ln x dx = x ln x − ∫ dx = x ln x − x + C.
 
-Using:
+Worked example — ∫ e^x sin x dx (cyclic):
 
-  cos² x = (1 + cos 2x)/2,
+  Two applications of integration by parts return the original integral; solving
+  for it algebraically gives ∫ e^x sin x dx = (1/2) e^x (sin x − cos x) + C.
 
-we get:
-
-  ∫ cos² x dx = (1/2) ∫ (1 + cos 2x) dx.
-
-Therefore:
-
-  = x/2 + sin 2x/4 + C.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. TRIGONOMETRIC SUBSTITUTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Trigonometric substitution is used for integrals containing expressions involving square roots such as:
-
-  √(a² - x²), √(a² + x²), or √(x² - a²).
-
-The goal is to use a trigonometric identity to simplify the square root.
-
-Example pattern
-
-For:
-
-  √(a² - x²),
-
-we commonly use:
-
-  x = a sin θ.
-
-Because:
-
-  1 - sin² θ = cos² θ,
-
-we obtain:
-
-  √(a² - x²) = a cos θ.
-
-This transforms an algebraic expression into a trigonometric one.
+The recognition pattern: a product of two functions of different kinds, neither
+being the derivative of the other.
+The most common error: wrong choice of u and dv; the resulting integral must be
+*simpler*, not more complicated.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. PARTIAL FRACTIONS
+5. TRIGONOMETRIC INTEGRALS — REVERSING TRIGONOMETRIC DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Partial fractions are used primarily to integrate rational functions:
+Powers and products of sin x, cos x, tan x, sec x, csc x, cot x are integrated
+by combining substitution with trigonometric identities.
 
-  P(x) / Q(x).
+  • ODD POWER OF SIN OR COS:
+      Split off one factor and convert the rest using sin² + cos² = 1.
+  • EVEN POWERS OF SIN AND COS:
+      Use the half-angle identities sin² x = (1 − cos 2x)/2, cos² x = (1 + cos 2x)/2.
+  • POWERS OF TAN AND SEC:
+      Use 1 + tan² x = sec² x and 1 + cot² x = csc² x.
+      When the power of sec is even, substitute u = tan x.
+      When the power of tan is odd, substitute u = sec x.
 
-For example:
+Worked example — ∫ sin³ x cos x dx:
 
-  ∫ 1/((x - 1)(x + 2)) dx.
+  u = sin x,  du = cos x dx.
+  ∫ sin³ x cos x dx = ∫ u³ du = u⁴/4 + C = sin⁴ x/4 + C.
 
-We decompose:
+Worked example — ∫ cos² x dx:
 
-  1/((x - 1)(x + 2)) = A/(x - 1) + B/(x + 2).
+  cos² x = (1 + cos 2x)/2.
+  ∫ (1 + cos 2x)/2 dx = x/2 + (sin 2x)/4 + C.
 
-Solving for the constants gives:
+Worked example — ∫ sin⁴ x dx:
 
-  A = 1/3, B = -1/3.
+  sin⁴ x = (sin² x)² = ((1 − cos 2x)/2)² = (1 − 2 cos 2x + cos² 2x)/4.
+  ∫ = x/4 − (sin 2x)/8 + (1/4) ∫ cos² 2x dx.
+  Use cos² 2x = (1 + cos 4x)/2:
+  ∫ = x/4 − (sin 2x)/8 + x/8 + (sin 4x)/32 + C = (3x)/8 − (sin 2x)/8 + (sin 4x)/32 + C.
 
-Therefore:
+Worked example — ∫ tan x sec² x dx:
 
-  ∫ 1/((x - 1)(x + 2)) dx = (1/3) ∫ 1/(x - 1) dx - (1/3) ∫ 1/(x + 2) dx.
+  u = tan x,  du = sec² x dx.
+  ∫ tan x sec² x dx = ∫ u du = u²/2 + C = tan² x/2 + C.
+  (Equivalently, sec² x/2 + C, since sec² x = 1 + tan² x.)
 
-Thus:
-
-  (1/3) ln|x - 1| - (1/3) ln|x + 2| + C
-
-Partial fractions are particularly important when the denominator can be factored.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-9. REDUCTION FORMULAS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A reduction formula expresses a complicated integral in terms of a simpler integral.
-
-For example, integrals involving high powers may be reduced step by step.
-
-Instead of directly solving:
-
-  ∫ sin⁷ x dx,
-
-we may develop a relationship that connects it to:
-
-  ∫ sin⁵ x dx,
-
-which can then be connected to:
-
-  ∫ sin³ x dx,
-
-and eventually:
-
-  ∫ sin x dx.
-
-Reduction formulas are particularly useful for families of integrals involving powers of:
-
-  x, sin x, cos x, eˣ,
-
-and other functions.
+The recognition pattern: powers and products of trigonometric functions.
+The most common error: forgetting the identities; choosing the wrong substitution.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. IMPROPER INTEGRALS
+6. TRIGONOMETRIC SUBSTITUTION — REVERSING THE DERIVATIVE OF RADICAL FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Some integrals cannot be evaluated using an ordinary finite interval or an ordinary bounded function.
+When the integrand contains a radical of the form √(a² − x²), √(a² + x²), or
+√(x² − a²), a trigonometric substitution removes the radical by using the
+Pythagorean identities.
 
-For example:
+  RADICAL              SUBSTITUTION         IDENTITY USED
+  ──────────────────── ──────────────────── ────────────────────────────────
+  √(a² − x²)           x = a sin θ          a² − a² sin² θ = a² cos² θ
+  √(a² + x²)           x = a tan θ          a² + a² tan² θ = a² sec² θ
+  √(x² − a²)           x = a sec θ          a² sec² θ − a² = a² tan² θ
 
-  ∫₁^∞ 1/x² dx.
+Worked example — ∫ √(a² − x²) dx:
 
-Because infinity is not an ordinary number, we rewrite the integral using a limit:
+  Substitute x = a sin θ,  dx = a cos θ dθ.
+  √(a² − x²) = √(a² − a² sin² θ) = a cos θ.
+  ∫ a cos θ · a cos θ dθ = a² ∫ cos² θ dθ = a²(θ/2 + sin 2θ/4) + C.
+  Back-substitute θ = arcsin(x/a), sin 2θ = 2 sin θ cos θ = 2(x/a)(√(a² − x²)/a):
+  ∫ = (a²/2) arcsin(x/a) + (x/2) √(a² − x²) + C.
 
-  ∫₁^∞ 1/x² dx = lim_{b→∞} ∫₁^b 1/x² dx.
+Worked example — ∫ dx/(x² + a²):
 
-Since:
+  Substitute x = a tan θ,  dx = a sec² θ dθ.
+  x² + a² = a² tan² θ + a² = a² sec² θ.
+  ∫ a sec² θ dθ/(a² sec² θ) = (1/a) ∫ dθ = (1/a) θ + C = (1/a) arctan(x/a) + C.
 
-  ∫ x⁻² dx = -x⁻¹,
+Worked example — ∫ dx/(x√(x² − a²)):
 
-we obtain:
+  Substitute x = a sec θ,  dx = a sec θ tan θ dθ.
+  x² − a² = a² tan² θ,  √(x² − a²) = a tan θ.
+  ∫ a sec θ tan θ dθ / (a sec θ · a tan θ) = (1/a) ∫ dθ = θ/a + C
+  = (1/a) arcsec(x/a) + C.
 
-  lim_{b→∞} [-1/x]₁^b.
-
-Therefore:
-
-  lim_{b→∞} (-1/b + 1) = 1.
-
-Thus:
-
-  ∫₁^∞ 1/x² dx = 1
-
-The integral converges because the limit exists.
-
-If the limit does not exist or becomes infinite, the integral diverges.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-11. NUMERICAL INTEGRATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Sometimes an integral cannot easily be expressed using elementary functions.
-
-For example:
-
-  ∫₀¹ e^(-x²) dx.
-
-There is no elementary antiderivative for e^(-x²).
-
-Instead, we can approximate the definite integral using numerical techniques such as:
-
-  • Trapezoidal Rule
-  • Midpoint Rule
-  • Simpson's Rule
-
-For example, the Trapezoidal Rule approximates:
-
-  ∫ₐᵇ f(x) dx
-
-using trapezoids rather than calculating an exact antiderivative.
+The recognition pattern: a radical of the form √(a² ± x²) or √(x² − a²).
+The most common error: forgetting the dx substitution factor; failing to
+back-substitute to x after integrating in θ.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. HOW TO CHOOSE THE CORRECT TECHNIQUE
+7. PARTIAL FRACTIONS — REVERSING THE COMBINATION OF RATIONAL FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-One of the most important skills in integration is recognizing the structure of the integral.
+When the integrand is a rational function P(x)/Q(x), the procedure is:
 
-A useful decision process is:
+  Step 1 — If deg P ≥ deg Q, perform polynomial division.
+  Step 2 — Factor Q into linear and irreducible quadratic factors.
+  Step 3 — Decompose P/Q into partial fractions (four cases).
+  Step 4 — Integrate each simple fraction (ln, arctan, or rational term).
 
-Step 1: Try the basic rules
+Worked example — ∫ 1/((x − 1)(x + 2)) dx:
 
-Ask whether the Power Rule, Sum Rule, Constant Multiple Rule, or standard formulas can solve it.
+  Decomposition: A/(x − 1) + B/(x + 2) = 1/((x − 1)(x + 2)).
+  1 = A(x + 2) + B(x − 1).
+  x = 1: 1 = 3A ⇒ A = 1/3.  x = −2: 1 = −3B ⇒ B = −1/3.
+  ∫ = (1/3) ln|x − 1| − (1/3) ln|x + 2| + C = (1/3) ln|(x − 1)/(x + 2)| + C.
 
-Step 2: Look for a composition
+Worked example — ∫ (2x + 3)/(x² + 3x + 7) dx:
 
-If you see something like:
+  The numerator is exactly the derivative of the denominator. Use
+  u = x² + 3x + 7,  du = (2x + 3) dx:
+  ∫ = ln(x² + 3x + 7) + C.
 
-  f(g(x)) · g'(x),
+Worked example — ∫ (x + 1)/(x² + 1) dx:
 
-try u-substitution.
+  Split: x + 1 = (1/2)(2x) + 1.
+  ∫ = (1/2) ln(x² + 1) + arctan x + C.
 
-Step 3: Look for a product
-
-If you have something like:
-
-  x eˣ, x ln x, or x sin x,
-
-consider integration by parts.
-
-Step 4: Look for powers of trigonometric functions
-
-Expressions involving:
-
-  sinᵐ x cosⁿ x
-
-or:
-
-  tanᵐ x secⁿ x
-
-may require trigonometric identities.
-
-Step 5: Look for square roots
-
-Expressions such as:
-
-  √(a² - x²)
-
-may suggest trigonometric substitution.
-
-Step 6: Look for a rational function
-
-If you have:
-
-  P(x) / Q(x),
-
-consider partial fractions, especially if Q(x) can be factored.
+The recognition pattern: a rational function with a factorable denominator.
+The most common error: forgetting polynomial division for improper fractions;
+choosing the wrong partial-fraction form for repeated or irreducible quadratic
+factors.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. A USEFUL RECOGNITION TABLE
+8. REDUCTION FORMULAS — REVERSING REPEATED DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Form of Integral                      Technique to Consider
-  ──────────────────────────────────────────────────────────────────────
-  f(g(x)) · g'(x)                       u-Substitution
-  x eˣ                                  Integration by Parts
-  x ln x                                Integration by Parts
-  sinᵐ x cosⁿ x                         Trigonometric Identities
-  tanᵐ x secⁿ x                         Trigonometric Identities
-  √(a² - x²)                            Trigonometric Substitution
-  √(a² + x²)                            Trigonometric Substitution
-  P(x)/Q(x) (factored denominator)      Partial Fractions
-  Infinite limits                       Improper Integrals
-  No elementary antiderivative          Numerical Integration
+A reduction formula expresses an integral I_n in terms of a lower-order integral I_{n−1} or I_{n−2}, allowing high-power integrals to be computed recursively.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Derivation method: integration by parts with u = (the power factor) and dv = the rest.
 
-14. THE MOST IMPORTANT IDEA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example — ∫ sin^n x dx:
 
-The biggest challenge in integration is often not the algebra. It is recognizing which technique should be used.
+  I_n = ∫ sin^n x dx = ∫ sin^{n−1} x · sin x dx.
+  u = sin^{n−1} x,  dv = sin x dx,  du = (n−1) sin^{n−2} x cos x dx,  v = −cos x.
+  I_n = −sin^{n−1} x cos x + (n − 1) ∫ sin^{n−2} x cos² x dx.
+  Use cos² x = 1 − sin² x:
+  I_n = −sin^{n−1} x cos x + (n − 1) I_{n−2} − (n − 1) I_n.
+  Solve for I_n:
+  I_n = −(1/n) sin^{n−1} x cos x + ((n − 1)/n) I_{n−2}.
 
-For example:
+Worked example — ∫ x^n e^x dx:
 
-  ∫ x cos(x²) dx
+  I_n = ∫ x^n e^x dx = x^n e^x − n ∫ x^{n−1} e^x dx = x^n e^x − n I_{n−1}.
+  Repeated application gives I_n = e^x(x^n − n x^{n−1} + n(n−1) x^{n−2} − … + (−1)^n n!) + C.
 
-looks complicated, but the presence of x alongside x² suggests substitution:
+Worked example — ∫ sec^n x dx:
 
-  u = x².
+  I_n = (1/(n−1)) sec^{n−2} x tan x + ((n−2)/(n−1)) I_{n−2}.
 
-On the other hand,
-
-  ∫ x eˣ dx
-
-contains a product of x and eˣ, suggesting integration by parts.
-
-And:
-
-  ∫ 1/((x - 1)(x + 2)) dx
-
-has a rational expression with a factored denominator, suggesting partial fractions.
-
-So, integration is partly a pattern-recognition skill.
+The recognition pattern: a family of integrals parameterised by a power n; the
+reduction formula computes the high-power case from the low-power case.
+The most common error: forgetting the boundary term; mishandling the sign in
+solving for I_n.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. KEY FORMULAS TO REMEMBER
+9. IMPROPER INTEGRALS — LIMITS OF DEFINITE INTEGRALS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Integration by Substitution:
-    ∫ f(g(x)) · g'(x) dx = ∫ f(u) du, where u = g(x)
+An improper integral is a definite integral with an infinite limit of integration
+or with an unbounded integrand. It is defined as a limit:
 
-  Integration by Parts:
-    ∫ u dv = u v - ∫ v du
+  • Infinite upper limit:
+      ∫ from a to ∞ f(x) dx = lim(t→∞) ∫ from a to t f(x) dx.
+  • Infinite lower limit:
+      ∫ from −∞ to b f(x) dx = lim(t→−∞) ∫ from t to b f(x) dx.
+  • Both limits infinite:
+      ∫ from −∞ to ∞ f(x) dx = ∫ from −∞ to c f dx + ∫ from c to ∞ f dx
+      (requires both to converge separately).
+  • Unbounded integrand at a:
+      ∫ from a to b f(x) dx = lim(t→a⁺) ∫ from t to b f(x) dx.
+  • Unbounded integrand at b:
+      ∫ from a to b f(x) dx = lim(t→b⁻) ∫ from a to t f(x) dx.
 
-  Pythagorean Identities:
-    sin² x + cos² x = 1
-    1 + tan² x = sec² x
-    1 + cot² x = csc² x
+The integral *converges* if the limit exists and is finite; it *diverges* otherwise.
 
-  Double-Angle Identities:
-    sin² x = (1 - cos 2x)/2
-    cos² x = (1 + cos 2x)/2
+Worked example — ∫ from 1 to ∞ 1/x² dx:
+
+  lim(t→∞) ∫ from 1 to t x^(−2) dx = lim(t→∞) [−1/x] from 1 to t = lim(t→∞) (1 − 1/t) = 1.
+  Converges to 1.
+
+Worked example — ∫ from 1 to ∞ 1/x dx:
+
+  lim(t→∞) [ln x] from 1 to t = lim(t→∞) ln t = ∞.
+  Diverges.
+
+Worked example — ∫ from 0 to 1 1/√x dx:
+
+  lim(t→0⁺) ∫ from t to 1 x^(−1/2) dx = lim(t→0⁺) [2√x] from t to 1 = lim(t→0⁺) (2 − 2√t) = 2.
+  Converges to 2.
+
+The p-test:
+
+  ∫ from 1 to ∞ 1/x^p dx converges iff p > 1.
+  ∫ from 0 to 1 1/x^p dx converges iff p < 1.
+
+The recognition pattern: infinite limit of integration or unbounded integrand.
+The most common error: forgetting to take the limit; not checking convergence
+on each piece separately when both endpoints are infinite.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. SIMPLE SUMMARY
+10. NUMERICAL INTEGRATION — APPROXIMATING THE DEFINITE INTEGRAL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Techniques of Integration provide systematic methods for evaluating integrals that cannot be solved directly using basic integration rules.
+When no elementary antiderivative exists (e.g., ∫ e^(−x²) dx, ∫ sin(x)/x dx,
+∫ √(1 + x³) dx), the definite integral is approximated by a weighted Riemann sum.
 
-The most important techniques are:
+  • TRAPEZOIDAL RULE:
+      T_n = (Δx/2) [f(x₀) + 2 f(x₁) + 2 f(x₂) + … + 2 f(x_{n−1}) + f(x_n)].
+      Error: O((Δx)²), with bound |E_T| ≤ (b − a) max|f''| (Δx)²/12.
 
-  • u-Substitution — for reversing the Chain Rule
-  • Integration by Parts — for products of functions
-  • Trigonometric Integrals — for powers and products of trig functions
-  • Trigonometric Substitution — for certain radical expressions
-  • Partial Fractions — for rational functions
-  • Reduction Formulas — for systematically simplifying families of integrals
-  • Numerical Integration — when an exact elementary antiderivative is unavailable
+  • MIDPOINT RULE:
+      M_n = Δx [f(m₁) + f(m₂) + … + f(m_n)],
+      where m_i is the midpoint of the i-th subinterval.
+      Error: O((Δx)²), with bound |E_M| ≤ (b − a) max|f''| (Δx)²/24.
 
-The key question whenever you encounter an unfamiliar integral is:
+  • SIMPSON'S RULE:
+      S_n = (Δx/3) [f(x₀) + 4 f(x₁) + 2 f(x₂) + 4 f(x₃) + … + f(x_n)],
+      with n even.
+      Error: O((Δx)⁴), with bound |E_S| ≤ (b − a) max|f^(4)| (Δx)⁴/180.
 
-  "What pattern does this integral have, and which integration technique matches that pattern?"
+Worked example — approximate ∫ from 0 to 1 e^(−x²) dx with Simpson's rule (n = 4):
 
-Once you become comfortable recognizing these patterns, many difficult-looking Calculus 2 integrals become much more manageable.
+  Δx = 0.25.
+  f(0) = 1,  f(0.25) ≈ 0.9394,  f(0.5) ≈ 0.7788,  f(0.75) ≈ 0.5698,  f(1) ≈ 0.3679.
+  S₄ = (0.25/3) [1 + 4(0.9394) + 2(0.7788) + 4(0.5698) + 0.3679]
+     = (0.25/3) [1 + 3.7576 + 1.5576 + 2.2792 + 0.3679]
+     ≈ 0.7469.
+  Actual ∫ from 0 to 1 e^(−x²) dx ≈ 0.7468. Simpson's rule is accurate to four
+  decimal places at n = 4.
 
-Easy way to remember: Look for the structure—composition means substitution, product means parts, square roots mean trig substitution, rational means partial fractions, and infinite limits mean improper integrals.
+The recognition pattern: no elementary antiderivative exists, or a numerical
+answer is required.
+The most common error: using too few subintervals; using the wrong rule for
+the required accuracy.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE DECISION TREE — HOW TO CHOOSE THE TECHNIQUE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Given an integral ∫ f(x) dx, apply the following decision process in order.
+
+  STEP 1 — Can the basic rules handle it?
+    Power Rule, Constant Multiple, Sum Rule, standard antiderivatives
+    (∫ e^x, ∫ sin x, ∫ dx/x, ∫ dx/(1 + x²), ∫ dx/√(1 − x²)).
+    If yes, integrate directly.
+
+  STEP 2 — Is there a derivative match (composition)?
+    Look for f(g(x)) · g'(x), i.e., an inner function and the derivative of
+    the inner function appearing outside.
+    If yes, use u-substitution.
+
+  STEP 3 — Is it a product of two different kinds of functions?
+    Algebraic × exponential (x e^x), algebraic × trig (x sin x),
+    logarithmic (ln x), inverse trig (arctan x).
+    If yes, use integration by parts (LIATE for the choice of u).
+
+  STEP 4 — Is the integrand a rational function?
+    P(x)/Q(x) with Q factorable.
+    If yes, use partial fractions (after polynomial division if improper).
+
+  STEP 5 — Does the integrand contain trigonometric powers?
+    sin^m x cos^n x, tan^m x sec^n x, etc.
+    If yes, use trigonometric identities + substitution.
+
+  STEP 6 — Does the integrand contain a radical √(a² ± x²) or √(x² − a²)?
+    If yes, use trigonometric substitution.
+
+  STEP 7 — Is the integral a family parameterised by a power n?
+    If yes, use a reduction formula (or repeated integration by parts).
+
+  STEP 8 — Is the limit of integration infinite or the integrand unbounded?
+    If yes, the integral is improper — take the limit.
+
+  STEP 9 — Is there no elementary antiderivative?
+    If yes, use numerical integration (trapezoidal, midpoint, Simpson's).
+
+  STEP 10 — Is the integrand a product of sin x and cos x with a linear fractional
+  structure?
+    If yes, use the symmetry trick or the Weierstrass substitution.
+
+Most integrals fall into one of these categories, and the decision tree gives a
+systematic way to identify the right technique. The skill is pattern recognition:
+the shape of the integrand determines the technique.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. THE RECOGNITION TABLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Form of Integral                         Technique to Use
+  ──────────────────────────────────────   ─────────────────────────────────────
+  f(g(x)) · g'(x)                          Substitution (u = g(x))
+  x^n e^x,  x^n sin x,  x^n cos x          Integration by parts (repeat n times)
+  ln x,  arctan x,  arcsin x               Integration by parts (u = the function)
+  e^x sin x,  e^x cos x                    Integration by parts (twice, solve)
+  sin^m x cos^n x (one odd)                Substitution (u = the odd function)
+  sin^m x cos^n x (both even)              Half-angle identities
+  tan^m x sec^n x (sec even)               Substitution (u = tan x)
+  tan^m x sec^n x (tan odd)                Substitution (u = sec x)
+  √(a² − x²)                               Substitution x = a sin θ
+  √(a² + x²)                               Substitution x = a tan θ
+  √(x² − a²)                               Substitution x = a sec θ
+  P(x)/Q(x), Q factored                    Partial fractions
+  P(x)/Q(x), deg P ≥ deg Q                 Polynomial division + partial fractions
+  (a sin x + b cos x)/(c sin x + d cos x)  Symmetry trick
+  R(sin x, cos x) (general)                Weierstrass substitution t = tan(x/2)
+  High-power trig or polynomial             Reduction formula
+  Infinite limits or unbounded integrand   Improper integral (take the limit)
+  No elementary antiderivative             Numerical integration
+
+The recognition table is the practical summary of the decision tree. It maps the
+shape of the integrand directly to the technique.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. THE UNIFYING IDEA — PATTERN RECOGNITION IS THE SKILL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The hardest part of integration is not the algebra. It is recognising which
+technique applies. Once the technique is identified, the algebra is usually
+mechanical. The skill is pattern recognition:
+
+  • ∫ x cos(x²) dx — the presence of x alongside x² suggests u = x² (substitution).
+  • ∫ x e^x dx — the product of algebraic and exponential suggests integration by parts.
+  • ∫ 1/((x − 1)(x + 2)) dx — the factored denominator suggests partial fractions.
+  • ∫ sin³ x cos x dx — the odd power and the derivative of sin suggests substitution.
+  • ∫ √(a² − x²) dx — the radical suggests trigonometric substitution.
+  • ∫ x^n e^x dx — the family of integrals suggests a reduction formula.
+  • ∫ from 1 to ∞ dx/x² — the infinite limit suggests an improper integral.
+  • ∫ e^(−x²) dx — the non-elementary antiderivative suggests numerical integration.
+
+Each shape of the integrand maps to a technique. The decision tree is the
+systematisation of this pattern recognition, and it is the single most valuable
+skill in integration.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. HOW THE TECHNIQUES COMBINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Most nontrivial integrals require more than one technique. The standard
+combinations:
+
+  • Substitution + partial fractions:
+      ∫ (2x + 1)/(x² + x − 6) dx — substitution u = x² + x − 6, then partial
+      fractions if u-substitution does not clear the denominator.
+
+  • Integration by parts + substitution:
+      ∫ x e^(x²) dx — substitution first (u = x²), then the result is elementary.
+      ∫ x ln x dx — integration by parts with u = ln x, dv = x dx.
+
+  • Trigonometric identities + substitution:
+      ∫ sin³ x cos² x dx — split off one sin x, convert the rest with
+      sin² = 1 − cos², then substitute u = cos x.
+
+  • Trigonometric substitution + integration by parts:
+      ∫ √(a² − x²) dx — substitute x = a sin θ, then integrate cos² θ by the
+      half-angle identity.
+
+  • Partial fractions + integration by parts:
+      Sometimes partial fractions gives a term ∫ arctan x dx, which needs
+      integration by parts.
+
+  • Improper integral + substitution:
+      ∫ from 0 to ∞ e^(−x) dx — the integral is improper, but the antiderivative
+      is found by substitution or directly by e^(−x).
+
+  • Numerical integration + anything:
+      When the integrand has no elementary antiderivative, numerical methods
+      replace the analytical techniques.
+
+The techniques are not independent — they form a hierarchy of methods that
+combine to handle the full range of integrals encountered in calculus.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting the constant of integration.
+    ∫ f(x) dx = F(x) + C. The +C is required for every indefinite integral.
+
+  Mistake 2: Using the wrong technique.
+    Trying integration by parts on ∫ 2x cos(x²) dx when u-substitution is
+    the right method. The decision tree is the safeguard.
+
+  Mistake 3: Forgetting the dx adjustment in substitution.
+    When u = x², du = 2x dx, so x dx = du/2. The factor 1/2 is essential.
+
+  Mistake 4: Wrong choice of u and dv in integration by parts.
+    The resulting integral must be simpler than the original. LIATE is the
+    guide; the simplicity test is the ultimate arbiter.
+
+  Mistake 5: Forgetting the minus sign in the integration by parts formula.
+    ∫ u dv = uv − ∫ v du, not uv + ∫ v du.
+
+  Mistake 6: Forgetting the inner derivative in the chain rule when reversing.
+    ∫ cos(3x) dx = (1/3) sin(3x) + C, not sin(3x) + C.
+
+  Mistake 7: Using trigonometric substitution when the radical is not of the
+  appropriate form.
+    √(a² − x²), √(a² + x²), √(x² − a²) are the three standard cases.
+
+  Mistake 8: Forgetting to back-substitute to x after trigonometric substitution.
+    The integral in θ must be rewritten in x using θ = arcsin(x/a) (or
+    arctan, arcsec), and the radical must be rewritten in x.
+
+  Mistake 9: Wrong partial-fraction form for repeated or irreducible factors.
+    (x − a)² requires A/(x − a) + B/(x − a)², not just A/(x − a)².
+    (x² + bx + c) requires (Ax + B)/(x² + bx + c), not A/(x² + bx + c).
+
+  Mistake 10: Forgetting polynomial division for improper rational functions.
+    If deg P ≥ deg Q, divide first.
+
+  Mistake 11: Forgetting the absolute value in logarithms.
+    ∫ dx/x = ln|x| + C, ∫ dx/(x − a) = ln|x − a| + C.
+
+  Mistake 12: Forgetting the limit in improper integrals.
+    ∫ from 1 to ∞ f(x) dx = lim(t→∞) ∫ from 1 to t f(x) dx, not the result
+    of plugging ∞ into the antiderivative.
+
+  Mistake 13: Not checking convergence of improper integrals.
+    An improper integral converges only if the limit is finite. The p-test is
+    a standard check.
+
+  Mistake 14: Using too few subintervals in numerical integration.
+    The error bounds (O(Δx²) for trapezoidal and midpoint, O(Δx⁴) for Simpson's)
+    tell you how many subintervals are needed for a target accuracy.
+
+  Mistake 15: Not checking the answer by differentiating.
+    d/dx[F(x)] should equal the original integrand. This is the standard
+    verification habit.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  UNIFYING PRINCIPLE
+    Every integration technique is a differentiation rule read backwards.
+
+  THE TECHNIQUES
+    Substitution:             reverses the Chain Rule. ∫ f(g(x)) g'(x) dx = ∫ f(u) du.
+    Integration by parts:     reverses the Product Rule. ∫ u dv = uv − ∫ v du.
+    Trigonometric integrals:  reverses trig differentiation. Uses identities.
+    Trigonometric substitution: reverses radical differentiation.
+                              x = a sin θ (√(a²−x²)), x = a tan θ (√(a²+x²)),
+                              x = a sec θ (√(x²−a²)).
+    Partial fractions:        reverses rational combination. Decomposes P/Q.
+    Reduction formulas:       reverses repeated differentiation. I_n in terms of I_{n−2}.
+    Improper integrals:       limits of definite integrals.
+    Numerical integration:    weighted Riemann sums when no antiderivative exists.
+
+  DECISION TREE
+    1. Basic rules.
+    2. Composition + inner derivative → substitution.
+    3. Product of two function types → integration by parts.
+    4. Rational function → partial fractions.
+    5. Trig powers → trigonometric identities.
+    6. Radical √(a² ± x²) or √(x² − a²) → trigonometric substitution.
+    7. Family parameterised by power n → reduction formula.
+    8. Infinite limit or unbounded integrand → improper integral.
+    9. No elementary antiderivative → numerical integration.
+
+  RECOGNITION TABLE
+    f(g(x)) g'(x)              → substitution
+    x e^x, x sin x, x cos x    → integration by parts
+    ln x, arctan x, arcsin x   → integration by parts
+    e^x sin x, e^x cos x       → integration by parts (cyclic)
+    sin^m x cos^n x (one odd)  → substitution
+    sin^m x cos^n x (both even)→ half-angle identities
+    tan^m x sec^n x            → substitution (u = tan x or sec x)
+    √(a² − x²)                 → x = a sin θ
+    √(a² + x²)                 → x = a tan θ
+    √(x² − a²)                 → x = a sec θ
+    P(x)/Q(x)                  → partial fractions
+    (a sin x + b cos x)/(c sin x + d cos x) → symmetry trick
+    R(sin x, cos x) general    → Weierstrass t = tan(x/2)
+    High power                 → reduction formula
+    Infinite limits            → improper integral
+    No elementary antiderivative → numerical integration
+
+  KEY FORMULAS
+    ∫ f(g(x)) g'(x) dx = ∫ f(u) du,  u = g(x).
+    ∫ u dv = uv − ∫ v du.
+    sin² x + cos² x = 1;  sin² x = (1 − cos 2x)/2;  cos² x = (1 + cos 2x)/2.
+    ∫ x^n e^x dx = x^n e^x − n ∫ x^{n−1} e^x dx.
+    ∫ sin^n x dx = −(1/n) sin^{n−1} x cos x + ((n−1)/n) ∫ sin^{n−2} x dx.
+    ∫ from a to ∞ f dx = lim(t→∞) ∫ from a to t f dx.
+    Trapezoidal, midpoint, Simpson's rules for numerical approximation.
+
+  WORKED EXAMPLE RESULTS
+    ∫ 2x cos(x²) dx = sin(x²) + C (substitution).
+    ∫ x e^x dx = e^x(x − 1) + C (integration by parts).
+    ∫ x sin x dx = −x cos x + sin x + C (integration by parts).
+    ∫ ln x dx = x ln x − x + C (integration by parts).
+    ∫ e^x sin x dx = (1/2) e^x (sin x − cos x) + C (cyclic).
+    ∫ sin³ x cos x dx = sin⁴ x/4 + C (substitution).
+    ∫ cos² x dx = x/2 + (sin 2x)/4 + C (half-angle identity).
+    ∫ sin⁴ x dx = (3x)/8 − (sin 2x)/8 + (sin 4x)/32 + C.
+    ∫ tan x sec² x dx = tan² x/2 + C (substitution).
+    ∫ √(a² − x²) dx = (a²/2) arcsin(x/a) + (x/2) √(a² − x²) + C.
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
+    ∫ 1/((x − 1)(x + 2)) dx = (1/3) ln|(x − 1)/(x + 2)| + C.
+    ∫ (2x + 3)/(x² + 3x + 7) dx = ln(x² + 3x + 7) + C.
+    ∫ (x + 1)/(x² + 1) dx = (1/2) ln(x² + 1) + arctan x + C.
+    ∫ from 1 to ∞ 1/x² dx = 1 (converges).
+    ∫ from 1 to ∞ 1/x dx diverges.
+    ∫ from 0 to 1 1/√x dx = 2 (converges).
+    ∫ from 0 to 1 e^(−x²) dx ≈ 0.7469 (Simpson's rule, n = 4; exact ≈ 0.7468).
+
+  COMMON MISTAKES
+    Forgetting +C; wrong technique; forgetting the dx adjustment; wrong u/dv
+    choice; wrong sign in parts; forgetting inner derivative; wrong trig
+    substitution; forgetting back-substitution; wrong partial-fraction form;
+    forgetting polynomial division; forgetting absolute values in logs;
+    forgetting the limit in improper integrals; not checking convergence;
+    too few subintervals in numerical integration; not verifying by
+    differentiation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Techniques of integration are the systematic methods for reversing
+  differentiation. Every technique is a differentiation rule read backwards:
+  substitution reverses the chain rule, integration by parts reverses the
+  product rule, trigonometric techniques reverse trigonometric differentiation,
+  partial fractions reverse rational combination, reduction formulas reverse
+  repeated differentiation, improper integrals extend the definite integral
+  by limits, and numerical integration approximates the definite integral when
+  no elementary antiderivative exists.
+
+The five operational truths:
+
+  1. Every technique is a differentiation rule reversed.
+       The toolbox of integration is exactly the toolbox of differentiation,
+       read backwards. Substitution ↔ chain rule; parts ↔ product rule;
+       trig integrals ↔ trig rules; partial fractions ↔ rational combination;
+       reduction formulas ↔ repeated differentiation. When you see an integral,
+       identify the differentiation rule that would have produced the integrand,
+       and reverse it.
+
+  2. The shape of the integrand determines the technique.
+       Composition + inner derivative → substitution.
+       Product of two function types → integration by parts.
+       Rational function → partial fractions.
+       Trigonometric powers → trigonometric identities.
+       Radical √(a² ± x²) → trigonometric substitution.
+       Family parameterised by power n → reduction formula.
+       Infinite limit or unbounded integrand → improper integral.
+       No elementary antiderivative → numerical integration.
+       Pattern recognition is the skill; the decision tree is the systematic
+       way to apply it.
+
+  3. The standard formulas are the foundation.
+       ∫ x^n dx, ∫ dx/x, ∫ e^x dx, ∫ sin x dx, ∫ cos x dx, ∫ dx/(1 + x²),
+       ∫ dx/√(1 − x²) these are the basic building blocks. Every technique
+       reduces a complicated integral to one or more of these.
+
+  4. Most integrals combine techniques.
+       The nontrivial integrals require substitution plus partial fractions,
+       or integration by parts plus substitution, or trigonometric identities
+       plus substitution, or trigonometric substitution plus integration by
+       parts. The techniques form a hierarchy, and the skill is to know which
+       to apply in which order.
+
+  5. Verification by differentiation is the universal check.
+       d/dx[F(x)] must equal the original integrand. This is the operational
+       statement of the inverse relationship between differentiation and
+       integration, and it catches every common error.
+
+Techniques of integration are the bridge between the differentiation rules
+learned in Calculus 1 and the applications of integral calculus. The
+differentiation rules are small in number and systematic; the integration
+techniques are their reverses, and they inherit the same structure: each
+technique is a "reverse the rule" procedure with a clear recognition pattern,
+a definite algebraic procedure, and a standard set of pitfalls. Master the
+unifying principle, the decision tree, and the recognition table, and the
+whole topic of integration becomes a systematic pattern-matching exercise
+followed by mechanical algebra.
   `,
   examples: [
-    "∫ 2x cos(x²) dx = sin(x²) + C (substitution)",
-    "∫ x eˣ dx = eˣ(x - 1) + C (integration by parts)",
-    "∫ sin³ x cos x dx = sin⁴ x/4 + C (trig integral)",
-    "∫ cos² x dx = x/2 + sin 2x/4 + C (trig identity)",
-    "∫ 1/((x - 1)(x + 2)) dx = (1/3) ln|x - 1| - (1/3) ln|x + 2| + C (partial fractions)",
-    "∫₁^∞ 1/x² dx = 1 (improper integral)",
-    "∫₀¹ e^(-x²) dx (requires numerical integration)",
+    "Unifying principle: every integration technique is a differentiation rule read backwards",
+    "Substitution reverses the chain rule: ∫ 2x cos(x²) dx = sin(x²) + C",
+    "Integration by parts reverses the product rule: ∫ x e^x dx = e^x(x − 1) + C",
+    "Integration by parts (LIATE): ∫ x sin x dx = −x cos x + sin x + C",
+    "Integration by parts (logarithmic): ∫ ln x dx = x ln x − x + C",
+    "Integration by parts (cyclic): ∫ e^x sin x dx = (1/2) e^x (sin x − cos x) + C",
+    "Trigonometric integral (odd power): ∫ sin³ x cos x dx = sin⁴ x/4 + C",
+    "Trigonometric integral (even power, half-angle): ∫ cos² x dx = x/2 + (sin 2x)/4 + C",
+    "Trigonometric integral (higher even power): ∫ sin⁴ x dx = (3x)/8 − (sin 2x)/8 + (sin 4x)/32 + C",
+    "Trigonometric substitution (√(a² − x²)): x = a sin θ, ∫ √(a² − x²) dx = (a²/2) arcsin(x/a) + (x/2) √(a² − x²) + C",
+    "Trigonometric substitution (√(a² + x²)): x = a tan θ, ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C",
+    "Trigonometric substitution (√(x² − a²)): x = a sec θ, ∫ dx/(x√(x² − a²)) = (1/a) arcsec(x/a) + C",
+    "Partial fractions (distinct linear): ∫ 1/((x − 1)(x + 2)) dx = (1/3) ln|(x − 1)/(x + 2)| + C",
+    "Derivative match: ∫ (2x + 3)/(x² + 3x + 7) dx = ln(x² + 3x + 7) + C",
+    "Splitting numerator: ∫ (x + 1)/(x² + 1) dx = (1/2) ln(x² + 1) + arctan x + C",
+    "Reduction formula: ∫ sin^n x dx = −(1/n) sin^(n−1) x cos x + ((n − 1)/n) ∫ sin^(n−2) x dx",
+    "Reduction formula: ∫ x^n e^x dx = x^n e^x − n ∫ x^(n−1) e^x dx",
+    "Improper integral (convergent): ∫ from 1 to ∞ 1/x² dx = lim(t→∞) (1 − 1/t) = 1",
+    "Improper integral (divergent): ∫ from 1 to ∞ 1/x dx = lim(t→∞) ln t = ∞",
+    "Improper integral (unbounded at 0): ∫ from 0 to 1 1/√x dx = lim(t→0⁺) (2 − 2√t) = 2",
+    "p-test: ∫ from 1 to ∞ 1/x^p dx converges iff p > 1; ∫ from 0 to 1 1/x^p dx converges iff p < 1",
+    "Numerical integration (Simpson's rule): ∫ from 0 to 1 e^(−x²) dx ≈ 0.7469 (n = 4; exact ≈ 0.7468)",
+    "Decision tree: basic rules → substitution → integration by parts → partial fractions → trig identities → trig substitution → reduction formulas → improper integrals → numerical integration",
+    "Recognition: f(g(x)) g'(x) → substitution; x e^x → parts; P/Q → partial fractions; sin^m x cos^n x → trig identities; √(a²−x²) → trig substitution",
+    "Recognition: high power family → reduction formula; infinite limits → improper integral; no elementary antiderivative → numerical integration",
+    "Combining techniques: ∫ x ln x dx = integration by parts (u = ln x, dv = x dx) = (x²/2) ln x − x²/4 + C",
+    "Combining techniques: ∫ sin³ x cos² x dx = substitution + trig identity (u = cos x)",
+    "Common error: forgetting +C; wrong technique; forgetting the dx adjustment; wrong u/dv choice; wrong sign in parts; forgetting inner derivative; forgetting back-substitution",
+    "Common error: wrong partial-fraction form for repeated or irreducible factors; forgetting polynomial division",
+    "Common error: forgetting absolute values in logs; forgetting the limit in improper integrals; too few subintervals in numerical integration",
+    "Common error: not verifying by differentiation — d/dx[F(x)] must equal the original integrand",
   ],
 };
 

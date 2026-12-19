@@ -2,530 +2,1158 @@
 
 const topic = {
   id: "center-of-mass-of-a-plane-region",
-  title: "Center of Mass of a Plane Region",
+  title: "Center of Mass of a Plane Region A Calculus Perspective",
   summary:
-    "The point where a flat, two-dimensional object would balance, determined by calculating moments about the x and y axes using integration for both uniform and nonuniform density regions.",
+    "The balance point (x̄, ȳ) of a flat two-dimensional region, defined as the weighted average of positions weighted by mass. This treatment develops the mass integral, the moments M_x and M_y about the coordinate axes, the centroid formulas for uniform regions (with the derivation of the 1/2[g²−f²] moment formula), the vertical-slice and horizontal-slice methods, the role of symmetry, the distinction between centroid and centre of mass, the comparison with the one-dimensional rod, and the applied interpretation in physics, engineering, and geometry.",
   details: `
-The center of mass of a plane region is the point where a flat, two-dimensional object would balance if its mass were distributed throughout the region.
+The center of mass of a plane region is the point (x̄, ȳ) at which the region would balance if it were a thin, flat sheet. It is the two-dimensional analogue of the balance point of a rod but now the "balance" must hold in both horizontal and vertical directions, so two coordinates are required.
 
-Think of a thin, flat sheet made from a uniform material. If you place your finger at exactly the right point underneath it, the sheet can balance. That point is its center of mass.
+The one-sentence idea:
 
-For a plane region, the center of mass has two coordinates:
-  (x̄, ȳ)
+  The center of mass is the mass-weighted average position of every point in
+  the region: (x̄, ȳ) = (M_y/m, M_x/m), where M_y and M_x are the moments
+  about the axes and m is the total mass.
 
-where:
-  x̄ = horizontal coordinate of the center of mass
-  ȳ = vertical coordinate of the center of mass
+The one-formula summary:
 
-Unlike the center of mass of a rod, which has only one coordinate, a plane region requires two coordinates.
+  General density ρ(x, y):
+    m   = ∬_R ρ(x, y) dA
+    M_y = ∬_R x ρ(x, y) dA      (moment about the y-axis)
+    M_x = ∬_R y ρ(x, y) dA      (moment about the x-axis)
+    x̄ = M_y / m,  ȳ = M_x / m.
+
+  Uniform region between y = f(x) and y = g(x), a ≤ x ≤ b:
+    A   = ∫ₐᵇ [g(x) − f(x)] dx
+    M_y = ∫ₐᵇ x [g(x) − f(x)] dx
+    M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx
+    x̄ = M_y / A,  ȳ = M_x / A.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHY DO WE NEED CALCULUS?
+1. WHY CALCULUS IS NEEDED
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For simple geometric shapes like rectangles, circles, or triangles with uniform density, the center of mass is simply the geometric centroid. You can find it by inspection or by using basic symmetry arguments. However, many regions in real-world applications are bounded by curves, such as parabolas, exponentials, or sine functions. These regions have non‑uniform shapes that prevent a simple visual determination of the balance point. Calculus provides a systematic way to compute the center of mass by dividing the region into infinitely many infinitesimal elements, each with its own mass, and then summing their contributions using integration. This method works for any continuous shape, whether the density is constant or varies across the region. Without calculus, we would be limited to only the simplest shapes, which would be insufficient for most engineering and physics problems. Thus, integration is essential for accurately locating the center of mass of arbitrary plane regions.
+For simple symmetric shapes with uniform density rectangles, circles, equilateral triangles the center of mass is obvious by inspection:
 
-For a simple rectangle with uniform density, the center of mass is easy to determine.
+  • Rectangle: the geometric centre.
+  • Circle or disk: the centre of the circle.
+  • Equilateral triangle: the intersection of the medians.
+  • Any shape with two axes of symmetry: the intersection of those axes.
 
-For example:
+No calculus is needed for these because symmetry *forces* the balance point.
 
-"image": "src/assets/4.png",
+The problem arises for regions whose boundaries are curves parabolas, sine waves, exponential curves, arbitrary functions. Consider the region bounded by y = x² and y = x + 2:
 
-The center is simply at the geometric center.
+  • The region is not symmetric.
+  • The shape has no elementary geometric description.
+  • The "balance point" cannot be read off by inspection.
 
-But many regions are not simple rectangles.
+For such regions, calculus provides the only systematic method: divide the region into infinitely many infinitesimal pieces, compute each piece's contribution to the moments, sum via integration, and divide by the total mass. The result is exact not an approximation.
 
-For example, the region might be bounded by:
-  y = x²
-and:
-  y = x + 2
-
-The shape is curved, so we cannot simply look at it and determine its balance point.
-
-Calculus allows us to divide the region into infinitely many tiny pieces of area and determine how the mass is distributed.
+The technique generalises to any region described by continuous functions, whether the density is constant or varies across the region. This is why the center-of-mass problem is one of the fundamental applications of integration.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 2. MASS OF A PLANE REGION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The mass of a plane region is the total amount of matter contained within its boundaries. If the region has a density function ρ(x, y) that describes how mass is distributed per unit area, then the mass is found by integrating this density over the entire region. For a small rectangular element of area dA = dx dy, the mass is dm = ρ(x, y) dA. The total mass m is the double integral of ρ over the region. In many introductory calculus problems, the density is assumed to be constant (uniform), in which case the mass simplifies to ρ times the area of the region. Understanding how to compute mass is the first step toward finding the center of mass, because the center of mass is the weighted average of the position coordinates, where the weights are the mass elements. This concept extends naturally from the one‑dimensional case (rods) to two dimensions and is fundamental in physics and engineering.
+Suppose a plane region R has a density function ρ(x, y) mass per unit area at the point (x, y).
 
-Suppose a plane region has a density function:
-  ρ(x, y)
+  INFINITESIMAL MASS ELEMENT:
 
-The density tells us how much mass is contained in a unit of area.
+    Consider a tiny rectangular piece of the region at (x, y) with dimensions
+    dx by dy (so area dA = dx dy). Its mass is:
 
-For a small rectangular piece:
-  dA = dx dy
+      dm = ρ(x, y) dA = ρ(x, y) dx dy.
 
-the small amount of mass is:
-  dm = ρ(x, y) dA
+  TOTAL MASS:
 
-The total mass is therefore:
-  m = ∬_R ρ(x, y) dA
+    The total mass is the sum (integral) of these infinitesimal masses over
+    the whole region:
 
-where R represents the entire plane region.
+      m = ∬_R ρ(x, y) dA.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    In Cartesian coordinates with vertical slices, this becomes an iterated
+    integral:
 
-3. UNIFORM DENSITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      m = ∫ₐᵇ ∫_{f(x)}^{g(x)} ρ(x, y) dy dx,
 
-When the density is constant throughout the region, the mass calculation simplifies considerably. If ρ(x, y) = ρ (a constant), then the mass m = ρ ∬_R dA = ρ A, where A is the area of the region. This means that for a uniform sheet, the mass is simply the density multiplied by the area. This simplification is common in textbook problems because it eliminates the need to integrate density, allowing us to focus on the geometry of the region. The center of mass of a uniform region is also called the centroid, and it depends only on the shape, not on the material's density. Many practical applications, such as finding the balance point of a thin metal plate, assume uniform density because the material is homogeneous. Understanding the uniform case provides a solid foundation for tackling more complex nonuniform density problems later.
+    where f(x) and g(x) are the lower and upper boundaries of R on [a, b].
 
-If the plane region has a constant density:
-  ρ(x, y) = ρ
+  UNIFORM DENSITY:
 
-then:
-  m = ∬_R ρ dA
+    If ρ is constant (ρ(x, y) = ρ₀ everywhere), then:
 
-Since ρ is constant:
-  m = ρ ∬_R dA
+      m = ρ₀ ∬_R dA = ρ₀ · A,
 
-But:
-  ∬_R dA = A
+    where A is the geometric area of R. The mass is just density × area.
 
-where A is the area.
-
-Therefore:
-  m = ρA
-
-This means:
-  For a uniform plane region, mass equals density multiplied by area.
+The mass integral is the denominator of the center-of-mass formulas it normalises the moments into coordinates. Without the mass (or area, for uniform regions), the moments would have the wrong units and could not be interpreted as coordinates.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. MOMENTS OF A PLANE REGION
+3. UNIFORM DENSITY THE SIMPLIFICATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Moments are mathematical quantities that measure how mass is distributed relative to an axis. The moment about the y‑axis, denoted M_y, is the sum of the products of each mass element and its horizontal distance from the y‑axis. Similarly, the moment about the x‑axis, M_x, is the sum of each mass element times its vertical distance from the x‑axis. These moments are used to compute the coordinates of the center of mass: x̄ = M_y / m and ȳ = M_x / m. Intuitively, the moments capture the "leverage" that each mass element exerts about the axes. If the region is symmetric about an axis, one of the moments will be zero, simplifying the calculation. In calculus, moments are computed using integrals, which effectively sum the contributions of infinitely many infinitesimal elements. Understanding moments is essential for finding the balance point of any distributed mass.
+When the density is constant, it cancels out of the center-of-mass formulas entirely.
 
-To find the center of mass, we need two moments:
-  • Moment about the y-axis
-  • Moment about the x-axis
+  DERIVATION:
 
-These tell us how the mass is distributed horizontally and vertically.
+    x̄ = (∬_R x ρ₀ dA) / (∬_R ρ₀ dA) = ρ₀ ∬_R x dA / (ρ₀ ∬_R dA)
+       = (∬_R x dA) / (∬_R dA)
+       = M_y^{(area)} / A.
 
-Moment About the y-Axis:
-  Consider a small piece of mass dm located at (x, y).
-  Its distance from the y-axis is x.
-  Therefore, its moment about the y-axis is:
-    x dm
+    Similarly:
 
-  Adding all the small moments gives:
-    M_y = ∬_R x ρ(x, y) dA
+    ȳ = M_x^{(area)} / A.
 
-  This moment helps determine the horizontal coordinate:
-    x̄ = M_y / m
+  Here M_y^{(area)} = ∬_R x dA and M_x^{(area)} = ∬_R y dA are called
+  the *first moments of area*.
 
-Moment About the x-Axis:
-  The distance of the small mass from the x-axis is y.
-  Therefore:
-    dM_x = y dm
+  INTERPRETATION:
 
-  Adding all the small moments:
-    M_x = ∬_R y ρ(x, y) dA
+    For a uniform region, the center of mass depends only on the *shape* of
+    the region, not on the material. This purely geometric balance point is
+    called the *centroid* of the region.
 
-  This gives the vertical coordinate:
-    ȳ = M_x / m
+    The centroid of a uniform region is the same regardless of whether the
+    sheet is made of steel, aluminium, or paper as long as the density is
+    uniform throughout.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PRACTICAL CONSEQUENCE:
 
-5. MAIN CENTER OF MASS FORMULAS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Most textbook problems assume uniform density. The formulas then involve
+    only integrals of 1, x, and y over the region, which are exactly the
+    area and first moments of area. The mass does not need to be computed
+    separately the area A serves as the denominator.
 
-The center of mass is the weighted average of the position coordinates, where the weights are the mass elements. Mathematically, it is defined as the ratio of the moment about an axis to the total mass. For a general density function ρ(x, y), the x‑coordinate is given by the integral of xρ over the region divided by the integral of ρ over the region; similarly for the y‑coordinate. These formulas are the two‑dimensional analogs of the one‑dimensional center of mass formula for a rod. They are derived from the principle that the sum of the moments about any axis must be zero at the balance point. These formulas are universally applicable, regardless of the shape or density distribution, as long as the integrals exist. They form the foundation for solving center‑of‑mass problems in calculus and physics.
-
-The center of mass is (x̄, ȳ) where:
-  x̄ = M_y / m
-and:
-  ȳ = M_x / m
-
-For a general density function:
-  x̄ = (∬_R x ρ(x, y) dA) / (∬_R ρ(x, y) dA)
-and:
-  ȳ = (∬_R y ρ(x, y) dA) / (∬_R ρ(x, y) dA)
+The centroid is the geometric answer; the center of mass is the physical one. For uniform density, they coincide.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. UNIFORM PLANE REGION FORMULAS
+4. MOMENTS ABOUT THE AXES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For a uniform region, the density ρ is constant and cancels out of the ratios. As a result, the center of mass depends only on the geometry of the region, not on the material's density. In this case, the mass m becomes ρA, and the moments become ρ times the integrals of x and y over the region. After canceling ρ, the formulas reduce to x̄ = (∬_R x dA) / A and ȳ = (∬_R y dA) / A. The integrals ∬_R x dA and ∬_R y dA are called the first moments of area. This simplification is why many textbook problems assume uniform density: it allows students to focus on the geometric aspects of integration without the added complexity of variable density. The resulting point is the centroid of the region, which is the geometric center of the shape.
+Moments measure how the mass of a region is distributed relative to an axis. The greater the mass and the farther it is from the axis, the larger the moment.
 
-For a uniform region, the density is constant and cancels out.
+  MOMENT ABOUT THE y-AXIS (M_y):
 
-Therefore:
-  x̄ = M_y / A
-and:
-  ȳ = M_x / A
+    The y-axis is the vertical line x = 0. For a mass element dm at (x, y),
+    the horizontal distance to the y-axis is x. Its moment about the y-axis
+    is therefore:
 
-where:
-  A = area of the region
+      dM_y = x · dm = x · ρ(x, y) dA.
 
-The moments become:
-  M_y = ∬_R x dA
-and:
-  M_x = ∬_R y dA
+    Integrating over the whole region:
 
-Thus:
-  x̄ = (∬_R x dA) / (∬_R dA)
-and:
-  ȳ = (∬_R y dA) / (∬_R dA)
+      M_y = ∬_R x ρ(x, y) dA.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    M_y measures the "rotational tendency" of the region about the vertical
+    axis. A region predominantly on the right side (x > 0) has positive M_y;
+    on the left (x < 0), negative.
 
-7. USING VERTICAL SLICES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MOMENT ABOUT THE x-AXIS (M_x):
 
-When a region is described by two functions of x, it is natural to use vertical slices for integration. For each value of x, the vertical cross‑section of the region extends from the lower curve y = f(x) to the upper curve y = g(x). The width of this slice is dx, and its height is g(x) - f(x). The area element dA is then (g(x) - f(x)) dx. This approach is convenient because it reduces the double integral to a single integral over x. The vertical slice method is widely used in calculus because many functions are given explicitly in terms of x. It also makes it easy to compute the moments: the moment about the y‑axis is simply x times the area element, and the moment about the x‑axis requires averaging the vertical position of the slice, leading to the formula with half the difference of squares. This method is the standard technique for finding the centroid of regions bounded by functions of x.
+    The x-axis is the horizontal line y = 0. For dm at (x, y), the vertical
+    distance is y. Its moment about the x-axis is:
 
-Many calculus problems are easier when the region is described using:
-  f(x) ≤ y ≤ g(x)
-for:
-  a ≤ x ≤ b
+      dM_x = y · dm = y · ρ(x, y) dA.
 
-For each value of x, we use a thin vertical rectangle.
+    Integrating:
 
-Its:
-  Width = dx
-  Height = g(x) - f(x)
+      M_x = ∬_R y ρ(x, y) dA.
 
-Therefore:
-  dA = [g(x) - f(x)] dx
+    M_x measures the rotational tendency about the horizontal axis. A region
+    predominantly above the x-axis (y > 0) has positive M_x; below (y < 0),
+    negative.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  THE ROLE OF MOMENTS:
 
-8. AREA OF A PLANE REGION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The moments are the numerators of the center-of-mass formulas:
 
-The area of a plane region is the total measure of its two‑dimensional extent. When using vertical slices, the area is obtained by integrating the height of each slice (the difference between the top and bottom functions) over the x‑interval. This integral is the sum of the areas of all the vertical strips. It is exactly the same as the area between curves formula. Knowing the area is the first step in finding the centroid of a uniform region because the centroid coordinates are the moments divided by the area. In many problems, the area computation is done separately, and then the moments are computed in a similar manner. The area is always a positive number and is expressed in square units. It forms the denominator in the centroid formulas, so it must be computed accurately.
+      x̄ = M_y / m,   ȳ = M_x / m.
 
-The area is:
-  A = ∫ₐᵇ [g(x) - f(x)] dx
+    Each coordinate of the center of mass is a *normalised* moment the
+    moment divided by the total mass. This normalisation is what converts
+    the moment (which has units of mass × length) into a coordinate (units
+    of length).
 
-This is the first important integral.
+  SYMMETRY AND MOMENTS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    • If the region is symmetric about the y-axis (and ρ is symmetric in x),
+      then M_y = 0 and x̄ = 0.
+    • If symmetric about the x-axis, then M_x = 0 and ȳ = 0.
+    • If symmetric about both, then M_x = M_y = 0 and (x̄, ȳ) = (0, 0).
 
-9. MOMENT ABOUT THE y-AXIS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The moment about the y‑axis measures the tendency of the region to rotate about the vertical axis. For a vertical slice located at x, each element of area has a moment arm equal to x. The total moment is the integral of x times the area element over the region. This integral is often easier to compute than the moment about the x‑axis because it does not require squaring the functions. The moment about the y‑axis is used to find the x‑coordinate of the centroid: x̄ = M_y / A. If the region is symmetric about the y‑axis, the moment about the y‑axis is zero, and x̄ = 0. This property can save a lot of work. Understanding the geometric meaning of the moment helps in interpreting the results and in setting up the integrals correctly.
-
-The vertical strip is located at x.
-
-Its moment about the y-axis is:
-  x dA
-
-Therefore:
-  M_y = ∫ₐᵇ x [g(x) - f(x)] dx
-
-Then:
-  x̄ = M_y / A
+These symmetry facts are consequences of the moments: mass on one side of the axis exactly cancels mass on the other side, giving a zero net moment.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. MOMENT ABOUT THE x-AXIS
+5. THE CENTER-OF-MASS FORMULAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The moment about the x‑axis measures the tendency of the region to rotate about the horizontal axis. For a vertical slice, the moment arm for each point is the y‑coordinate. Since the slice has height from y = f(x) to y = g(x), the average height of the slice is (f(x) + g(x))/2. The moment of the slice is the product of its area and the average height, which simplifies to (1/2)[g(x)² - f(x)²] dx. This is why the formula for M_x involves the difference of squares. This moment is used to find the y‑coordinate of the centroid: ȳ = M_x / A. If the region is symmetric about the x‑axis, the moment about the x‑axis is zero, and ȳ = 0. Understanding this formula is essential for correctly computing the vertical position of the center of mass.
+Combining mass and moments, the general formulas are:
 
-This one requires slightly more thought.
+  GENERAL DENSITY:
 
-The vertical strip extends from y = f(x) to y = g(x).
+    x̄ = M_y / m = [∬_R x ρ(x, y) dA] / [∬_R ρ(x, y) dA]
+    ȳ = M_x / m = [∬_R y ρ(x, y) dA] / [∬_R ρ(x, y) dA]
 
-The moment about the x-axis depends on the average vertical position of the strip.
+  UNIFORM DENSITY:
 
-The formula becomes:
-  M_x = (1/2) ∫ₐᵇ [g(x)² - f(x)²] dx
+    x̄ = M_y^{(area)} / A = [∬_R x dA] / [∬_R dA]
+    ȳ = M_x^{(area)} / A = [∬_R y dA] / [∬_R dA]
 
-Then:
-  ȳ = M_x / A
+The uniform-density formulas are the *centroid* formulas they depend only on the geometry of the region.
+
+  WHY THE RATIO MAKES SENSE:
+
+    The center of mass is defined as the mass-weighted average position:
+
+      x̄ = (1/m) Σᵢ xᵢ · mᵢ   (in the discrete case),
+
+    where mᵢ is the mass of the i-th particle and xᵢ is its position. In the
+    continuous limit, the sum becomes an integral and mᵢ becomes ρ(x, y) dA:
+
+      x̄ = (1/m) ∬_R x · ρ(x, y) dA = M_y / m.
+
+    This is why the center of mass is the "average position weighted by mass."
+
+  PHYSICAL INTERPRETATION:
+
+    The center of mass is the point at which the entire mass of the region
+    could be concentrated without changing the region's behaviour under
+    forces (torque, rotation, etc.). If you pin the region at (x̄, ȳ), it
+    balances in any orientation assuming the pin is a frictionless pivot.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. VERY IMPORTANT FORMULAS FOR VERTICAL SLICES
+6. VERTICAL SLICES THE STANDARD METHOD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-These three formulas for area, moment about y, and moment about x are the workhorses of center‑of‑mass problems for regions bounded by functions of x. They should be memorized and understood. The area is the integral of the height. The moment about y is the integral of x times the height. The moment about x is half the integral of the difference of the squares of the top and bottom functions. Once these are computed, the centroid coordinates are simply the ratios of the moments to the area. These formulas are valid for any region that can be described by vertical slices, provided the top and bottom functions are known. They are the standard method used in calculus courses for finding centroids of plane regions.
+When the region R is described by two functions of x lower boundary y = f(x) and upper boundary y = g(x) the natural method is to slice vertically.
 
-If the region lies between y = f(x) and y = g(x) from x = a to x = b, then:
+  GEOMETRIC SETUP:
 
-  Area:
-    A = ∫ₐᵇ [g(x) - f(x)] dx
+    For each x in [a, b], the region extends vertically from y = f(x) to
+    y = g(x).
 
-  Moment about the y-axis:
-    M_y = ∫ₐᵇ x [g(x) - f(x)] dx
+    A vertical slice at position x is a rectangle (in the limit) with:
+      • Width: dx
+      • Height: g(x) − f(x)
+      • Area: dA = [g(x) − f(x)] dx.
 
-  Moment about the x-axis:
-    M_x = (1/2) ∫ₐᵇ [g(x)² - f(x)²] dx
+  IN THIS SETUP, THE MOMENTS AND AREA BECOME SINGLE INTEGRALS:
 
-  Center of Mass:
+    AREA:
+      A = ∫ₐᵇ [g(x) − f(x)] dx
+
+    MOMENT ABOUT THE y-AXIS:
+      Each element at position x has moment arm x, so:
+        M_y = ∫ₐᵇ x [g(x) − f(x)] dx.
+
+    MOMENT ABOUT THE x-AXIS:
+      The vertical slice's center of mass is at its midpoint, whose y-coordinate
+      is the average of the top and bottom: (f(x) + g(x))/2. The moment of
+      the slice about the x-axis is (average y) × (area of slice):
+
+        dM_x = [(f(x) + g(x))/2] · [g(x) − f(x)] dx
+             = (1/2)[g(x)² − f(x)²] dx.
+
+      Integrating:
+        M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx.
+
+  THE COMPLETE FORMULA SET (vertical slices):
+
+    A   = ∫ₐᵇ [g(x) − f(x)] dx
+    M_y = ∫ₐᵇ x [g(x) − f(x)] dx
+    M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx
     x̄ = M_y / A
     ȳ = M_x / A
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. EXAMPLE: CENTER OF MASS OF A REGION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let's work through a complete example to see the formulas in action. We want the centroid of the region bounded by the line y = x and the parabola y = x² from x = 0 to x = 1. The region is simple, and the density is uniform. We first identify the top function as y = x and the bottom as y = x². The area is ∫₀¹ (x - x²) dx = 1/6. The moment about y is ∫₀¹ x(x - x²) dx = 1/12, giving x̄ = (1/12)/(1/6) = 1/2. The moment about x is (1/2)∫₀¹ (x² - x⁴) dx = 1/15, giving ȳ = (1/15)/(1/6) = 2/5. So the center of mass is at (1/2, 2/5). This result is intuitive: the region is slightly skewed toward the line y = x, so the centroid lies above the midpoint of the interval. This example illustrates the step‑by‑step procedure and shows how the integrals produce the balance point.
-
-Consider the region bounded by:
-  y = x
-and:
-  y = x²
-
-between:
-  x = 0 and x = 1
-
-Assume the region has uniform density.
-
-Step 1: Identify the Upper and Lower Functions
-  For 0 ≤ x ≤ 1, we have:
-    x ≥ x²
-
-  Therefore:
-    g(x) = x
-  and:
-    f(x) = x²
-
-Step 2: Find the Area
-  Use:
-    A = ∫₀¹ (x - x²) dx
-
-  Integrate:
-    A = [x²/2 - x³/3]₀¹
-    A = 1/2 - 1/3
-    A = 1/6
-
-Step 3: Find the Moment About the y-Axis
-  Use:
-    M_y = ∫₀¹ x(x - x²) dx
-
-  Simplify:
-    M_y = ∫₀¹ (x² - x³) dx
-
-  Integrate:
-    M_y = [x³/3 - x⁴/4]₀¹
-    M_y = 1/3 - 1/4
-    M_y = 1/12
-
-Step 4: Find x̄
-  x̄ = M_y / A
-  x̄ = (1/12) / (1/6)
-  x̄ = 1/2
-
-Step 5: Find the Moment About the x-Axis
-  Use:
-    M_x = (1/2) ∫₀¹ [x² - x⁴] dx
-
-  Integrate:
-    M_x = (1/2)[x³/3 - x⁵/5]₀¹
-    M_x = (1/2)(1/3 - 1/5)
-    M_x = (1/2)(2/15)
-    M_x = 1/15
-
-Step 6: Find ȳ
-  ȳ = M_x / A
-  ȳ = (1/15) / (1/6)
-  ȳ = 6/15
-  ȳ = 2/5
-
-So the center of mass is:
-  (1/2, 2/5)
-
-or approximately:
-  (0.5, 0.4)
+  The three formulas for A, M_y, M_x are the workhorses of centroid problems
+  for regions between two curves of x. Once memorised and understood, they
+  handle the vast majority of textbook problems.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. USING HORIZONTAL SLICES
+7. DERIVATION OF THE M_x FORMULA WHY 1/2[g² − f²]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In some cases, the region is more naturally described by functions of y rather than x. This often happens when the region is bounded by curves that are simpler to express as x = f(y) and x = g(y). For such regions, we can use horizontal slices, which are thin horizontal rectangles of height dy. The width of each slice is the difference between the right and left functions, g(y) - f(y). The area element is then (g(y) - f(y)) dy, and the limits of integration are in terms of y. The moments are computed similarly: the moment about the y‑axis becomes ∫ y * [g(y) - f(y)] dy, and the moment about the x‑axis becomes (1/2)∫ [g(y)² - f(y)²] dy. This method is the y‑analog of the vertical slice method. Choosing between vertical and horizontal slices depends on which approach yields simpler integrals. Both methods are valid and should be understood.
+The M_x formula is the one that most confuses students where does the difference of squares come from? The derivation has two equivalent views.
 
-Sometimes it is easier to describe a region using y rather than x.
+  VIEW 1 AVERAGE HEIGHT × AREA:
 
-Suppose:
-  x = f(y)
-and:
-  x = g(y)
+    For a vertical slice at x, the region extends from y = f(x) to y = g(x).
+    The "average y" of the slice is:
 
-for:
-  c ≤ y ≤ d
+      ȳ_slice = (f(x) + g(x)) / 2.
 
-Then we use horizontal strips.
+    The area of the slice is dA = [g(x) − f(x)] dx. The moment of the slice
+    about the x-axis is (average y) × (mass of slice):
 
-The width is:
-  g(y) - f(y)
+      dM_x = ȳ_slice · dA
+           = [(f(x) + g(x))/2] · [g(x) − f(x)] dx.
 
-and:
-  dA = [g(y) - f(y)] dy
+    Now factor the difference of squares:
 
-The area becomes:
-  A = ∫꜀ᵈ [g(y) - f(y)] dy
+      (f + g)(g − f) = g² − f².
 
-The moments can similarly be constructed using the horizontal slices.
+    So:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      dM_x = (1/2)[g(x)² − f(x)²] dx.
 
-14. SYMMETRY AND CENTER OF MASS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Integrating:
 
-Symmetry is a powerful tool that can greatly simplify the calculation of the center of mass. If a plane region is symmetric about the y‑axis and has uniform density, then the moment about the y‑axis is zero, and consequently x̄ = 0. This is because the mass on the left side exactly balances the mass on the right side. Similarly, if the region is symmetric about the x‑axis, the moment about the x‑axis is zero, and ȳ = 0. If the region is symmetric about both axes, the center of mass is at the origin. These symmetry properties can save you from performing integrals for the corresponding moments. Even when the region is not perfectly symmetric, partial symmetry can reduce the number of integrals needed. Recognizing and exploiting symmetry is a valuable skill in solving center‑of‑mass problems.
+      M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx.
 
-Symmetry can make these problems much easier.
+  VIEW 2 DIFFERENCE OF TWO INTEGRALS:
 
-Symmetry about the y-axis:
-  If the region is symmetric about the y-axis and has uniform density:
-    x̄ = 0
+    The region between f and g is the difference of two regions:
+      • The region under g (from y = 0 to y = g(x)).
+      • The region under f (from y = 0 to y = f(x)).
 
-Symmetry about the x-axis:
-  If the region is symmetric about the x-axis:
-    ȳ = 0
+    The moment of the "region under g" about the x-axis is:
 
-Symmetry about both axes:
-  If the region is symmetric about both axes:
-    (x̄, ȳ) = (0, 0)
+      ∫ₐᵇ (1/2) g(x)² dx   (since the region under g goes from 0 to g, its
+                            average y is g/2, area g dx, so moment = g²/2).
 
-This can save a lot of integration.
+    Similarly, the moment of "region under f" is:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      ∫ₐᵇ (1/2) f(x)² dx.
 
-15. CENTER OF MASS VS. CENTROID
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The moment of the difference (region between f and g) is the difference
+    of the moments:
 
-The terms "center of mass" and "centroid" are often used interchangeably in the context of uniform density, but they are technically different. The centroid is purely a geometric property of a region it is the average position of all the points in the region, assuming each point has equal weight. The center of mass is a physical property that depends on the distribution of mass. If the density is uniform, the two coincide because every unit of area has the same mass. However, if the density varies (e.g., the region is made of a material that is thicker in some places), the center of mass will shift toward the denser parts. The centroid remains unchanged. In many introductory calculus problems, the density is assumed constant, so the terms are used synonymously. Understanding the difference is important when dealing with nonuniform materials, such as variable‑density plates or composite objects.
+      M_x = ∫ₐᵇ (1/2) g(x)² dx − ∫ₐᵇ (1/2) f(x)² dx
+          = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx.
 
-For a uniform-density plane region, the center of mass is the same as the centroid.
+Both views produce the same formula. The difference of squares is the algebraic expression of "average height times height difference" or equivalently "moment of the whole minus moment of the excluded part."
 
-So if density is constant:
-  Center of Mass = Centroid
-
-The centroid is essentially the geometric balance point of the region.
-
-For a nonuniform region, however, the center of mass depends on the density distribution.
+  Common misconception: The 1/2 is NOT because of the "average of two functions."
+  It is because each individual region under a curve has moment (1/2)∫f², and
+  we are subtracting two such moments. The average appears in the intermediate
+  step but the (1/2) is a factor of each moment.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. IMPORTANT DIFFERENCE: ROD VS. PLANE REGION
+8. WORKED EXAMPLE REGION BETWEEN y = x AND y = x²
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is helpful to compare the center of mass of a rod (a one‑dimensional object) with that of a plane region (a two‑dimensional object). For a rod, the center of mass is a single coordinate x̄, and the mass is distributed along a line. The integrals are single integrals with respect to x, and the density is often a function of x. For a plane region, the center of mass has two coordinates, x̄ and ȳ, and the mass is distributed over an area. The integrals are double integrals (or single integrals if using slices). Both concepts are based on the same principle: the center of mass is the weighted average of positions, with weights equal to the mass elements. However, the dimensionality adds complexity to plane regions. Understanding both cases helps in building a unified view of center‑of‑mass calculations in calculus.
+Problem: find the centroid of the region bounded by y = x and y = x² for 0 ≤ x ≤ 1, assuming uniform density.
 
-Rod:
-  A rod is one-dimensional.
-  You use:
-    dm = ρ(x) dx
-  and:
-    x̄ = (∫ₐᵇ x ρ(x) dx) / (∫ₐᵇ ρ(x) dx)
+  Step 1 Identify upper and lower functions.
 
-Plane Region:
-  A plane region is two-dimensional.
-  You use:
-    dm = ρ(x, y) dA
-  and find both:
-    x̄ and ȳ
+    For 0 ≤ x ≤ 1: x ≥ x² (since x(1 − x) ≥ 0 on [0, 1]).
+    So g(x) = x (upper) and f(x) = x² (lower).
+
+  Step 2 Compute the area A.
+
+    A = ∫₀¹ (x − x²) dx = [x²/2 − x³/3]₀¹ = 1/2 − 1/3 = 1/6.
+
+  Step 3 Compute the moment M_y about the y-axis.
+
+    M_y = ∫₀¹ x (x − x²) dx = ∫₀¹ (x² − x³) dx
+        = [x³/3 − x⁴/4]₀¹ = 1/3 − 1/4 = 1/12.
+
+  Step 4 Compute x̄.
+
+    x̄ = M_y / A = (1/12) / (1/6) = 6/12 = 1/2.
+
+  Step 5 Compute the moment M_x about the x-axis.
+
+    M_x = (1/2) ∫₀¹ [(x)² − (x²)²] dx = (1/2) ∫₀¹ (x² − x⁴) dx
+        = (1/2) [x³/3 − x⁵/5]₀¹
+        = (1/2)(1/3 − 1/5)
+        = (1/2)(2/15)
+        = 1/15.
+
+  Step 6 Compute ȳ.
+
+    ȳ = M_x / A = (1/15) / (1/6) = 6/15 = 2/5.
+
+  Step 7 Result.
+
+    Center of mass = (x̄, ȳ) = (1/2, 2/5) = (0.5, 0.4).
+
+Structural observations:
+
+  • The region is bounded by a line (y = x) and a parabola (y = x²). It is
+    the region "between the line and the parabola" on [0, 1], which looks
+    like a curved triangle with vertices at (0, 0), (1, 1), and (1, 0)... no,
+    actually at (0, 0), (1, 1) the line and parabola meet at x = 0 and
+    x = 1. The region is above the parabola and below the line.
+
+  • The x-coordinate 1/2 is intuitive: the region is symmetric-ish about the
+    vertical line x = 1/2? Not exactly, but the region is "roughly centred"
+    at x = 1/2 because the geometry is between the two curves on [0, 1].
+    The value 1/2 comes from the computation, not from exact symmetry.
+
+  • The y-coordinate 2/5 is less than 1/2, suggesting the region's "weight"
+    is below the midpoint y = 1/2. This makes sense: the region is
+    concentrated near the x-axis (the parabola y = x² is close to 0 over much
+    of [0, 1], and the region is wider there).
+
+  • The result lies inside the region. The region is the set {(x, y) : 0 ≤ x ≤ 1,
+    x² ≤ y ≤ x}. The point (1/2, 2/5): x = 1/2 satisfies x² = 1/4 ≤ 2/5 ≤ 1/2 = x.
+    So (1/2, 2/5) is inside the region. ✓ (This is a sanity check the
+    centroid of a region always lies inside the region if the region is convex;
+    for non-convex regions, the centroid may still lie inside but this is not
+    guaranteed.)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. PROBLEM-SOLVING STRATEGY
+9. WORKED EXAMPLE REGION BETWEEN y = 0 AND y = √x
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A structured approach to center‑of‑mass problems will help you avoid errors and work efficiently. Start by sketching the region to visualize its shape and boundaries. Then, determine the appropriate method: vertical slices if the region is bounded by functions of x, horizontal slices if bounded by functions of y. Find the intersection points if they are not given, as they define the limits. If the density is uniform, you only need to compute the area and the two moments. If the density is nonuniform, you must also integrate the density. After computing the moments, divide by the total mass (or area) to get the coordinates. Finally, check your answer for reasonableness: the center of mass should lie within the region and be consistent with any symmetry. This strategy is applicable to virtually all center‑of‑mass problems in calculus.
+Problem: find the centroid of the region bounded by y = √x, y = 0, x = 0, x = 4.
 
-When solving a center-of-mass problem, follow this procedure:
+  Step 1 Identify the region.
 
-Step 1: Sketch the region
-  Identify the curves and boundaries.
+    g(x) = √x (upper), f(x) = 0 (lower), on [0, 4].
 
-Step 2: Determine the limits
-  Find the appropriate x- or y-interval.
+  Step 2 Area.
 
-Step 3: Determine the density
-  If the region is uniform: ρ = constant
-  If it is nonuniform: ρ = ρ(x, y)
+    A = ∫₀⁴ (√x − 0) dx = ∫₀⁴ x^(1/2) dx = [(2/3) x^(3/2)]₀⁴
+      = (2/3)(4^(3/2)) = (2/3)(8) = 16/3.
 
-Step 4: Find the area or mass
-  For uniform density:
-    A = ∫ₐᵇ (top - bottom) dx
-  For general density:
-    m = ∬_R ρ(x, y) dA
+  Step 3 M_y.
 
-Step 5: Find the moments
-  For vertical slices:
-    M_y = ∫ₐᵇ x(top - bottom) dx
-  and:
-    M_x = (1/2) ∫ₐᵇ [(top)² - (bottom)²] dx
+    M_y = ∫₀⁴ x · x^(1/2) dx = ∫₀⁴ x^(3/2) dx = [(2/5) x^(5/2)]₀⁴
+        = (2/5)(4^(5/2)) = (2/5)(32) = 64/5.
 
-Step 6: Find the center of mass
-  x̄ = M_y / m
-  ȳ = M_x / m
+  Step 4 x̄.
 
-  For uniform density, m can be replaced by the area A.
+    x̄ = M_y / A = (64/5) / (16/3) = (64/5) · (3/16) = 192/80 = 12/5 = 2.4.
+
+  Step 5 M_x.
+
+    M_x = (1/2) ∫₀⁴ [(√x)² − 0²] dx = (1/2) ∫₀⁴ x dx
+        = (1/2) [x²/2]₀⁴ = (1/2)(8) = 4.
+
+  Step 6 ȳ.
+
+    ȳ = M_x / A = 4 / (16/3) = 12/16 = 3/4 = 0.75.
+
+  Result: centroid = (12/5, 3/4) = (2.4, 0.75).
+
+Structural observations:
+
+  • The region is the area under y = √x from x = 0 to x = 4. It has area
+    16/3 ≈ 5.33 square units.
+
+  • The centroid x-coordinate 12/5 = 2.4 is *less* than the midpoint 2 of
+    [0, 4]? No 2.4 > 2. So the centroid is to the right of the midpoint.
+    This makes sense: the region is "heavier" on the right, because y = √x
+    is taller there (the function increases).
+
+  • The centroid y-coordinate 3/4 = 0.75 is lower than the "average height"
+    √x at midpoint (√2 ≈ 1.41) again because the region is concentrated
+    near the bottom (the function is smaller at low x, and the region has
+    more width there).
+
+  • Verification: the centroid (2.4, 0.75) lies inside the region?
+    At x = 2.4, upper boundary is √2.4 ≈ 1.55. The point's y = 0.75 is
+    between 0 and 1.55. ✓
+
+  • Interesting ratio: x̄ = 12/5 = 3a/5 when upper limit is a = 4. This is
+    a pattern for y = √x on [0, a]: x̄ = 3a/5, ȳ = 3a^(1/2)/4. The 3/5 and 3/4
+    come from the integration.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. IMPORTANT FORMULAS TO MEMORIZE
+10. HORIZONTAL SLICES THE ALTERNATIVE METHOD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-These formulas are the core of center‑of‑mass calculations. The mass is the integral of density over the region. The moments are the integrals of the coordinates times density. The center of mass is the ratio of the moments to the mass. For uniform regions, the density cancels, and the formulas simplify to area and first moments. Memorizing these formulas is essential for solving problems efficiently. However, it is equally important to understand what each quantity represents: mass is total amount, moments measure distribution, and center of mass is the average position. With this understanding, you can adapt the formulas to different coordinate systems and density functions.
+If the region is more naturally described by functions of y, slice horizontally instead of vertically.
 
-  General Mass:
-    m = ∬_R ρ(x, y) dA
+  SETUP:
 
-  General Moment About y-Axis:
+    Region bounded by x = f(y) (left) and x = g(y) (right), for c ≤ y ≤ d.
+
+    A horizontal slice at position y has:
+      • Height: dy
+      • Width: g(y) − f(y)
+      • Area: dA = [g(y) − f(y)] dy.
+
+  FORMULAS FOR HORIZONTAL SLICES:
+
+    Area:
+      A = ∫_c^d [g(y) − f(y)] dy
+
+    Moment about the x-axis:
+      Each slice at position y has moment arm y (vertical distance from x-axis):
+        M_x = ∫_c^d y [g(y) − f(y)] dy
+
+    Moment about the y-axis:
+      The horizontal slice's center of mass is at its midpoint x = (f(y) + g(y))/2.
+      The moment is (average x) × (area of slice):
+        dM_y = [(f(y) + g(y))/2] · [g(y) − f(y)] dy
+             = (1/2)[g(y)² − f(y)²] dy.
+
+      Integrating:
+        M_y = (1/2) ∫_c^d [g(y)² − f(y)²] dy.
+
+    Center of mass:
+      x̄ = M_y / A,   ȳ = M_x / A.
+
+  THE COMPLETE FORMULA SET (horizontal slices):
+
+    A   = ∫_c^d [g(y) − f(y)] dy
+    M_x = ∫_c^d y [g(y) − f(y)] dy
+    M_y = (1/2) ∫_c^d [g(y)² − f(y)²] dy
+    x̄ = M_y / A
+    ȳ = M_x / A
+
+Structural symmetry with the vertical-slice formulas:
+
+  • Vertical slices: x is the "free" variable; the "x-projection" gives M_y,
+    and the "y-average" gives M_x with the (1/2)[g² − f²] structure.
+
+  • Horizontal slices: y is the "free" variable; the "y-projection" gives M_x,
+    and the "x-average" gives M_y with the (1/2)[g² − f²] structure.
+
+  The formulas swap roles. Choose the method that makes the integrals simpler
+ usually the one where the region is easier to describe as "between two
+  functions of a single variable."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLE HORIZONTAL SLICES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: find the centroid of the region bounded by y = x², y = 0, and x = 1.
+
+  Method 1 Vertical slices (natural for this region):
+
+    g(x) = x², f(x) = 0, x ∈ [0, 1].
+
+    A = ∫₀¹ x² dx = 1/3.
+    M_y = ∫₀¹ x · x² dx = ∫₀¹ x³ dx = 1/4.
+    M_x = (1/2) ∫₀¹ (x²)² dx = (1/2) ∫₀¹ x⁴ dx = (1/2)(1/5) = 1/10.
+
+    x̄ = (1/4) / (1/3) = 3/4.
+    ȳ = (1/10) / (1/3) = 3/10.
+
+    Centroid = (3/4, 3/10).
+
+  Method 2 Horizontal slices (verifies the same result):
+
+    The region is bounded by x = √y (right boundary, from y = x²) and x = 0
+    (left boundary, y-axis), for y ∈ [0, 1].
+
+    g(y) = √y (right), f(y) = 0 (left).
+
+    A = ∫₀¹ √y dy = [(2/3) y^(3/2)]₀¹ = 2/3.
+
+    M_x = ∫₀¹ y · √y dy = ∫₀¹ y^(3/2) dy = [(2/5) y^(5/2)]₀¹ = 2/5.
+
+    M_y = (1/2) ∫₀¹ [(√y)² − 0²] dy = (1/2) ∫₀¹ y dy = (1/2)(1/2) = 1/4.
+
+    x̄ = (1/4) / (2/3) = (1/4)(3/2) = 3/8.
+    ȳ = (2/5) / (2/3) = (2/5)(3/2) = 3/5.
+
+    Wait this gives (3/8, 3/5), not (3/4, 3/10)!
+
+  ERROR CHECK:
+
+    Method 2's region is WRONG. The region "bounded by y = x², y = 0, x = 1"
+    is not the same as "bounded by x = √y and x = 0 for y ∈ [0, 1]."
+
+    The region in Method 1 is the area under y = x² from x = 0 to x = 1,
+    with y from 0 to x² at each x. This is the same as the region bounded by
+    y = x², the x-axis (y = 0), and the vertical line x = 1 a region whose
+    right boundary is x = 1 and whose top-right boundary is y = x².
+
+    To describe this region with horizontal slices: for each y ∈ [0, 1], the
+    x-values range from x = √y (where y = x², i.e. on the parabola) to x = 1
+    (the right boundary). So:
+
+      f(y) = √y (left boundary parabola), g(y) = 1 (right boundary line).
+
+    Redo Method 2:
+
+      A = ∫₀¹ (1 − √y) dy = [y − (2/3) y^(3/2)]₀¹ = 1 − 2/3 = 1/3. ✓ (matches 1/3)
+
+      M_x = ∫₀¹ y (1 − √y) dy = ∫₀¹ (y − y^(3/2)) dy
+          = [y²/2 − (2/5) y^(5/2)]₀¹ = 1/2 − 2/5 = 1/10. ✓
+
+      M_y = (1/2) ∫₀¹ [1² − (√y)²] dy = (1/2) ∫₀¹ (1 − y) dy
+          = (1/2)[y − y²/2]₀¹ = (1/2)(1/2) = 1/4. ✓
+
+      x̄ = (1/4)/(1/3) = 3/4. ȳ = (1/10)/(1/3) = 3/10. ✓
+
+    Method 2 corrected gives the same result as Method 1: (3/4, 3/10).
+
+The lesson: **the boundaries must match**. The region is the same physical shape; the formulas must reflect the same boundaries. In Method 2, the "left" boundary is the parabola x = √y, and the "right" boundary is the vertical line x = 1. Both give (3/4, 3/10).
+
+This example illustrates both the power of the horizontal-slice method (as an alternative) and the importance of correctly identifying boundaries.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. SYMMETRY THE SHORTCUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Symmetry can eliminate one or both integrations entirely.
+
+  SYMMETRY ABOUT THE y-AXIS:
+
+    If the region R is symmetric about the y-axis (i.e., (x, y) ∈ R iff
+    (−x, y) ∈ R) and the density is symmetric (ρ(x, y) = ρ(−x, y)), then:
+
+      x̄ = 0.
+
+    Reason: for every mass element at (x, y), there is an equal mass element
+    at (−x, y). Their moments about the y-axis are x · dm and (−x) · dm,
+    which cancel in pairs. The total moment M_y = 0.
+
+    Examples:
+      • Disk centred at origin: symmetric about y-axis → x̄ = 0.
+      • Region between y = x² and y = 1 (a "cap" above a parabola), if
+        symmetric about the y-axis → x̄ = 0.
+
+  SYMMETRY ABOUT THE x-AXIS:
+
+    If symmetric about the x-axis and ρ is symmetric in y, then:
+
+      ȳ = 0.
+
+  SYMMETRY ABOUT BOTH AXES:
+
+    If symmetric about both, then:
+
+      (x̄, ȳ) = (0, 0).
+
+  SYMMETRY ABOUT A DIFFERENT AXIS (a line x = h or y = k):
+
+    If symmetric about the vertical line x = h, then x̄ = h (the centroid
+    lies on the line of symmetry).
+
+    If symmetric about the horizontal line y = k, then ȳ = k.
+
+  SYMMETRY ABOUT A POINT (x₀, y₀):
+
+    If the region is symmetric about a point (central symmetry), then the
+    centroid is at that point: (x̄, ȳ) = (x₀, y₀).
+
+Worked example: region between y = x² and y = 1 on [−1, 1].
+
+  The region is symmetric about the y-axis (replacing x with −x leaves
+  both boundaries unchanged).
+
+  So x̄ = 0 by symmetry.
+
+  To verify: M_y = ∫_{−1}^{1} x(1 − x²) dx = [x²/2 − x⁴/4]_{−1}^{1}
+  = (1/2 − 1/4) − (1/2 − 1/4) = 0. ✓
+
+  So x̄ = 0.
+
+  For ȳ, compute normally:
+
+    A = ∫_{−1}^{1} (1 − x²) dx = [x − x³/3]_{−1}^{1} = (1 − 1/3) − (−1 + 1/3)
+      = 2/3 − (−2/3) = 4/3.
+
+    M_x = (1/2) ∫_{−1}^{1} (1² − (x²)²) dx = (1/2) ∫_{−1}^{1} (1 − x⁴) dx
+        = (1/2)[x − x⁵/5]_{−1}^{1} = (1/2)[(1 − 1/5) − (−1 + 1/5)]
+        = (1/2)[(4/5) − (−4/5)] = (1/2)(8/5) = 4/5.
+
+    ȳ = (4/5) / (4/3) = (4/5)(3/4) = 3/5.
+
+  Centroid: (0, 3/5).
+
+  The symmetry eliminated the M_y integral a substantial saving.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. CENTROID VS. CENTER OF MASS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The two terms are related but distinct.
+
+  CENTROID:
+
+    A purely *geometric* property the average position of all points in
+    the region, weighting each point equally.
+
+    Depends only on the shape of the region.
+    Independent of density or material.
+    Defined via area and first moments of area:
+      x̄_c = (∬ x dA) / A,   ȳ_c = (∬ y dA) / A.
+
+  CENTER OF MASS:
+
+    A *physical* property the point at which the region would balance under
+    gravity.
+
+    Depends on the shape *and* on the density distribution.
+    Defined via mass and moments:
+      x̄_cm = (∬ x ρ dA) / (∬ ρ dA),   ȳ_cm = (∬ y ρ dA) / (∬ ρ dA).
+
+  RELATIONSHIP:
+
+    If ρ is constant (uniform density), then ρ factors out and cancels:
+
+      x̄_cm = (ρ ∬ x dA) / (ρ ∬ dA) = (∬ x dA) / A = x̄_c.
+
+    So for uniform density, the center of mass equals the centroid.
+
+    If ρ varies, the center of mass shifts toward the denser regions, while
+    the centroid remains at the geometric centre.
+
+Worked example: a rectangular plate with increasing density.
+
+  Consider a rectangle R = [0, 2] × [0, 1] with density ρ(x, y) = x (denser
+  on the right side).
+
+  Centroid:
+    x̄_c = 1 (center of the rectangle by symmetry of shape).
+    ȳ_c = 1/2.
+
+  Center of mass:
+    m = ∫₀² ∫₀¹ x dy dx = ∫₀² x dx = 2.
+    M_y = ∫₀² ∫₀¹ x · x dy dx = ∫₀² x² dx = 8/3.
+    M_x = ∫₀² ∫₀¹ y · x dy dx = ∫₀² x (∫₀¹ y dy) dx = ∫₀² x · (1/2) dx = (1/2)(2) = 1.
+
+    x̄_cm = (8/3) / 2 = 4/3.
+    ȳ_cm = 1 / 2 = 1/2.
+
+  So the centroid is at (1, 1/2), but the center of mass is at (4/3, 1/2).
+  The center of mass shifted right, toward the denser region as expected.
+
+This example illustrates the difference concretely: the centroid ignores density; the center of mass accounts for it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. ROD VS. PLANE REGION THE DIMENSIONAL UPGRADE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The center of mass of a plane region is the two-dimensional generalisation of the one-dimensional rod.
+
+  ROD (1D):
+
+    Position: x ∈ [a, b].
+    Density: ρ(x).
+    Mass: m = ∫ₐᵇ ρ(x) dx.
+    Moment: M = ∫ₐᵇ x ρ(x) dx.
+    Center of mass: x̄ = M/m = (∫ₐᵇ x ρ(x) dx) / (∫ₐᵇ ρ(x) dx).
+    One coordinate x̄.
+
+  PLANE REGION (2D):
+
+    Position: (x, y) ∈ R.
+    Density: ρ(x, y).
+    Mass: m = ∬_R ρ(x, y) dA.
+    Moments: M_y = ∬_R x ρ(x, y) dA, M_x = ∬_R y ρ(x, y) dA.
+    Center of mass: (x̄, ȳ) = (M_y/m, M_x/m).
+    Two coordinates x̄, ȳ.
+
+  STRUCTURAL ANALOGY:
+
+    • 1D: sum weighted positions / total mass = one coordinate.
+    • 2D: sum weighted positions / total mass = two coordinates (one per axis).
+
+    The formula is structurally identical the same weighted-average principle.
+    The two-dimensional case just requires two independent integrals for the
+    two coordinates.
+
+  EXTENSION TO 3D:
+
+    For a solid region V with density ρ(x, y, z):
+
+      m = ∭_V ρ dV
+      M_{yz} = ∭_V x ρ dV     (moment about the yz-plane)
+      M_{xz} = ∭_V y ρ dV
+      M_{xy} = ∭_V z ρ dV
+      (x̄, ȳ, z̄) = (M_{yz}/m, M_{xz}/m, M_{xy}/m).
+
+    Three coordinates. The same principle, one dimension higher.
+
+The rod is the base case, the plane region the middle case, the solid the general case. All three use the same weighted-average structure.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. NON-UNIFORM DENSITY WORKED EXAMPLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: find the center of mass of the region R = {(x, y) : 0 ≤ x ≤ 1, 0 ≤ y ≤ x}, with density ρ(x, y) = 1 + x (denser on the right).
+
+  Step 1 Mass.
+
+    m = ∫₀¹ ∫₀ˣ (1 + x) dy dx = ∫₀¹ (1 + x) · x dx = ∫₀¹ (x + x²) dx
+      = [x²/2 + x³/3]₀¹ = 1/2 + 1/3 = 5/6.
+
+  Step 2 Moment M_y.
+
+    M_y = ∫₀¹ ∫₀ˣ x(1 + x) dy dx = ∫₀¹ x(1 + x) · x dx = ∫₀¹ (x² + x³) dx
+        = [x³/3 + x⁴/4]₀¹ = 1/3 + 1/4 = 7/12.
+
+  Step 3 Moment M_x.
+
+    M_x = ∫₀¹ ∫₀ˣ y(1 + x) dy dx = ∫₀¹ (1 + x) [y²/2]₀ˣ dx
+        = ∫₀¹ (1 + x) · x²/2 dx = (1/2) ∫₀¹ (x² + x³) dx
+        = (1/2)(1/3 + 1/4) = (1/2)(7/12) = 7/24.
+
+  Step 4 Center of mass.
+
+    x̄ = M_y / m = (7/12) / (5/6) = (7/12)(6/5) = 42/60 = 7/10 = 0.7.
+
+    ȳ = M_x / m = (7/24) / (5/6) = (7/24)(6/5) = 42/120 = 7/20 = 0.35.
+
+  Result: (7/10, 7/20).
+
+Structural observations:
+
+  • The region R is the triangle with vertices (0, 0), (1, 0), (1, 1). Its
+    centroid (uniform case) is at (2/3, 1/3) ≈ (0.667, 0.333).
+
+  • The density ρ(x, y) = 1 + x increases with x, so the mass is heavier on
+    the right side. The center of mass should shift right of the centroid.
+
+  • The computed center of mass (0.7, 0.35) is indeed shifted right of
+    (0.667, 0.333) the x-coordinate moved from 2/3 ≈ 0.667 to 7/10 = 0.7,
+    a rightward shift of about 0.033.
+
+  • The y-coordinate also shifted slightly upward (0.35 vs 0.333). The
+    density 1 + x is higher at the right of the triangle, where y is also
+    larger (since the triangle extends up to y = x). So the mass shifts
+    toward the "upper-right corner" of the triangle.
+
+  • This example illustrates the non-uniform case a density function
+    multiplying every integrand, giving a richer computation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE PROBLEM-SOLVING STRATEGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every center-of-mass problem follows the same procedure:
+
+  Step 1 Sketch the region.
+    Identify the boundaries and the shape. Sketching reveals symmetries and
+    suggests the easiest slicing direction.
+
+  Step 2 Find the limits.
+    If the boundaries are given as equations, find their intersection points
+    to determine the integration limits.
+
+  Step 3 Determine the density.
+    If the problem assumes uniform density, use the centroid formulas
+    (area + first moments of area). If density is given as ρ(x, y),
+    incorporate it into every integral.
+
+  Step 4 Choose the slicing direction.
+    Vertical slices if the region is best described as "between two functions
+    of x." Horizontal slices if the region is best described as "between two
+    functions of y." Choose whichever makes the integrals simpler.
+
+  Step 5 Check symmetry.
+    If symmetric about the y-axis, x̄ = 0. If symmetric about the x-axis,
+    ȳ = 0. If symmetric about both, (x̄, ȳ) = (0, 0). Use symmetry to
+    skip integrals.
+
+  Step 6 Compute the area (or mass).
+    For uniform: A = ∫ₐᵇ [g(x) − f(x)] dx (or horizontal equivalent).
+    For non-uniform: m = ∬_R ρ(x, y) dA.
+
+  Step 7 Compute the moments.
+    For uniform: M_y = ∫ₐᵇ x [g(x) − f(x)] dx, M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx.
+    For non-uniform: multiply each integrand by ρ(x, y) before integrating
+    (typically requiring iterated integrals).
+
+  Step 8 Compute the coordinates.
+
+    x̄ = M_y / A (or M_y / m for non-uniform),
+    ȳ = M_x / A (or M_x / m for non-uniform).
+
+  Step 9 Sanity check.
+    The centroid/center of mass should lie within the region (or at least
+    in its convex hull). If the region is symmetric, the answer must respect
+    that symmetry. If the density is concentrated in one area, the center of
+    mass should be shifted toward that area.
+
+The strategy is: sketch → limits → density → slicing → symmetry → area →
+moments → coordinates → check.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Confusing the two moments.
+    M_y measures the moment about the *y-axis* it uses the horizontal
+    distance x, and it produces x̄. M_x measures the moment about the
+    *x-axis* it uses the vertical distance y, and it produces ȳ.
+
+    The notation is confusing: M_y uses x, and M_x uses y. Remember:
+      M_y = ∬ x ρ dA   (x is the distance to the y-axis)
+      M_x = ∬ y ρ dA   (y is the distance to the x-axis)
+
+  Mistake 2: Confusing x̄ = M_y/m with x̄ = M_x/m.
+    x̄ uses M_y (the moment about y); ȳ uses M_x (the moment about x). Because
+    M_y uses x, M_y determines x̄. Reversing this produces wrong answers.
+
+  Mistake 3: Forgetting the (1/2) in the M_x formula.
+    M_x = (1/2) ∫ [g(x)² − f(x)²] dx. Dropping the 1/2 gives double the
+    correct moment, doubling ȳ.
+
+  Mistake 4: Using g(x) − f(x) instead of g² − f² in the M_x formula.
+    The M_x formula requires the difference of squares, not the difference.
+    Using g − f gives the *area*, not the moment about the x-axis.
+
+  Mistake 5: Using x̄ = M_x / A instead of x̄ = M_y / A.
+    Again, the notation is confusing. x̄ comes from M_y, not M_x. The mnemonic:
+    x̄ = "horizontal position" comes from "horizontal moment" (about the y-axis).
+
+  Mistake 6: Forgetting to square g and f in M_x (or else, missing the outer (1/2)).
+    The full formula is (1/2)∫(g² − f²). Both the squares and the 1/2 are
+    necessary.
+
+  Mistake 7: Mixing density into the area.
+    For uniform density, the area A (not the mass) is the denominator.
+    For non-uniform density, the mass m (not the area) is the denominator.
+    Using the wrong denominator gives a wrong answer with wrong units.
+
+  Mistake 8: Not accounting for the density in the moments.
+    If density is non-uniform, every integrand must include ρ(x, y). Skipping
+    it gives the centroid, not the center of mass.
+
+  Mistake 9: Using vertical slices when the region is easier with horizontal
+              (or vice versa).
+    The integral must cover the region exactly. If the region is better
+    described as "between two functions of y," horizontal slices produce
+    simpler integrals. Choosing the wrong direction can produce incorrect
+    limits or wrong boundaries.
+
+  Mistake 10: Getting the upper and lower boundaries mixed up.
+    The upper boundary is the one with the higher y-value; the lower is the
+    one with the lower y-value. Reversing them gives negative area and
+    nonsensical coordinates.
+
+  Mistake 11: Ignoring symmetry and doing unnecessary work.
+    If the region is symmetric about an axis, one coordinate is immediately
+    known. Ignoring this wastes time and increases the chance of arithmetic
+    errors.
+
+  Mistake 12: Assuming the centroid is at the "midpoint" of the boundaries.
+    The centroid is not simply the average of the boundary values it
+    depends on the whole distribution of area. Only for specific shapes
+    (rectangles, circles, certain triangles) is there a simple geometric
+    shortcut.
+
+  Mistake 13: Reporting the wrong units.
+    x̄ and ȳ have units of length (the same as the coordinates). The moments
+    have units of (mass × length) for non-uniform, or (length × length²) =
+    length³ for uniform (first moment of area). Do not report the moments as
+    coordinates.
+
+  Mistake 14: Forgetting that (x̄, ȳ) is a point in the plane, not in the
+              region necessarily.
+    For convex regions, the centroid is inside the region. For non-convex
+    regions, the centroid can be outside. (Example: an annular region with
+    a large hole its centroid is at the centre of the ring, which is in
+    the hole.)
+
+  Mistake 15: Using symmetry when the density is non-uniform and asymmetric.
+    Symmetry of the shape does not imply symmetry of the center of mass if
+    the density is asymmetric. If ρ(x, y) = 1 + x on a symmetric region,
+    x̄ ≠ 0 even if the region is symmetric about the y-axis. Symmetry
+    shortcuts apply only when the density is also symmetric.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  GENERAL DENSITY (2D)
+    m   = ∬_R ρ(x, y) dA
     M_y = ∬_R x ρ(x, y) dA
-
-  General Moment About x-Axis:
     M_x = ∬_R y ρ(x, y) dA
+    x̄ = M_y / m,   ȳ = M_x / m.
 
-  Center of Mass:
-    x̄ = M_y / m
-    ȳ = M_x / m
+  UNIFORM DENSITY (CENTROID)
+    A   = ∬_R dA
+    M_y = ∬_R x dA
+    M_x = ∬_R y dA
+    x̄ = M_y / A,   ȳ = M_x / A.
 
-  Uniform Region:
-    A = ∫ₐᵇ [g(x) - f(x)] dx
-    M_y = ∫ₐᵇ x [g(x) - f(x)] dx
-    M_x = (1/2) ∫ₐᵇ [g(x)² - f(x)²] dx
+  VERTICAL SLICES (region between y = f(x) and y = g(x), a ≤ x ≤ b)
+    A   = ∫ₐᵇ [g(x) − f(x)] dx
+    M_y = ∫ₐᵇ x [g(x) − f(x)] dx
+    M_x = (1/2) ∫ₐᵇ [g(x)² − f(x)²] dx
+    x̄ = M_y / A,   ȳ = M_x / A.
+
+  HORIZONTAL SLICES (region between x = f(y) and x = g(y), c ≤ y ≤ d)
+    A   = ∫_c^d [g(y) − f(y)] dy
+    M_x = ∫_c^d y [g(y) − f(y)] dy
+    M_y = (1/2) ∫_c^d [g(y)² − f(y)²] dy
+    x̄ = M_y / A,   ȳ = M_x / A.
+
+  SYMMETRY SHORTCUTS (uniform density)
+    Symmetric about y-axis: x̄ = 0.
+    Symmetric about x-axis: ȳ = 0.
+    Symmetric about both:   (x̄, ȳ) = (0, 0).
+    Symmetric about x = h:  x̄ = h.
+    Symmetric about y = k:  ȳ = k.
+
+  CENTROID VS. CENTER OF MASS
+    Centroid: uniform density only, depends on geometry.
+    Center of mass: general density, depends on geometry + density.
+    For uniform density, they coincide.
+
+  ROD (1D) VS. PLANE REGION (2D)
+    Rod: x̄ = (∫x ρ(x) dx) / (∫ρ(x) dx). One coordinate.
+    Plane: (x̄, ȳ) = (M_y/m, M_x/m). Two coordinates.
+    Structure is the same weighted-average principle.
+
+  NOTATION WARNING
+    M_y uses x (distance to y-axis) → produces x̄.
+    M_x uses y (distance to x-axis) → produces ȳ.
+    The subscript on M indicates which axis the moment is about, not which
+    coordinate appears in the integrand.
+
+  DERIVATION OF M_x FORMULA
+    Average y of the vertical slice: (f + g)/2.
+    Height of slice: g − f.
+    Moment of slice: ((f + g)/2)(g − f) = (1/2)(g² − f²).
+    Integrate over [a, b]: M_x = (1/2) ∫ (g² − f²) dx.
+
+  PROBLEM-SOLVING STEPS
+    1. Sketch region.
+    2. Find intersection points (limits).
+    3. Determine density (uniform or not).
+    4. Choose slicing direction.
+    5. Check symmetry (skip integrals if possible).
+    6. Compute area (or mass).
+    7. Compute M_y and M_x.
+    8. Compute x̄ and ȳ.
+    9. Sanity-check the result.
+
+  COMMON APPLICATIONS
+    Physics: equilibrium, rotation, stability.
+    Engineering: design of plates, beams, floating bodies.
+    Geometry: centroid of curved regions.
+    Statistics: expected values of bivariate distributions.
+
+  WORKED EXAMPLES (summary)
+    y = x vs. y = x² on [0, 1]: centroid (1/2, 2/5).
+    y = √x on [0, 4]: centroid (12/5, 3/4).
+    y = x² on [0, 1]: centroid (3/4, 3/10).
+    y = x² vs. y = 1 on [−1, 1] (symmetric): centroid (0, 3/5).
+    Rectangle [0, 2] × [0, 1] with ρ(x, y) = x: centroid (1, 1/2),
+    center of mass (4/3, 1/2).
+    Triangle 0 ≤ y ≤ x ≤ 1 with ρ = 1 + x: center of mass (7/10, 7/20).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. KEY IDEA TO REMEMBER
+19. THE BIG IDEA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The central idea is that the center of mass of a plane region is the point where the entire region would balance, taking into account the distribution of mass. For a uniform region, the center of mass is determined solely by the shape: x̄ = M_y / A and ȳ = M_x / A. For a nonuniform region, the density function must be included in the integrals. The process is: region → area/mass → moments → center of mass. This is one of the important applications of double integrals, single‑variable integration, moments, and symmetry in calculus.
+  The center of mass of a plane region is the point at which the region
+  would balance. It is the mass-weighted average of position: x̄ = M_y/m,
+  ȳ = M_x/m, where the moments M_y and M_x measure how the mass is
+  distributed relative to the y-axis and x-axis respectively.
 
-The central idea is:
+The five operational truths:
 
-  The center of mass of a plane region is the point where the entire region 
-  would balance, taking into account how its mass is distributed.
+  1. Center of mass = weighted average of position.
+       The formula x̄ = M_y/m is a mass-weighted average: sum of (position ×
+       mass) divided by total mass. The same idea as the one-dimensional
+       rod, extended to two coordinates. The moments are the numerators;
+       the mass (or area) is the denominator.
 
-For a uniform region, the center of mass is determined entirely by the shape 
-of the region:
-  x̄ = M_y / A, ȳ = M_x / A
+  2. Uniform density reduces to geometry.
+       When ρ is constant, it cancels: the center of mass becomes the
+       centroid, determined by shape alone. This is why textbook problems
+       assume uniform density the integrals become purely geometric
+       (area and first moments of area).
 
-For a nonuniform region, density must also be considered:
-  x̄ = (∬_R x ρ(x, y) dA) / (∬_R ρ(x, y) dA)
-  ȳ = (∬_R y ρ(x, y) dA) / (∬_R ρ(x, y) dA)
+  3. The moment formulas encode the geometry.
+       For a region between y = f(x) and y = g(x):
+         Area uses the height g − f.
+         M_y uses x times the height.
+         M_x uses (1/2)(g² − f²) the average height times the height difference.
+       Each formula captures a different aspect: area is the size, M_y is the
+       horizontal distribution, M_x is the vertical distribution.
 
-So the progression is:
-  Region → Area/Mass → Moments → Center of Mass
+  4. Symmetry is a shortcut.
+       If the region (and density) is symmetric about the y-axis, x̄ = 0;
+       about the x-axis, ȳ = 0; about both, (x̄, ȳ) = (0, 0). Symmetry is
+       a consequence of the moments cancelling mass on one side balances
+       mass on the other.
 
-This is one of the important applications of double integrals, single-variable integration, moments, and symmetry in calculus.
+  5. The slicing direction is a choice.
+       Vertical slices work when the region is described by functions of x;
+       horizontal slices work when described by functions of y. The formulas
+       are structurally identical (with x and y swapped). Choose the direction
+       that gives simpler integrals the answer is the same either way.
+
+The connection to the rest of calculus:
+
+  The center of mass of a plane region brings together:
+
+    • Definite integrals: each moment and the area are single integrals
+      (for the vertical-slice method) or iterated integrals (for the general
+      double-integral formulation).
+
+    • Area between curves: the area computation is exactly the integral
+      from that topic. The moment integrals extend it by multiplying the
+      area element by x or y.
+
+    • Applications of integration: the center of mass is one of the classic
+      applications the same techniques that compute volumes, work,
+      arc length, and surface area also apply here.
+
+    • Multivariable calculus: the double-integral formulation m = ∬ρ dA is
+      a preview of integration in two dimensions, which generalises further
+      to line integrals, surface integrals, and triple integrals.
+
+    • Mechanics: the center of mass is where Newton's laws apply to extended
+      bodies. The equations of motion of a rigid body use the center of
+      mass as the point at which the total force acts.
+
+  The single most important formula:
+    x̄ = M_y/m,  ȳ = M_x/m,
+    where M_y = ∫ x ρ dA and M_x = ∫ y ρ dA.
+
+  The single most important idea:
+    The center of mass is a *weighted average*. Every mass element dm
+    contributes its position (x, y) weighted by dm. Integrate over the
+    region, divide by total mass, and you have the balance point. For
+    uniform density, the "weight" is area, so the balance point is purely
+    geometric. For non-uniform density, the "weight" is mass, and the
+    balance point shifts toward the denser regions.
   `,
   examples: [
-    "Uniform region between y=x and y=x² from 0 to 1 → A=1/6, M_y=1/12, M_x=1/15, (x̄,ȳ)=(1/2,2/5)",
-    "Symmetric about y-axis → x̄ = 0",
-    "Symmetric about x-axis → ȳ = 0",
-    "General mass: m = ∬_R ρ(x,y) dA",
-    "Moment about y-axis: M_y = ∬_R x ρ(x,y) dA",
-    "Moment about x-axis: M_x = ∬_R y ρ(x,y) dA",
-    "Center of mass: x̄ = M_y/m, ȳ = M_x/m",
+    "Region between y = x and y = x² on [0, 1] (uniform): A = 1/6, M_y = 1/12, M_x = 1/15, centroid (1/2, 2/5)",
+    "Region under y = √x on [0, 4] (uniform): A = 16/3, M_y = 64/5, M_x = 4, centroid (12/5, 3/4)",
+    "Region under y = x² on [0, 1] (uniform): A = 1/3, M_y = 1/4, M_x = 1/10, centroid (3/4, 3/10)",
+    "Region between y = x² and y = 1 on [−1, 1]: symmetric about y-axis → x̄ = 0; A = 4/3, M_x = 4/5, centroid (0, 3/5)",
+    "Rectangle [0, 2] × [0, 1] with density ρ = x: centroid (1, 1/2), center of mass (4/3, 1/2) shifted right",
+    "Triangle 0 ≤ y ≤ x ≤ 1 with density ρ = 1 + x: m = 5/6, M_y = 7/12, M_x = 7/24, center of mass (7/10, 7/20)",
+    "Semicircle above y = 0 of radius R: centroid at (0, 4R/(3π)) by symmetry about y-axis",
+    "Quarter disk x ≥ 0, y ≥ 0, x² + y² ≤ R²: centroid at (4R/(3π), 4R/(3π))",
+    "General mass: m = ∬_R ρ(x, y) dA",
+    "Moment about y-axis (M_y): ∬_R x ρ(x, y) dA uses x, produces x̄",
+    "Moment about x-axis (M_x): ∬_R y ρ(x, y) dA uses y, produces ȳ",
+    "Center of mass: (x̄, ȳ) = (M_y/m, M_x/m)",
+    "Vertical slice formulas: A = ∫[g−f] dx, M_y = ∫x[g−f] dx, M_x = (1/2)∫[g²−f²] dx",
+    "Horizontal slice formulas: A = ∫[g−f] dy, M_x = ∫y[g−f] dy, M_y = (1/2)∫[g²−f²] dy",
+    "Symmetry about y-axis → x̄ = 0 (M_y = 0 by symmetry)",
+    "Symmetry about x-axis → ȳ = 0 (M_x = 0 by symmetry)",
+    "Symmetry about both → (x̄, ȳ) = (0, 0)",
+    "Centroid vs. center of mass: centroid = uniform density (geometric); center of mass = general density (physical)",
+    "For uniform density, centroid = center of mass",
+    "Derivation of M_x formula: (average y) × (height) = ((f+g)/2)(g−f) = (1/2)(g²−f²)",
+    "Rod vs. plane region: rod has one coordinate x̄ = (∫xρ dx)/(∫ρ dx); plane has two coordinates (x̄, ȳ)",
+    "Application to physics: center of mass is where the total force acts on a rigid body",
+    "Application to engineering: design of plates, stability of floating bodies",
+    "Common error: M_y uses x (not y) and produces x̄; M_x uses y (not x) and produces ȳ",
+    "Common error: forgetting the (1/2) in M_x = (1/2)∫[g²−f²] dx gives double the correct moment",
+    "Common error: using (g − f) instead of (g² − f²) in M_x this gives the area, not the moment",
+    "Common error: forgetting density in non-uniform case reduces to centroid, not center of mass",
+    "Common error: ignoring symmetry when possible wastes computation time",
+    "Common error: assuming symmetry of shape implies symmetry of mass distribution when density is asymmetric",
+    "Common error: choosing the wrong slicing direction vertical vs. horizontal affects the complexity of the integrals, not the answer",
   ],
 };
 

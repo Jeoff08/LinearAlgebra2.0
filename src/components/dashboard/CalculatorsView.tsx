@@ -10,6 +10,7 @@ import {
   X,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
 } from "lucide-react";
 import type { CalculatorCardMeta } from "../../types/dashboard";
 import {
@@ -18,14 +19,15 @@ import {
   getCalculusDefinition,
   CalculusCalculator,
 } from "../dashboardCalculators";
+import { getEquationImageDataUrl } from "../../utils/equationImageGenerator";
 
 interface CalculatorsViewProps {
   allCalculators?: CalculatorCardMeta[];
   activeCalculator: CalculatorCardMeta | null;
   setActiveCalculator: (calc: CalculatorCardMeta | null) => void;
-  calcCategoryFilter: "all" | "linear-algebra" | "calculus-1" | "calculus-2";
+  calcCategoryFilter: "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4";
   setCalcCategoryFilter: (
-    cat: "all" | "linear-algebra" | "calculus-1" | "calculus-2"
+    cat: "all" | "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4"
   ) => void;
   calcSearchQuery: string;
   setCalcSearchQuery: (q: string) => void;
@@ -57,6 +59,10 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
   );
   const c2CalcCount = useMemo(
     () => calculatorsList.filter((c) => c.category === "calculus-2").length,
+    [calculatorsList]
+  );
+  const gec4CalcCount = useMemo(
+    () => calculatorsList.filter((c) => c.category === "gec-4").length,
     [calculatorsList]
   );
 
@@ -214,6 +220,28 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
                 {c2CalcCount}
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setCalcCategoryFilter("gec-4")}
+              className={`flex-1 min-w-[200px] flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer ${
+                calcCategoryFilter === "gec-4"
+                  ? "bg-[#166534] text-white shadow-md shadow-[#166534]/25"
+                  : "text-[#4B5565] dark:text-slate-400 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 hover:text-[#111827] dark:hover:text-slate-100"
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>GEC 4 Calculators</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  calcCategoryFilter === "gec-4"
+                    ? "bg-white/20 text-white"
+                    : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300"
+                }`}
+              >
+                {gec4CalcCount}
+              </span>
+            </button>
           </div>
 
           {/* Calculators Cards Grid */}
@@ -244,31 +272,39 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
                     {calc.title}
                   </h3>
 
-                  {/* Formula Pill or Image */}
-                  {calc.image ? (
-                    <div
-                      className="my-2.5 p-1 bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#F0F1F3] dark:border-slate-700 rounded-xl overflow-hidden cursor-pointer relative group/img"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const imageSrc = calc.image!.startsWith("/") ? calc.image! : `/${calc.image}`;
-                        setModalImage({ src: imageSrc, alt: calc.title });
-                      }}
-                      title="Click to view full image"
-                    >
-                      <img
-                        src={calc.image.startsWith("/") ? calc.image : `/${calc.image}`}
-                        alt={calc.title}
-                        className="w-full h-auto max-h-[120px] object-cover rounded-lg transition-transform duration-200 group-hover/img:scale-[1.02]"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all duration-200 rounded-lg flex items-center justify-center">
-                        <ZoomIn className="w-6 h-6 text-white opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 drop-shadow-lg" />
+                  {/* Equation Image */}
+                  {(() => {
+                    const customImg =
+                      calc.image && calc.image.trim() !== ""
+                        ? calc.image.startsWith("/") ||
+                          calc.image.startsWith("data:") ||
+                          calc.image.startsWith("http")
+                          ? calc.image
+                          : `/${calc.image}`
+                        : "";
+                    const eqSrc = customImg || getEquationImageDataUrl(calc);
+                    return (
+                      <div
+                        className="my-2.5 p-1 bg-white border border-[#EAEBED] dark:border-slate-700 rounded-xl overflow-hidden cursor-pointer relative group/img"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalImage({ src: eqSrc, alt: `${calc.title} — ${calc.formula}` });
+                        }}
+                        title="Click to view equation image"
+                      >
+                        <img
+                          src={eqSrc}
+                          alt={`${calc.title} equation`}
+                          className="w-full h-auto max-h-[120px] object-contain bg-white rounded-lg transition-transform duration-200 group-hover/img:scale-[1.02]"
+                        />
+                        <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover/img:opacity-100 rounded-lg">
+                          <span className="bg-black/70 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <ZoomIn className="w-3 h-3" /> View
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="my-2.5 p-2 bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#F0F1F3] dark:border-slate-700 rounded-xl font-serif text-xs text-[#1F242D] dark:text-slate-200 text-center overflow-x-auto">
-                      <code>{calc.formula}</code>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Description */}
                   <p className="text-xs text-[#6B7280] dark:text-slate-400 leading-relaxed line-clamp-3">

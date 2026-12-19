@@ -52,6 +52,12 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
   studentKey = "student",
   studentName = "Student",
 }) => {
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
   const [, setRefreshLockKey] = useState(0);
 
   useEffect(() => {
@@ -266,12 +272,26 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
               (userEnrolledSubject || "").toUpperCase().trim();
 
             const lockStatus = getQuizLockStatus(quiz.id, studentKey);
+            const hasTaken = quiz.attemptsCount > 0;
+            const isPastDeadline = Boolean(
+              quiz.deadlineAt && nowMs > new Date(quiz.deadlineAt).getTime()
+            );
+            // Automatically closed ONLY for students who haven't taken the quiz yet
+            const isClosedForStudent = isPastDeadline && !hasTaken && !lockStatus.isLocked;
+            const formattedDeadline = quiz.deadlineAt
+              ? new Date(quiz.deadlineAt).toLocaleString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })
+              : null;
 
             return (
               <div
                 key={quiz.id}
                 className={`bg-white dark:bg-[#161F30] border rounded-3xl p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group ${
-                  lockStatus.isLocked
+                  lockStatus.isLocked || isClosedForStudent
                     ? "border-red-300 dark:border-red-900/60 ring-1 ring-red-400/30"
                     : isEnrolledMatch
                     ? "border-[#166534]/30 dark:border-emerald-800/60 ring-1 ring-[#166534]/10 dark:ring-emerald-900/20"
@@ -352,6 +372,24 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
                         <span>Best: {quiz.bestScore}%</span>
                       </div>
                     )}
+                    {quiz.durationMinutes && quiz.durationMinutes > 0 && (
+                      <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800/50 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{quiz.durationMinutes} min limit</span>
+                      </span>
+                    )}
+                    {formattedDeadline && (
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${
+                          isPastDeadline
+                            ? "text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/50"
+                            : "text-gray-700 dark:text-slate-300 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700"
+                        }`}
+                      >
+                        <Clock className="w-3 h-3" />
+                        <span>Due: {formattedDeadline}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -364,6 +402,10 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
                     ) : quiz.attemptsCount > 0 ? (
                       <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Completed
+                      </span>
+                    ) : isClosedForStudent ? (
+                      <span className="text-red-600 dark:text-red-400 font-bold flex items-center gap-1">
+                        <Lock className="w-3.5 h-3.5" /> Closed (Deadline Passed)
                       </span>
                     ) : (
                       "1 Attempt Allowed"
@@ -403,6 +445,15 @@ export const UserQuizzesView: React.FC<UserQuizzesViewProps> = ({
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>View Result</span>
+                    </button>
+                  ) : isClosedForStudent ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="px-4 py-2 bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60 text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-not-allowed opacity-85"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Closed</span>
                     </button>
                   ) : (
                     <button

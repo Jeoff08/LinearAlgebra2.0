@@ -3,6 +3,7 @@
 import { TOPICS as LINEAR_ALGEBRA_TOPICS_RAW } from "../data/topics/index";
 import { ALL_CALCULUS_TOPICS } from "../data/calculus-topics";
 import { ALL_CALCULUS_2_TOPICS } from "../data/calculus-2-topics";
+import { ALL_GEC_4_TOPICS } from "../data/gec4-topics";
 import type { QuizQuestionItem } from "../types/dashboard";
 
 export type QuizQuestionType =
@@ -28,7 +29,7 @@ export interface GeneratedQuestion {
 export interface TopicInput {
   id: string;
   title: string;
-  category: "linear-algebra" | "calculus-1" | "calculus-2" | "custom" | string;
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4" | "custom" | string;
   categoryLabel?: string;
   chapter?: string;
   summary?: string;
@@ -39,7 +40,7 @@ export interface TopicInput {
 // Built-in topic knowledge banks with verified questions for all four question types
 interface CuratedTopicQuestions {
   topicKeywords: string[];
-  category: "linear-algebra" | "calculus-1" | "calculus-2";
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4";
   multipleChoice: Array<{
     prompt: string;
     optionA: string;
@@ -781,7 +782,16 @@ function synthesizeQuestionFromTopic(
   const summary = topic.summary || "Explore fundamental properties, rules, and computational principles.";
   const details = topic.details || "";
   const cat = topic.category || "linear-algebra";
-  const catLabel = cat === "linear-algebra" ? "Linear Algebra" : cat === "calculus-1" ? "Calculus 1" : "Calculus 2";
+  const catLabel =
+    cat === "linear-algebra"
+      ? "Linear Algebra"
+      : cat === "calculus-1"
+      ? "Calculus 1"
+      : cat === "calculus-2"
+      ? "Calculus 2"
+      : cat === "gec-4"
+      ? "GEC 4"
+      : "Mathematics";
 
   // Clean details
   const cleanDetails = details.replace(/━+/g, "").replace(/\n+/g, " ").trim();
@@ -1273,7 +1283,7 @@ function synthesizeQuestionFromTopic(
  */
 function buildTopicSpecificQuestionPool(
   topics: TopicInput[],
-  category: "linear-algebra" | "calculus-1" | "calculus-2",
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4",
   rng: () => number
 ): GeneratedQuestion[] {
   const pool: GeneratedQuestion[] = [];
@@ -1630,10 +1640,227 @@ function buildTopicSpecificQuestionPool(
       );
     }
 
-    // 3. Deep Topic-Specific Synthesizer (Generates 35+ unique questions per topic)
-    for (let sIdx = 0; sIdx < 28; sIdx++) {
+    // --- GEC 4: SETS & VENN DIAGRAMS ---
+    if (tLower.includes("set") || tLower.includes("subset") || tLower.includes("venn")) {
+      const nSub = Math.floor(rng() * 4) + 3; // 3..6 elements
+      const totalSubsets = Math.pow(2, nSub);
+      const properSubsets = totalSubsets - 1;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-sub-${Math.floor(rng() * 100000)}`,
+          `How many total subsets does a set with ${nSub} distinct elements have?`,
+          `${totalSubsets}`,
+          [`${properSubsets}`, `${nSub * 2}`, `${nSub * nSub}`],
+          `A set with n elements has 2^n subsets: 2^${nSub} = ${totalSubsets}.`,
+          t.title,
+          rng
+        ),
+        createShuffledMC(
+          `param-gec4-psub-${Math.floor(rng() * 100000)}`,
+          `How many proper subsets does a set with ${nSub} distinct elements have?`,
+          `${properSubsets}`,
+          [`${totalSubsets}`, `${nSub - 1}`, `${totalSubsets - 2}`],
+          `A set with n elements has 2^n - 1 proper subsets: 2^${nSub} - 1 = ${properSubsets}.`,
+          t.title,
+          rng
+        )
+      );
+      const nA = Math.floor(rng() * 12) + 10;
+      const nB = Math.floor(rng() * 10) + 8;
+      const nInter = Math.floor(rng() * 5) + 2;
+      const nUnion = nA + nB - nInter;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-union-${Math.floor(rng() * 100000)}`,
+          `If n(A) = ${nA}, n(B) = ${nB}, and n(A ∩ B) = ${nInter}, find n(A ∪ B).`,
+          `${nUnion}`,
+          [`${nA + nB}`, `${nA + nB + nInter}`, `${nA - nInter}`],
+          `By Inclusion-Exclusion, n(A ∪ B) = n(A) + n(B) - n(A ∩ B) = ${nA} + ${nB} - ${nInter} = ${nUnion}.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: LOGIC & TRUTH TABLES ---
+    if (
+      tLower.includes("logic") ||
+      tLower.includes("statement") ||
+      tLower.includes("truth") ||
+      tLower.includes("morgan") ||
+      tLower.includes("conditional")
+    ) {
+      const vars = Math.floor(rng() * 3) + 2; // 2..4 statements
+      const rows = Math.pow(2, vars);
+      pool.push(
+        createShuffledMC(
+          `param-gec4-tt-${Math.floor(rng() * 100000)}`,
+          `How many rows are needed in a truth table for a compound statement with ${vars} distinct simple statements?`,
+          `${rows}`,
+          [`${vars * 2}`, `${rows * 2}`, `${vars + 2}`],
+          `A compound statement with n simple statements requires 2^n rows: 2^${vars} = ${rows}.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: NUMBER THEORY, CLOCK ARITHMETIC, SEQUENCES ---
+    if (
+      tLower.includes("clock") ||
+      tLower.includes("sequence") ||
+      tLower.includes("prime") ||
+      tLower.includes("integer") ||
+      tLower.includes("exponent") ||
+      tLower.includes("scientific") ||
+      tLower.includes("order of operations")
+    ) {
+      const a1 = Math.floor(rng() * 6) + 2;
+      const d = Math.floor(rng() * 5) + 2;
+      const nTerm = Math.floor(rng() * 6) + 5;
+      const an = a1 + (nTerm - 1) * d;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-seq-${Math.floor(rng() * 100000)}`,
+          `Find the ${nTerm}th term of the arithmetic sequence starting at a₁ = ${a1} with common difference d = ${d}.`,
+          `${an}`,
+          [`${an + d}`, `${an - d}`, `${a1 + nTerm * d}`],
+          `Using aₙ = a₁ + (n - 1)d: a_${nTerm} = ${a1} + (${nTerm} - 1)(${d}) = ${an}.`,
+          t.title,
+          rng
+        )
+      );
+      const startHr = Math.floor(rng() * 10) + 1;
+      const addHr = Math.floor(rng() * 15) + 5;
+      const resHr = ((startHr + addHr - 1) % 12) + 1;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-clk-${Math.floor(rng() * 100000)}`,
+          `In 12-hour clock arithmetic, what is ${startHr} + ${addHr} (mod 12)?`,
+          `${resHr}`,
+          [`${((resHr + 1) % 12) + 1}`, `${((resHr + 2) % 12) + 1}`, `${startHr + addHr}`],
+          `Adding ${addHr} hours to ${startHr} wraps around 12 to land on ${resHr}.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: BASE SYSTEMS ---
+    if (tLower.includes("base") || tLower.includes("numeration") || tLower.includes("hindu")) {
+      const dec = Math.floor(rng() * 20) + 10; // 10..29
+      const bin = dec.toString(2);
+      pool.push(
+        createShuffledMC(
+          `param-gec4-bin-${Math.floor(rng() * 100000)}`,
+          `Convert the base-10 number ${dec} to binary (base 2).`,
+          `${bin}₂`,
+          [`${(dec + 1).toString(2)}₂`, `${(dec - 1).toString(2)}₂`, `${(dec + 2).toString(2)}₂`],
+          `Repeatedly dividing ${dec} by 2 and reading remainders bottom-up gives ${bin}₂.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: CONSUMER MATH & PERSONAL FINANCE ---
+    if (
+      tLower.includes("percent") ||
+      tLower.includes("interest") ||
+      tLower.includes("discount") ||
+      tLower.includes("budget") ||
+      tLower.includes("loan") ||
+      tLower.includes("credit") ||
+      tLower.includes("tax") ||
+      tLower.includes("saving") ||
+      tLower.includes("invest")
+    ) {
+      const P = (Math.floor(rng() * 9) + 2) * 1000; // 2000..10000
+      const ratePct = Math.floor(rng() * 6) + 3; // 3..8%
+      const years = Math.floor(rng() * 4) + 2; // 2..5
+      const I = Math.round(P * (ratePct / 100) * years);
+      pool.push(
+        createShuffledMC(
+          `param-gec4-si-${Math.floor(rng() * 100000)}`,
+          `Calculate the simple interest on P = ${P} invested at ${ratePct}% per year for ${years} years (I = Prt).`,
+          `${I}`,
+          [`${I + 100}`, `${Math.round(P * (ratePct / 100))}`, `${P + I}`],
+          `I = P × r × t = ${P} × ${ratePct / 100} × ${years} = ${I}.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: COUNTING, PROBABILITY & STATISTICS ---
+    if (
+      tLower.includes("permut") ||
+      tLower.includes("combin") ||
+      tLower.includes("probab") ||
+      tLower.includes("odds") ||
+      tLower.includes("expected") ||
+      tLower.includes("mean") ||
+      tLower.includes("median") ||
+      tLower.includes("standard deviation") ||
+      tLower.includes("normal")
+    ) {
+      const nItems = Math.floor(rng() * 4) + 5; // 5..8
+      const perm2 = nItems * (nItems - 1);
+      const comb2 = perm2 / 2;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-perm-${Math.floor(rng() * 100000)}`,
+          `Evaluate the permutation P(${nItems}, 2).`,
+          `${perm2}`,
+          [`${comb2}`, `${nItems * nItems}`, `${perm2 + nItems}`],
+          `P(${nItems}, 2) = ${nItems} × ${nItems - 1} = ${perm2}.`,
+          t.title,
+          rng
+        ),
+        createShuffledMC(
+          `param-gec4-comb-${Math.floor(rng() * 100000)}`,
+          `Evaluate the combination C(${nItems}, 2).`,
+          `${comb2}`,
+          [`${perm2}`, `${nItems * 2}`, `${comb2 + 2}`],
+          `C(${nItems}, 2) = (${nItems} × ${nItems - 1}) / 2 = ${comb2}.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // --- GEC 4: MEASUREMENT, GEOMETRY & GRAPH THEORY ---
+    if (
+      tLower.includes("metric") ||
+      tLower.includes("area") ||
+      tLower.includes("volume") ||
+      tLower.includes("triangle") ||
+      tLower.includes("polygon") ||
+      tLower.includes("angle") ||
+      tLower.includes("graph") ||
+      tLower.includes("euler") ||
+      tLower.includes("hamilton") ||
+      tLower.includes("tree")
+    ) {
+      const verts = Math.floor(rng() * 6) + 5; // 5..10
+      const edgesInTree = verts - 1;
+      pool.push(
+        createShuffledMC(
+          `param-gec4-tree-${Math.floor(rng() * 100000)}`,
+          `How many edges does a tree with ${verts} vertices have?`,
+          `${edgesInTree}`,
+          [`${verts}`, `${verts + 1}`, `${(verts * (verts - 1)) / 2}`],
+          `Every tree with n vertices has exactly n - 1 = ${verts} - 1 = ${edgesInTree} edges.`,
+          t.title,
+          rng
+        )
+      );
+    }
+
+    // 3. Deep Topic-Specific Synthesizer (Generates 45+ unique questions per topic)
+    for (let sIdx = 0; sIdx < 45; sIdx++) {
       pool.push(synthesizeQuestionFromTopic(t, "multiple_choice", sIdx, rng));
-      if (sIdx < 12) {
+      if (sIdx < 40) {
         pool.push(synthesizeQuestionFromTopic(t, "identification", sIdx, rng));
         pool.push(synthesizeQuestionFromTopic(t, "enumeration", sIdx, rng));
         pool.push(synthesizeQuestionFromTopic(t, "problem_solving", sIdx, rng));
@@ -1650,7 +1877,7 @@ function buildTopicSpecificQuestionPool(
  */
 export function generateQuizQuestions(
   selectedTopics: TopicInput[],
-  category: "linear-algebra" | "calculus-1" | "calculus-2",
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4",
   itemCount: number,
   questionType: QuizQuestionType,
   randomSeed?: number
@@ -1721,7 +1948,7 @@ export function generateQuizQuestions(
 export function regenerateSingleQuestion(
   currentQuestion: GeneratedQuestion,
   selectedTopics: TopicInput[],
-  category: "linear-algebra" | "calculus-1" | "calculus-2",
+  category: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4",
   type: QuizQuestionType
 ): GeneratedQuestion {
   const generatedBatch = generateQuizQuestions(selectedTopics, category, 15, type);
@@ -1788,6 +2015,23 @@ export function getAllCombinedTopics(): TopicInput[] {
     });
   }
 
+  if (Array.isArray(ALL_GEC_4_TOPICS)) {
+    ALL_GEC_4_TOPICS.forEach((t) => {
+      if (t && t.title) {
+        list.push({
+          id: t.id,
+          title: t.title,
+          category: "gec-4",
+          categoryLabel: "GEC 4",
+          chapter: t.subCategoryLabel || `Chapter ${t.chapterNumber}`,
+          summary: t.summary || "",
+          details: t.details || "",
+          examples: Array.isArray(t.examples) ? t.examples : [],
+        });
+      }
+    });
+  }
+
   return list;
 }
 
@@ -1816,7 +2060,7 @@ export function seededShuffle<T>(arr: T[], rng: () => number): T[] {
 export function resolveTopicsForQuiz(
   quizTopic: string,
   providedTopics?: TopicInput[],
-  category?: "linear-algebra" | "calculus-1" | "calculus-2",
+  category?: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4",
   quizTitle?: string
 ): TopicInput[] {
   if (Array.isArray(providedTopics) && providedTopics.length > 0) {
@@ -1843,6 +2087,16 @@ export function resolveTopicsForQuiz(
     return matchingByTitle;
   }
 
+  const isGec4 =
+    category === "gec-4" ||
+    combined.includes("gec 4") ||
+    combined.includes("gec-4") ||
+    combined.includes("gec4");
+
+  if (isGec4) {
+    return allTopics.filter((t) => t.category === "gec-4");
+  }
+
   const isCalculus =
     category === "calculus-1" ||
     category === "calculus-2" ||
@@ -1865,7 +2119,7 @@ export function generateStudentPersonalizedQuizQuestions(
   quizTopic: string,
   baseQuestions: QuizQuestionItem[],
   chosenTopics?: TopicInput[],
-  category?: "linear-algebra" | "calculus-1" | "calculus-2",
+  category?: "linear-algebra" | "calculus-1" | "calculus-2" | "gec-4",
   quizTitle?: string
 ): QuizQuestionItem[] {
   if (!Array.isArray(baseQuestions) || baseQuestions.length === 0) {
@@ -1876,9 +2130,11 @@ export function generateStudentPersonalizedQuizQuestions(
   const effectiveTopics = resolveTopicsForQuiz(quizTopic, chosenTopics, category, quizTitle);
   const effectiveCategory =
     category ||
-    (effectiveTopics.some(
-      (t) => t.category === "calculus-1" || t.category === "calculus-2"
-    )
+    (effectiveTopics.some((t) => t.category === "gec-4")
+      ? "gec-4"
+      : effectiveTopics.some(
+          (t) => t.category === "calculus-1" || t.category === "calculus-2"
+        )
       ? "calculus-1"
       : "linear-algebra");
 

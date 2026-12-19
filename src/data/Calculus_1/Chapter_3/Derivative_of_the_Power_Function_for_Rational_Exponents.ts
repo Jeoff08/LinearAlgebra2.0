@@ -1,579 +1,671 @@
-// filename: derivative-of-power-function-rational-exponents.ts
+// filename: derivative-of-power-function-rational-exponents-calculus.ts
 
 const topic = {
-  id: "derivative-of-power-function-rational-exponents",
-  title: "Derivative of the Power Function for Rational Exponents",
+  id: "derivative-of-power-function-rational-exponents-calculus",
+  title: "Derivative of the Power Function for Rational Exponents A Calculus Perspective",
   summary:
-    "Extending the Power Rule to functions with fractional exponents: d/dx (x^r) = r x^(r-1) where r is a rational number, with applications to radical functions and the Chain Rule.",
+    "Extending the Power Rule d/dx (xⁿ) = nxⁿ⁻¹ from integers to rational exponents r = m/n. In calculus this extension is what makes radicals differentiable by a single unified rule, connects to the Chain Rule for composite powers [g(x)]^r, requires careful domain analysis because x^(m/n) may be defined where x^r is not differentiable, explains the vertical tangent of √x at 0 and the cusp of x^(2/3) at 0, and underlies the derivatives of every algebraic function, the integrability of roots, and the binomial-series/Taylor expansions of (1 + x)^r.",
   details: `
-The derivative of the power function for rational exponents extends the ordinary Power Rule to functions whose exponents are fractions. A rational exponent is a number that can be written as m/n, where m and n are integers and n ≠ 0. Examples include x^(1/2), x^(2/3), and x^(5/2). The important rule is that the same Power Rule that works for integer exponents also works for rational exponents: d/dx (x^r) = r x^(r-1), where r is rational. This extension is crucial because many functions in calculus involve roots and fractional powers, such as square roots, cube roots, and more general algebraic expressions. By converting radicals into rational exponents, we can apply the familiar differentiation techniques and the Chain Rule to find derivatives efficiently. Understanding this topic is essential for handling a wide variety of functions that appear in physics, engineering, and economics, and it also deepens our comprehension of the Power Rule's generality.
+The Power Rule is introduced with integer exponents in early calculus: d/dx (xⁿ) = nxⁿ⁻¹. Extending it to rational exponents r = m/n is not a mere convenience it is the step that makes every radical differentiable by a single formula, exposes the domain subtleties where continuity holds but differentiability fails, and connects to the Chain Rule for composite powers. This expanded treatment traces the rational Power Rule from its derivation to its full calculus context: the proof from the limit definition, the domain and differentiability analysis, the Chain Rule version, the connection to implicit differentiation, and the integration counterpart.
 
-The important rule is:
-  d/dx (x^r) = r x^(r-1)
-
-where r is a rational number.
-
-So the same Power Rule that works for:
-  x², x⁵, x⁷
-
-also works for:
-  x^(1/2), x^(3/2), x^(4/3)
-
-"image":   "src/assets/111.png",
+  • Core rule:     d/dx (x^r) = r·x^(r−1)     for rational r = m/n.
+  • Chain version: d/dx [g(x)]^r = r·[g(x)]^(r−1)·g'(x).
+  • Domain:        x^(m/n) requires the n-th root to be defined; differentiability may fail at endpoints and at x = 0.
+  • Integration:   ∫ x^(m/n) dx = x^(m/n + 1)/(m/n + 1) + C,   m/n ≠ −1.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. RATIONAL EXPONENTS
+1. FROM INTEGER EXPONENTS TO RATIONAL EXPONENTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Before differentiating rational powers, it is important to understand what they mean. A rational exponent m/n can be interpreted using roots: x^(m/n) = ⁿ√(x^m). This connection between exponents and radicals is fundamental because it allows us to rewrite radical expressions as powers, making them amenable to the Power Rule. For example, √x becomes x^(1/2), ∛(x²) becomes x^(2/3), and √(x³) becomes x^(3/2). Recognizing these equivalences is the first step in differentiating functions that involve roots. Moreover, rational exponents enable us to apply the Chain Rule when the base is a more complicated expression, such as (2x+1)^(3/2). Mastering this conversion is essential for simplifying and differentiating a wide range of algebraic and trigonometric functions that appear in calculus.
+The Power Rule for integer exponents is proved by induction using the Product Rule, or directly by the binomial theorem applied to (x + h)ⁿ:
 
-A rational exponent has the form m/n and can be interpreted using roots:
-  x^(m/n) = ⁿ√(x^m)
+  d/dx (xⁿ) = lim(h→0) [(x + h)ⁿ − xⁿ]/h
+            = lim(h→0) [nxⁿ⁻¹h + (n choose 2)xⁿ⁻²h² + … + hⁿ]/h
+            = nxⁿ⁻¹.
 
-For example:
+The binomial expansion is what makes the proof work, and it requires n to be a nonnegative integer. Extending the rule to rational exponents therefore requires a different technique one that connects x^(m/n) back to integer powers.
+
+The bridge is the identity:
+
+  x^(m/n) = ⁿ√(x^m).
+
+Squaring (or n-th-powering) both sides gives:
+
+  (x^(m/n))ⁿ = x^m.
+
+This is the identity used in the proof of the rational Power Rule (§2). It reduces a rational-power derivative to an integer-power derivative via **implicit differentiation** the first place in calculus where implicit differentiation does essential work.
+
+Rational-exponent identities used throughout:
+
   x^(1/2) = √x
   x^(1/3) = ∛x
-  x^(2/3) = ∛(x²)
-  x^(3/2) = √(x³)
+  x^(m/n) = ⁿ√(x^m) = (ⁿ√x)^m
+  x^(−r)  = 1/x^r
 
-This connection between exponents and radicals is very important when working with derivatives.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-2. THE POWER RULE FOR RATIONAL EXPONENTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The Power Rule for rational exponents is a direct extension of the rule for integer exponents. It states that for any rational number r, the derivative of x^r is r x^(r-1). This rule is derived from the definition of the derivative using limits, and it holds for all real numbers r, provided the expression is defined. For fractional exponents, we simply multiply by the exponent and then subtract 1 from the exponent, just as we do with integers. For example, for f(x) = x^(1/2), the derivative is (1/2)x^(-1/2). This formula is powerful because it unifies the differentiation of all power functions, whether the exponent is positive, negative, integer, or fraction. It eliminates the need for separate rules for square roots and other radicals, as they can all be treated as power functions.
-
-The Power Rule states:
-  d/dx (x^r) = r x^(r-1)
-
-where r can be a rational number.
-
-For example:
-  f(x) = x^(1/2)
-
-Then:
-  f'(x) = (1/2)x^(-1/2)
-
-Therefore:
-  f'(x) = 1/(2√x)
-
-"image": "src/assets/140.png",
+The conversion between radical form and rational-exponent form is the standard preprocessing step before differentiation: radicals are rewritten as powers, the Power Rule is applied, and the result is optionally rewritten back into radical form.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. EXAMPLE: x^(1/2)
+2. PROOF OF THE RATIONAL POWER RULE VIA IMPLICIT DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This example illustrates the basic application of the Power Rule to a square root. The function f(x) = √x is one of the most common radical functions. By rewriting it as x^(1/2), we can differentiate it directly. Following the rule, we bring the exponent 1/2 in front and reduce the exponent by 1, giving (1/2)x^(-1/2). The negative exponent indicates that the derivative is a reciprocal of a square root, which matches the known result from limit definitions. This simple case shows that the Power Rule works seamlessly for fractional powers, and it also highlights how the derivative of a square root involves a square root in the denominator.
+To prove d/dx (x^(m/n)) = (m/n)x^(m/n − 1), set y = x^(m/n) and raise to the n-th power:
 
-Consider:
-  f(x) = x^(1/2)
+  yⁿ = x^m.
 
-Apply the Power Rule:
-  f'(x) = (1/2)x^(1/2 - 1)
+Differentiate both sides with respect to x (implicit differentiation the Chain Rule on the left, the integer Power Rule on the right):
 
-Subtract the exponents:
-  1/2 - 1 = -1/2
+  n·y^(n−1) · y' = m·x^(m−1).
 
-Therefore:
-  f'(x) = (1/2)x^(-1/2)
+Solve for y':
 
-Rewrite the negative exponent:
-  f'(x) = 1/(2√x)
+  y' = m·x^(m−1) / [n·y^(n−1)].
 
-"image": "src/assets/141.png",
+Substitute y = x^(m/n):
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-4. EXAMPLE: x^(3/2)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Here we differentiate a function with a rational exponent greater than 1. The function f(x) = x^(3/2) is equivalent to √(x³). Using the Power Rule, we multiply by 3/2 and reduce the exponent by 1 to get (3/2)x^(1/2). This result can be written as (3/2)√x, showing that the derivative of x^(3/2) is proportional to the square root of x. This example demonstrates that the derivative of a rational power can often be expressed in radical form, which is sometimes more intuitive. It also reinforces the pattern that the exponent decreases by 1, regardless of whether the exponent is an integer or a fraction.
-
-Let:
-  f(x) = x^(3/2)
-
-Apply the Power Rule:
-  f'(x) = (3/2)x^(3/2 - 1)
-
-Simplify the exponent:
-  3/2 - 1 = 1/2
-
-Therefore:
-  f'(x) = (3/2)x^(1/2)
-
-or:
-  f'(x) = (3/2)√x
-
-"image": "src/assets/142.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. EXAMPLE: x^(2/3)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This example involves a fractional exponent less than 1, specifically x^(2/3), which is the cube root of x². Applying the Power Rule gives (2/3)x^(-1/3). The negative exponent indicates that the derivative involves a reciprocal of the cube root of x. This case is interesting because the original function is defined for all real numbers (since the cube root of x² is defined for negative x), but the derivative has a singularity at x = 0. This illustrates that rational exponents can lead to differentiability issues at points where the exponent is less than 1. It also shows that the Power Rule works uniformly, even when the resulting exponent is negative, provided the expression is defined.
-
-Consider:
-  f(x) = x^(2/3)
-
-Apply the Power Rule:
-  f'(x) = (2/3)x^(2/3 - 1)
-
-Simplify:
-  2/3 - 1 = -1/3
-
-Therefore:
-  f'(x) = (2/3)x^(-1/3)
-
-Rewrite:
-  f'(x) = 2/(3∛x)
-
-"image": "src/assets/143.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. EXAMPLE: x^(5/3)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This example extends the pattern to a fractional exponent with numerator greater than denominator. The function f(x) = x^(5/3) represents the cube root of x⁵. Applying the Power Rule, we bring down 5/3 and subtract 1 (i.e., 5/3 - 1 = 2/3) to get (5/3)x^(2/3). This result can be written as (5/3)∛(x²). This shows that the derivative of a higher rational power is simply a constant times a lower rational power, following the same algebraic pattern as integer exponents. This example reinforces the universality of the Power Rule and prepares us for more complex composite functions where the Chain Rule is needed.
-
-Let:
-  f(x) = x^(5/3)
-
-Then:
-  f'(x) = (5/3)x^(5/3 - 1)
-  = (5/3)x^(2/3)
-
-Therefore:
-  f'(x) = (5/3)x^(2/3)
-
-or:
-  f'(x) = (5/3)∛(x²)
-
-"image": "src/assets/144.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. EXAMPLE: x^(7/4)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Here we differentiate a function with a denominator of 4, i.e., a fourth root. The function f(x) = x^(7/4) is the fourth root of x⁷. Using the Power Rule, we multiply by 7/4 and reduce the exponent by 1 (7/4 - 1 = 3/4) to get (7/4)x^(3/4). This result shows that the derivative is proportional to the fourth root of x³. This example demonstrates that the Power Rule works for any rational exponent, regardless of the size of the numerator or denominator. It also reinforces that the new exponent is always the old exponent minus 1, which is a consistent pattern.
-
-Consider:
-  f(x) = x^(7/4)
-
-Using the Power Rule:
-  f'(x) = (7/4)x^(7/4 - 1)
-  = (7/4)x^(3/4)
-
-Therefore:
-  f'(x) = (7/4)x^(3/4)
-
-"image": "src/assets/145.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. RATIONAL EXPONENTS AND RADICAL FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Many radical functions can be converted into rational exponents before differentiation, which often simplifies the process. For instance, √x becomes x^(1/2), and its derivative is readily obtained. This conversion is usually easier than trying to differentiate the radical directly using the definition of the derivative. Moreover, it allows us to apply the Chain Rule when the radical contains a non‑linear expression, such as √(x²+1). By rewriting radicals as powers, we can use the familiar Power Rule and avoid the more cumbersome quotient or product rules that might otherwise arise. This approach also helps in handling nested radicals and more complex algebraic functions. Therefore, converting radicals to rational exponents is a standard technique in calculus that simplifies differentiation and integration.
-
-For example:
-  f(x) = √x
-
-Rewrite:
-  f(x) = x^(1/2)
-
-Then:
-  f'(x) = (1/2)x^(-1/2)
+  y' = m·x^(m−1) / [n·(x^(m/n))^(n−1)]
+     = m·x^(m−1) / [n·x^(m(n−1)/n)]
+     = (m/n)·x^(m−1 − m(n−1)/n)
+     = (m/n)·x^(m−1 − m + m/n)
+     = (m/n)·x^(m/n − 1).
 
 So:
-  f'(x) = 1/(2√x)
 
-This is usually easier than trying to differentiate the radical directly.
+  d/dx (x^(m/n)) = (m/n)·x^(m/n − 1).  ∎
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Key observations about the proof:
 
-9. EXAMPLE WITH A CUBE ROOT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • It uses implicit differentiation the only technique that handles yⁿ = x^m without solving for y explicitly.
+  • It uses the integer Power Rule on both sides: n·y^(n−1)·y' (integer power on y) and m·x^(m−1) (integer power on x).
+  • The result is a rational-power derivative expressed entirely in terms of integer-power derivatives.
+  • The formula holds wherever y = x^(m/n) is differentiable see §3 for the domain caveats.
 
-This example shows how to differentiate a cube root by first converting it to a rational exponent. The function f(x) = ∛(x²) is equivalent to x^(2/3). Applying the Power Rule gives (2/3)x^(-1/3), which can be rewritten as 2/(3∛x). This result is much easier to obtain than if we attempted to differentiate the radical form directly using the definition. It also illustrates that the derivative of a cube root of a power often involves a cube root in the denominator, which is a common pattern. This technique is especially useful when the expression inside the root is more complex, as we can then use the Chain Rule after converting.
-
-Consider:
-  f(x) = ∛(x²)
-
-Rewrite using rational exponents:
-  f(x) = x^(2/3)
-
-Apply the Power Rule:
-  f'(x) = (2/3)x^(-1/3)
-
-Therefore:
-  f'(x) = 2/(3∛x)
+Alternative proof via the Chain Rule: write x^(m/n) = (x^(1/n))^m = (x^m)^(1/n) and apply the Chain Rule to whichever decomposition is more convenient. Both proofs ultimately rest on the inverse-function theorem applied to x = yⁿ (the derivative of the n-th root is the reciprocal of the derivative of the n-th power).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. EXAMPLE WITH A FOURTH ROOT
+3. DOMAIN AND DIFFERENTIABILITY WHERE THE RULE BREAKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Similarly, a fourth root can be handled by converting to a rational exponent. For f(x) = ∜(x³), we write it as x^(3/4). The Power Rule then gives (3/4)x^(-1/4), which is 3/(4∜x). This demonstrates the general approach for any root: express the root as a fractional exponent and differentiate using the Power Rule. This method is consistent and avoids the need for memorising separate derivative formulas for each type of root. It also shows that the derivative of a root of x^n is a constant times x^(n/m - 1). This pattern is useful for quickly computing derivatives of radical functions.
+The Power Rule gives a formula for the derivative, but the formula is only valid where the original function is differentiable. For rational exponents, three domain issues arise:
 
-Consider:
-  f(x) = ∜(x³)
+  (i) Domain of x^(m/n):
+      • If n is odd, x^(m/n) is defined for all real x (the odd root is defined for all reals).
+      • If n is even, x^(m/n) requires x^m ≥ 0, so:
+          – m even: x^m ≥ 0 always ⇒ defined for all x.
+          – m odd:  x^m ≥ 0 requires x ≥ 0 ⇒ domain [0, ∞).
+      Example: x^(1/2) = √x has domain [0, ∞);  x^(2/3) = ∛(x²) has domain ℝ;  x^(1/3) = ∛x has domain ℝ.
 
-Rewrite:
-  f(x) = x^(3/4)
+  (ii) Derivative formula requires the original function to be defined in a neighborhood:
+       If the original function is only defined on one side of a point (e.g., √x at 0),
+       the two-sided derivative may not exist there. At x = 0 for √x, the right-hand
+       derivative exists (as an infinite limit), but the two-sided derivative does not.
 
-Apply the Power Rule:
-  f'(x) = (3/4)x^(-1/4)
+  (iii) Differentiability at x = 0:
+       Even if x^(m/n) is defined and continuous at x = 0, its derivative may not
+       exist there. Analysis:
 
-Therefore:
-  f'(x) = 3/(4∜x)
+         • x^(1/2) = √x:          derivative 1/(2√x) → +∞ as x → 0⁺. Vertical tangent at 0.
+         • x^(1/3) = ∛x:          derivative (1/3)x^(−2/3) → +∞ as x → 0.  Vertical tangent at 0.
+         • x^(2/3) = ∛(x²):       derivative (2/3)x^(−1/3) → ±∞ as x → 0.  Cusp at 0.
+         • x^(3/2) = x·√x:        derivative (3/2)√x → 0 as x → 0⁺.  Finite, continuous derivative at 0 from the right.
+         • x^(3/1) = x³:          derivative 3x² → 0 as x → 0.  Smooth at 0.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       General pattern: if r < 1, the derivative has an infinite limit at x = 0 (or does not exist); if r = 1, derivative is constant; if r > 1, derivative → 0 as x → 0. The transition at r = 1 is the transition from the √x-type singularity to the x²-type smoothness.
 
-11. RATIONAL EXPONENTS WITH COEFFICIENTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  (iv) Differentiability at domain endpoints:
+       For even-n roots, the domain often begins at 0. At that endpoint, only the
+       right-hand derivative exists. The formal two-sided derivative does not exist,
+       even though the right-hand derivative may be finite (if m/n > 1) or infinite
+       (if m/n ≤ 1).
 
-The Power Rule also works when a constant is multiplied by the function. Using the Constant Multiple Rule, we can factor out the constant and differentiate the power part. For example, f(x) = 5x^(3/2) has derivative 5 * (3/2)x^(1/2) = (15/2)x^(1/2). This is a straightforward extension of the basic rule. It is important to remember that the constant multiple theorem applies here, so we can separate the constant from the differentiation. This technique is used frequently in differentiating polynomial terms with fractional exponents, as well as in more complex expressions where the coefficient is a number.
-
-Consider:
-  f(x) = 5x^(3/2)
-
-Use the Constant Multiple Rule:
-  f'(x) = 5[(3/2)x^(1/2)]
-
-Therefore:
-  f'(x) = (15/2)x^(1/2)
-
-or:
-  f'(x) = (15/2)√x
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. EXAMPLE WITH SEVERAL RATIONAL POWERS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When a function is a sum of terms with rational exponents, we differentiate each term separately using the Power Rule and then combine the results. This is analogous to differentiating polynomial functions. For instance, f(x) = 4x^(5/2) - 3x^(3/2) + 7x^(1/2) has derivatives: for the first term, 10x^(3/2); for the second, -(9/2)x^(1/2); for the third, (7/2)x^(-1/2). Summing these gives the final derivative. This process demonstrates that the Power Rule applies linearly, and we can treat each term independently. This technique is essential for differentiating algebraic functions with multiple fractional powers, which often appear in physics and engineering problems.
-
-Consider:
-  f(x) = 4x^(5/2) - 3x^(3/2) + 7x^(1/2)
-
-Differentiate each term.
-
-For 4x^(5/2):
-  4[(5/2)x^(3/2)] = 10x^(3/2)
-
-For -3x^(3/2):
-  -3[(3/2)x^(1/2)] = -(9/2)x^(1/2)
-
-For 7x^(1/2):
-  7[(1/2)x^(-1/2)] = (7/2)x^(-1/2)
-
-Therefore:
-  f'(x) = 10x^(3/2) - (9/2)x^(1/2) + (7/2)x^(-1/2)
+These domain and differentiability issues are not technicalities they are the reason the absolute value and the square root appear as the standard counterexamples to "continuous ⇒ differentiable" in the continuity chapter. They are the first examples in calculus of the difference between the domain of f and the domain of f'.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. EXAMPLE WITH NEGATIVE RATIONAL EXPONENTS
+4. BASIC EXAMPLES THE POWER RULE IN ACTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Power Rule also works for negative rational exponents, which often arise from reciprocals of powers. For example, f(x) = x^(-3/2) differentiates to -(3/2)x^(-5/2). This is the same as -3/(2x^(5/2)). Negative exponents indicate that the function is a reciprocal of a power, and the differentiation follows the same pattern. This is common when dealing with functions like 1/√x or 1/x^(2/3). Understanding how to differentiate negative rational powers is crucial for handling rational functions and for applying the Quotient Rule indirectly. The Power Rule handles all cases uniformly, making it a versatile tool.
+The mechanical procedure: multiply by the exponent, then subtract 1 from the exponent.
 
-The Power Rule also works for negative rational exponents.
+  f(x) = x^(1/2):
+    f'(x) = (1/2)·x^(1/2 − 1) = (1/2)·x^(−1/2) = 1/(2√x).   Domain of f': (0, ∞).
 
-Consider:
-  f(x) = x^(-3/2)
+  f(x) = x^(3/2):
+    f'(x) = (3/2)·x^(3/2 − 1) = (3/2)·x^(1/2) = (3/2)√x.   Domain of f': [0, ∞).
 
-Apply:
-  d/dx (x^r) = r x^(r-1)
+  f(x) = x^(2/3):
+    f'(x) = (2/3)·x^(2/3 − 1) = (2/3)·x^(−1/3) = 2/(3∛x).  Domain of f': ℝ \ {0}.
 
-Therefore:
-  f'(x) = -(3/2)x^(-3/2 - 1)
-  = -(3/2)x^(-5/2)
+  f(x) = x^(5/3):
+    f'(x) = (5/3)·x^(5/3 − 1) = (5/3)·x^(2/3).             Domain of f': ℝ.
 
-So:
-  f'(x) = -(3/2)x^(-5/2)
+  f(x) = x^(7/4):
+    f'(x) = (7/4)·x^(7/4 − 1) = (7/4)·x^(3/4).             Domain of f': (0, ∞).
 
-or:
-  f'(x) = -3/(2x^(5/2))
+  f(x) = x^(−3/2):
+    f'(x) = (−3/2)·x^(−3/2 − 1) = (−3/2)·x^(−5/2) = −3/(2·x^(5/2)).  Domain: (0, ∞).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = x^(−1/3):
+    f'(x) = (−1/3)·x^(−1/3 − 1) = (−1/3)·x^(−4/3) = −1/(3·x^(4/3)).  Domain: ℝ \ {0}.
 
-14. WHY THE EXPONENT CHANGES THE WAY IT DOES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The arithmetic of exponent subtraction is the sole source of errors:
+  5/3 − 1 = 5/3 − 3/3 = 2/3   (not 4/5, not 5/2).
+  2/3 − 1 = 2/3 − 3/3 = −1/3  (not −1/2).
+  7/4 − 1 = 7/4 − 4/4 = 3/4   (not 7/3).
 
-The Power Rule always follows the same pattern: we bring the exponent down as a multiplier and then reduce the exponent by 1. This is true for all real exponents, including fractions. The subtraction of 1 from the exponent is the key operation. For example, x^(5/2) becomes (5/2)x^(3/2) because 5/2 - 1 = 3/2. Similarly, x^(2/3) becomes (2/3)x^(-1/3) because 2/3 - 1 = -1/3. Understanding this arithmetic is essential for avoiding errors when dealing with fractional exponents. The pattern is consistent and can be applied mechanically once you are comfortable with fraction subtraction. This uniformity is one of the reasons the Power Rule is so powerful and widely used in calculus.
-
-The Power Rule always follows the same pattern:
-  x^r → r x^(r-1)
-
-The important part is r - 1.
-
-For example:
-  x^(5/2) becomes (5/2)x^(3/2)
-because:
-  5/2 - 1 = 5/2 - 2/2 = 3/2
-
-Likewise:
-  x^(2/3) becomes (2/3)x^(-1/3)
-because:
-  2/3 - 1 = 2/3 - 3/3 = -1/3
-
-"image": "src/assets/146.png",
+Every fraction subtraction must be done by finding a common denominator with 1 = n/n.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. RATIONAL EXPONENTS AND THE CHAIN RULE
+5. THE CHAIN RULE VERSION COMPOSITE POWERS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The rational Power Rule can be combined with the Chain Rule to differentiate composite functions where the base is not simply x. For a function of the form [g(x)]^r, the derivative is r[g(x)]^(r-1) · g'(x). This is a direct application of the Chain Rule, treating the power as the outer function and g(x) as the inner function. This combination is extremely important because many functions involve expressions raised to fractional powers. For example, f(x) = (x²+1)^(3/2) differentiates to (3/2)(x²+1)^(1/2) · 2x, which simplifies to 3x√(x²+1). This technique is used extensively in calculus to differentiate complex algebraic, trigonometric, and exponential functions. Mastering this rule is essential for success in differentiation.
+When the base is a function g(x) rather than x, the Power Rule combines with the Chain Rule:
 
-For:
-  f(x) = [g(x)]^r
+  d/dx [g(x)]^r = r·[g(x)]^(r−1)·g'(x).
 
-we have:
-  f'(x) = r[g(x)]^(r-1) · g'(x)
+The outer derivative is r·[g(x)]^(r−1) (rational Power Rule applied to the outer function u^r), and the inner derivative is g'(x) (Chain Rule). The multiplication is essential omitting g'(x) is the single most common error in rational-power differentiation.
 
-This is extremely important.
+Worked examples:
 
-Example:
-  Consider f(x) = (x² + 1)^(3/2).
+  f(x) = (x² + 1)^(3/2):
+    Outer: (3/2)(x² + 1)^(1/2).
+    Inner: 2x.
+    f'(x) = (3/2)(x² + 1)^(1/2)·2x = 3x√(x² + 1).
 
-  The outer function is u^(3/2).
-  Differentiate: (3/2)u^(1/2)
+  f(x) = √(3x² + 2) = (3x² + 2)^(1/2):
+    f'(x) = (1/2)(3x² + 2)^(−1/2)·6x = 3x/√(3x² + 2).
 
-  The inner function is u = x² + 1.
-  Differentiate: u' = 2x
+  f(x) = ∛(2x² + 5) = (2x² + 5)^(1/3):
+    f'(x) = (1/3)(2x² + 5)^(−2/3)·4x = 4x/[3(2x² + 5)^(2/3)].
 
-  Multiply:
-    f'(x) = (3/2)(x² + 1)^(1/2)(2x)
+  f(x) = (2x + 1)^(3/2):
+    f'(x) = (3/2)(2x + 1)^(1/2)·2 = 3(2x + 1)^(1/2) = 3√(2x + 1).
 
-  Therefore:
-    f'(x) = 3x√(x² + 1)
+  f(x) = (x³ + x)^(−2/3):
+    f'(x) = (−2/3)(x³ + x)^(−5/3)·(3x² + 1) = −2(3x² + 1)/[3(x³ + x)^(5/3)].
 
-"image": "src/assets/147.png",
+  f(x) = √(sin x) = (sin x)^(1/2):
+    f'(x) = (1/2)(sin x)^(−1/2)·cos x = cos x/(2√(sin x)).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = (e^x + 1)^(1/2):
+    f'(x) = (1/2)(e^x + 1)^(−1/2)·e^x = e^x/(2√(e^x + 1)).
 
-16. EXAMPLE WITH A RADICAL INSIDE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This example demonstrates the Chain Rule with a square root of a linear expression. Consider f(x) = √(3x² + 2). Rewriting it as (3x²+2)^(1/2), we differentiate the outer power to get (1/2)(3x²+2)^(-1/2) and then multiply by the derivative of the inner function, which is 6x. Simplifying gives 3x/√(3x²+2). This shows how rational exponents simplify the differentiation of radicals. The result is a rational function involving a square root in the denominator. This technique is commonly used in physics and engineering when dealing with formulas that involve square roots of expressions.
-
-Consider:
-  f(x) = √(3x² + 2)
-
-Rewrite:
-  f(x) = (3x² + 2)^(1/2)
-
-Apply the Chain Rule:
-  f'(x) = (1/2)(3x² + 2)^(-1/2)(6x)
-
-Simplify:
-  f'(x) = 3x/√(3x² + 2)
-
-"image": "src/assets/148.png",
+The Chain Rule version is the practical form of the rational Power Rule nearly every real problem involves a composite base, not bare x.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. EXAMPLE WITH A CUBE ROOT
+6. NEGATIVE AND FRACTIONAL EXPONENTS UNIFORMITY OF THE RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Here we differentiate a cube root of a quadratic expression. The function f(x) = ∛(2x²+5) becomes (2x²+5)^(1/3). The derivative of the outer power is (1/3)(2x²+5)^(-2/3), and the derivative of the inner is 4x. Multiplying gives 4x/[3(2x²+5)^(2/3)]. This is the standard form for the derivative of a cube root of a function. This example illustrates that the same Chain Rule procedure works for any root, not just square roots. It also shows that the derivative involves the original expression raised to a negative power, which can be left in that form or rewritten as a reciprocal.
+The rational Power Rule handles negative exponents (integer or fractional) without modification:
 
-Consider:
-  f(x) = ∛(2x² + 5)
+  d/dx (x^(−1)) = −x^(−2) = −1/x².
+  d/dx (x^(−1/2)) = (−1/2)x^(−3/2) = −1/(2x^(3/2)).
+  d/dx (x^(−3/2)) = (−3/2)x^(−5/2) = −3/(2x^(5/2)).
+  d/dx (x^(−2/3)) = (−2/3)x^(−5/3) = −2/(3x^(5/3)).
 
-Rewrite:
-  f(x) = (2x² + 5)^(1/3)
+The uniformity has three calculus consequences:
 
-Apply the Chain Rule:
-  f'(x) = (1/3)(2x² + 5)^(-2/3)(4x)
+  • **Reciprocals of radicals are power functions.** 1/√x = x^(−1/2), 1/∛(x²) = x^(−2/3). Differentiating them requires no quotient rule just the power rule with a negative rational exponent.
 
-Therefore:
-  f'(x) = 4x/[3(2x² + 5)^(2/3)]
+  • **The derivative of 1/x is a special case.** d/dx (1/x) = −1/x² is d/dx (x^(−1)) = −1·x^(−2). The rational Power Rule reduces this to the integer Power Rule, which is why the negative-integer Power Rule is sometimes stated as an extension.
 
-"image": "src/assets/149.png",
+  • **Rational-function derivatives reduce to power-rule derivatives on each term.** P(x)/x^n = P(x)·x^(−n), so the quotient rule is replaced by the product rule with a negative power.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-18. DOMAIN CONSIDERATIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Rational exponents can introduce important domain restrictions. For example, f(x) = √x = x^(1/2) is only defined for x ≥ 0 over the real numbers. Its derivative, 1/(2√x), is defined only for x > 0. At x = 0, the function is continuous (f(0)=0) but the derivative does not exist as a finite number because the tangent is vertical. This is a key point: differentiability requires the derivative to be finite, and at x = 0, the slope becomes infinite. Similarly, for f(x) = x^(2/3), the derivative is 2/(3∛x), which is undefined at x = 0 even though the function is continuous there. These examples highlight that continuity does not imply differentiability, especially for functions with fractional exponents less than 1. Understanding these domain issues is crucial for accurately applying the Power Rule and for interpreting the behavior of functions near such points.
-
-For example:
-  f(x) = √x = x^(1/2)
-
-over the real numbers requires x ≥ 0.
-
-Its derivative:
-  f'(x) = 1/(2√x)
-
-is defined only for x > 0.
-
-Notice something important:
-  f(x) is defined at x = 0, but f'(0) does not exist as a finite derivative.
-
-The graph has a vertical tangent at the origin.
-
-"image": "src/assets/150.png",
+The rule is also uniform across positive, zero, and negative rationals the same mechanical operation (multiply by exponent, subtract 1) applies regardless of sign. The only differences are in the domain and differentiability analysis (§3).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. ANOTHER IMPORTANT EXAMPLE
+7. DIFFERENTIATING SUMS OF RATIONAL POWERS LINEARITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider f(x) = x^(2/3). This function is defined for all real numbers because the cube root of x² is always defined (the square makes the radicand non‑negative). Its derivative is (2/3)x^(-1/3) = 2/(3∛x). At x = 0, the derivative is undefined because the denominator becomes zero. This means the function has a cusp or a vertical tangent at the origin. The function is continuous at 0, but it is not differentiable there. This is a classic example illustrating that a function can be continuous everywhere but fail to be differentiable at a point due to a sharp corner or vertical tangent. Such behaviour is common with rational exponents less than 1 when the numerator is even.
+The Sum and Constant Multiple Rules apply to rational-power terms exactly as they apply to integer-power terms:
 
-Consider:
-  f(x) = x^(2/3)
+  f(x) = 4x^(5/2) − 3x^(3/2) + 7x^(1/2):
 
-This function is defined for both positive and negative x, because:
-  x^(2/3) = (∛x)²
+    d/dx (4x^(5/2))  = 4·(5/2)·x^(3/2)    = 10x^(3/2)
+    d/dx (−3x^(3/2)) = −3·(3/2)·x^(1/2)   = −(9/2)x^(1/2)
+    d/dx (7x^(1/2))  = 7·(1/2)·x^(−1/2)   = (7/2)x^(−1/2)
 
-Its derivative is:
-  f'(x) = (2/3)x^(-1/3)
+    f'(x) = 10x^(3/2) − (9/2)x^(1/2) + (7/2)x^(−1/2)
 
-or:
-  f'(x) = 2/(3∛x)
+  f(x) = 3x^(7/3) − 4x^(5/2) + 6x^(1/2):
 
-At x = 0, the derivative is undefined.
+    f'(x) = 7x^(4/3) − 10x^(3/2) + 3x^(−1/2)
 
-So the function is continuous at 0, but it is not differentiable there.
+  f(x) = 5x^(3/2):
 
-This is another example showing:
-  Continuity does not always imply differentiability.
+    f'(x) = (15/2)x^(1/2)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-20. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When differentiating rational powers, several common mistakes occur. One is forgetting to multiply by the exponent, e.g., treating d/dx x^(3/2) as x^(1/2) instead of (3/2)x^(1/2). Another is subtracting 1 incorrectly, e.g., for x^(5/3), some might incorrectly compute 5/3 - 1 = 4/5 instead of 2/3. Also, when applying the Chain Rule, forgetting to multiply by the derivative of the inner function is a frequent error; for (2x+1)^(3/2), the derivative is not simply (3/2)(2x+1)^(1/2) but also requires multiplying by 2. These mistakes can be avoided by following the rule systematically: bring the exponent down, subtract 1 from the exponent, and if the base is a function, multiply by its derivative. Practice and careful arithmetic are key to mastering this topic.
-
-Mistake 1: Forgetting to multiply by the exponent
-  Incorrect:
-    d/dx x^(3/2) = x^(1/2)
-  Correct:
-    d/dx x^(3/2) = (3/2)x^(1/2)
-
-Mistake 2: Subtracting 1 incorrectly
-  For x^(5/3), we need 5/3 - 1, not 5/3 - 1 = 4/5.
-
-  The correct calculation is:
-    5/3 - 3/3 = 2/3
-
-  Therefore:
-    d/dx x^(5/3) = (5/3)x^(2/3)
-
-Mistake 3: Forgetting the Chain Rule
-  For (2x + 1)^(3/2):
-    Incorrect: (3/2)(2x + 1)^(1/2)
-    You must also differentiate 2x + 1, which gives 2.
-
-    Therefore:
-      f'(x) = 3(2x + 1)^(1/2)
+The linearity is the same as for polynomials the Power Rule is applied term by term, with coefficients handled by the Constant Multiple Rule. The only new work is the fraction arithmetic.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. A QUICK PROCEDURE
+8. RADICALS CONVERTED TO RATIONAL EXPONENTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When you encounter a power function with a rational exponent, follow these steps to differentiate correctly. First, identify the exponent. Then, multiply by the exponent, subtract 1 from the exponent, and write the result. If the base contains an expression other than x, you must also multiply by the derivative of that expression (Chain Rule). This procedure works for any rational exponent, positive or negative, and for any base function. Practicing this routine will help you avoid common mistakes and differentiate efficiently. It also reinforces the linearity of differentiation, allowing you to break down complex expressions into simpler parts.
+The standard preprocessing step: convert every radical to a rational exponent before differentiating.
 
-Step 1: Identify the exponent
-  For f(x) = x^(5/3), the exponent is 5/3.
+  √x       = x^(1/2)
+  ∛x       = x^(1/3)
+  ∜x       = x^(1/4)
+  ∛(x²)    = x^(2/3)
+  ∜(x³)    = x^(3/4)
+  √(x³)    = x^(3/2)
+  1/√x     = x^(−1/2)
+  1/∛(x²)  = x^(−2/3)
 
-Step 2: Multiply by the exponent
-  (5/3)x^(...)
+After conversion, the Power Rule and (if needed) the Chain Rule apply.
 
-Step 3: Subtract 1 from the exponent
-  5/3 - 1 = 2/3
+  f(x) = ∛(x²) = x^(2/3)  ⇒  f'(x) = (2/3)x^(−1/3) = 2/(3∛x).
 
-Step 4: Write the final derivative
-  f'(x) = (5/3)x^(2/3)
+  f(x) = ∜(x³) = x^(3/4)  ⇒  f'(x) = (3/4)x^(−1/4) = 3/(4∜x).
 
-If there is something inside the power, use the Chain Rule.
+  f(x) = √(x³) = x^(3/2)  ⇒  f'(x) = (3/2)x^(1/2) = (3/2)√x.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = 1/√x  = x^(−1/2) ⇒  f'(x) = (−1/2)x^(−3/2) = −1/(2x^(3/2)).
 
-22. IMPORTANT FORMULAS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = √(x² + 1) = (x² + 1)^(1/2)  ⇒  f'(x) = (1/2)(x² + 1)^(−1/2)·2x = x/√(x² + 1).
 
-The two most important formulas for this topic are the rational Power Rule and its generalized version with the Chain Rule. The rational Power Rule states that for any rational number m/n, the derivative of x^(m/n) is (m/n)x^(m/n - 1). The generalized version states that for a composite function [g(x)]^(m/n), the derivative is (m/n)[g(x)]^(m/n - 1) · g'(x). These formulas cover all cases involving powers with rational exponents. They are essential for differentiating radical functions, functions with fractional powers, and algebraic expressions. Memorising these formulas and understanding their derivation will greatly simplify your work in calculus.
-
-  Rational Power Rule:
-    d/dx (x^(m/n)) = (m/n)x^(m/n - 1)
-    where the expression is defined appropriately over the real numbers.
-
-  Generalized Rational Power Rule:
-    d/dx [g(x)]^(m/n) = (m/n)[g(x)]^(m/n - 1) · g'(x)
-
-  The second formula combines the Power Rule and the Chain Rule.
-
-"image": "src/assets/151.png",
+The conversion is not optional differentiating radicals directly via the limit definition is far more laborious, and every standard calculus course treats radical differentiation as "convert to power, then apply the rule." The resulting derivative is often left in rational-exponent form (x^(−1/3)) or converted back to radical form (1/(3∛x)) depending on which is clearer in context.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. COMPLETE EXAMPLE
+9. CONTINUITY VS. DIFFERENTIABILITY AT x = 0 THE CANONICAL EXAMPLES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This comprehensive example combines several rational power terms and demonstrates the application of the Power Rule to each term. We differentiate f(x) = 3x^(7/3) - 4x^(5/2) + 6x^(1/2) term by term. For the first term, the derivative is 7x^(4/3); for the second, -10x^(3/2); for the third, 3x^(-1/2). The final derivative is the sum of these. This example illustrates that the Power Rule applies linearly, and we can handle each term independently. Such sums frequently occur in algebraic differentiation and are straightforward once the basic rule is mastered. This complete example serves as a template for differentiating any polynomial with rational exponents.
+The rational Power Rule produces the textbook examples of continuous-but-not-differentiable functions:
 
-Find the derivative of:
-  f(x) = 3x^(7/3) - 4x^(5/2) + 6x^(1/2)
+  f(x) = √x = x^(1/2):
+    Domain: [0, ∞).
+    Continuous on [0, ∞).
+    f'(x) = 1/(2√x), defined for x > 0.
+    At x = 0: f'(0⁺) = lim(x→0⁺) 1/(2√x) = +∞.
+    The graph has a vertical tangent at (0, 0). f is continuous at 0, not differentiable at 0.
 
-Differentiate each term.
+  f(x) = x^(2/3):
+    Domain: ℝ.
+    Continuous on ℝ.
+    f'(x) = (2/3)x^(−1/3) = 2/(3∛x), defined for x ≠ 0.
+    At x = 0: f'(0⁺) = +∞, f'(0⁻) = −∞.
+    The graph has a cusp at (0, 0) the left and right derivatives are opposite infinities.
+    f is continuous at 0, not differentiable at 0.
 
-First term:
-  3x^(7/3) → 3(7/3)x^(4/3) = 7x^(4/3)
+  f(x) = x^(1/3):
+    Domain: ℝ.
+    Continuous on ℝ.
+    f'(x) = (1/3)x^(−2/3) = 1/(3∛(x²)), defined for x ≠ 0.
+    At x = 0: f'(0⁺) = f'(0⁻) = +∞.
+    The graph has a vertical tangent at (0, 0). f is continuous at 0, not differentiable at 0.
 
-Second term:
-  -4x^(5/2) → -4(5/2)x^(3/2) = -10x^(3/2)
+  f(x) = x^(3/2):
+    Domain: [0, ∞).
+    Continuous on [0, ∞).
+    f'(x) = (3/2)√x, defined for x ≥ 0.
+    At x = 0: f'(0⁺) = 0. The derivative exists (as a one-sided derivative) and is finite.
+    f is differentiable at 0 (from the right).
 
-Third term:
-  6x^(1/2) → 6(1/2)x^(-1/2) = 3x^(-1/2)
+The classification:
+  • r < 1 with even denominator: vertical tangent or cusp at 0.
+  • r < 1 with odd denominator: vertical tangent at 0.
+  • r = 1: smooth.
+  • r > 1: derivative → 0 at 0, so the function is differentiable at 0 (one-sidedly if the domain starts at 0).
 
-Therefore:
-  f'(x) = 7x^(4/3) - 10x^(3/2) + 3x^(-1/2)
+These examples are the reason "differentiable ⇒ continuous, but continuous ⇏ differentiable" is the first big theorem of differential calculus. The square root and x^(2/3) are always cited as the counterexamples.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-24. QUICK REFERENCE TABLE
+10. IMPLICIT DIFFERENTIATION AND RATIONAL POWERS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/117.png",
+The proof of the rational Power Rule used implicit differentiation on yⁿ = x^m. This technique reappears whenever rational powers are involved implicitly:
+
+  Example find dy/dx for x^(2/3) + y^(2/3) = 1 (the astroid, a curve with four cusps):
+    Differentiate both sides:
+      (2/3)x^(−1/3) + (2/3)y^(−1/3)·y' = 0
+      y' = −x^(−1/3)/y^(−1/3) = −(y/x)^(1/3) = −∛(y/x).
+    The slope is undefined at the cusps (x = 0 or y = 0), where one of the fractional powers has an infinite derivative.
+
+  Example find dy/dx for x√y + y√x = 1:
+    Rewrite as x·y^(1/2) + y·x^(1/2) = 1.
+    Differentiate:
+      y^(1/2) + x·(1/2)y^(−1/2)·y' + y'·x^(1/2) + y·(1/2)x^(−1/2) = 0
+      y'·[x/(2√y) + √x] = −√y − y/(2√x)
+    Solve for y'.
+
+The rational Power Rule is the workhorse of implicit differentiation whenever the equation involves radicals or fractional powers. This is the second essential role of the rule, alongside direct differentiation of explicit functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-25. THE BIG IDEA
+11. INTEGRATION THE RATIONAL POWER RULE IN REVERSE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Derivative of the Power Function for Rational Exponents extends the Power Rule to fractional exponents. The fundamental formula is d/dx (x^r) = r x^(r-1), where r can be any rational number. For x^(m/n), the derivative is (m/n)x^(m/n - 1). For a composite function [g(x)]^(m/n), we use the Chain Rule: d/dx [g(x)]^(m/n) = (m/n)[g(x)]^(m/n - 1) · g'(x). The main idea to remember is that the Power Rule works for rational exponents just as it works for whole‑number exponents: multiply by the exponent, then subtract 1 from the exponent. If the base contains another function, multiply by the derivative of that inner function using the Chain Rule. This topic is especially important for differentiating radical functions, fractional powers, algebraic functions, and composite functions. Mastering it is essential for success in calculus.
+The rational Power Rule for integration is the same rule in reverse:
 
-The main idea to remember:
+  ∫ x^r dx = x^(r+1)/(r+1) + C,   provided r ≠ −1.
 
-  The Power Rule works for rational exponents just as it works for 
-  whole-number exponents: multiply by the exponent, then subtract 1 from 
-  the exponent. If the base contains another function, multiply by the 
-  derivative of that inner function using the Chain Rule.
+  ∫ x^(1/2) dx = x^(3/2)/(3/2) + C = (2/3)x^(3/2) + C.
+  ∫ x^(3/2) dx = x^(5/2)/(5/2) + C = (2/5)x^(5/2) + C.
+  ∫ x^(2/3) dx = x^(5/3)/(5/3) + C = (3/5)x^(5/3) + C.
+  ∫ x^(−1/2) dx = x^(1/2)/(1/2) + C = 2√x + C.
+  ∫ x^(−3/2) dx = x^(−1/2)/(−1/2) + C = −2/√x + C.
+  ∫ √x dx = (2/3)x^(3/2) + C.
+  ∫ 1/√x dx = 2√x + C.
+  ∫ x^(1/3) dx = (3/4)x^(4/3) + C.
 
-This topic is especially important for differentiating radical functions, fractional powers, algebraic functions, and composite functions.
+The exceptional case r = −1 is the logarithm:
+
+  ∫ x^(−1) dx = ∫ (1/x) dx = ln|x| + C.
+
+So the rational Power Rule for integration covers all rational exponents except r = −1, which is exactly the exponent that produces the logarithm. The structure of the integration rule mirrors the differentiation rule multiply by the reciprocal of (r + 1), and add 1 to the exponent with the r = −1 exception corresponding to the fact that the derivative of ln|x| is 1/x = x^(−1).
+
+This integration rule is the first nontrivial antiderivative formula in calculus, and it is the reason every algebraic function (sum of rational powers) can be integrated by term-by-term application. It is also the foundation for trigonometric substitution and for integration by parts when radicals appear in integrals.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. BINOMIAL SERIES AND TAYLOR EXPANSIONS OF (1 + x)^r
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The rational Power Rule is the entry point to the binomial series the Taylor expansion of (1 + x)^r for rational r:
+
+  (1 + x)^r = 1 + r·x + r(r−1)/2! · x² + r(r−1)(r−2)/3! · x³ + …
+
+For |x| < 1, this series converges for any real r, and it generalises the binomial theorem to fractional exponents.
+
+The Taylor coefficients are exactly the derivatives of (1 + x)^r at x = 0, computed by the rational Power Rule:
+
+  f(x) = (1 + x)^r  ⇒  f(0) = 1.
+  f'(x) = r(1 + x)^(r−1)  ⇒  f'(0) = r.
+  f''(x) = r(r−1)(1 + x)^(r−2)  ⇒  f''(0) = r(r−1).
+  f⁽ⁿ⁾(x) = r(r−1)(r−2)…(r−n+1)(1 + x)^(r−n)  ⇒  f⁽ⁿ⁾(0) = r(r−1)…(r−n+1).
+
+So the Taylor series is:
+
+  (1 + x)^r = Σ from n=0 to ∞ [ r(r−1)…(r−n+1)/n! ] xⁿ.
+
+This is how the rational Power Rule extends to a generating function for binomial coefficients, and it is the tool used to expand (1 + x)^(1/2) = √(1+x), (1 + x)^(−1) = 1/(1+x), (1 + x)^(−1/2) = 1/√(1+x), and any other rational power. These expansions are used in numerical analysis, in the derivation of the derivatives of inverse trigonometric functions, and in the integration of integrals involving radicals.
+
+Example expansion of √(1 + x):
+
+  (1 + x)^(1/2) = 1 + (1/2)x − (1/8)x² + (1/16)x³ − …
+
+This is the series used to compute √(1.1) ≈ 1 + 0.05 − 0.00125 + … ≈ 1.04875, which converges rapidly for small x.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. THE GENERALISED POWER RULE FOR REAL EXPONENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The rational Power Rule extends to all real exponents via the exponential-logarithm representation:
+
+  x^r = e^(r·ln x),   for x > 0.
+
+Differentiate using the Chain Rule:
+
+  d/dx (x^r) = d/dx (e^(r·ln x)) = e^(r·ln x) · r · (1/x) = x^r · r/x = r·x^(r−1).
+
+This derivation works for any real exponent r, not just rational ones. It is the fully general proof of the Power Rule:
+
+  d/dx (x^r) = r·x^(r−1),   for any real r, x > 0.
+
+The rational-exponent proof (§2) was via implicit differentiation on yⁿ = x^m; the real-exponent proof is via the exponential-logarithm representation. Both proofs reduce the Power Rule to the Chain Rule and known derivatives the rational proof uses the integer Power Rule, and the real proof uses (e^u)' = e^u·u' and (ln x)' = 1/x.
+
+The domain restriction x > 0 is essential for the real-exponent version: x^r is only defined for negative x when r is rational with odd denominator (and then the derivative requires separate treatment). The rational-exponent version of the Power Rule is therefore more general in domain, but the real-exponent version is more general in exponent. The two versions together cover every case.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. WORKED EXAMPLES FULL DIFFERENTIATION PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1:  Differentiate f(x) = 3x^(7/3) − 4x^(5/2) + 6x^(1/2) + 2.
+
+  Term by term:
+    d/dx (3x^(7/3))  = 3·(7/3)·x^(4/3)   = 7x^(4/3).
+    d/dx (−4x^(5/2)) = −4·(5/2)·x^(3/2)  = −10x^(3/2).
+    d/dx (6x^(1/2))  = 6·(1/2)·x^(−1/2)  = 3x^(−1/2).
+    d/dx (2)          = 0.
+
+  f'(x) = 7x^(4/3) − 10x^(3/2) + 3x^(−1/2).
+
+Problem 2:  Differentiate g(x) = √(3x² + 2).
+
+  Rewrite: g(x) = (3x² + 2)^(1/2).
+  Outer derivative: (1/2)(3x² + 2)^(−1/2).
+  Inner derivative: 6x.
+  g'(x) = (1/2)(3x² + 2)^(−1/2)·6x = 3x/√(3x² + 2).
+
+Problem 3:  Differentiate h(x) = ∛(2x² + 5).
+
+  Rewrite: h(x) = (2x² + 5)^(1/3).
+  Outer derivative: (1/3)(2x² + 5)^(−2/3).
+  Inner derivative: 4x.
+  h'(x) = (1/3)(2x² + 5)^(−2/3)·4x = 4x/[3(2x² + 5)^(2/3)].
+
+Problem 4:  Find the equation of the tangent line to f(x) = x^(3/2) at x = 4.
+
+  Step 1 Point: f(4) = 4^(3/2) = (√4)³ = 2³ = 8.  Point (4, 8).
+  Step 2 Slope: f'(x) = (3/2)x^(1/2), so f'(4) = (3/2)·2 = 3.
+  Step 3 Tangent line: y − 8 = 3(x − 4), i.e., y = 3x − 4.
+
+Problem 5:  Differentiate f(x) = x^(−2/3)·(x² + 1)^(1/2).
+
+  This requires the Product Rule plus the Chain Rule on the second factor:
+    u = x^(−2/3),  u' = (−2/3)x^(−5/3).
+    v = (x² + 1)^(1/2),  v' = (1/2)(x² + 1)^(−1/2)·2x = x/(x² + 1)^(1/2).
+  f'(x) = u'v + uv'
+        = (−2/3)x^(−5/3)·(x² + 1)^(1/2) + x^(−2/3)·x/(x² + 1)^(1/2)
+        = (−2/3)x^(−5/3)√(x² + 1) + x^(1/3)/(x² + 1)^(1/2).
+
+Problem 6:  Differentiate f(x) = ∜(x³ + 1).
+
+  Rewrite: f(x) = (x³ + 1)^(1/4).
+  f'(x) = (1/4)(x³ + 1)^(−3/4)·3x² = 3x²/[4(x³ + 1)^(3/4)].
+
+These examples cover every skill in the rational Power Rule: term-by-term differentiation, the Chain Rule version, tangent lines, and the Product Rule combined with rational powers.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting the exponent multiplier.
+    Wrong:   d/dx (x^(3/2)) = x^(1/2).
+    Right:   d/dx (x^(3/2)) = (3/2)x^(1/2).
+
+  Mistake 2: Incorrect exponent subtraction.
+    Wrong:   5/3 − 1 = 4/5  (subtracting numerators and denominators).
+    Right:   5/3 − 1 = 5/3 − 3/3 = 2/3.
+    Always find a common denominator with 1 = n/n.
+
+  Mistake 3: Forgetting the Chain Rule.
+    Wrong:   d/dx ((2x + 1)^(3/2)) = (3/2)(2x + 1)^(1/2).
+    Right:   d/dx ((2x + 1)^(3/2)) = (3/2)(2x + 1)^(1/2)·2 = 3√(2x + 1).
+
+  Mistake 4: Signs in negative-exponent derivatives.
+    Wrong:   d/dx (x^(−1/2)) = (1/2)x^(−3/2)  (dropped the negative).
+    Right:   d/dx (x^(−1/2)) = (−1/2)x^(−3/2) = −1/(2x^(3/2)).
+
+  Mistake 5: Forgetting that the derivative's domain is smaller.
+    f(x) = √x has domain [0, ∞).
+    f'(x) = 1/(2√x) has domain (0, ∞) not [0, ∞).
+    The point x = 0 is in the function's domain but not the derivative's domain.
+
+  Mistake 6: Treating the derivative as if it were defined wherever the function is.
+    f(x) = x^(2/3) is defined on ℝ, but f'(x) = 2/(3∛x) is undefined at x = 0.
+    The function is continuous at 0 but not differentiable at 0.
+
+  Mistake 7: Misidentifying the outer and inner functions in a composition.
+    For f(x) = sin(√x), the outer function is sin(u), the inner function is u = √x.
+    The derivative is cos(√x)·1/(2√x), not (1/2)(sin x)^(−1/2)·cos x.
+
+The single best defence against all seven mistakes is the mechanical procedure of §16, applied with careful fraction arithmetic.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE PROCEDURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+To differentiate a rational power:
+
+  Step 1 Identify the exponent r (convert radicals to rational exponents first).
+  Step 2 If the base is x alone: apply d/dx (x^r) = r·x^(r−1).
+  Step 3 If the base is g(x): apply d/dx ([g(x)]^r) = r·[g(x)]^(r−1)·g'(x).
+  Step 4 Multiply out the constants and simplify.
+  Step 5 State the domain of the derivative (it may be smaller than the domain of the function).
+  Step 6 Rewrite in radical form if requested, or leave in rational-exponent form if simpler.
+
+Examples:
+
+  f(x) = x^(5/3):  r = 5/3, base = x.  f'(x) = (5/3)x^(2/3).
+  f(x) = √(x² + 1):  r = 1/2, base = x² + 1.  f'(x) = (1/2)(x² + 1)^(−1/2)·2x = x/√(x² + 1).
+  f(x) = ∛(2x − 1):  r = 1/3, base = 2x − 1.  f'(x) = (1/3)(2x − 1)^(−2/3)·2 = 2/[3(2x − 1)^(2/3)].
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  RATIONAL POWER RULE
+    d/dx (x^(m/n)) = (m/n)·x^(m/n − 1).
+    d/dx ([g(x)]^(m/n)) = (m/n)·[g(x)]^(m/n − 1)·g'(x).
+
+  RADICAL-EXPONENT CONVERSIONS
+    √x       = x^(1/2)
+    ∛x       = x^(1/3)
+    ∜x       = x^(1/4)
+    ∛(x²)    = x^(2/3)
+    ∜(x³)    = x^(3/4)
+    √(x³)    = x^(3/2)
+    1/√x     = x^(−1/2)
+    1/∛(x²)  = x^(−2/3)
+
+  BASIC DERIVATIVES
+    d/dx (x^(1/2))  = (1/2)x^(−1/2) = 1/(2√x)
+    d/dx (x^(1/3))  = (1/3)x^(−2/3) = 1/(3∛(x²))
+    d/dx (x^(2/3))  = (2/3)x^(−1/3) = 2/(3∛x)
+    d/dx (x^(3/2))  = (3/2)x^(1/2)  = (3/2)√x
+    d/dx (x^(5/3))  = (5/3)x^(2/3)
+    d/dx (x^(7/4))  = (7/4)x^(3/4)
+    d/dx (x^(−1/2)) = (−1/2)x^(−3/2) = −1/(2x^(3/2))
+    d/dx (x^(−2/3)) = (−2/3)x^(−5/3) = −2/(3x^(5/3))
+
+  CHAIN RULE VERSION EXAMPLES
+    d/dx ((x² + 1)^(3/2))  = (3/2)(x² + 1)^(1/2)·2x = 3x√(x² + 1)
+    d/dx (√(3x² + 2))      = (1/2)(3x² + 2)^(−1/2)·6x = 3x/√(3x² + 2)
+    d/dx (∛(2x² + 5))      = (1/3)(2x² + 5)^(−2/3)·4x = 4x/[3(2x² + 5)^(2/3)]
+    d/dx ((2x + 1)^(3/2))  = (3/2)(2x + 1)^(1/2)·2 = 3√(2x + 1)
+
+  DOMAIN AND DIFFERENTIABILITY
+    x^(1/2) = √x:      domain [0, ∞), continuous at 0, vertical tangent at 0, not diff. at 0.
+    x^(1/3) = ∛x:      domain ℝ, continuous at 0, vertical tangent at 0, not diff. at 0.
+    x^(2/3) = ∛(x²):   domain ℝ, continuous at 0, cusp at 0, not diff. at 0.
+    x^(3/2):           domain [0, ∞), diff. at 0 from the right (finite derivative 0).
+    x^r for r > 1:     diff. at 0 (one-sidedly if the domain starts at 0), f'(0) = 0.
+    x^r for r < 1:     not diff. at 0 (vertical tangent or cusp).
+    x^r for r = 1:     f(x) = x, f'(x) = 1, diff. everywhere.
+
+  INTEGRATION (REVERSE POWER RULE)
+    ∫ x^r dx = x^(r+1)/(r+1) + C,  r ≠ −1.
+    ∫ x^(1/2) dx = (2/3)x^(3/2) + C.
+    ∫ x^(−1/2) dx = 2√x + C.
+    ∫ x^(2/3) dx = (3/5)x^(5/3) + C.
+    ∫ x^(−1) dx = ln|x| + C  (the exceptional case r = −1).
+
+  REAL-EXPONENT VERSION
+    d/dx (x^r) = r·x^(r−1)  for any real r, x > 0.
+    Proof: x^r = e^(r ln x)  ⇒  d/dx = e^(r ln x)·r/x = r·x^(r−1).
+
+  BINOMIAL SERIES (Taylor expansion of (1 + x)^r)
+    (1 + x)^r = 1 + rx + r(r−1)/2!·x² + r(r−1)(r−2)/3!·x³ + …  (|x| < 1)
+
+  THE BIG IDEA
+    The rational Power Rule extends d/dx (xⁿ) = nxⁿ⁻¹ from integers to all rationals,
+    making radicals differentiable by a single unified formula and exposing the
+    domain subtleties that make √x and x^(2/3) the canonical continuous-but-not-
+    differentiable examples of calculus.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The rational Power Rule extends the integer Power Rule to every rational exponent,
+  making radicals differentiable by the same unified formula as polynomials and
+  exposing the domain subtleties at x = 0 that make √x and x^(2/3) the standard
+  counterexamples to "continuous implies differentiable."
+
+The five operational truths:
+
+  1. The rule is uniform across integer and rational exponents.
+       d/dx (x^r) = r·x^(r−1) for every rational r. The proof reduces the rational
+       case to the integer case via implicit differentiation on yⁿ = x^m, or to
+       the exponential-logarithm representation x^r = e^(r ln x).
+
+  2. The Chain Rule version is the practical form.
+       d/dx ([g(x)]^r) = r·[g(x)]^(r−1)·g'(x). Every composite power (x² + 1)^(3/2),
+       √(3x² + 2), ∛(2x² + 5) is differentiated by this formula. Forgetting g'(x)
+       is the single most common error.
+
+  3. The derivative's domain is smaller than the function's domain.
+       f(x) = √x has domain [0, ∞); f'(x) = 1/(2√x) has domain (0, ∞).
+       f(x) = x^(2/3) has domain ℝ; f'(x) = 2/(3∛x) is undefined at 0.
+       The points where the derivative's domain is smaller are exactly where
+       the graph has a vertical tangent or a cusp.
+
+  4. Continuity does not imply differentiability.
+       √x, ∛x, and x^(2/3) are continuous everywhere they are defined, but not
+       differentiable at x = 0. The rational Power Rule's derivative formula makes
+       this visible: the derivative involves x^(r−1), which has a singularity at 0
+       whenever r < 1.
+
+  5. The rule governs both differentiation and integration.
+       Differentiation:  d/dx (x^r) = r·x^(r−1).
+       Integration:      ∫ x^r dx = x^(r+1)/(r+1) + C,   r ≠ −1.
+       The r = −1 exception is the logarithm: ∫ x^(−1) dx = ln|x| + C.
+       Together, the two rules handle every algebraic function every polynomial,
+       every rational function, every radical, and every sum thereof.
+
+The rational Power Rule is not a peripheral extension it is the formula that
+turns radicals into differentiable objects, that makes every algebraic function
+amenable to calculus, that produces the canonical counterexamples to the continuity-
+differentiability implication, and that underlies the binomial series. Master it,
+and the entire class of algebraic functions becomes differentiable by a single
+mechanical procedure.
   `,
   examples: [
-    "d/dx x^(1/2) = 1/(2√x)",
-    "d/dx x^(3/2) = (3/2)√x",
-    "d/dx x^(2/3) = 2/(3∛x)",
-    "d/dx x^(5/3) = (5/3)x^(2/3)",
-    "d/dx x^(7/4) = (7/4)x^(3/4)",
-    "d/dx (x²+1)^(3/2) = 3x√(x²+1)",
-    "d/dx √(3x²+2) = 3x/√(3x²+2)",
+    "d/dx (x^(1/2)) = (1/2)x^(−1/2) = 1/(2√x); domain of f': (0, ∞)",
+    "d/dx (x^(3/2)) = (3/2)x^(1/2) = (3/2)√x; domain of f': [0, ∞)",
+    "d/dx (x^(2/3)) = (2/3)x^(−1/3) = 2/(3∛x); undefined at 0",
+    "d/dx (x^(5/3)) = (5/3)x^(2/3)",
+    "d/dx (x^(7/4)) = (7/4)x^(3/4)",
+    "d/dx (x^(−1/2)) = (−1/2)x^(−3/2) = −1/(2x^(3/2))",
+    "d/dx (x^(−3/2)) = (−3/2)x^(−5/2) = −3/(2x^(5/2))",
+    "d/dx (√(3x² + 2)) = (1/2)(3x² + 2)^(−1/2)·6x = 3x/√(3x² + 2) (Chain Rule)",
+    "d/dx ((x² + 1)^(3/2)) = (3/2)(x² + 1)^(1/2)·2x = 3x√(x² + 1) (Chain Rule)",
+    "d/dx (∛(2x² + 5)) = (1/3)(2x² + 5)^(−2/3)·4x = 4x/[3(2x² + 5)^(2/3)] (Chain Rule)",
+    "d/dx ((2x + 1)^(3/2)) = (3/2)(2x + 1)^(1/2)·2 = 3√(2x + 1) (Chain Rule)",
+    "d/dx (x^(−2/3)·(x² + 1)^(1/2)) requires Product Rule + Chain Rule see §14 Problem 5",
+    "Rational Power Rule proof via implicit differentiation on yⁿ = x^m gives (m/n)x^(m/n − 1)",
+    "Continuity vs. differentiability: √x is continuous at 0, f'(0⁺) = +∞ (vertical tangent)",
+    "x^(2/3) has cusp at 0: f'(0⁺) = +∞, f'(0⁻) = −∞, so not differentiable at 0",
+    "x^(1/3) has vertical tangent at 0: f'(0⁺) = f'(0⁻) = +∞",
+    "x^(3/2) is differentiable at 0 from the right: f'(0⁺) = 0 (finite one-sided derivative)",
+    "Tangent line to f(x) = x^(3/2) at x = 4: slope (3/2)(2) = 3, point (4, 8), line y = 3x − 4",
+    "Implicit differentiation with rational powers: x^(2/3) + y^(2/3) = 1 ⇒ y' = −∛(y/x)",
+    "Integration of rational powers: ∫ x^(1/2) dx = (2/3)x^(3/2) + C; ∫ x^(−1/2) dx = 2√x + C",
+    "∫ x^(2/3) dx = (3/5)x^(5/3) + C; ∫ x^(−3/2) dx = −2/√x + C",
+    "Exceptional integration case: ∫ x^(−1) dx = ln|x| + C (the exponent r = −1 produces the logarithm)",
+    "Binomial series: (1 + x)^(1/2) = 1 + (1/2)x − (1/8)x² + (1/16)x³ − … for |x| < 1",
+    "Real-exponent Power Rule via exponential-logarithm: x^r = e^(r ln x) ⇒ d/dx = r·x^(r−1), x > 0",
+    "Common error: d/dx (x^(3/2)) = x^(1/2) (forgot the 3/2 multiplier)",
+    "Common error: 5/3 − 1 = 4/5 (wrong fraction subtraction); correct is 5/3 − 3/3 = 2/3",
+    "Common error: d/dx ((2x + 1)^(3/2)) = (3/2)(2x + 1)^(1/2) (forgot the inner derivative 2)",
+    "Domain of f vs. domain of f': √x has domain [0, ∞), but f'(x) = 1/(2√x) has domain (0, ∞)",
+    "Term-by-term differentiation: f(x) = 3x^(7/3) − 4x^(5/2) + 6x^(1/2) ⇒ f'(x) = 7x^(4/3) − 10x^(3/2) + 3x^(−1/2)",
+    "f(x) = 4x^(5/2) − 3x^(3/2) + 7x^(1/2) ⇒ f'(x) = 10x^(3/2) − (9/2)x^(1/2) + (7/2)x^(−1/2)",
   ],
 };
 

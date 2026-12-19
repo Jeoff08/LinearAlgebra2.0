@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Calculator,
   Sparkles,
-  BookMarked,
   CheckCircle2,
   Check,
   Copy,
@@ -29,6 +28,7 @@ import {
   CalculusCalculator,
 } from "../dashboardCalculators";
 import { getLinearAlgebraDefinitionForTopic } from "../linearAlgebraCalculators";
+import { getTopicFrontpageDataUrl } from "../../utils/topicFrontpageGenerator";
 import { AdminPdfTopicUploadModal } from "../admin-dashboard/AdminPdfTopicUploadModal";
 import {
   deleteCustomTopic,
@@ -90,6 +90,17 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   const [fileToDelete, setFileToDelete] = useState<{ sourceFile: string; topicCount: number } | null>(null);
   const [topicToDelete, setTopicToDelete] = useState<UnifiedTopicItem | null>(null);
   const [isClearingAllFiles, setIsClearingAllFiles] = useState(false);
+  const topicsContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const mainEl = topicsContainerRef.current?.closest("main");
+    if (mainEl) {
+      mainEl.scrollTo({ top: 0, behavior: "auto" });
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [activeTopic?.id]);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -116,6 +127,10 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
     () => topicsList.filter((t) => t.category === "calculus-2").length,
     [topicsList]
   );
+  const gec4TopicCount = useMemo(
+    () => topicsList.filter((t) => t.category === "gec-4").length,
+    [topicsList]
+  );
   const customTopicCount = useMemo(
     () =>
       topicsList.filter(
@@ -123,7 +138,8 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           t.isCustom ||
           (t.category !== "linear-algebra" &&
             t.category !== "calculus-1" &&
-            t.category !== "calculus-2")
+            t.category !== "calculus-2" &&
+            t.category !== "gec-4")
       ).length,
     [topicsList]
   );
@@ -142,7 +158,8 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           Boolean(top.isCustom) ||
           (top.category !== "linear-algebra" &&
             top.category !== "calculus-1" &&
-            top.category !== "calculus-2");
+            top.category !== "calculus-2" &&
+            top.category !== "gec-4");
       } else if (topicCategoryFilter.startsWith("file:")) {
         const targetFile = topicCategoryFilter.replace("file:", "").trim().toLowerCase();
         const topFile = (top.sourceFile || "").trim().toLowerCase();
@@ -184,7 +201,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={topicsContainerRef} className="flex flex-col gap-6">
       {activeTopic ? (
         /* Topic Details Reader View */
         <div
@@ -263,7 +280,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
               <h1 className="text-2xl sm:text-3xl font-black text-[#1F242D] dark:text-slate-100 mt-2">
                 {activeTopic.title}
               </h1>
-              <p className="text-xs sm:text-sm text-[#4B5565] dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#4B5565] dark:text-slate-400 mt-1.5 leading-relaxed text-justify">
                 {activeTopic.summary}
               </p>
             </div>
@@ -491,7 +508,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                 Curriculum Topics &amp; Modules
               </h2>
               <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
-                Explore comprehensive curriculum modules for Calculus 1, Calculus 2, Linear Algebra, and custom uploaded courses.
+                Explore comprehensive curriculum modules for Calculus 1, Calculus 2, Linear Algebra, GEC 4, and custom uploaded courses.
               </p>
             </div>
 
@@ -523,31 +540,6 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
 
           {/* Category Switcher Buttons */}
           <div className="flex flex-wrap items-center gap-2.5 bg-white dark:bg-[#161F30] p-2 rounded-2xl border border-[#EAEBED] dark:border-slate-700 shadow-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setTopicCategoryFilter("all");
-                setSelectedChapterFilter("all");
-              }}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer ${
-                topicCategoryFilter === "all"
-                  ? "bg-[#166534] text-white shadow-md shadow-[#166534]/25"
-                  : "text-[#4B5565] dark:text-slate-400 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 hover:text-[#111827] dark:hover:text-slate-100"
-              }`}
-            >
-              <BookMarked className="w-4 h-4" />
-              <span>All Topics</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                  topicCategoryFilter === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300"
-                }`}
-              >
-                {topicsList.length}
-              </span>
-            </button>
-
             <button
               type="button"
               onClick={() => {
@@ -620,6 +612,31 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                 }`}
               >
                 {c2TopicCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTopicCategoryFilter("gec-4");
+                setSelectedChapterFilter("all");
+              }}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer ${
+                topicCategoryFilter === "gec-4"
+                  ? "bg-[#166534] text-white shadow-md shadow-[#166534]/25"
+                  : "text-[#4B5565] dark:text-slate-400 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 hover:text-[#111827] dark:hover:text-slate-100"
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>GEC 4</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  topicCategoryFilter === "gec-4"
+                    ? "bg-white/20 text-white"
+                    : "bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300"
+                }`}
+              >
+                {gec4TopicCount}
               </span>
             </button>
 
@@ -868,6 +885,15 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                     <h3 className="text-base font-bold text-[#111827] dark:text-slate-100 group-hover:text-[#166534] dark:group-hover:text-emerald-400 transition-colors line-clamp-2">
                       {top.title}
                     </h3>
+
+                    {/* Topic Frontpage Preview (Maroon & White with Black Text) */}
+                    <div className="my-2.5 p-1 bg-white border border-[#800000]/30 rounded-xl overflow-hidden">
+                      <img
+                        src={getTopicFrontpageDataUrl(top)}
+                        alt={`${top.title} frontpage`}
+                        className="w-full h-auto max-h-[120px] object-contain bg-white rounded-lg"
+                      />
+                    </div>
 
                     {/* Summary */}
                     <p className="text-xs text-[#6B7280] dark:text-slate-400 leading-relaxed mt-2 line-clamp-3">

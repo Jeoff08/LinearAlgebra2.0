@@ -3,7 +3,7 @@
 // Integrated into the Admin Dashboard as a nav view.
 // =====================================================================
 
-import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import React, { useState, useMemo, useRef, useCallback, useEffect, useDeferredValue } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus,
@@ -247,13 +247,13 @@ const getThemeColors = (isDark: boolean) => {
 // Sub-components
 // =====================================================================
 
-/** Score Input Cell */
+/** Score Input Cell (memoized to prevent 600+ cell re-renders on single edit) */
 const ScoreCell: React.FC<{
   value: number | null;
   maxScore: number;
   onChange: (val: number | null) => void;
   disabled?: boolean;
-}> = ({ value, maxScore, onChange, disabled }) => {
+}> = React.memo(({ value, maxScore, onChange, disabled }) => {
   const [localVal, setLocalVal] = useState(value !== null ? String(value) : "");
   const [error, setError] = useState<string | null>(null);
 
@@ -316,7 +316,11 @@ const ScoreCell: React.FC<{
       )}
     </div>
   );
-};
+}, (prev, next) =>
+  prev.value === next.value &&
+  prev.maxScore === next.maxScore &&
+  prev.disabled === next.disabled
+);
 
 /** Max Score Cell (editable) */
 const MaxScoreCell: React.FC<{
@@ -1250,10 +1254,12 @@ export const GradingManagementView: React.FC = () => {
     }
   }, [activeSubjectId, activeRecord, updateRecord]);
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredStudents = useMemo(() => {
     let list = [...students];
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
+    if (deferredSearchQuery.trim()) {
+      const q = deferredSearchQuery.toLowerCase().trim();
       list = list.filter(
         (s) =>
           s.fullName.toLowerCase().includes(q) ||
@@ -1269,7 +1275,28 @@ export const GradingManagementView: React.FC = () => {
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [students, searchQuery, sortField, sortDir]);
+  }, [students, deferredSearchQuery, sortField, sortDir]);
+
+  // O(1) lookup maps for scores and computed grades (avoids O(N*M) linear scans per render)
+  const scoreLookupMap = useMemo(() => {
+    const map = new Map<string, number | null>();
+    if (periodData?.scores) {
+      for (const sc of periodData.scores) {
+        map.set(`${(sc.studentId || "").trim().toLowerCase()}__${sc.activityId}`, sc.score);
+      }
+    }
+    return map;
+  }, [periodData]);
+
+  const studentCompMap = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof computeStudentGrade>>();
+    if (periodData) {
+      for (const st of students) {
+        map.set(st.id, computeStudentGrade(periodData, st.id));
+      }
+    }
+    return map;
+  }, [periodData, students]);
 
   const periodLabel = GRADING_PERIODS.find((p) => p.key === activePeriod)?.label ?? "";
 
@@ -3908,9 +3935,8 @@ export const GradingManagementView: React.FC = () => {
               </tr>
             ) : (
               filteredStudents.map((student, idx) => {
-                const comp = periodData
-                  ? computeStudentGrade(periodData, student.id)
-                  : null;
+                const comp = studentCompMap.get(student.id) ?? null;
+                const normSid = (student.id || "").trim().toLowerCase();
                 const rowStickyBg = idx % 2 === 0 ? colors.studentRowEvenBg : colors.studentRowOddBg;
 
                 return (
@@ -3968,9 +3994,7 @@ export const GradingManagementView: React.FC = () => {
 
                     {/* Quiz Scores */}
                     {quizActivities.map((q) => {
-                      const rawScore = periodData
-                        ? getScore(periodData.scores, student.id, q.id)
-                        : null;
+                      const rawScore = scoreLookupMap.get(`${normSid}__${q.id}`) ?? null;
                       const displayScore = rawScore;
                       return (
                         <td
@@ -4015,9 +4039,7 @@ export const GradingManagementView: React.FC = () => {
 
                     {/* Participation Scores */}
                     {participationActivities.map((p) => {
-                      const rawPScore = periodData
-                        ? getScore(periodData.scores, student.id, p.id)
-                        : null;
+                      const rawPScore = scoreLookupMap.get(`${normSid}__${p.id}`) ?? null;
                       const displayPScore =
                         rawPScore === null && p.maxScore > 0 ? 0 : rawPScore;
                       return (
@@ -4071,15 +4093,7 @@ export const GradingManagementView: React.FC = () => {
                     >
                       {examActivity && (
                         <ScoreCell
-                          value={
-                            periodData
-                              ? getScore(
-                                  periodData.scores,
-                                  student.id,
-                                  examActivity.id
-                                )
-                              : null
-                          }
+                          value={scoreLookupMap.get(`${normSid}__${examActivity.id}`) ?? null}
                           maxScore={examActivity.maxScore}
                           onChange={(v) =>
                             handleScoreChange(student.id, examActivity.id, v)

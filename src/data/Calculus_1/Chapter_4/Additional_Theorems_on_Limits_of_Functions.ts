@@ -2,801 +2,1311 @@
 
 const topic = {
   id: "additional-theorems-on-limits-of-functions",
-  title: "Additional Theorems on Limits of Functions",
+  title: "Additional Theorems on Limits of Functions A Calculus Perspective",
   summary:
-    "Rules that make it easier to evaluate limits by combining known limits of individual functions, including sum, difference, product, quotient, power, root, and composition laws.",
+    "The limit laws that let us evaluate limits of composite expressions by combining known limits of their parts: the Constant, Identity, Constant Multiple, Sum, Difference, Product, Quotient, Power, Root, Absolute Value, and Composition laws. This treatment develops each law from the limit definition, explains the conditions under which each applies (especially M ≠ 0 for quotients), provides the polynomial and rational-function consequences (direct substitution), catalogues the indeterminate forms and how to recognise them, and closes with the systematic strategy that makes limit evaluation automatic for elementary functions.",
   details: `
-The Additional Theorems on Limits of Functions are rules that make it easier to evaluate limits without having to rely only on the formal definition of a limit.
+The Additional Theorems on Limits of Functions are the algebraic rules that turn limit evaluation into a mechanical process. They say: if you know the limits of the pieces, you can combine them to get the limit of any sum, difference, product, quotient, power, root, absolute value, or composition provided the individual limits exist and, for quotients, the denominator limit is nonzero. These theorems are the foundation on which continuity, differentiation, and integration are all built.
 
-These theorems are especially useful when working with sums, differences, products, quotients, powers, roots, and combinations of functions.
+The one-sentence idea:
 
-The main idea is:
+  Limit laws allow us to break complicated limits into simpler pieces whose
+  limits are already known, and then combine those pieces using the algebraic
+  structure of the expression.
 
-  If we already know the limits of two functions, we can often determine the 
-  limit of a more complicated expression by combining those known limits.
-
-"image": "src/assets_2.3/181.png"
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHY DO WE NEED LIMIT THEOREMS?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The formal epsilon-delta definition of a limit, while rigorous, is cumbersome for everyday calculations. Limit theorems provide algebraic shortcuts that allow us to compute limits of complex expressions by breaking them into simpler pieces whose limits are already known. For instance, instead of analyzing the behavior of a polynomial near a point by scrutinizing the definition, we can use the fact that the limit of a sum is the sum of the limits, and the limit of a constant multiple is the constant multiple of the limit. These rules are not just convenient; they are mathematically justified and form the foundation for continuity, differentiation, and integration. By mastering them, you transform limit evaluation from a tedious exercise into a straightforward, almost mechanical process.
-
-Suppose we want to find:
-  lim(x→2) (3x² + 5x - 1)
-
-We could study values of the function near x = 2, but that would be unnecessary.
-
-Instead, we can use the basic limit laws:
-  lim(x→2) x = 2
-and therefore:
-  lim(x→2) x² = 4
-
-Then we can combine the limits:
-  3(4) + 5(2) - 1
-  = 12 + 10 - 1
-  = 21
-
-Therefore:
-  lim(x→2) (3x² + 5x - 1) = 21
-
-The theorems allow us to break complicated limits into simpler pieces.
+  • Constant:          lim(x→a) c = c
+  • Identity:          lim(x→a) x = a
+  • Constant multiple: lim(x→a) [c f(x)] = c L
+  • Sum:               lim(x→a) [f(x) + g(x)] = L + M
+  • Difference:        lim(x→a) [f(x) − g(x)] = L − M
+  • Product:           lim(x→a) [f(x) g(x)] = L M
+  • Quotient:          lim(x→a) [f(x) / g(x)] = L / M,   provided M ≠ 0
+  • Power:             lim(x→a) [f(x)]ⁿ = Lⁿ
+  • Root:              lim(x→a) [f(x)]^(1/n) = L^(1/n),   when defined
+  • Absolute value:    lim(x→a) |f(x)| = |L|
+  • Composition:       lim(x→a) f(g(x)) = f(L),          when f is continuous at L
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. THE BASIC IDEA BEHIND LIMIT THEOREMS
+1. WHY WE NEED LIMIT THEOREMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-At the core of limit theorems is the idea that limits "respect" the algebraic operations of addition, subtraction, multiplication, and division provided the limits exist and, in the case of division, the denominator limit is nonzero. This means we can take limits term by term, factor by factor, and piece by piece. The theorems are derived from the epsilon-delta definition, but they free us from the need to return to that definition every time. Once we know the limits of the individual components, we can combine them confidently. This approach is especially powerful for polynomials and rational functions, where direct substitution becomes valid precisely because these laws apply. Understanding this foundational idea enables you to tackle a wide variety of limits without hesitation.
+The limit is defined by the epsilon-delta condition:
 
-Suppose:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
-
-Then, under the appropriate conditions, we can determine limits involving:
-  • f(x) + g(x)
-  • f(x) - g(x)
-  • f(x)g(x)
-  • f(x)/g(x)
-  • [f(x)]ⁿ
-
-Instead of solving the entire expression at once, we can work with its individual parts.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. THEOREM 1: CONSTANT MULTIPLE LAW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The Constant Multiple Law states that the limit of a constant times a function is the constant times the limit of the function. This is intuitive: scaling a function vertically by a factor c scales its rate of approach to the limit by the same factor. It allows us to "pull out" constants from a limit, simplifying the expression. For example, instead of computing the limit of 5x directly, we can compute the limit of x and then multiply by 5. This law works for any real constant c, including negative and fractional values. It is frequently used in combination with other laws, especially when differentiating polynomial functions, where coefficients appear. It is a simple but indispensable tool in the limit-evaluation toolkit.
-
-If:
   lim(x→a) f(x) = L
 
-and c is a constant, then:
-  lim(x→a) [c f(x)] = cL
+means that for every ε > 0, there exists δ > 0 such that 0 < |x − a| < δ implies |f(x) − L| < ε.
 
-In other words, the constant can be moved outside the limit.
+This definition is rigorous and is the foundation of every limit theorem. But it is unusable for practical computation. Computing lim(x→a) f(x) by directly verifying the ε-δ condition would require, for each limit, constructing a δ in terms of ε an exercise in analysis, not in computation.
 
-Example:
-  Evaluate: lim(x→3) 5x
+The limit laws encapsulate the results of doing this analysis once and for all. Each law is a theorem a proven statement about how limits interact with an algebraic operation. Once proven, the theorem allows us to compute limits algebraically, without returning to the definition.
 
-  We know:
-    lim(x→3) x = 3
+The structural principle: limits are *compatible* with the algebraic operations. Addition, subtraction, multiplication, division, exponentiation, root extraction, absolute value, and composition are all "limit-preserving" the limit of the combined expression is the combination of the limits. This is what makes limits computable in practice and what underlies the continuity of elementary functions.
 
-  Therefore:
-    lim(x→3) 5x = 5 · lim(x→3) x
-    = 5(3)
-    = 15
+Comparison with the derivative:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The differentiation rules (Constant, Power, Sum, Product, Quotient, Chain) are the analogue of the limit laws for derivatives. In both cases, the rules are proved from the definition, and then used mechanically thereafter. The limit laws are simpler to prove (no difference quotient is involved) and more fundamental (the derivative is defined as a limit, so the limit laws underlie the differentiation rules).
 
-4. THEOREM 2: SUM LAW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked preview:
 
-The Sum Law tells us that the limit of a sum of two functions is the sum of their individual limits, provided both limits exist. This rule reflects the linearity of the limit operator. It allows us to split a complicated expression into manageable parts, evaluate each part's limit separately, and then add the results. For instance, to find the limit of x² + x as x approaches 2, we compute the limit of x² (which is 4) and the limit of x (which is 2), then add them to get 6. This law is essential for differentiating polynomials and for evaluating limits of sums of functions that are individually known. It also extends to finite sums of any number of terms, making it a workhorse in limit calculations.
+  lim(x→2) (3x² + 5x − 1)
 
-If:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
+  Decompose using the laws:
 
-then:
-  lim(x→a) [f(x) + g(x)] = L + M
+    lim(x→2) 3x² = 3 · lim(x→2) x² = 3 · (lim(x→2) x)² = 3 · 2² = 12.
+    lim(x→2) 5x  = 5 · lim(x→2) x = 5 · 2 = 10.
+    lim(x→2) (−1) = −1  (Constant Law).
 
-Example:
-  Evaluate: lim(x→2) (x² + x)
+    Sum: 12 + 10 − 1 = 21.
 
-  Break it into two limits:
-    lim(x→2) x² + lim(x→2) x
-
-  Since:
-    lim(x→2) x² = 4
-  and:
-    lim(x→2) x = 2
-
-  we get:
-    4 + 2 = 6
-
-  Therefore:
-    lim(x→2) (x² + x) = 6
+  The entire computation is mechanical, following from four laws (Constant,
+  Identity, Constant Multiple, Sum/Difference). No ε-δ analysis is needed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. THEOREM 3: DIFFERENCE LAW
+2. THE GENERAL SETTING TWO LIMITS GIVEN
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Difference Law is the natural counterpart to the Sum Law: the limit of a difference of two functions is the difference of their limits. This follows directly from the Sum Law by adding the negative of the second function (using the Constant Multiple Law with c = -1). It allows us to handle subtraction in limits just as easily as addition. For example, to evaluate the limit of x² - 2x as x approaches 3, we compute the limit of x² (9) minus the limit of 2x (6), giving 3. This law is routinely used when differentiating polynomials, where terms with negative signs appear. Like the Sum Law, it can be extended to any finite number of terms with alternating signs, simplifying the evaluation of polynomial and rational limits.
+Most of the limit laws have the same hypotheses:
 
-If:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
+  lim(x→a) f(x) = L   and   lim(x→a) g(x) = M   (both limits exist and are finite).
 
-then:
-  lim(x→a) [f(x) - g(x)] = L - M
+Under these hypotheses, the laws state how to compute limits of combinations of f and g. The conditions vary by law:
 
-Example:
-  Evaluate: lim(x→3) (x² - 2x)
+  • For Sum, Difference, Product, Constant Multiple, Power (n a positive integer), Absolute Value: no additional conditions. The combination's limit is the combination of L and M.
 
-  Apply the difference law:
-    lim(x→3) x² - lim(x→3) 2x
+  • For Quotient: additional condition M ≠ 0. If M = 0, the law does not apply, and the limit of the quotient may or may not exist.
 
-  Calculate:
-    3² - 2(3)
-    = 9 - 6
-    = 3
+  • For Root: additional condition the root must be defined at L. For even n, this requires L ≥ 0. For odd n, any real L is allowed.
+
+  • For Composition: additional condition the outer function f must be continuous at L. This is what allows f and the limit to commute.
+
+These hypotheses matter. The laws are conditional: they guarantee that the combined limit equals the combined values, provided the conditions hold. When conditions fail, the laws give no information and the limit may require additional analysis (§13, §14).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. THEOREM 4: PRODUCT LAW
+3. THE CONSTANT LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Product Law states that the limit of a product of two functions is the product of their limits, provided both limits exist. This is a powerful rule because it allows us to multiply limits together, even though the functions themselves are multiplied. For instance, to find the limit of x²(x+3) as x approaches 2, we can take the limit of x² (4) times the limit of (x+3) (5) to get 20. This law is essential for differentiating products using the Product Rule and for evaluating limits of products of algebraic expressions. It also extends to products of more than two functions. However, it does require that all individual limits are finite; infinite limits require more careful handling. The Product Law is one of the most frequently used limit laws due to the prevalence of products in calculus.
+  Statement:
 
-If:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
+    lim(x→a) c = c   for any constant c and any real a.
 
-then:
-  lim(x→a) [f(x)g(x)] = LM
+  In words: the limit of a constant function is that constant.
 
-Example:
-  Evaluate: lim(x→2) (x²)(x + 3)
+  Proof (from the ε-δ definition):
 
-  We can separate the functions:
-    (lim(x→2) x²)(lim(x→2) (x + 3))
+    Let f(x) = c. For any ε > 0, choose δ = 1 (or any positive number).
+    For 0 < |x − a| < δ, we have f(x) = c, so |f(x) − c| = |c − c| = 0 < ε.
+    So the ε-δ condition holds for every ε > 0, and the limit is c.
 
-  Calculate:
-    (4)(5) = 20
+  Why it makes sense: the function values are always c, regardless of how close
+  x is to a. The limit of a sequence of c's is c.
 
-  Therefore:
-    lim(x→2) x²(x + 3) = 20
+  Examples:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→100) 7 = 7.
+    lim(x→−2) 3 = 3.
+    lim(x→0) (−5) = −5.
+    lim(x→a) π = π for any a.
 
-7. THEOREM 5: QUOTIENT LAW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The Quotient Law states that the limit of a quotient of two functions is the quotient of their limits, provided the limit of the denominator is not zero. This rule is analogous to the Product Law but comes with a crucial condition. If the denominator approaches zero, the quotient may not have a finite limit, and the law cannot be applied directly. For rational functions, this law allows us to substitute the limit values, leading to the direct substitution method when the denominator is nonzero. For example, the limit of (x+4)/(x+1) as x→2 is (2+4)/(2+1) = 2. This law is indispensable for evaluating limits of rational functions, and it also underlies the Quotient Rule for differentiation. Understanding when the condition fails is equally important, as it signals the need for algebraic simplification or other techniques.
-
-If:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
-
-where M ≠ 0, then:
-  lim(x→a) f(x)/g(x) = L/M
-
-The condition M ≠ 0 is extremely important.
-
-Example:
-  Evaluate: lim(x→2) (x + 4)/(x + 1)
-
-  Apply the quotient law:
-    lim(x→2) (x + 4) / lim(x→2) (x + 1)
-
-  Therefore:
-    6/3 = 2
-
-  So:
-    lim(x→2) (x + 4)/(x + 1) = 2
+  Role in practice: constants are the base case for the other laws. Every
+  application of the Constant Multiple, Sum, or Difference laws eventually
+  bottoms out in the Constant and Identity laws.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. WHY MUST THE DENOMINATOR LIMIT NOT BE ZERO?
+4. THE IDENTITY LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The condition that the denominator's limit must be nonzero is not a mere technicality; it is essential for the quotient law to be valid. If the denominator approaches zero, the quotient may diverge to infinity or behave in a more complicated way that does not have a finite limit. For example, consider lim(x→0) 1/x: the numerator limit is 1, but the denominator limit is 0, so the quotient law does not apply. In fact, the one-sided limits are -∞ and ∞, so no finite two-sided limit exists. Even when both numerator and denominator approach zero, we get an indeterminate form 0/0, which requires further analysis. Thus, when the denominator limit is zero, we cannot simply divide; we must investigate the behavior more closely, often by factoring, rationalizing, or using special limit identities. This condition is a safeguard that prevents incorrect conclusions.
+  Statement:
 
-Suppose:
-  lim(x→a) g(x) = 0
+    lim(x→a) x = a   for any real a.
 
-Then the quotient law cannot simply be applied.
+  In words: as x approaches a, x approaches a.
 
-For example:
-  lim(x→0) 1/x
+  Proof (from the ε-δ definition):
 
-We know:
-  lim(x→0) 1 = 1
-and:
-  lim(x→0) x = 0
+    Let f(x) = x. For any ε > 0, choose δ = ε. For 0 < |x − a| < δ = ε,
+    we have |f(x) − a| = |x − a| < ε. So the limit is a.
 
-It would be incorrect to say: 1/0 = 0.
+  Why it makes sense: the identity function x ↦ x is continuous its output
+  is its input, and as the input approaches a, the output approaches a.
 
-Division by zero is undefined.
+  Examples:
 
-In fact:
-  lim(x→0) 1/x
+    lim(x→5) x = 5.
+    lim(x→0) x = 0.
+    lim(x→−3) x = −3.
 
-does not have a finite two-sided limit; its one-sided behavior is:
-  lim(x→0⁻) 1/x = -∞
-and:
-  lim(x→0⁺) 1/x = ∞
-
-This is why the quotient theorem specifically requires:
-  M ≠ 0
+  Role in practice: the Identity Law is the base case for polynomials. Every
+  polynomial limit eventually reduces to lim(x→a) x = a via the Sum, Constant
+  Multiple, and Power Laws. The Identity Law establishes that polynomial
+  behaviour near a is anchored at a.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. THEOREM 6: POWER LAW
+5. THE CONSTANT MULTIPLE LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Power Law says that the limit of a function raised to a positive integer power is the limit of the function raised to that power. This rule is a direct consequence of repeatedly applying the Product Law. It allows us to evaluate limits of polynomials and other power expressions by first finding the limit of the base and then exponentiating. For example, to find lim(x→2) (x+1)³, we first compute lim(x→2) (x+1) = 3, then cube it to get 27. This law is valid for any positive integer n, and it extends to negative and fractional exponents when the function is defined appropriately (with care for even roots and negative bases). It is a key step in differentiating power functions using the Power Rule and is frequently used in conjunction with the other laws.
+  Statement:
 
-If:
-  lim(x→a) f(x) = L
+    If lim(x→a) f(x) = L, then lim(x→a) [c f(x)] = c L,   for any constant c.
 
-then for a positive integer n:
-  lim(x→a) [f(x)]ⁿ = Lⁿ
+  In words: constants factor out of the limit.
 
-Example:
-  Evaluate: lim(x→2) (x + 1)³
+  Proof sketch:
 
-  First:
-    lim(x→2) (x + 1) = 3
+    Consider the difference |c f(x) − c L| = |c| · |f(x) − L|.
 
-  Therefore:
-    lim(x→2) (x + 1)³ = 3³ = 27
+    For any ε > 0, we want to make |c| · |f(x) − L| < ε. Since lim f(x) = L,
+    there exists δ such that |f(x) − L| < ε / |c| whenever 0 < |x − a| < δ
+    (this requires c ≠ 0; if c = 0, the result is trivially 0 = 0).
+    Then |c f(x) − c L| = |c| · |f(x) − L| < |c| · ε/|c| = ε.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    So lim [c f(x)] = cL.
 
-10. THEOREM 7: ROOT LAW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Why it makes sense: scaling the function vertically scales the limit by the
+  same factor. If f(x) approaches L, then 5 f(x) approaches 5L.
 
-The Root Law allows us to take the nth root of a limit, provided the root is defined in the relevant neighborhood. This is an extension of the Power Law to fractional exponents. For example, lim(x→4) √(x+5) can be evaluated by first finding lim(x→4) (x+5) = 9, then taking the square root to get 3. This law is valid when the limit L is nonnegative for even roots (to ensure real values) and for any real L when the root is odd. It is particularly useful when dealing with radical expressions. However, one must be careful: if the function inside the root is negative for values near a and the root is even, the limit may not exist. The Root Law is often used in combination with the other laws to simplify expressions before evaluating limits.
+  Examples:
 
-If:
-  lim(x→a) f(x) = L
+    lim(x→3) 5x = 5 · lim(x→3) x = 5 · 3 = 15.
+    lim(x→2) (−3x²) = −3 · lim(x→2) x² = −3 · 4 = −12.
+    lim(x→2) (1/2)x = (1/2) · 2 = 1.
+    lim(x→a) π · f(x) = π · L.
 
-then, when the root is defined:
-  lim(x→a) ⁿ√(f(x)) = ⁿ√L
-
-Example:
-  Evaluate: lim(x→4) √(x + 5)
-
-  First:
-    lim(x→4) (x + 5) = 9
-
-  Therefore:
-    √9 = 3
-
-  Thus:
-    lim(x→4) √(x + 5) = 3
-
-For an even root, the expression must be defined in the relevant neighborhood.
+  The constant can be any real number positive, negative, fractional,
+  irrational. The law is uniform.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. COMBINING SEVERAL THEOREMS
+6. THE SUM LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The real power of limit laws emerges when we use multiple theorems together in a single problem. A complex algebraic expression can often be broken down into a combination of sums, differences, products, quotients, and powers, each of which can be handled separately. For instance, the limit of a polynomial is found by applying the Sum and Constant Multiple Laws to each term and then using the Power Law for each power of x. This stepwise approach makes even lengthy limits manageable. It also illustrates why polynomials are continuous everywhere: their limits can be computed simply by substituting the value of a. By mastering the combination of these laws, you can evaluate limits of rational functions, radical expressions, and compositions with confidence. The key is to recognize the structure of the expression and apply the appropriate laws in sequence.
+  Statement:
 
-The real power of these laws comes from using several of them together.
+    If lim(x→a) f(x) = L and lim(x→a) g(x) = M, then:
 
-Consider:
-  lim(x→2) (3x² + 4x - 5)
+      lim(x→a) [f(x) + g(x)] = L + M.
 
-Break the expression apart:
-  3x² + 4x - 5
+  In words: the limit of a sum is the sum of the limits.
 
-Using the sum, difference, and constant multiple laws:
-  3·lim(x→2) x² + 4·lim(x→2) x - 5
+  Proof sketch (using the triangle inequality):
 
-Now evaluate:
-  3(4) + 4(2) - 5
-  = 12 + 8 - 5
-  = 15
+    We want to make |[f(x) + g(x)] − [L + M]| < ε. Rewrite:
 
-Therefore:
-  lim(x→2) (3x² + 4x - 5) = 15
+      |[f(x) + g(x)] − [L + M]| = |[f(x) − L] + [g(x) − M]|
+                                 ≤ |f(x) − L| + |g(x) − M|.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Given ε > 0, choose δ₁ such that |f(x) − L| < ε/2 for 0 < |x − a| < δ₁,
+    and δ₂ such that |g(x) − M| < ε/2 for 0 < |x − a| < δ₂. Let δ = min(δ₁, δ₂).
+    Then for 0 < |x − a| < δ, both bounds hold, and:
 
-12. THE CONSTANT FUNCTION THEOREM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      |[f(x) + g(x)] − [L + M]| ≤ ε/2 + ε/2 = ε.
 
-The Constant Function Theorem states that the limit of a constant function (a function that always returns the same value c) is simply that constant c, regardless of the point a. This is the simplest limit law and follows directly from the definition: as x approaches a, the function values remain c, so they must approach c. This theorem is often used implicitly when we have constant terms in an expression. For example, in a polynomial, the constant term's limit is itself. It also serves as the building block for the Constant Multiple Law, since a constant multiple is just a constant times a function. While trivial on its own, it is a necessary part of the limit laws toolkit and ensures that constants behave predictably under limits.
+    So lim [f + g] = L + M.
 
-If c is a constant, then:
-  lim(x→a) c = c
+  Why it makes sense: if f is approaching L and g is approaching M, the sum
+  f + g is approaching L + M the two approaches add.
 
-The value doesn't change because the function is always equal to the same number.
+  Examples:
 
-Example:
-  lim(x→100) 7 = 7
+    lim(x→2) (x² + x) = lim(x→2) x² + lim(x→2) x = 4 + 2 = 6.
+    lim(x→1) (x³ + 2x) = 1 + 2 = 3.
+    lim(x→0) (x + sin x) = 0 + 0 = 0  (using lim sin x = 0).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Extension to finitely many terms:
 
-13. THE IDENTITY FUNCTION THEOREM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→a) [f₁(x) + f₂(x) + ... + fₙ(x)] = L₁ + L₂ + ... + Lₙ.
 
-The Identity Function Theorem tells us that the limit of the function f(x) = x as x approaches a is simply a. This is the simplest non-constant limit and is foundational because it enables us to compute limits of powers of x by repeated multiplication. For instance, the limit of x² is obtained by multiplying the limit of x by itself: a·a = a². This theorem is used in conjunction with the Power Law to evaluate polynomial limits. It also establishes that the identity function is continuous everywhere, which is a key building block for proving the continuity of more complex functions. Understanding this theorem is essential because it is the starting point for almost all limit calculations involving algebraic functions.
+  Proof by induction on the two-term Sum Law.
 
-The identity function is:
-  f(x) = x
-
-Its limit is:
-  lim(x→a) x = a
-
-Example:
-  lim(x→5) x = 5
-
-This simple rule is the foundation of many other limit calculations.
+  Role in practice: the Sum Law, combined with Constant Multiple and Power,
+  gives the Polynomial Limit Theorem (§10) the direct-substitution rule
+  for polynomials.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. POLYNOMIAL LIMIT THEOREM
+7. THE DIFFERENCE LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Polynomial Limit Theorem states that for any polynomial function, the limit as x approaches a can be found by simply substituting a into the polynomial. This is a direct consequence of the Sum, Constant Multiple, and Power Laws. Polynomials are sums of monomials c·xⁿ, and each monomial's limit is c·aⁿ. Therefore, the polynomial's limit is P(a). This theorem makes evaluating limits of polynomials trivial and explains why polynomials are continuous everywhere. It also justifies the technique of direct substitution for polynomial expressions. For example, the limit of x³ - 4x² + 5x + 7 as x→2 is simply 2³ - 4(4) + 5(2) + 7 = 9. This is one of the most practical results in elementary calculus.
+  Statement:
 
-A polynomial has the form:
-  P(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀
+    If lim(x→a) f(x) = L and lim(x→a) g(x) = M, then:
 
-For a polynomial, we can evaluate the limit simply by substituting x = a:
-  lim(x→a) P(x) = P(a)
+      lim(x→a) [f(x) − g(x)] = L − M.
 
-Example:
-  Evaluate: lim(x→2) (x³ - 4x² + 5x + 7)
+  In words: the limit of a difference is the difference of the limits.
 
-  Substitute 2:
-    2³ - 4(2²) + 5(2) + 7
-    = 8 - 16 + 10 + 7
-    = 9
+  Proof: Write f − g = f + (−1)g, apply the Sum Law and Constant Multiple Law.
 
-  Therefore:
-    lim(x→2) (x³ - 4x² + 5x + 7) = 9
+    lim [f − g] = lim [f + (−1)g] = lim f + lim[(−1)g] = L + (−1)M = L − M.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Examples:
 
-15. RATIONAL FUNCTION LIMIT THEOREM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→3) (x² − 2x) = 9 − 6 = 3.
+    lim(x→1) (x³ − x²) = 1 − 1 = 0.
+    lim(x→0) (cos x − 1) = 1 − 1 = 0.
 
-For a rational function, which is the quotient of two polynomials, we can evaluate the limit by direct substitution provided the denominator does not vanish at the point a. This follows from the Quotient Law and the Polynomial Limit Theorem. If the denominator is nonzero at a, then the limit is simply P(a)/Q(a). This is a very practical rule that covers a large class of functions. However, if the denominator is zero, we cannot apply the theorem directly; we may get an indeterminate form such as 0/0, which requires additional algebraic manipulation. The rational function limit theorem is a special case of the more general continuity of rational functions at points where they are defined. It is frequently used in calculus to evaluate limits without resorting to the epsilon-delta definition.
+  The Sum and Difference Laws together are the statement of *linearity* of the
+  limit operation:
 
-For a rational function:
-  f(x) = P(x)/Q(x)
+    lim(x→a) [α f(x) + β g(x)] = αL + βM
 
-if Q(a) ≠ 0, then:
-  lim(x→a) P(x)/Q(x) = P(a)/Q(a)
+  for any constants α, β.
 
-In other words, if direct substitution does not produce division by zero, you can simply substitute.
-
-Example:
-  lim(x→3) (x² + 1)/(x + 2)
-
-  Substitute:
-    (3² + 1)/(3 + 2) = 10/5 = 2
-
-  Therefore: 2
+  This is the analogue of linearity for the derivative (which is also linear)
+  and is the reason polynomials can be differentiated term by term.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. DIRECT SUBSTITUTION
+8. THE PRODUCT LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Direct substitution is the practice of plugging the value a directly into the function to evaluate the limit. It is justified by the limit laws for all functions that are continuous at a. For polynomials and rational functions (where the denominator is nonzero), direct substitution always works. For other functions like square roots, exponentials, and trigonometric functions, it also works if the function is defined and continuous at a. Direct substitution is often the first step in evaluating a limit; if it yields a finite number, that is the limit. Only when it produces an indeterminate form like 0/0 or ∞/∞ do we need to employ additional techniques. This approach saves time and effort, and it is the most natural way to evaluate limits when the function is well-behaved at the point of interest.
+  Statement:
 
-The limit laws explain why direct substitution works for many functions.
+    If lim(x→a) f(x) = L and lim(x→a) g(x) = M, then:
 
-For example:
-  lim(x→5) (2x² + 3x - 1)
+      lim(x→a) [f(x) g(x)] = L M.
 
-  Substitute:
-    2(5)² + 3(5) - 1
-    = 50 + 15 - 1
-    = 64
+  In words: the limit of a product is the product of the limits.
 
-  Therefore: 64
+  Proof sketch (using "add and subtract" trick):
 
-This works because polynomials are continuous everywhere.
+    We want to bound |f(x)g(x) − LM|. Rewrite:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      f(x)g(x) − LM = f(x)g(x) − f(x)M + f(x)M − LM
+                    = f(x)[g(x) − M] + M[f(x) − L].
 
-17. THE IMPORTANT 0/0 SITUATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    So:
 
-When direct substitution yields the indeterminate form 0/0, we cannot conclude that the limit is zero or does not exist. This form indicates that both the numerator and denominator vanish at a, and further analysis is needed. The limit may exist and be a finite number, or it may not exist. To resolve a 0/0 situation, we typically simplify the expression algebraically. Common methods include factoring and canceling common factors, rationalizing the numerator or denominator, or using a common denominator to combine fractions. The goal is to eliminate the factor that causes the zero in both numerator and denominator, so that the new expression can be evaluated by direct substitution. This technique is essential for evaluating many limits encountered in calculus, particularly those that arise in the definition of the derivative.
+      |f(x)g(x) − LM| ≤ |f(x)| · |g(x) − M| + |M| · |f(x) − L|.
 
-Sometimes direct substitution produces:
-  0/0
+    Now, |f(x)| is bounded near a (since f(x) → L, and so |f(x)| ≤ |L| + 1
+    for x close enough to a, by making |f(x) − L| < 1 in a neighbourhood).
+    Choose δ small enough to make |g(x) − M| and |f(x) − L| both small enough
+    that each term is < ε/2. Then the total is < ε.
 
-This does not mean the answer is zero.
+    So lim [f g] = LM.
 
-Instead, 0/0 is an indeterminate form.
+  Why it makes sense: if f is approximately L and g is approximately M, the
+  product f g is approximately L M the two approximations multiply.
 
-You need additional algebraic manipulation.
+  Examples:
 
-"image": "src/assets_2.3/182.png"
+    lim(x→2) [x²(x + 3)] = (lim x²)(lim (x + 3)) = 4 · 5 = 20.
+    lim(x→1) [(x + 1)(x − 1)] = 2 · 0 = 0.
+    lim(x→0) [x · sin(1/x)]  actually the Product Law does not directly
+    apply here because lim sin(1/x) does not exist. The product can still
+    have a limit (lim x sin(1/x) = 0), but the Product Law is silent on it.
+    This example shows the Product Law's condition: BOTH factors' limits must
+    exist. If one fails, the Product Law cannot be applied.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Extension to finitely many factors:
 
-18. THEOREM FOR ABSOLUTE VALUES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim [f₁ f₂ ... fₙ] = L₁ L₂ ... Lₙ.
 
-The Absolute Value Theorem states that the limit of the absolute value of a function is the absolute value of the limit, provided the limit exists. This follows from the continuity of the absolute value function. It is useful when we need to evaluate limits involving absolute values, such as |f(x)|. For example, to find the limit of |x - 5| as x approaches 3, we first compute the limit of the inside (x - 5), which is -2, and then take the absolute value to get 2. This theorem also helps in proving that certain functions are continuous. However, one must be cautious: while the limit of |f(x)| is |L|, the converse is not always true; the existence of the limit of |f(x)| does not guarantee the existence of the limit of f(x) (e.g., f(x) = ±1 with a jump). Nonetheless, for algebraic functions, this theorem is straightforward and useful.
+  Proof by induction on the two-factor Product Law.
 
-If:
-  lim(x→a) f(x) = L
+  Role in practice: the Product Law is the underlying justification for the
+  Product Rule for derivatives. If f and g are differentiable, then:
 
-then:
-  lim(x→a) |f(x)| = |L|
+    (fg)'(a) = lim(h→0) [f(a+h)g(a+h) − f(a)g(a)]/h
 
-Example:
-
-"image": "src/assets_2.3/184.png"
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-19. COMPOSITION OF FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The Composition Theorem for limits allows us to evaluate the limit of a composite function f(g(x)) by taking the limit of the inner function g(x) first, and then applying the outer function f, provided f is continuous at the resulting limit. This is a powerful tool for handling nested functions, such as (x²+1)³ or √(x+5). For example, to find the limit of (x²+1)³ as x approaches 2, we let g(x) = x²+1, which tends to 5, and then f(u) = u³, which is continuous at 5, giving 125. This theorem is essential for evaluating limits of functions that are built from basic building blocks via composition. It also underlies the chain rule for differentiation, making it a fundamental concept in calculus.
-
-Another important idea is the composition of functions.
-
-Suppose:
-  lim(x→a) g(x) = L
-and f is continuous at L.
-
-Then:
-  lim(x→a) f(g(x)) = f(L)
-
-This is sometimes called the composition theorem for limits.
-
-Example:
-
-"image": "src/assets_2.3/183.png"
+  and the Product Rule's form f'(a)g(a) + f(a)g'(a) is derived by
+  rearranging the difference quotient to expose the factor-limits of f and g.
+  The Product Law is what makes that rearrangement legal.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. EXAMPLE WITH A SQUARE ROOT
+9. THE QUOTIENT LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This example demonstrates the use of the Root Law and the Sum Law together. We want to find the limit of √(x²+7) as x approaches 3. First, we compute the limit of the expression inside the square root: lim(x→3) (x²+7) = 3²+7 = 16. Since the square root function is continuous at 16, we can then take the square root of 16 to get 4. This shows how combining the laws simplifies the evaluation: we separate the inside and outside, evaluate each, and then combine. This approach works for any composition where the outer function is continuous. It is a efficient method for radicals and other composite functions.
+  Statement:
 
-Evaluate:
-  lim(x→3) √(x² + 7)
+    If lim(x→a) f(x) = L and lim(x→a) g(x) = M, and if M ≠ 0, then:
 
-First find the inside limit:
-  lim(x→3) (x² + 7) = 9 + 7 = 16
+      lim(x→a) [f(x) / g(x)] = L / M.
 
-Then take the square root:
-  √16 = 4
+  In words: the limit of a quotient is the quotient of the limits,
+  provided the denominator's limit is nonzero.
 
-Therefore:
-  lim(x→3) √(x² + 7) = 4
+  Proof sketch (via the Product Law + reciprocal):
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    First, prove that lim [1/g(x)] = 1/M when M ≠ 0:
 
-21. A MORE COMPLICATED EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      |1/g(x) − 1/M| = |M − g(x)| / |g(x) M| = |g(x) − M| / (|g(x)| |M|).
 
-This example combines the Sum, Difference, Constant Multiple, and Quotient Laws in a single problem. We evaluate the limit of a rational expression where the denominator does not vanish at the point of interest. Since the denominator limit is nonzero, the Quotient Law applies directly. We compute the numerator limit and denominator limit separately, then divide. This illustrates the step-by-step decomposition: first find the limit of the numerator (21), then the denominator (6), and finally the quotient (21/6 = 7/2). This method is systematic and avoids errors. It also reinforces the idea that when the denominator is nonzero, we can simply substitute the values into the numerator and denominator.
+      Near a, |g(x)| is bounded away from 0 (since g(x) → M ≠ 0, we can
+      choose δ₁ so that |g(x) − M| < |M|/2, which implies |g(x)| > |M|/2).
+      Then:
 
-Evaluate:
-  lim(x→2) (3x² + 5x - 1)/(x + 4)
+        |1/g(x) − 1/M| < |g(x) − M| / (|M|²/2) = 2|g(x) − M| / |M|².
 
-Because the denominator is not zero at x = 2:
-  x + 4 = 6 ≠ 0
+      Given ε > 0, choose δ₂ such that |g(x) − M| < ε |M|²/2, and the
+      bound gives |1/g(x) − 1/M| < ε.
 
-we can use the quotient law.
+    Then, apply the Product Law to f(x) · (1/g(x)):
 
-Numerator:
-  3(2)² + 5(2) - 1
-  = 12 + 10 - 1
-  = 21
+      lim [f/g] = lim f · lim [1/g] = L · (1/M) = L/M.
 
-Denominator:
-  2 + 4 = 6
+  The condition M ≠ 0 is essential it is what makes 1/M well-defined and
+  what makes |g(x)| bounded away from zero.
 
-Therefore:
-  lim(x→2) (3x² + 5x - 1)/(x + 4) = 21/6 = 7/2
+  Examples:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    lim(x→2) (x + 4)/(x + 1) = (2 + 4)/(2 + 1) = 6/3 = 2.
+    lim(x→3) (x² + 1)/(x + 2) = (9 + 1)/(3 + 2) = 10/5 = 2.
+    lim(x→1) (x + 5)/[(2x + 3)(x² + 4)]:
+      Numerator → 6. Denominator → (5)(5) = 25. Quotient → 6/25.
 
-22. EXAMPLE USING SEVERAL LAWS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  What if M = 0? The Quotient Law does not apply, and the limit requires
+  further analysis (§11, §14). Common cases:
 
-This example demonstrates the use of Product and Quotient Laws together. We evaluate the limit of a rational function where the denominator is a product of two functions. We break the denominator into its factors, find each factor's limit, multiply them, and then divide the numerator limit by that product. This shows how the laws can be applied hierarchically: first to the product in the denominator, then to the quotient. The result is 6/25. This example reinforces the idea that complex expressions can be decomposed into a series of simple steps, each governed by a limit law. It also highlights the importance of checking that all individual limits exist and that the denominator limit is nonzero.
+    • Both numerator and denominator approach zero (0/0 form). The limit
+      may exist (through cancellation) or not. Example: lim(x→3) (x²−9)/(x−3),
+      where cancellation gives 6.
 
-Evaluate:
-  lim(x→1) (x + 5)/[(2x + 3)(x² + 4)]
+    • Numerator approaches a nonzero value and denominator approaches zero.
+      The limit is ±∞ (or does not exist). Example: lim(x→0) 1/x.
 
-Use the product and quotient laws:
-  lim(x→1) (x + 5) / [lim(x→1) (2x + 3) · lim(x→1) (x² + 4)]
-
-Evaluate each part:
-  2(1) + 3 = 5
-  1² + 4 = 5
-  1 + 5 = 6
-
-Therefore:
-  6/[(5)(5)] = 6/25
-
-So:
-  lim(x→1) (x + 5)/[(2x + 3)(x² + 4)] = 6/25
+    • Numerator approaches zero and denominator approaches a nonzero value.
+      The limit is 0. (This case is actually covered by M ≠ 0 M can be
+      nonzero with L = 0, giving L/M = 0/M = 0.)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-23. A VERY IMPORTANT CONCEPT: LIMIT LAWS DON'T ALWAYS SOLVE EVERYTHING
+10. WHY THE DENOMINATOR LIMIT MUST BE NONZERO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-While the limit laws are powerful, they have conditions that must be met. The most common restriction is that the limits of the individual components must exist and be finite, and for quotients, the denominator limit must be nonzero. When these conditions are not satisfied, the laws cannot be applied directly. For example, if the denominator limit is zero, we may have an indeterminate form like 0/0 or ∞/∞, which requires additional techniques. Similarly, if one of the functions oscillates wildly, its limit may not exist. In such cases, we must resort to other methods: factoring, rationalizing, using known special limits (like sin(x)/x), or later in calculus, L'Hôpital's Rule. Recognizing when the laws fail is just as important as knowing when they apply. This awareness prevents errors and guides you toward the appropriate next step.
+The condition M ≠ 0 is not a technicality it is the mathematical requirement
+that makes the Quotient Law valid. When M = 0, the law is *silent*, and the
+behaviour of the quotient depends on the details of both f and g.
 
-The limit laws are powerful, but they have conditions.
+The reason in one sentence: dividing by a number close to zero produces a very
+large result, and the limit of a quotient whose denominator goes to zero depends
+on how fast the numerator also goes to zero (or not).
 
-For example:
-  lim(x→a) f(x)/g(x) = L/M
+Three cases when M = 0:
 
-requires M ≠ 0.
+  Case A L ≠ 0, M = 0 (nonzero over zero):
 
-If M = 0, you need another technique.
+    The denominator vanishes, and the numerator doesn't. The quotient diverges
+    (to ±∞ or one-sided infinities). The two-sided limit does not exist.
 
-Common techniques include:
-  • factoring
-  • canceling
-  • rationalizing
-  • finding a common denominator
-  • using special limit identities
-  • L'Hôpital's Rule later in calculus
+    Example: lim(x→0) 1/x.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      Numerator → 1, denominator → 0. Left limit: −∞. Right limit: +∞.
+      No two-sided limit exists.
 
-24. COMMON INDETERMINATE FORMS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Example: lim(x→0) 1/x².
 
-When evaluating limits, you may encounter expressions whose form does not immediately reveal the answer. The most common indeterminate forms are 0/0 and ∞/∞, but there are others like ∞ - ∞, 0·∞, 1^∞, etc. These forms signal that the limit cannot be determined from the form alone; it depends on the specific functions involved. For example, both lim(x→0) x/x and lim(x→0) x²/x yield 0/0 upon substitution, but the first limit is 1 and the second is 0. This illustrates why indeterminate forms require further analysis. In calculus, we often resolve these by algebraic simplification, using known limits, or applying L'Hôpital's Rule. Recognizing indeterminate forms is a crucial skill because it tells you when to stop and think about alternative methods.
+      Numerator → 1, denominator → 0 (from both sides). Limit: +∞ (both sides).
+      We say lim = +∞ in the extended sense, but the finite limit does not exist.
 
-When evaluating limits, you may encounter expressions such as:
-  0/0
-or:
-  ∞/∞
+  Case B L = 0, M = 0 (zero over zero, indeterminate form):
 
-These are indeterminate forms.
+    Both numerator and denominator vanish. The limit depends on the rates of
+    approach and may be any finite value, ±∞, or undefined.
 
-They don't tell you the answer automatically.
+    Example: lim(x→0) x/x = 1.
+    Example: lim(x→0) x²/x = 0.
+    Example: lim(x→0) x/x² = ±∞ (no limit).
+    Example: lim(x→0) sin(x)/x = 1  (a special limit).
 
-For example:
-  0/0 could lead to many different answers depending on the functions involved.
+    All four examples are of the form 0/0, but they have four different
+    behaviours. This is the meaning of "indeterminate": the form alone does
+    not determine the limit.
 
-Consider:
-  lim(x→0) x/x = 1
+  Case C L = 0, M ≠ 0 (zero over nonzero):
 
-Although direct substitution gives 0/0, the actual limit is 1.
+    Covered by the Quotient Law (M ≠ 0 holds). Limit is 0/M = 0.
 
-Another example:
-  lim(x→0) x²/x = lim(x→0) x = 0
-
-Again, direct substitution initially produces 0/0, but the actual answer is 0.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-25. THE LIMIT LAWS   COMPLETE SUMMARY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This section provides a concise summary of all the limit laws discussed. It serves as a reference for solving problems. The laws are organized by operation: constant, identity, constant multiple, sum, difference, product, quotient, power, root, absolute value, and composition. Each law is stated in its general form with the necessary conditions (e.g., M ≠ 0 for quotient). Having this summary at hand helps you quickly identify which law to apply. It also emphasizes the structure of the limit laws: they are algebraic rules that allow you to manipulate limits much like you manipulate algebraic expressions. This summary is a valuable tool for both learning and problem-solving.
-
-Suppose:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
-
-Then:
-
-  Constant:
-    lim(x→a) c = c
-
-  Identity:
-    lim(x→a) x = a
-
-  Constant Multiple:
-    lim(x→a) c f(x) = cL
-
-  Sum:
-    lim(x→a) [f(x) + g(x)] = L + M
-
-  Difference:
-    lim(x→a) [f(x) - g(x)] = L - M
-
-  Product:
-    lim(x→a) [f(x)g(x)] = LM
-
-  Quotient:
-    If M ≠ 0:
-      lim(x→a) f(x)/g(x) = L/M
-
-  Power:
-    lim(x→a) [f(x)]ⁿ = Lⁿ
-
-  Root:
-    When defined:
-      lim(x→a) ⁿ√(f(x)) = ⁿ√L
-
-  Absolute Value:
-    lim(x→a) |f(x)| = |L|
-
-  Composition:
-    If f is continuous at L:
-      lim(x→a) f(g(x)) = f(L)
+The practical consequence: before applying the Quotient Law, check M. If M ≠ 0,
+apply directly. If M = 0, algebraic manipulation (§11) is needed to resolve
+the limit or if the form is nonzero/zero, the limit is infinite (no finite
+limit exists).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-26. A GOOD PROBLEM-SOLVING STRATEGY
+11. THE POWER LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When faced with a limit problem, follow a systematic approach to avoid getting lost. Start with the simplest method: direct substitution. If it yields a finite number, you're done. If it yields an indeterminate form, don't panic; look for algebraic simplifications. Factor the numerator and denominator to cancel common factors. Rationalize if square roots are involved. If the function is a sum of fractions, try getting a common denominator. After simplification, attempt direct substitution again. This iterative process usually resolves most elementary limits. If you still get an indeterminate form, you may need more advanced techniques (like L'Hôpital's Rule) that you'll learn later. The key is to always try direct substitution first; it saves time when it works, and it alerts you to the need for further work when it doesn't.
+  Statement:
 
-When you encounter a limit, don't immediately start doing complicated algebra.
+    If lim(x→a) f(x) = L, then for any positive integer n:
 
-Use this process:
+      lim(x→a) [f(x)]ⁿ = Lⁿ.
 
-Step 1: Try direct substitution
-  Put x = a into the expression.
+  In words: the limit of a power is the power of the limit.
 
-Step 2: Check the result
-  If you get a normal finite number, you're usually done.
-  For example: 2/5, 0, -7, 13 are ordinary results.
+  Proof by induction on n:
 
-Step 3: Look for indeterminate forms
-  If you get 0/0 or another indeterminate form, don't stop.
+    Base case n = 1: trivial lim [f(x)]¹ = lim f(x) = L.
 
-Step 4: Simplify
-  Try:
-    • factoring
-    • rationalizing
+    Inductive step: suppose lim [f(x)]ⁿ⁻¹ = Lⁿ⁻¹. Then:
 
-Step 5: Apply the limit laws again
-  After simplification, evaluate the new expression.
+      lim [f(x)]ⁿ = lim [f(x)]ⁿ⁻¹ · f(x) = Lⁿ⁻¹ · L = Lⁿ
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      (by the Product Law, using the inductive hypothesis and the given limit).
 
-27. WORKED PROBLEM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    So by induction, the Power Law holds for all positive integers n.
 
-Let's work through a classic example that illustrates the need for factoring. We want to find lim(x→3) (x² - 9)/(x - 3). Direct substitution gives 0/0, an indeterminate form. We factor the numerator as (x-3)(x+3), cancel the common factor (x-3) with the denominator, leaving x+3. Then we take the limit by direct substitution, getting 6. This example is a prototype for many limit problems; it shows how factoring can remove the zero in both numerator and denominator. It also emphasizes that cancellation is only valid when x ≠ 3, but since we are taking the limit as x approaches 3 (not equal to 3), it is perfectly legitimate. This technique is fundamental and reappears in derivatives and beyond.
+  Extension to all real powers (where defined):
 
-Evaluate:
-  lim(x→3) (x² - 9)/(x - 3)
+    For n a positive real number (with the appropriate domain so that
+    [f(x)]ⁿ is real-valued near a), the Power Law holds by expressing
+    [f(x)]ⁿ = e^(n ln f(x)) and using the Composition Law with the
+    exponential function. For negative integers n, the Power Law follows
+    from the Quotient Law (since x⁻ⁿ = 1/xⁿ) provided L ≠ 0.
 
-Step 1: Direct substitution
-  (3² - 9)/(3 - 3) = 0/0
+  Examples:
 
-This is indeterminate.
+    lim(x→2) (x + 1)³ = (2 + 1)³ = 27.
+    lim(x→2) x⁴ = 2⁴ = 16.
+    lim(x→1) (x² + 3)⁵ = (1 + 3)⁵ = 4⁵ = 1024.
+    lim(x→2) x⁻² = 2⁻² = 1/4  (using Quotient/Power combined).
 
-Step 2: Factor
-  x² - 9 = (x - 3)(x + 3)
+  The Power Law is the engine behind the Polynomial Limit Theorem (§10): a
+  monomial c xⁿ has limit c aⁿ, which combines the Identity Law (lim x = a),
+  the Power Law (raise to n), and the Constant Multiple Law (multiply by c).
 
-Therefore:
-  ((x - 3)(x + 3))/(x - 3)
-
-Step 3: Cancel
-  x + 3
-
-Step 4: Evaluate
-  3 + 3 = 6
-
-Therefore:
-  lim(x→3) (x² - 9)/(x - 3) = 6
-
-This example demonstrates why the limit laws are often combined with algebraic techniques.
+  Domain caveat for real n: for non-integer n, [f(x)]ⁿ is defined only where
+  f(x) > 0 (for irrational n) or where the fractional power is real (for
+  rational n). The Power Law applies only on the domain where both [f(x)]ⁿ
+  and Lⁿ are defined.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-28. WHY THESE THEOREMS MATTER
+12. THE ROOT LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The limit theorems are not just academic; they are the foundation upon which the entire structure of calculus is built. Continuity, derivatives, and integrals all rely on limits. The definition of continuity uses limits; the derivative is defined as a limit of a difference quotient; and the definite integral is defined as a limit of Riemann sums. Without the ability to compute limits efficiently, these core concepts would be inaccessible. The limit laws allow us to verify continuity of polynomials and rational functions, to differentiate algebraic functions using the Power Rule, and to evaluate integrals by breaking them into sums. Moreover, they provide the intuition that functions behave "nicely" under algebraic operations. Mastering the limit laws is therefore not just about passing a test; it is about understanding the language of change that calculus speaks.
+  Statement:
 
-The Additional Theorems on Limits of Functions are important because they form the foundation for later calculus topics.
+    If lim(x→a) f(x) = L, and if the n-th root is defined at L, then:
 
-They help you understand:
+      lim(x→a) ⁿ√(f(x)) = ⁿ√L.
 
-Continuity:
-  A function is continuous at a when:
-    lim(x→a) f(x) = f(a)
+  In words: the limit of a root is the root of the limit, provided the root
+  is defined.
 
-Derivatives:
-  The derivative is defined using a limit:
-    f'(x) = lim(h→0) (f(x + h) - f(x))/h
+  Conditions:
 
-Integrals:
-  Limits are also involved in the definition of definite integrals through Riemann sums.
+    • For even n (square root, fourth root, ...): need L ≥ 0.
+      Also, f(x) must be non-negative near a (which follows automatically if
+      f is continuous and f(x) → L > 0; if L = 0, f(x) must be ≥ 0 near a).
 
-Asymptotes:
-  Limits help determine:
-    • horizontal asymptotes
-    • vertical asymptotes
-    • end behavior
+    • For odd n (cube root, fifth root, ...): any real L is allowed, since
+      odd roots are defined for all real numbers.
 
-So understanding these theorems makes later calculus significantly easier.
+  Proof sketch (via Composition Law):
+
+    The n-th root function g(u) = u^(1/n) is continuous at u = L (provided
+    L is in its domain). Then:
+
+      lim [g(f(x))] = g(lim f(x)) = g(L) = L^(1/n).
+
+    This is the Composition Law applied to the outer function g = ⁿ√.
+
+  Examples:
+
+    lim(x→4) √(x + 5) = √(4 + 5) = √9 = 3.
+    lim(x→3) √(x² + 7) = √(9 + 7) = √16 = 4.
+    lim(x→8) ∛(x + 19) = ∛(8 + 19) = ∛27 = 3.
+    lim(x→0) √(4 − x²) = √4 = 2.
+
+  Domain caveats:
+
+    • If f(x) < 0 near a and n is even, the root is undefined there, and
+      the limit does not exist (as a real-valued function).
+
+    • If L = 0 and n is even: the function might be undefined for x near a
+      with f(x) < 0 (approaching zero from negative side), in which case the
+      limit is only one-sided. But if f(x) ≥ 0 near a, the limit is 0.
+
+  Example of failure: lim(x→0) √(−x²)? The function is only defined at x = 0,
+  not in any neighbourhood of 0 (since −x² < 0 for x ≠ 0). So no limit exists.
+  (This is an extreme case, but it illustrates the domain issue.)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-29. THE BIG PICTURE
+13. THE ABSOLUTE VALUE LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Think of the limit laws as a toolbox that lets you break down a complicated limit into a series of simple, known limits. Instead of tackling an entire expression at once, you can separate it into parts, evaluate each part's limit, and then combine the results using the appropriate law. This decomposition approach is not only efficient but also reduces errors. For instance, a limit like (2x+1)(x²+3)/(x+4) can be split into the product of (2x+1) and (x²+3) divided by (x+4), each evaluated separately. This modular approach mirrors how we often solve problems in other areas of mathematics and science: break a complex system into simpler components, analyze each, and then synthesize the results. The limit laws formalize this strategy for limits, making it both rigorous and practical.
+  Statement:
 
-Think of the limit laws as a toolbox.
+    If lim(x→a) f(x) = L, then:
 
-If you have:
-  lim(x→a) [(2x + 1)(x² + 3)/(x + 4)]
+      lim(x→a) |f(x)| = |L|.
 
-you don't have to treat the entire expression as one giant problem.
+  In words: the limit of an absolute value is the absolute value of the limit.
 
-You can break it down:
-  [lim(x→a) (2x + 1) · lim(x→a) (x² + 3)] / lim(x→a) (x + 4)
+  Proof sketch (via Composition Law):
 
-Then evaluate each simple piece.
+    The absolute value function g(u) = |u| is continuous everywhere. Then:
 
-This is the central purpose of the limit theorems:
+      lim |f(x)| = lim g(f(x)) = g(lim f(x)) = g(L) = |L|.
 
-  Complicated limit → Several simple limits
+  Examples:
+
+    lim(x→3) |x − 5| = |3 − 5| = |−2| = 2.
+    lim(x→−2) |x| = |−2| = 2.
+    lim(x→0) |x| = 0.
+
+  Important caveat the converse fails:
+
+    The limit of |f(x)| existing does NOT imply that the limit of f(x) exists.
+
+    Example: f(x) = −1 for x < 0, f(x) = +1 for x ≥ 0.
+
+      lim(x→0) |f(x)| = |±1| = 1  (exists and equals 1).
+
+      But lim(x→0) f(x) does not exist (left limit −1, right limit +1).
+
+      So |f(x)| can have a limit while f(x) does not.
+
+    This is a specific instance of the general principle: |f(x)| → |L|
+    captures the magnitude but not the sign. A function that oscillates
+    between ±1 has |f(x)| = 1 constantly, which has a limit, while f(x)
+    itself does not.
+
+  The implication goes one way only:
+
+    lim f(x) = L  ⇒  lim |f(x)| = |L|   (always).
+    lim |f(x)| exists  ⇏  lim f(x) exists   (only if the sign stabilises).
+
+  In practice: the Absolute Value Law is used when computing limits of
+  expressions involving |·|, provided the inside limit is known. It does not
+  prove the existence of the inside limit it uses it.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-30. FINAL SUMMARY
+14. THE COMPOSITION LAW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In conclusion, the Additional Theorems on Limits of Functions provide a comprehensive set of algebraic rules for evaluating limits. They enable us to combine known limits of individual functions to find limits of sums, differences, products, quotients, powers, roots, and compositions. The most important practical rule is to try direct substitution first; if it yields a finite number, you have the answer. If it gives an indeterminate form like 0/0, you must simplify the expression using algebraic techniques and then re-evaluate. These theorems are the bedrock of calculus, underpinning continuity, differentiation, and integration. By mastering them, you equip yourself with the essential tools to progress confidently into more advanced topics.
+  Statement:
 
-The Additional Theorems on Limits of Functions give us algebraic rules for combining limits.
+    If lim(x→a) g(x) = L and f is continuous at L, then:
 
-If:
-  lim(x→a) f(x) = L
-and:
-  lim(x→a) g(x) = M
+      lim(x→a) f(g(x)) = f(L).
 
-then we can generally use:
-  • lim(f + g) = L + M
-  • lim(f - g) = L - M
-  • lim(fg) = LM
-  • lim(f/g) = L/M (M ≠ 0)
-  • lim[f(x)]ⁿ = Lⁿ
-  • lim ⁿ√(f(x)) = ⁿ√L (when defined)
+  In words: if the inner limit exists and the outer function is continuous at
+  that limit, the limit of the composition is the outer function of the inner
+  limit.
 
-The most important practical rule is:
+  More formally: the function f is continuous at L, so lim(u→L) f(u) = f(L).
+  Then:
 
-  Try direct substitution first. If it gives a normal number, you're usually 
-  finished. If it gives an indeterminate form such as 0/0, you need to 
-  simplify the expression before applying the limit laws again.
+    lim(x→a) f(g(x)) = lim(x→a) f(g(x)) but since g(x) → L as x → a, and
+    f is continuous at L, we can substitute u = g(x) to get:
 
-These theorems are the foundation for understanding continuity, derivatives, asymptotes, and eventually integration.
+    = lim(u→L) f(u) = f(L).
+
+  The key condition: f must be continuous at L. If f is not continuous at L,
+  the limit of f(g(x)) may not equal f(L) it might be undefined, or it
+  might differ from f(L), or it might depend on the direction of approach.
+
+  Examples:
+
+    lim(x→2) (x² + 1)³:
+      g(x) = x² + 1 → 5.
+      f(u) = u³ is continuous at 5.
+      Limit = 5³ = 125.
+
+    lim(x→3) √(x² + 7):
+      g(x) = x² + 7 → 16.
+      f(u) = √u is continuous at 16.
+      Limit = √16 = 4.
+
+    lim(x→0) sin(x²):
+      g(x) = x² → 0.
+      f(u) = sin u is continuous at 0.
+      Limit = sin(0) = 0.
+
+    lim(x→0) e^(−1/x²) (define f(0) = 0 for continuity?):
+      g(x) = −1/x² → −∞.
+      f(u) = e^u → 0 as u → −∞, so the limit is 0 (if we define e^(−∞) as
+      the limit, which is 0).
+
+  Example of failure of the condition:
+
+    lim(x→0) ⌊x⌋ (floor function).
+      The floor function is not continuous at integers. So the Composition
+      Law does not directly apply.
+      In fact, lim(x→0) ⌊x⌋ does not exist (left limit −1, right limit 0).
+
+  Example where f is discontinuous at L:
+
+    f(u) = { 0 if u ≠ 0; 1 if u = 0 } (modified Dirichlet function).
+    g(x) = x.
+    lim(x→0) f(g(x)) = lim(x→0) f(x) = 0 (since x ≠ 0 for x approaching 0).
+    But f(L) = f(0) = 1.
+    So lim f(g(x)) ≠ f(L), which shows the continuity of f at L is essential.
+
+  The Composition Law's dual role:
+
+    • It is the justification for the direct-substitution method: for a
+      continuous function, the limit is the function value, which is exactly
+      the Composition Law at work.
+
+    • It is the underlying theorem behind the Chain Rule: the derivative of
+      f(g(x)) is f'(g(x)) · g'(x) a limit of a composition of difference
+      quotients. The Chain Rule's validity rests on the Composition Law.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. THE POLYNOMIAL LIMIT THEOREM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Statement:
+
+    For any polynomial P(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀:
+
+      lim(x→a) P(x) = P(a).
+
+  In words: the limit of a polynomial at a is the polynomial evaluated at a.
+
+  Proof (using the basic laws):
+
+    By the Sum, Difference, and Constant Multiple Laws, it suffices to show
+    that each monomial aₖ xᵏ has limit aₖ · aᵏ. By the Identity Law,
+    lim x = a. By the Power Law, lim xᵏ = aᵏ. By the Constant Multiple Law,
+    lim (aₖ xᵏ) = aₖ aᵏ. Summing across terms gives P(a).
+
+  The theorem is one of the most practical results in elementary calculus.
+  It says: **for polynomials, you can just substitute**.
+
+  Examples:
+
+    lim(x→2) (x³ − 4x² + 5x + 7) = 2³ − 4(4) + 5(2) + 7 = 8 − 16 + 10 + 7 = 9.
+    lim(x→3) (2x² − 5x + 1) = 18 − 15 + 1 = 4.
+    lim(x→−1) (x⁴ + x³ + x² + x + 1) = 1 − 1 + 1 − 1 + 1 = 1.
+
+  The structural consequence: every polynomial is continuous everywhere.
+  This is exactly the statement that lim(x→a) P(x) = P(a) for every a. The
+  Polynomial Limit Theorem is the same as saying "polynomials are continuous."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. THE RATIONAL FUNCTION LIMIT THEOREM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Statement:
+
+    For a rational function f(x) = P(x)/Q(x) where P, Q are polynomials, if
+    Q(a) ≠ 0 then:
+
+      lim(x→a) P(x)/Q(x) = P(a)/Q(a).
+
+  In words: at points where the denominator is nonzero, substitute directly.
+
+  Proof: Apply the Polynomial Limit Theorem to both P and Q, then the
+  Quotient Law (which is valid since Q(a) ≠ 0).
+
+  Examples:
+
+    lim(x→3) (x² + 1)/(x + 2) = (9 + 1)/(3 + 2) = 10/5 = 2.
+    lim(x→2) (x³ + 4)/(x² − 1) = (8 + 4)/(4 − 1) = 12/3 = 4.
+    lim(x→1) (x + 5)/[(2x + 3)(x² + 4)] = 6/[(5)(5)] = 6/25.
+
+  When the denominator vanishes at a (Q(a) = 0), direct substitution fails
+  (indeterminate form or division by zero), and algebraic manipulation is
+  needed (§17, §19). Common cases:
+
+    • If P(a) = 0 and Q(a) = 0, factor and cancel (factor theorem): x − a
+      divides both P and Q, and the cancellation may resolve the limit.
+
+    • If P(a) ≠ 0 and Q(a) = 0, the limit is infinite (no finite limit).
+
+    • If Q(a) = 0 but Q(x) = 0 only at x = a and P(a) ≠ 0, the vertical
+      asymptote gives an infinite limit.
+
+  The theorem is a special case of a more general principle: **a rational
+  function is continuous wherever it is defined**, i.e. everywhere the
+  denominator is nonzero. The Quotient Law (via the Polynomial Limit Theorem)
+  establishes this directly.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. DIRECT SUBSTITUTION THE FIRST TOOL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Direct substitution is the practice of computing lim(x→a) f(x) by evaluating
+f(a). It is justified for functions that are continuous at a. For polynomials,
+rational functions (where the denominator is nonzero), exponentials, logarithms,
+trigonometric functions, and roots (where defined), direct substitution
+succeeds.
+
+  When direct substitution works (yields a finite number):
+
+    lim(x→5) (2x² + 3x − 1) = 2(25) + 15 − 1 = 64.
+
+    lim(x→π/4) sin x = sin(π/4) = √2/2.
+
+    lim(x→2) e^(x²) = e⁴.
+
+    lim(x→8) ∛(x + 19) = ∛27 = 3.
+
+  When direct substitution fails (yields an indeterminate form or division
+  by zero):
+
+    lim(x→3) (x² − 9)/(x − 3) → 0/0. Indeterminate.
+    lim(x→0) sin(x)/x → 0/0. Indeterminate.
+    lim(x→0) 1/x → 1/0. Division by zero.
+
+  In these cases, the limit requires additional analysis factoring,
+  rationalising, using special limits, or (in calculus) L'Hôpital's Rule.
+
+  Direct substitution is always the first thing to try. If it gives a finite
+  number, that's the answer (by continuity / the Composition Law). If it
+  gives an indeterminate form, further work is needed. If it gives division
+  by zero with a nonzero numerator, the limit is infinite (not a finite limit).
+
+  The practical algorithm:
+
+    Step 1 Substitute x = a into the expression.
+
+    Step 2 If the result is a finite number → that is the limit.
+
+    Step 3 If the result is of the form 0/0, ±∞/±∞, ∞ − ∞, 0 · ∞, 1^∞,
+      ∞^0, or 0^0 → indeterminate form. Go to Step 4.
+
+    Step 4 Algebraically simplify (factor, rationalise, common denominator,
+      etc.) and try direct substitution again.
+
+    Step 5 If the indeterminate form persists, use special limits or
+      advanced techniques.
+
+The following sections treat the resolution of 0/0 forms (§19) and the
+recognition of indeterminate forms (§18).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMMON INDETERMINATE FORMS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An indeterminate form is a form whose value cannot be determined from the form
+alone it depends on the specific functions involved. The seven standard
+indeterminate forms:
+
+  1.  0 / 0
+  2.  ±∞ / ±∞
+  3.  0 · ∞
+  4.  ∞ − ∞
+  5.  1^∞
+  6.  ∞^0
+  7.  0^0
+
+The first two are the most common in elementary limits. The others appear
+in more advanced settings (logarithmic and exponential limits, for instance).
+
+Examples of 0/0 (all indeterminate, but with different limits):
+
+  lim(x→0) x/x = 1.
+  lim(x→0) x²/x = 0.
+  lim(x→0) x/x² = does not exist (goes to ±∞).
+  lim(x→0) sin(x)/x = 1.
+  lim(x→0) (1 − cos x)/x² = 1/2.
+  lim(x→3) (x² − 9)/(x − 3) = 6.
+
+The form is 0/0 in all cases, but the limits are different. This is what
+"indeterminate" means: the form does not determine the limit.
+
+Examples of ∞/∞:
+
+  lim(x→∞) x²/x = lim(x→∞) x = ∞.
+  lim(x→∞) x/x² = lim(x→∞) 1/x = 0.
+  lim(x→∞) (2x + 1)/(x − 3) = 2.
+  lim(x→∞) (x² + 1)/(x³ − 1) = 0.
+
+All are ∞/∞ forms, with different limits.
+
+The point of recognising indeterminate forms: they tell you that direct
+substitution does not resolve the limit, and you need to do further work. If
+you don't recognise the form, you might incorrectly conclude that "0/0 = 0"
+or "∞/∞ = 1" both of which are wrong.
+
+The common non-indeterminate forms (the limits are determined by the form):
+
+  • finite number ≠ 0, divided by zero: ±∞ (or no finite limit).
+  • 0 divided by nonzero number: 0.
+  • nonzero number divided by nonzero number: the finite quotient.
+  • nonzero finite raised to finite power: finite number.
+  • 0 raised to positive power: 0.
+  • Finite^0 = 1 (except 0^0).
+  • 0^∞ = 0.
+  • ∞ + finite = ∞.
+
+Direct substitution that yields one of these determined forms gives the
+answer directly. Only the seven indeterminate forms require additional work.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. RESOLVING THE 0/0 FORM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The 0/0 form arises when both numerator and denominator vanish at a. It is
+the most common indeterminate form in elementary calculus, and it usually
+signals that both functions share a common factor (x − a), which cancels
+out and gives a finite limit.
+
+The resolution methods:
+
+  (1) FACTORING
+
+    If both numerator and denominator are polynomials, factor them and cancel
+    the common factor (x − a). The remaining expression can then be evaluated
+    at a.
+
+    Example: lim(x→3) (x² − 9)/(x − 3).
+
+      x² − 9 = (x − 3)(x + 3).
+      Cancel (x − 3).
+      Limit = lim(x→3) (x + 3) = 6.
+
+  (2) RATIONALISING
+
+    If the expression involves a difference of roots, multiply by the conjugate.
+
+    Example: lim(x→0) (√(x + 1) − 1)/x.
+
+      Multiply by (√(x + 1) + 1)/(√(x + 1) + 1):
+
+        [√(x + 1) − 1]/x · [√(x + 1) + 1]/[√(x + 1) + 1]
+          = [(x + 1) − 1]/[x(√(x + 1) + 1)]
+          = x/[x(√(x + 1) + 1)]
+          = 1/(√(x + 1) + 1).
+
+      Limit as x → 0 = 1/(1 + 1) = 1/2.
+
+  (3) COMMON DENOMINATOR
+
+    If the expression is a difference of fractions, combine into a single
+    fraction.
+
+    Example: lim(x→0) [1/x − 1/(x + 1)].
+
+      = lim(x→0) [(x + 1 − x)/(x(x + 1))]
+      = lim(x→0) 1/(x(x + 1)).
+
+      As x → 0, this is 1/0 → ±∞ (no finite limit). Different behaviour from
+      the previous two examples.
+
+  (4) SPECIAL LIMITS / TRIG IDENTITIES
+
+    For trigonometric limits, use known identities like lim(x→0) sin(x)/x = 1.
+
+    Example: lim(x→0) sin(3x)/x.
+
+      = lim(x→0) [sin(3x)/(3x)] · 3 = 1 · 3 = 3.
+
+  (5) HIGHER-ORDER TECHNIQUES
+
+    L'Hôpital's Rule (lim f/g = lim f'/g' when both → 0) resolves 0/0 forms
+    by differentiating numerator and denominator. This is the calculus
+    technique for 0/0, and it requires differentiability.
+
+The key insight: the 0/0 form indicates *hidden common structure* a factor
+shared by numerator and denominator, or an identity that relates them. The
+algebraic manipulations above reveal that structure, allowing the limit to
+be computed.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. LIMIT LAWS AND CONTINUITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The limit laws are intimately connected to continuity. In fact, continuity
+can be *defined* as "the limit equals the value":
+
+  f is continuous at a  ⇔  lim(x→a) f(x) = f(a).
+
+The limit laws are what allow continuity to be verified for entire classes
+of functions without checking each point:
+
+  • Polynomials are continuous everywhere (Polynomial Limit Theorem).
+
+  • Rational functions are continuous wherever the denominator is nonzero
+    (Rational Function Limit Theorem).
+
+  • Exponential, logarithmic, trigonometric functions are continuous on
+    their domains (via Composition Law + continuity of the basic functions).
+
+  • Sums, products, quotients, powers, roots, and compositions of continuous
+    functions are continuous (via the corresponding limit laws).
+
+The recursive structure: the limit laws establish continuity of the elementary
+functions; the same laws then show that any combination of continuous
+functions is continuous. This bootstraps the class of continuous functions
+from a small set of base cases (constants, identity) to all elementary
+functions.
+
+Continuity is what justifies direct substitution: if f is continuous at a,
+then lim(x→a) f(x) = f(a). Every direct-substitution success is an implicit
+application of continuity via the Composition Law.
+
+The limit laws thus play a dual role:
+
+  • As computational rules: they let you evaluate limits of complex expressions.
+
+  • As structural theorems: they establish the continuity of the elementary
+    functions and hence the validity of direct substitution.
+
+These two roles are two sides of the same coin. The limit laws say "limits
+commute with the algebraic operations"; continuity says "the limit of a
+function is its value"; and the combination says "algebraic operations
+commute with evaluation for continuous functions."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+21. WORKED EXAMPLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Example 1 Direct substitution (polynomial):
+
+  lim(x→2) (3x² + 5x − 1).
+
+  Direct substitution: 3(4) + 5(2) − 1 = 12 + 10 − 1 = 21.
+
+  Or, using the laws:
+
+    lim(x→2) 3x² = 3 · lim x² = 3 · (lim x)² = 3 · 4 = 12.
+    lim(x→2) 5x = 5 · lim x = 5 · 2 = 10.
+    lim(x→2) (−1) = −1.
+    Sum: 12 + 10 − 1 = 21.
+
+Example 2 Rational function (direct substitution):
+
+  lim(x→2) (x + 4)/(x + 1).
+
+  Direct substitution: (2 + 4)/(2 + 1) = 6/3 = 2.
+
+  Or: Quotient Law numerator → 6, denominator → 3, both finite, denominator
+  nonzero. Limit = 6/3 = 2.
+
+Example 3 Product + power:
+
+  lim(x→2) x²(x + 3).
+
+  = (lim x²) · (lim (x + 3)) = 4 · 5 = 20.
+
+Example 4 Rational function with a root:
+
+  lim(x→4) √(x + 5).
+
+  Inner limit: x + 5 → 9. Outer function √ is continuous at 9. So limit
+  = √9 = 3.
+
+Example 5 Square root of a polynomial:
+
+  lim(x→3) √(x² + 7) = √(9 + 7) = √16 = 4.
+
+Example 6 Absolute value:
+
+  lim(x→3) |x − 5| = |3 − 5| = 2.
+
+Example 7 0/0 (factor and cancel):
+
+  lim(x→3) (x² − 9)/(x − 3).
+
+  Factor: (x − 3)(x + 3)/(x − 3) = x + 3 (for x ≠ 3).
+  Limit: 3 + 3 = 6.
+
+Example 8 0/0 (rationalise):
+
+  lim(x→0) (√(x + 1) − 1)/x.
+
+  Multiply by conjugate: [√(x + 1) − 1][√(x + 1) + 1] / x[√(x + 1) + 1]
+  = (x + 1 − 1) / [x(√(x + 1) + 1)] = x / [x(√(x + 1) + 1)]
+  = 1 / (√(x + 1) + 1).
+  Limit as x → 0: 1/(1 + 1) = 1/2.
+
+Example 9 0/0 with a special limit:
+
+  lim(x→0) sin(3x)/x = 3.
+
+Example 10 Composition:
+
+  lim(x→0) sin(x²).
+
+  Inner limit x² → 0. Outer function sin is continuous at 0. Limit = sin(0) = 0.
+
+Example 11 The "big" one combining everything:
+
+  lim(x→2) [3x² + 5x − 1] / [x + 4].
+
+  Numerator: 3(4) + 5(2) − 1 = 21.
+  Denominator: 2 + 4 = 6.
+  Quotient: 21/6 = 7/2.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+22. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Concluding that 0/0 = 0 or 0/0 = 1.
+    The 0/0 form is indeterminate its value depends on the specific
+    functions. lim(x→0) x/x = 1, but lim(x→0) x²/x = 0, and lim(x→0) x/x²
+    does not exist. Never "cancel 0/0" without doing the algebra.
+
+  Mistake 2: Applying the Quotient Law when the denominator limit is zero.
+    The Quotient Law requires M ≠ 0. If M = 0, the law is silent the limit
+    may be infinite, finite, or undefined. Do not divide by zero and call
+    the result "the limit."
+
+  Mistake 3: Using the limit laws on a limit that does not exist.
+    The Sum, Product, etc. laws all require that the individual limits *exist*.
+    If lim f(x) does not exist, then lim [f(x) + g(x)] cannot be computed via
+    the Sum Law. The limit may still exist (e.g., lim(x→0) [sin(1/x) − sin(1/x)]
+    = 0, but the Sum Law does not apply because lim sin(1/x) does not exist).
+
+  Mistake 4: Forgetting the Root Law's domain condition.
+    For even roots, the radicand must be non-negative near the point. If the
+    radicand is negative, the root is undefined, and the limit does not exist.
+    Always check the domain before applying the Root Law.
+
+  Mistake 5: Concluding that the limit of |f(x)| proves the limit of f(x).
+    The Absolute Value Law gives |f(x)| → |L| when f(x) → L. But the
+    existence of lim |f(x)| does not imply the existence of lim f(x). Example:
+    f(x) = sign(x) has |f(x)| = 1 (for x ≠ 0), so lim |f(x)| = 1 exists, but
+    lim f(x) does not exist (jumps from −1 to +1 at x = 0).
+
+  Mistake 6: Applying the Composition Law when the outer function is
+    discontinuous at L.
+    The Composition Law requires f to be continuous at L. If f is
+    discontinuous at L (e.g., a jump or a hole at L), the limit of f(g(x))
+    may differ from f(L), or may not exist.
+
+  Mistake 7: Treating an infinite limit as a limit.
+    The Quotient Law requires M ≠ 0 *and* finite. If M = 0 and the numerator
+    limit is nonzero, the "limit" is infinite but "infinite limit" is not a
+    value; it is a way of saying the function diverges. The finite limit does
+    not exist. Report this honestly.
+
+  Mistake 8: Cancelling factors without checking the domain.
+    When cancelling (x − a)/(x − a) in a limit as x → a, the cancellation is
+    valid because x ≠ a (by the definition of limit, we exclude x = a). So
+    the cancellation is legal in the limit, even though the expression is
+    undefined at x = a. This is a key subtlety the original expression
+    has a hole at a, but the limit sees the hole-removed behaviour.
+
+  Mistake 9: Believing that limits can be computed by "plugging in" when the
+    function is not continuous.
+    Direct substitution works only when the function is continuous at a.
+    For discontinuous functions, direct substitution may give a wrong answer.
+    Example: the floor function ⌊x⌋ has ⌊0⌋ = 0, but lim(x→0) ⌊x⌋ does not
+    exist (left limit −1, right limit 0).
+
+  Mistake 10: Forgetting the difference between "limit exists" and "limit is
+    finite."
+    In the extended reals, a limit can be +∞ or −∞. In the strict (finite)
+    sense, these are "does not exist." The Quotient Law and most elementary
+    theorems concern finite limits. When the limit is infinite, the laws
+    typically do not apply directly (though extended versions exist).
+
+  Mistake 11: Mixing up the Power Law for limits with the Power Rule for
+    derivatives.
+    lim(x→a) [f(x)]ⁿ = Lⁿ is the limit of a *power of a function*. The Power
+    Rule d/dx [xⁿ] = n xⁿ⁻¹ is about the *derivative* of a power function.
+    These are different theorems about different operations do not confuse
+    them.
+
+  Mistake 12: Applying limit laws to determine the rate at which limits
+    approach.
+    The limit laws give the *value* of the limit, not the *rate* of approach.
+    If you need to know how quickly f(x) approaches L (e.g., in error
+    analysis), you need more than the limit laws you need asymptotic
+    analysis or Taylor expansions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+23. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE LIMIT LAWS
+    Constant:          lim(x→a) c = c
+    Identity:          lim(x→a) x = a
+    Constant multiple: lim(x→a) [c · f(x)] = c · L
+    Sum:               lim(x→a) [f(x) + g(x)] = L + M
+    Difference:        lim(x→a) [f(x) − g(x)] = L − M
+    Product:           lim(x→a) [f(x) · g(x)] = L · M
+    Quotient:          lim(x→a) [f(x)/g(x)] = L/M,   provided M ≠ 0
+    Power:             lim(x→a) [f(x)]ⁿ = Lⁿ  (n a positive integer)
+    Root:              lim(x→a) ⁿ√(f(x)) = ⁿ√L,     provided the root is defined
+    Absolute value:    lim(x→a) |f(x)| = |L|
+    Composition:       lim(x→a) f(g(x)) = f(L),      provided f is continuous at L
+
+  THE DIRECT-SUBSTITUTION THEOREMS
+    Polynomial:  lim(x→a) P(x) = P(a).
+    Rational:    lim(x→a) P(x)/Q(x) = P(a)/Q(a),   provided Q(a) ≠ 0.
+
+  INDETERMINATE FORMS
+    0/0, ∞/∞, 0·∞, ∞ − ∞, 1^∞, ∞^0, 0^0.
+
+  RESOLUTION TECHNIQUES FOR 0/0
+    Factor and cancel.
+    Rationalise (multiply by conjugate).
+    Combine into a common denominator.
+    Use special limits (e.g. lim(x→0) sin(x)/x = 1).
+    L'Hôpital's Rule (in calculus).
+
+  WHEN DIRECT SUBSTITUTION WORKS
+    Finite number → answer is that number.
+    Indeterminate form → need further work.
+    Nonzero/zero → limit is infinite (no finite limit).
+    Zero/nonzero → limit is 0.
+
+  CONDITIONS
+    Quotient law: M ≠ 0 (denominator limit nonzero).
+    Root law: radicand ≥ 0 for even roots.
+    Composition law: outer function continuous at L.
+
+  THE PROCEDURE
+    1. Try direct substitution.
+    2. If finite → answer.
+    3. If indeterminate → simplify algebraically.
+    4. Re-try direct substitution.
+    5. If still indeterminate → use advanced techniques.
+
+  CONTINUITY CONNECTION
+    f continuous at a  ⇔  lim(x→a) f(x) = f(a).
+    Polynomials: continuous everywhere.
+    Rational functions: continuous where denominator ≠ 0.
+    Sums, products, quotients, powers, roots, compositions: continuous on
+    their domains (via the limit laws).
+
+  CONNECTION TO OTHER TOPICS
+    The limit laws underlie:
+      • Continuity (limit = value).
+      • Derivatives (limit of difference quotient).
+      • Product Rule, Quotient Rule, Chain Rule (each proved via limit laws).
+      • Integrals (limits of Riemann sums).
+      • Asymptotes (limits at infinity).
+      • L'Hôpital's Rule (for 0/0 and ∞/∞ forms).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+24. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The limit laws say that limits commute with the algebraic operations:
+  addition, subtraction, multiplication, division, exponentiation, root
+  extraction, absolute value, and composition. Given the limits of the parts,
+  the laws give the limit of the whole provided the parts' limits exist and,
+  for quotients, the denominator's limit is nonzero.
+
+The five operational truths:
+
+  1. Limits compose with algebraic operations.
+       The Sum, Difference, Product, Quotient, Power, Root, Absolute Value,
+       and Composition Laws all say the same thing in different forms: the
+       limit of a combined expression equals the combination of the limits.
+       This is the structural content of all limit laws.
+
+  2. The laws have conditions, and the conditions matter.
+       The Sum, Difference, Product, Constant Multiple laws have no extra
+       conditions (beyond the existence of the parts' limits). But the
+       Quotient law requires M ≠ 0; the Root law requires the root defined;
+       the Composition law requires the outer function continuous at L. When
+       these fail, the laws are silent, and the limit may or may not exist.
+
+  3. Direct substitution is the first and most useful tool.
+       For continuous functions which includes all polynomials, rational
+       functions at non-zeros of their denominators, and compositions of
+       elementary functions on their domains direct substitution gives the
+       limit. This is the Composition Law applied to the identity map: "the
+       limit is the value."
+
+  4. Indeterminate forms are the diagnostic signal.
+       0/0, ∞/∞, 0·∞, ∞ − ∞, 1^∞, ∞^0, 0^0 these are the seven forms for
+       which direct substitution is inconclusive. Recognising an indeterminate
+       form tells you to stop and do algebra: factor, rationalise, simplify.
+       The form alone cannot determine the limit; the specific functions can.
+
+  5. The limit laws are the foundation of calculus.
+       The derivative is defined as a limit of a difference quotient; the
+       integral as a limit of Riemann sums. The limit laws are what make
+       these limits computable and hence what make the derivative, the
+       integral, and all of calculus possible. Without them, calculus would
+       be a collection of definitions with no computational content.
+
+The connection to the rest of calculus:
+
+  The limit laws are the most fundamental theorems of calculus more
+  fundamental than the differentiation rules because the derivative itself
+  is defined as a limit. Their reach includes:
+
+    • Continuity: f is continuous at a ⇔ lim(x→a) f(x) = f(a). Every
+      continuity theorem is a limit law in disguise.
+
+    • Derivatives: the difference quotient (f(x+h) − f(x))/h is a limit as
+      h → 0. The Product, Quotient, and Chain Rules for derivatives are all
+      derived by manipulating this limit using the limit laws.
+
+    • Integrals: the definite integral is a limit of Riemann sums. The
+      fundamental theorems of integration rely on limits.
+
+    • Asymptotes: limits at infinity and infinite limits describe the
+      long-term behaviour of functions. The limit laws apply here too.
+
+    • Taylor series: the coefficients involve limits of derivatives, and
+      convergence of the series is a limit statement.
+
+    • L'Hôpital's Rule: resolves 0/0 and ∞/∞ forms by taking a limit of a
+      quotient of derivatives which itself requires limit laws.
+
+  The single most important practical rule:
+    Try direct substitution first. If it gives a finite number, that's the
+    answer. If it gives an indeterminate form, simplify algebraically and
+    try again.
+
+  The single most important structural fact:
+    Limits commute with the algebraic operations sums, products,
+    quotients, powers, roots, compositions provided the conditions hold.
+    This is what makes calculus computable, and it is the reason the whole
+    edifice of continuity, differentiation, and integration is possible.
+
+  The single most important discipline:
+    Check the conditions. The Quotient Law's M ≠ 0 matters. The Root Law's
+    domain matters. The Composition Law's continuity of the outer function
+    matters. Ignoring the conditions produces wrong answers especially in
+    the 0/0 cases where the form itself is a red flag. Recognise the form,
+    respect the conditions, simplify carefully, and the limit will reveal
+    itself.
   `,
   examples: [
-    "lim(x→2) (3x² + 5x - 1) = 15",
-    "lim(x→2) (x² + x) = 6",
-    "lim(x→3) (x² - 2x) = 3",
-    "lim(x→2) x²(x+3) = 20",
-    "lim(x→2) (x+4)/(x+1) = 2",
-    "lim(x→2) (x+1)³ = 27",
-    "lim(x→3) (x² - 9)/(x - 3) = 6",
+    "lim(x→2) (3x² + 5x − 1) = 3(4) + 5(2) − 1 = 21 (Sum, Constant Multiple, Power)",
+    "lim(x→2) (x² + x) = 4 + 2 = 6 (Sum Law)",
+    "lim(x→3) (x² − 2x) = 9 − 6 = 3 (Difference Law)",
+    "lim(x→2) x²(x + 3) = 4 · 5 = 20 (Product Law)",
+    "lim(x→2) (x + 4)/(x + 1) = 6/3 = 2 (Quotient Law, M = 3 ≠ 0)",
+    "lim(x→2) (x + 1)³ = 3³ = 27 (Power Law)",
+    "lim(x→4) √(x + 5) = √9 = 3 (Root Law, radicand → 9 > 0)",
+    "lim(x→3) √(x² + 7) = √16 = 4 (Root Law + Polynomial)",
+    "lim(x→3) |x − 5| = |−2| = 2 (Absolute Value Law)",
+    "lim(x→2) sin(x²) = sin(4) (Composition Law, sin continuous)",
+    "lim(x→5) (2x² + 3x − 1) = 50 + 15 − 1 = 64 (direct substitution on polynomial)",
+    "lim(x→2) (x³ − 4x² + 5x + 7) = 8 − 16 + 10 + 7 = 9 (Polynomial Limit Theorem)",
+    "lim(x→3) (x² + 1)/(x + 2) = 10/5 = 2 (Rational Function Limit Theorem)",
+    "lim(x→1) (x + 5)/[(2x + 3)(x² + 4)] = 6/(5 · 5) = 6/25 (Product + Quotient Laws)",
+    "lim(x→2) (3x² + 5x − 1)/(x + 4) = 21/6 = 7/2 (Quotient with M = 6 ≠ 0)",
+    "0/0 form: lim(x→3) (x² − 9)/(x − 3) = lim(x→3) (x + 3) = 6 (factor and cancel)",
+    "0/0 form: lim(x→0) (√(x + 1) − 1)/x = lim(x→0) 1/(√(x + 1) + 1) = 1/2 (rationalise)",
+    "0/0 form: lim(x→0) sin(3x)/x = 3 (use sin(u)/u → 1)",
+    "Nonzero/zero: lim(x→0) 1/x → no finite limit (one-sided: −∞ and +∞)",
+    "Nonzero/zero: lim(x→0) 1/x² = +∞ (no finite limit, diverges to +∞)",
+    "Indeterminate forms differ: lim(x→0) x/x = 1; lim(x→0) x²/x = 0; lim(x→0) x/x² = DNE",
+    "|f(x)| has a limit but f(x) does not: f(x) = sign(x) at x = 0 (|f| = 1, but f jumps)",
+    "M ≠ 0 condition: lim(x→2) (x + 4)/(x + 1) = 6/3 (valid); at x = −1 the denominator is 0 Quotient Law fails",
+    "Root Law domain: lim(x→0) √x = 0 (right-hand limit; x must be ≥ 0 for √x to be defined)",
+    "Composition Law fails when outer function is discontinuous: lim(x→0) floor(x) DNE (floor is discontinuous at integers)",
+    "Direct substitution algorithm: substitute → if finite, done → if 0/0 or ∞/∞, simplify → substitute again",
+    "EVT/continuity connection: for continuous f, lim(x→a) f(x) = f(a) direct substitution is the composition law in action",
+    "Common error: treating 0/0 as 0 or 1 indeterminate means the form doesn't determine the limit",
+    "Common error: applying Quotient Law when denominator limit is 0 law is silent, need further analysis",
+    "Common error: using Sum Law when one part's limit doesn't exist law requires both limits to exist",
+    "Common error: concluding limit of f from limit of |f| sign information is lost in |·|",
   ],
 };
 

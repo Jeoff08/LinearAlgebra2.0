@@ -1,826 +1,710 @@
-// filename: PartialFractions.ts
+// filename: partial-fractions-calculus.ts
 
 const topic = {
-  id: "partial-fractions",
-  title: "Partial Fractions",
+  id: "partial-fractions-calculus",
+  title: "Partial Fractions A Calculus Perspective",
   summary:
-    "A comprehensive guide to the partial fractions technique for integrating rational functions. Covers distinct linear factors, repeated linear factors, irreducible quadratic factors, repeated irreducible quadratic factors, and the complete integration process.",
+    "Partial fractions is the decomposition of a rational function P(x)/Q(x) into a sum of simpler fractions whose integrals are elementary logarithms and arctangents (plus rational terms for repeated factors). In calculus, partial fractions is the complete algorithm for integrating rational functions: after polynomial division (for improper fractions), factoring Q, and decomposing according to the four cases (distinct linear, repeated linear, distinct irreducible quadratic, repeated irreducible quadratic), each simple fraction integrates to ln|x − a|, (1/a) arctan(x/a), or a rational power. This treatment develops the algorithmic procedure, the four cases with full derivations, the Heaviside cover-up method, the integration of each type of simple fraction, reduction formulas for higher powers, the connection to the logarithmic derivative, and the standard pitfalls.",
   details: `
-Partial Fractions is an important technique in Calculus 2 used to integrate rational functions—fractions where both the numerator and denominator are polynomials.
+Partial fractions is the algebraic decomposition of a rational function P(x)/Q(x) into a sum of simpler fractions. In calculus, it is the complete algorithm for integrating rational functions: after the algebraic decomposition, each simple fraction integrates to a logarithm, an arctangent, or a rational power. The whole procedure reduces the integration of any rational function to the four standard antiderivatives
 
-A rational function has the form:
+  ∫ dx/x = ln|x| + C
+  ∫ dx/(x − a) = ln|x − a| + C
+  ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C
+  ∫ dx/(x² + a²)^n  (reduction formula)
 
-  P(x) / Q(x)
+The topic is therefore the bridge between rational-function algebra and the four standard integrals.
 
-where P(x) and Q(x) are polynomials and:
-
-  Q(x) ≠ 0.
-
-The main idea is to break one complicated rational expression into several simpler fractions that are easier to integrate.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. THE BASIC IDEA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider:
-
-  1/((x - 1)(x + 2)).
-
-This fraction is not immediately in a convenient form for integration.
-
-Partial fractions allows us to rewrite it as:
-
-  1/((x - 1)(x + 2)) = A/(x - 1) + B/(x + 2).
-
-Instead of integrating one complicated fraction, we can integrate two simple fractions:
-
-  ∫ A/(x - 1) dx + ∫ B/(x + 2) dx.
-
-Since:
-
-  ∫ 1/(x - a) dx = ln|x - a| + C,
-
-the resulting integrals are straightforward.
+  • Proper vs improper:    deg P < deg Q → proper; deg P ≥ deg Q → improper.
+  • Improper:             polynomial division first, then integrate the remainder.
+  • Factor Q:             complete factorization into linear and irreducible quadratic factors.
+  • The four cases:       distinct linear, repeated linear, distinct irreducible
+                          quadratic, repeated irreducible quadratic.
+  • The constants:        found by substitution (Heaviside), coefficient matching,
+                          or a mix.
+  • The integration:      each simple fraction integrates to ln, arctan, or a
+                          rational power.
+  • Verification:         differentiate the result; it must equal the original
+                          integrand.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. WHEN DO WE USE PARTIAL FRACTIONS?
+1. THE ALGORITHM THE COMPLETE PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Partial fractions is mainly used when you encounter an integral of the form:
+Given ∫ P(x)/Q(x) dx, follow this procedure:
 
-  ∫ P(x)/Q(x) dx
+  STEP 1 Check degrees.
+    If deg P ≥ deg Q, perform polynomial long division:
+      P(x) = S(x) Q(x) + R(x),   deg R < deg Q.
+    Then
+      ∫ P/Q dx = ∫ S(x) dx + ∫ R(x)/Q(x) dx.
+    The first integral is a polynomial integral; the second is proper.
 
-where P(x) and Q(x) are polynomials.
+  STEP 2 Factor Q completely.
+    Write Q(x) as a product of linear factors (x − r)^m and irreducible
+    quadratic factors (x² + bx + c)^n, where x² + bx + c has no real roots
+    (discriminant b² − 4ac < 0).
 
-For example:
+  STEP 3 Write the partial-fraction decomposition.
+    According to the factors of Q, write the decomposition in one of the
+    four forms (see §4–§7).
 
-  ∫ (3x + 5)/((x - 1)(x + 2)) dx
+  STEP 4 Determine the constants.
+    Multiply both sides by Q(x), then solve for the constants using:
+      • Substitution at the roots of Q (Heaviside cover-up method).
+      • Coefficient matching of powers of x.
+      • A mix of the two.
+      • Convenient values of x.
 
-or:
+  STEP 5 Integrate each simple fraction.
+    Each term integrates to ln|x − r|, (1/a) arctan(x/a), or a rational power.
 
-  ∫ (x² + 1)/(x(x + 1)(x - 2)) dx.
+  STEP 6 Verify by differentiation.
+    The derivative of the result must equal the original integrand.
 
-The denominator is usually factored first, because the factors determine how we decompose the fraction.
+The algorithm always terminates: every rational function is integrable by this procedure. The integral of any rational function is always a combination of:
+  • a polynomial,
+  • logarithms of linear factors,
+  • arctangents (and rational terms) from quadratic factors,
+  • rational terms from repeated linear factors.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-3. FIRST CHECK: IS THE FRACTION PROPER?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Before using partial fractions, compare the degrees of the numerator and denominator.
-
-A rational function is proper if:
-
-  deg P(x) < deg Q(x).
-
-For example:
-
-  (x + 1)/(x² + 3x + 2)
-
-is proper because:
-
-  1 < 2.
-
-But:
-
-  (x³ + 2)/(x² + 1)
-
-is improper because:
-
-  3 > 2.
-
-If the fraction is improper, perform polynomial long division first.
+There are no other function types in the integral of a rational function.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. POLYNOMIAL LONG DIVISION
+2. IMPROPER RATIONAL FUNCTIONS POLYNOMIAL LONG DIVISION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose:
+When deg P ≥ deg Q, the fraction is improper and must be reduced by polynomial long division before partial fractions applies. The division produces a polynomial part and a proper remainder.
 
-  ∫ (x² + 1)/(x - 1) dx.
+  P(x) = S(x) Q(x) + R(x),   deg R < deg Q.
 
-The numerator has degree 2, while the denominator has degree 1.
+Then
 
-Therefore, the fraction is improper.
+  ∫ P(x)/Q(x) dx = ∫ S(x) dx + ∫ R(x)/Q(x) dx.
 
-Divide:
+The polynomial part S(x) is integrated directly (power rule); the proper part R/Q is handled by partial fractions.
 
-  (x² + 1)/(x - 1) = x + 1 + 2/(x - 1).
+Worked example ∫ (x² + 1)/(x − 1) dx:
 
-Therefore:
+  Divide: x² + 1 = (x − 1)(x + 1) + 2.
+  So (x² + 1)/(x − 1) = x + 1 + 2/(x − 1).
+  ∫ (x² + 1)/(x − 1) dx = ∫ (x + 1) dx + ∫ 2/(x − 1) dx
+                         = x²/2 + x + 2 ln|x − 1| + C.
 
-  ∫ (x² + 1)/(x - 1) dx = ∫ (x + 1 + 2/(x - 1)) dx.
+Worked example ∫ (x³ + 1)/(x² − 1) dx:
 
-Now integrate:
+  Divide: x³ + 1 = x(x² − 1) + (x + 1).
+  So (x³ + 1)/(x² − 1) = x + (x + 1)/(x² − 1) = x + 1/(x − 1) (after
+  cancelling the common factor x + 1 from numerator and denominator).
+  ∫ = x²/2 + ln|x − 1| + C.
 
-  x²/2 + x + 2 ln|x - 1| + C.
+Worked example ∫ x³/(x² + 1) dx:
 
-So:
+  Divide: x³ = x(x² + 1) − x.
+  So x³/(x² + 1) = x − x/(x² + 1).
+  ∫ = x²/2 − (1/2) ln(x² + 1) + C.
+  (The second integral is u = x² + 1, du = 2x dx.)
 
-  ∫ (x² + 1)/(x - 1) dx = x²/2 + x + 2 ln|x - 1| + C
-
-The important point is:
-
-  If the rational function is improper, divide first.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. FACTORING THE DENOMINATOR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-For a proper rational function, the next step is to factor the denominator completely.
-
-For example:
-
-  x² + x - 6
-
-factors as:
-
-  (x + 3)(x - 2).
-
-Therefore:
-
-  1/(x² + x - 6) = 1/((x + 3)(x - 2)).
-
-Now we can set up the partial fraction decomposition.
+The division step is essential: integrating an improper fraction directly is rarely possible. The polynomial part is easy; the proper remainder is where partial fractions applies.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. CASE 1: DISTINCT LINEAR FACTORS
+3. THE DENOMINATOR FACTORIZATION THE FOUR CASES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This is the simplest type.
+A real polynomial Q(x) factors completely into linear factors (x − r)^m and irreducible quadratic factors (x² + bx + c)^n (with b² − 4ac < 0). Each factor type produces a specific partial-fraction form.
 
-Suppose:
+  CASE 1 DISTINCT LINEAR FACTORS:
+    Q contains (x − r₁)(x − r₂)…(x − rₙ) with distinct rᵢ.
+    Form:  A₁/(x − r₁) + A₂/(x − r₂) + … + Aₙ/(x − rₙ).
 
-  P(x)/((x - a)(x - b)).
+  CASE 2 REPEATED LINEAR FACTORS:
+    Q contains (x − r)^m.
+    Form:  A₁/(x − r) + A₂/(x − r)² + … + Aₘ/(x − r)^m.
 
-The partial fraction form is:
+  CASE 3 DISTINCT IRREDUCIBLE QUADRATIC FACTORS:
+    Q contains (x² + bx + c), with b² − 4ac < 0.
+    Form:  (Ax + B)/(x² + bx + c).
 
-  A/(x - a) + B/(x - b)
+  CASE 4 REPEATED IRREDUCIBLE QUADRATIC FACTORS:
+    Q contains (x² + bx + c)^n.
+    Form:  (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + … + (Aₙx + Bₙ)/(x² + bx + c)^n.
 
-where A and B are constants.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-7. EXAMPLE 1
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Evaluate:
-
-  ∫ 1/((x - 1)(x + 2)) dx.
-
-Step 1: Set up the decomposition
-
-Write:
-
-  1/((x - 1)(x + 2)) = A/(x - 1) + B/(x + 2).
-
-Step 2: Multiply by the denominator
-
-Multiply both sides by:
-
-  (x - 1)(x + 2).
-
-Then:
-
-  1 = A(x + 2) + B(x - 1).
-
-Step 3: Find A
-
-Let:
-
-  x = 1.
-
-Then:
-
-  1 = A(3).
-
-Therefore:
-
-  A = 1/3.
-
-Step 4: Find B
-
-Let:
-
-  x = -2.
-
-Then:
-
-  1 = B(-3).
-
-Therefore:
-
-  B = -1/3.
-
-Thus:
-
-  1/((x - 1)(x + 2)) = 1/(3(x - 1)) - 1/(3(x + 2)).
+Each case contributes one partial fraction for each distinct factor, plus one extra term for each repeated power. The rule "every power must be represented" is the key to setting up the decomposition correctly. Missing a repeated-power term is the most common setup error.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. INTEGRATE THE PARTIAL FRACTIONS
+4. CASE 1 DISTINCT LINEAR FACTORS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now:
+If Q(x) = (x − r₁)(x − r₂)⋯(x − rₙ) with distinct roots rᵢ, then
 
-  ∫ 1/((x - 1)(x + 2)) dx
+  P(x)/Q(x) = A₁/(x − r₁) + A₂/(x − r₂) + ⋯ + Aₙ/(x − rₙ).
 
-becomes:
+The constants Aᵢ are found by the Heaviside cover-up method: multiply by Q(x) and evaluate at x = rᵢ:
 
-  (1/3) ∫ 1/(x - 1) dx - (1/3) ∫ 1/(x + 2) dx.
+  Aᵢ = P(rᵢ) / Q'(rᵢ)   (equivalently, the value of the covering of the
+                          i-th factor at x = rᵢ).
 
-Using:
+The general formula for a simple root rᵢ:
 
-  ∫ 1/(x - a) dx = ln|x - a| + C,
+  Aᵢ = lim(x→rᵢ) [(x − rᵢ) P(x)/Q(x)] = P(rᵢ)/∏_{j≠i}(rᵢ − rⱼ).
 
-we obtain:
+Each term integrates to a logarithm:
 
-  (1/3) ln|x - 1| - (1/3) ln|x + 2| + C
+  ∫ Aᵢ/(x − rᵢ) dx = Aᵢ ln|x − rᵢ| + C.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example ∫ 1/[(x − 1)(x + 2)] dx:
 
-9. CASE 2: REPEATED LINEAR FACTORS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Decomposition:  A/(x − 1) + B/(x + 2).
+  Cover-up for A:  A = 1/(1 + 2) = 1/3.
+  Cover-up for B:  B = 1/(−2 − 1) = −1/3.
+  ∫ = (1/3) ln|x − 1| − (1/3) ln|x + 2| + C
+    = (1/3) ln|(x − 1)/(x + 2)| + C.
 
-Suppose the denominator contains:
+Worked example ∫ (2x + 3)/[(x − 1)(x + 2)] dx:
 
-  (x - a)².
+  Decomposition:  A/(x − 1) + B/(x + 2).
+  A = (2·1 + 3)/(1 + 2) = 5/3.
+  B = (2·(−2) + 3)/(−2 − 1) = (−1)/(−3) = 1/3.
+  ∫ = (5/3) ln|x − 1| + (1/3) ln|x + 2| + C.
 
-You must include both powers:
+Worked example ∫ (x² + 1)/[(x − 1)(x − 2)(x − 3)] dx:
 
-  A/(x - a) + B/(x - a)²
+  Decomposition:  A/(x − 1) + B/(x − 2) + C/(x − 3).
+  A = (1 + 1)/((1 − 2)(1 − 3)) = 2/2 = 1.
+  B = (4 + 1)/((2 − 1)(2 − 3)) = 5/(1·(−1)) = −5.
+  C = (9 + 1)/((3 − 1)(3 − 2)) = 10/(2·1) = 5.
+  ∫ = ln|x − 1| − 5 ln|x − 2| + 5 ln|x − 3| + C.
 
-For example:
-
-  1/(x(x - 1)²).
-
-The correct decomposition is:
-
-  1/(x(x - 1)²) = A/x + B/(x - 1) + C/(x - 1)².
-
-You cannot skip the repeated-power terms.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. EXAMPLE 2
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Evaluate:
-
-  ∫ 1/(x(x - 1)²) dx.
-
-Set:
-
-  1/(x(x - 1)²) = A/x + B/(x - 1) + C/(x - 1)².
-
-Multiply by:
-
-  x(x - 1)².
-
-Then:
-
-  1 = A(x - 1)² + Bx(x - 1) + Cx.
-
-Set:
-
-  x = 0.
-
-Then:
-
-  1 = A.
-
-So:
-
-  A = 1.
-
-Set:
-
-  x = 1.
-
-Then:
-
-  1 = C.
-
-So:
-
-  C = 1.
-
-To find B, substitute a convenient value such as x = 2:
-
-  1 = 1(1)² + B(2)(1) + 1(2).
-
-Therefore:
-
-  1 = 1 + 2B + 2.
-
-  2B = -2.
-
-Thus:
-
-  B = -1.
-
-So:
-
-  1/(x(x - 1)²) = 1/x - 1/(x - 1) + 1/(x - 1)².
-
-Integrate:
-
-  ∫ 1/x dx - ∫ 1/(x - 1) dx + ∫ 1/(x - 1)² dx.
-
-Therefore:
-
-  ln|x| - ln|x - 1| - 1/(x - 1) + C
+The Heaviside cover-up method is fast and mechanical for distinct linear factors. It gives the constants directly without solving a linear system.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. CASE 3: IRREDUCIBLE QUADRATIC FACTORS
+5. CASE 2 REPEATED LINEAR FACTORS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Sometimes the denominator contains a quadratic that cannot be factored using real numbers.
+If Q(x) contains (x − r)^m, the decomposition contains m terms:
 
-For example:
+  A₁/(x − r) + A₂/(x − r)² + ⋯ + Aₘ/(x − r)^m.
 
-  x² + 1.
+The constants Aᵢ are found by multiplying by Q(x) and either substituting at x = r for Aₘ or taking derivatives:
 
-Because:
+  Aₘ = lim(x→r) [(x − r)^m P(x)/Q(x)].
+  Aₘ₋₁ = lim(x→r) d/dx [(x − r)^m P(x)/Q(x)].
+  Aₘ₋₂ = (1/2!) lim(x→r) d²/dx² [(x − r)^m P(x)/Q(x)].
+  …
 
-  x² + 1 = 0
+The integration:
 
-has no real solutions, it cannot be factored into real linear factors.
+  ∫ A₁/(x − r) dx = A₁ ln|x − r| + C.
+  ∫ Aⱼ/(x − r)^j dx = Aⱼ · (−1/(j − 1))/(x − r)^{j−1} + C   for j ≥ 2.
 
-For an irreducible quadratic:
+So a repeated linear factor produces one logarithm term (from j = 1) plus rational terms for j ≥ 2.
 
-  ax² + bx + c,
+Worked example ∫ 1/[x(x − 1)²] dx:
 
-the numerator over that factor must be linear:
+  Decomposition:  A/x + B/(x − 1) + C/(x − 1)².
+  Multiply:  1 = A(x − 1)² + Bx(x − 1) + Cx.
+  x = 0:  1 = A.
+  x = 1:  1 = C.
+  x = 2:  1 = 1 + 2B + 2 ⇒ B = −1.
+  ∫ = ln|x| − ln|x − 1| − 1/(x − 1) + C = ln|x/(x − 1)| − 1/(x − 1) + C.
 
-  (Ax + B)/(ax² + bx + c),
+Worked example ∫ (x² + 1)/[x(x − 1)²] dx:
 
-not simply:
+  Decomposition:  A/x + B/(x − 1) + C/(x − 1)².
+  Multiply:  x² + 1 = A(x − 1)² + Bx(x − 1) + Cx.
+  x = 0:  1 = A.
+  x = 1:  2 = C.
+  x = 2:  5 = A + 2B + 2C = 1 + 2B + 4 ⇒ B = 0.
+  ∫ = ln|x| − 2/(x − 1) + C.
 
-  A/(ax² + bx + c).
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-12. EXAMPLE 3
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider:
-
-  ∫ (x + 3)/((x - 1)(x² + 1)) dx.
-
-The denominator contains:
-
-  x - 1
-
-and:
-
-  x² + 1.
-
-Therefore, write:
-
-  (x + 3)/((x - 1)(x² + 1)) = A/(x - 1) + (Bx + C)/(x² + 1).
-
-Notice that the numerator over x² + 1 is:
-
-  Bx + C.
-
-This is an important rule.
+The repeated-linear case produces logarithms and rational powers; the rational powers arise from integrating (x − r)^{−j} for j ≥ 2.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. WHY IS THE NUMERATOR LINEAR?
+6. CASE 3 DISTINCT IRREDUCIBLE QUADRATIC FACTORS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose the denominator factor is:
-
-  x² + 1.
-
-Its degree is 2.
-
-The numerator placed above it must have degree less than 2.
-
-Therefore, the general numerator is:
-
-  Bx + C.
-
-For a cubic factor, the numerator would have degree at most 2:
-
-  Ax² + Bx + C.
-
-In general:
-
-  The numerator of each partial fraction must have degree less than the degree of its denominator factor.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-14. CASE 4: REPEATED IRREDUCIBLE QUADRATICS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Suppose you have:
-
-  (x² + 1)².
-
-You need:
-
-  (Ax + B)/(x² + 1) + (Cx + D)/(x² + 1)².
-
-For:
-
-  (x² + 1)³,
-
-you need:
-
-  (Ax + B)/(x² + 1) + (Cx + D)/(x² + 1)² + (Ex + F)/(x² + 1)³.
-
-Every power must be represented.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-15. FOUR MAJOR TYPES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-You should recognize these four common situations.
-
-Type 1: Distinct linear factors
-
-  P(x)/((x - a)(x - b))
-
-becomes:
-
-  A/(x - a) + B/(x - b).
-
-Type 2: Repeated linear factors
-
-  P(x)/(x - a)ⁿ
-
-requires:
-
-  A₁/(x - a) + A₂/(x - a)² + ... + Aₙ/(x - a)ⁿ.
-
-Type 3: Irreducible quadratic
-
-For:
-
-  x² + bx + c,
-
-use:
+If Q(x) contains an irreducible quadratic (x² + bx + c) with b² − 4ac < 0, the decomposition contains a term with a linear numerator:
 
   (Ax + B)/(x² + bx + c).
 
-Type 4: Repeated irreducible quadratic
+The linear numerator is essential: the numerator of each partial fraction must have degree strictly less than the degree of its denominator factor.
 
-For:
+After determining A and B, the integration is performed by completing the square and splitting the numerator:
 
-  (x² + bx + c)ⁿ,
+  (Ax + B)/(x² + bx + c) = (A/2)(2x + b)/(x² + bx + c) + (B − Ab/2)/(x² + bx + c).
 
-use:
+The first term integrates to a logarithm:
 
-  (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + ...
+  ∫ (A/2)(2x + b)/(x² + bx + c) dx = (A/2) ln(x² + bx + c) + C.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The second term is integrated by completing the square to the arctangent form:
 
-16. FINDING THE CONSTANTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  x² + bx + c = (x + b/2)² + k²,   k² = c − b²/4 > 0.
+  ∫ dx/(x² + bx + c) = (1/k) arctan((x + b/2)/k) + C.
 
-Once you set up the decomposition, you need to determine constants such as:
+Worked example ∫ (x + 3)/(x² + 4) dx:
 
-  A, B, C, D.
+  Q = x² + 4 is irreducible (discriminant −16 < 0).
+  Decomposition:  (x + 3)/(x² + 4) = (Ax + B)/(x² + 4)  with A = 1, B = 3.
+  Split:  x/(x² + 4) + 3/(x² + 4).
+  ∫ x/(x² + 4) dx = (1/2) ln(x² + 4) + C.
+  ∫ 3/(x² + 4) dx = (3/2) arctan(x/2) + C.
+  Total: (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
 
-There are several methods.
+Worked example ∫ (3x + 5)/[(x − 1)(x² + 4)] dx:
 
-Method 1: Substitution
+  Decomposition:  A/(x − 1) + (Bx + C)/(x² + 4).
+  Multiply:  3x + 5 = A(x² + 4) + (Bx + C)(x − 1)
+                     = (A + B)x² + (−B + C)x + (4A − C).
+  Match:
+    A + B = 0,  −B + C = 3,  4A − C = 5.
+  Solve:  B = −A,  C = 3 + B = 3 − A,  4A − (3 − A) = 5 ⇒ 5A = 8 ⇒ A = 8/5.
+          B = −8/5,  C = 7/5.
+  ∫ = (8/5) ln|x − 1| + ∫ ((−8/5)x + 7/5)/(x² + 4) dx.
+    Split the quadratic numerator:
+      (−8/5)x/(x² + 4) integrates to −(4/5) ln(x² + 4).
+      (7/5)/(x² + 4) integrates to (7/10) arctan(x/2).
+  Total: (8/5) ln|x − 1| − (4/5) ln(x² + 4) + (7/10) arctan(x/2) + C.
 
-Choose values of x that eliminate terms.
+Worked example ∫ dx/(x² + 4x + 8):
 
-This is often the fastest method for distinct linear factors.
+  Complete the square:  x² + 4x + 8 = (x + 2)² + 4.
+  Substitute u = x + 2,  du = dx:
+  ∫ du/(u² + 4) = (1/2) arctan(u/2) + C = (1/2) arctan((x + 2)/2) + C.
 
-Method 2: Comparing coefficients
-
-Expand both sides and compare the coefficients of:
-
-  x², x, 1.
-
-Method 3: Use convenient values
-
-Choose values such as:
-
-  x = 0, x = 1, x = -1,
-
-when they simplify the equation.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-17. PARTIAL FRACTIONS AND LOGARITHMS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A very important result is:
-
-  ∫ 1/(x - a) dx = ln|x - a| + C.
-
-Therefore, when partial fractions produces terms like:
-
-  A/(x - a),
-
-the answer will contain:
-
-  A ln|x - a|.
-
-For example:
-
-  ∫ 3/(x - 5) dx = 3 ln|x - 5| + C.
-
-This is why logarithms frequently appear in partial-fraction problems.
+The irreducible-quadratic case produces logarithms (from the odd part of the numerator) and arctangents (from the even part, after completing the square). It never produces a logarithm of the quadratic alone without the arctangent contribution.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. PARTIAL FRACTIONS AND ARCTANGENT
+7. CASE 4 REPEATED IRREDUCIBLE QUADRATIC FACTORS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When an irreducible quadratic such as:
+If Q(x) contains (x² + bx + c)^n, the decomposition contains n terms:
 
-  x² + a²
+  (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + ⋯ + (Aₙx + Bₙ)/(x² + bx + c)^n.
 
-appears, we often encounter:
+For each term, the integration proceeds by completing the square and using a reduction formula for the higher powers:
 
-  ∫ 1/(x² + a²) dx.
+  ∫ dx/(x² + a²)^n  =  [x/(2(n − 1)a²(x² + a²)^{n−1})]
+                     +  [(2n − 3)/(2(n − 1)a²)] ∫ dx/(x² + a²)^{n−1}.
 
-The standard result is:
+The j = 1 term integrates to an arctangent; the j ≥ 2 terms integrate to rational terms plus a lower-power arctangent term (recursively).
 
-  ∫ 1/(x² + a²) dx = (1/a) arctan(x/a) + C.
+Worked example ∫ dx/(x² + 1)²:
 
-For example:
+  Reduction formula with a = 1, n = 2:
+  ∫ dx/(x² + 1)² = x/(2(x² + 1)) + (1/2) ∫ dx/(x² + 1)
+                 = x/(2(x² + 1)) + (1/2) arctan x + C.
 
-  ∫ 1/(x² + 4) dx
+Worked example ∫ x/(x² + 1)² dx:
 
-gives:
+  u = x² + 1,  du = 2x dx:
+  ∫ x/(x² + 1)² dx = (1/2) ∫ u^(−2) du = −1/(2u) + C = −1/(2(x² + 1)) + C.
 
-  (1/2) arctan(x/2) + C.
+For a complete decomposition with a repeated quadratic factor, the setup looks like:
 
-Thus, partial fractions can lead to both logarithmic and inverse trigonometric terms.
+  1/[(x − 1)(x² + 4)²] = A/(x − 1) + (Bx + C)/(x² + 4) + (Dx + E)/(x² + 4)².
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The constants are found by multiplying by (x − 1)(x² + 4)² and matching coefficients (or by substitution at the roots of linear factors). The resulting integrals use the formulas from §5 and §6, with the reduction formula applied for the repeated power.
 
-19. A MORE COMPLETE EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider:
-
-  ∫ (2x + 3)/((x - 1)(x + 2)) dx.
-
-Set:
-
-  (2x + 3)/((x - 1)(x + 2)) = A/(x - 1) + B/(x + 2).
-
-Multiply through:
-
-  2x + 3 = A(x + 2) + B(x - 1).
-
-Set:
-
-  x = 1.
-
-Then:
-
-  5 = 3A
-
-so:
-
-  A = 5/3.
-
-Set:
-
-  x = -2.
-
-Then:
-
-  -1 = -3B
-
-so:
-
-  B = 1/3.
-
-Therefore:
-
-  (2x + 3)/((x - 1)(x + 2)) = 5/(3(x - 1)) + 1/(3(x + 2)).
-
-Integrate:
-
-  ∫ [5/(3(x - 1)) + 1/(3(x + 2))] dx.
-
-Thus:
-
-  (5/3) ln|x - 1| + (1/3) ln|x + 2| + C
+The repeated-quadratic case is the most algebraically involved but follows the same pattern: decomposition, constant-finding, and integration by completing the square and reduction formulas.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. COMMON MISTAKES
+8. THE HEAVISIDE COVER-UP METHOD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Mistake 1: Not factoring completely
+For distinct linear factors, the Heaviside cover-up method finds the constants quickly and mechanically. Given
 
-For example, if:
+  P(x)/Q(x) = A/(x − r) + (other terms),
 
-  x² - 4
+multiply by (x − r) and evaluate at x = r:
 
-appears, factor it:
+  A = [(x − r) P(x)/Q(x)] evaluated at x = r = P(r)/Q'(r)  (if Q = (x − r)Q̃ and Q̃(r) ≠ 0).
 
-  (x - 2)(x + 2).
+The name "cover-up" comes from the procedure: mentally cover up the factor (x − r) in the denominator, evaluate the remaining expression at x = r, and the result is A.
 
-Mistake 2: Forgetting repeated powers
+Worked example ∫ (x + 1)/[(x − 1)(x − 2)(x − 3)] dx:
 
-For:
+  A₁ = (1 + 1)/((1 − 2)(1 − 3)) = 2/((−1)(−2)) = 1.
+  A₂ = (2 + 1)/((2 − 1)(2 − 3)) = 3/(1·(−1)) = −3.
+  A₃ = (3 + 1)/((3 − 1)(3 − 2)) = 4/(2·1) = 2.
+  So (x + 1)/[(x − 1)(x − 2)(x − 3)] = 1/(x − 1) − 3/(x − 2) + 2/(x − 3).
+  ∫ = ln|x − 1| − 3 ln|x − 2| + 2 ln|x − 3| + C.
 
-  (x - 1)³,
-
-you need:
-
-  A/(x - 1) + B/(x - 1)² + C/(x - 1)³.
-
-Mistake 3: Using a constant numerator for a quadratic
-
-For:
-
-  x² + 1,
-
-use:
-
-  (Ax + B)/(x² + 1),
-
-not:
-
-  A/(x² + 1).
-
-Mistake 4: Forgetting absolute values
-
-The correct formula is:
-
-  ∫ 1/x dx = ln|x| + C.
-
-Therefore:
-
-  ∫ 1/(x - a) dx = ln|x - a| + C.
+The cover-up method is the fastest way to find the constants when all linear factors are distinct. For repeated factors or quadratic factors, coefficient matching or a mix is needed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. COMPLETE STRATEGY
+9. FINDING THE CONSTANTS THE GENERAL METHODS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When you encounter:
+Three methods for finding the constants in a partial-fraction decomposition:
 
-  ∫ P(x)/Q(x) dx,
+  METHOD 1 HEAVISIDE COVER-UP (DISTINCT LINEAR FACTORS):
+    For each distinct linear factor (x − rᵢ), cover up the factor and
+    evaluate at x = rᵢ. Fast and mechanical.
 
-follow this process:
+  METHOD 2 COEFFICIENT MATCHING (GENERAL):
+    Multiply both sides by Q(x), expand the right-hand side, and equate
+    coefficients of x^k on both sides. This gives a linear system for the
+    constants. Works for all cases, but is more algebraically involved.
 
-Step 1
+  METHOD 3 CONVENIENT VALUES (MIXED):
+    Substitute strategic values of x (usually the roots of linear factors,
+    plus simple values like x = 0, 1, −1) to eliminate terms. This is often
+    the fastest practical method for mixed decompositions.
 
-Check the degrees.
+  METHOD 4 DERIVATIVE FORMULA (REPEATED LINEAR FACTORS):
+    For a repeated factor (x − r)^m, the highest-power constant Aₘ is found
+    by cover-up, and the lower-power constants Aⱼ are found by differentiating:
 
-If:
+      Aₘ = lim(x→r) [(x − r)^m P(x)/Q(x)].
+      Aₘ₋₁ = lim(x→r) d/dx [(x − r)^m P(x)/Q(x)].
+      Aₘ₋₂ = (1/2!) lim(x→r) d²/dx² [(x − r)^m P(x)/Q(x)].
+      …
 
-  deg P ≥ deg Q,
-
-perform polynomial division.
-
-Step 2
-
-Factor the denominator completely.
-
-Step 3
-
-Identify the factors:
-
-  • distinct linear
-  • repeated linear
-  • irreducible quadratic
-  • repeated irreducible quadratic
-
-Step 4
-
-Write the correct partial-fraction decomposition.
-
-Step 5
-
-Multiply through by the common denominator.
-
-Step 6
-
-Find the unknown constants.
-
-Step 7
-
-Rewrite the original integral as separate simpler integrals.
-
-Step 8
-
-Integrate each term.
-
-Step 9
-
-Combine the answer if appropriate.
+  The choice of method is a matter of convenience. The Heaviside method is fastest for distinct linear factors; coefficient matching is the universal fallback; convenient values are often quickest for mixed cases.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. QUICK RECOGNITION TABLE
+10. INTEGRATION OF EACH TYPE OF SIMPLE FRACTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Denominator Factor        Partial Fraction Form
-  ──────────────────────────────────────────────────────────────
-  x - a                     A/(x - a)
-  (x - a)²                  A/(x - a) + B/(x - a)²
-  (x - a)³                  A/(x - a) + B/(x - a)² + C/(x - a)³
-  x² + bx + c               (Ax + B)/(x² + bx + c)
-  (x² + bx + c)²            (Ax + B)/(x² + bx + c) + (Cx + D)/(x² + bx + c)²
+Each simple fraction from the decomposition integrates to one of four standard forms:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TYPE A:  A/(x − r)  →  A ln|x − r| + C.
 
-23. THE BIG PICTURE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TYPE B:  A/(x − r)^j  (j ≥ 2)  →  A · (−1/(j − 1))/(x − r)^{j−1} + C.
 
-Partial fractions is essentially a decomposition technique.
+  TYPE C:  (Ax + B)/(x² + bx + c)  →
+    Split the numerator:
+      (A/2)(2x + b)/(x² + bx + c)  →  (A/2) ln(x² + bx + c) + C.
+      (B − Ab/2)/(x² + bx + c)  →  (B − Ab/2)/k · arctan((x + b/2)/k) + C,
+    where k² = c − b²/4 > 0.
 
-You start with:
+  TYPE D:  (Ax + B)/(x² + bx + c)^j  (j ≥ 2)  →
+    Split the numerator into an odd part (which integrates to a rational
+    function of (x² + bx + c)) and an even part (which integrates to a
+    lower-power arctangent term via the reduction formula).
 
-  One complicated rational function
+Every rational-function integral is therefore a combination of:
+  • Polynomial terms (from S(x) after division),
+  • Logarithms ln|x − r| and ln(x² + bx + c),
+  • Arctangents arctan((x + b/2)/k),
+  • Rational terms 1/(x − r)^{j−1} and (linear)/(x² + bx + c)^{j−1}.
 
-and transform it into:
-
-  Several simpler rational functions
-
-For example:
-
-  1/((x - 1)(x + 2))
-
-becomes:
-
-  (1/3)/(x - 1) - (1/3)/(x + 2).
-
-Then integration becomes easy:
-
-  ln|x - 1|, ln|x + 2|.
-
-So the process can be summarized as:
-
-  Factor → Decompose → Find Constants → Integrate
+There are no other function types in the integral of a rational function. This is a structural theorem: every rational function has an elementary antiderivative that is a combination of polynomials, logarithms, and arctangents.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-24. KEY FORMULAS TO REMEMBER
+11. VERIFICATION BY DIFFERENTIATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  ∫ 1/(x - a) dx = ln|x - a| + C
-  ∫ 1/(x² + a²) dx = (1/a) arctan(x/a) + C
+Every partial-fraction integral should be verified by differentiating the result. The derivative must equal the original integrand:
 
-  Distinct Linear:
-    P(x)/((x - a)(x - b)) = A/(x - a) + B/(x - b)
+  d/dx [F(x)] = P(x)/Q(x).
 
-  Repeated Linear:
-    P(x)/(x - a)ⁿ = A₁/(x - a) + A₂/(x - a)² + ... + Aₙ/(x - a)ⁿ
+This check catches:
+  • Missing or incorrect constants in the decomposition,
+  • Missing terms (especially repeated-power terms),
+  • Incorrect signs,
+  • Arithmetic errors in the integration.
 
-  Irreducible Quadratic:
-    (Ax + B)/(x² + bx + c)
+Worked example verify ∫ 1/[(x − 1)(x + 2)] dx = (1/3) ln|(x − 1)/(x + 2)| + C:
+
+  d/dx [(1/3) ln|(x − 1)/(x + 2)|] = (1/3)[1/(x − 1) − 1/(x + 2)]
+                                   = (1/3)[(x + 2 − (x − 1))/((x − 1)(x + 2))]
+                                   = (1/3)[3/((x − 1)(x + 2))]
+                                   = 1/[(x − 1)(x + 2)].  ✔
+
+Worked example verify ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C:
+
+  d/dx [(1/2) ln(x² + 4) + (3/2) arctan(x/2)]
+    = (1/2)(2x/(x² + 4)) + (3/2)(1/(1 + x²/4))(1/2)
+    = x/(x² + 4) + (3/4)(4/(4 + x²))
+    = x/(x² + 4) + 3/(x² + 4)
+    = (x + 3)/(x² + 4).  ✔
+
+Verification is the single most reliable check in partial-fraction work.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-25. SIMPLE SUMMARY
+12. WORKED EXAMPLES FULL PIPELINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Partial Fractions is a technique for integrating rational functions by breaking a complicated fraction into simpler fractions.
+Problem 1 Distinct linear:
 
-The most important rules are:
+  ∫ 1/[(x − 1)(x + 2)] dx = (1/3) ln|(x − 1)/(x + 2)| + C.
 
-  Distinct linear factors:
-    P(x)/((x - a)(x - b)) = A/(x - a) + B/(x - b)
+Problem 2 Distinct linear with nontrivial numerator:
 
-  Repeated linear factors:
-    A₁/(x - a) + A₂/(x - a)² + ... + Aₙ/(x - a)ⁿ
+  ∫ (2x + 3)/[(x − 1)(x + 2)] dx = (5/3) ln|x − 1| + (1/3) ln|x + 2| + C.
 
-  Irreducible quadratic:
-    (Ax + B)/(ax² + bx + c)
+Problem 3 Repeated linear:
 
-  Repeated irreducible quadratic:
-    (A₁x + B₁)/q(x) + (A₂x + B₂)/q(x)² + ...
+  ∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C.
 
-And remember the most important preliminary step:
+Problem 4 Repeated linear with polynomial numerator:
 
-  If the rational function is improper, divide first.
+  ∫ (x² + 1)/[x(x − 1)²] dx = ln|x| − 2/(x − 1) + C.
 
-Once the fraction is properly decomposed, the resulting integrals are usually standard logarithmic, algebraic, or inverse-trigonometric integrals.
+Problem 5 Irreducible quadratic:
 
-Easy way to remember: Factor the denominator, then assign constants over each factor. Linear factors get constants, quadratics get linear numerators. Repeated factors need terms for every power.
+  ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
+
+Problem 6 Mixed linear and quadratic:
+
+  ∫ (3x + 5)/[(x − 1)(x² + 4)] dx = (8/5) ln|x − 1| − (4/5) ln(x² + 4)
+                                      + (7/10) arctan(x/2) + C.
+
+Problem 7 Completing the square:
+
+  ∫ dx/(x² + 4x + 8) = (1/2) arctan((x + 2)/2) + C.
+
+Problem 8 Repeated irreducible quadratic:
+
+  ∫ dx/(x² + 1)² = x/(2(x² + 1)) + (1/2) arctan x + C.
+
+Problem 9 Improper fraction:
+
+  ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C.
+
+Problem 10 Cover-up method:
+
+  ∫ (x + 1)/[(x − 1)(x − 2)(x − 3)] dx = ln|x − 1| − 3 ln|x − 2| + 2 ln|x − 3| + C.
+
+Problem 11 Complex decomposition:
+
+  ∫ x/[(x − 1)²(x + 2)] dx.
+  Decomposition: A/(x − 1) + B/(x − 1)² + C/(x + 2).
+  Multiply: x = A(x − 1)(x + 2) + B(x + 2) + C(x − 1)².
+  x = 1: 1 = 3B ⇒ B = 1/3.
+  x = −2: −2 = 9C ⇒ C = −2/9.
+  x = 0: 0 = −2A + 2B + C = −2A + 2/3 − 2/9 ⇒ 2A = 4/9 ⇒ A = 2/9.
+  ∫ = (2/9) ln|x − 1| − 1/(3(x − 1)) − (2/9) ln|x + 2| + C.
+
+Problem 12 Verification:
+
+  d/dx[(1/3) ln|(x − 1)/(x + 2)|] = 1/[(x − 1)(x + 2)] (verified).
+
+These examples cover the full range of partial fractions: distinct linear, repeated linear, irreducible quadratic, mixed, completing the square, repeated quadratic, improper fraction, cover-up method, complex decomposition, and verification.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting polynomial division for improper fractions.
+    If deg P ≥ deg Q, division must come first. Integrating an improper
+    fraction directly is rarely possible.
+
+  Mistake 2: Not factoring the denominator completely.
+    Q must be fully factored into linear and irreducible quadratic factors
+    before setting up the decomposition. Missing a factor gives the wrong
+    form.
+
+  Mistake 3: Wrong form for repeated linear factors.
+    (x − a)² requires A/(x − a) + B/(x − a)², not just A/(x − a)².
+    (x − a)³ requires A/(x − a) + B/(x − a)² + C/(x − a)³.
+
+  Mistake 4: Wrong form for irreducible quadratics.
+    (x² + bx + c) requires (Ax + B)/(x² + bx + c), not A/(x² + bx + c).
+    The linear numerator is essential.
+
+  Mistake 5: Wrong form for repeated irreducible quadratics.
+    (x² + bx + c)² requires (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)².
+
+  Mistake 6: Miscomputing the constants.
+    Solving the linear system for the constants is error-prone. Verify by
+    checking a few values of x, or by recombining the decomposition.
+
+  Mistake 7: Forgetting absolute values in logarithms.
+    ∫ A/(x − r) dx = A ln|x − r| + C, not A ln(x − r) + C.
+
+  Mistake 8: Forgetting the 1/a factor in the arctangent.
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
+
+  Mistake 9: Not completing the square correctly.
+    x² + 4x + 8 = (x + 2)² + 4, not (x + 2)² + 8 or (x + 4)².
+
+  Mistake 10: Forgetting to split the quadratic numerator.
+    (Ax + B)/(x² + bx + c) must be split into (A/2)(2x + b)/(x² + bx + c)
+    + (B − Ab/2)/(x² + bx + c). The first part gives a logarithm; the second
+    gives an arctangent.
+
+  Mistake 11: Forgetting the reduction formula for higher powers.
+    ∫ dx/(x² + a²)² requires the reduction formula, not just the basic
+    arctangent formula.
+
+  Mistake 12: Forgetting the polynomial part after division.
+    ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C all three terms
+    must be integrated.
+
+  Mistake 13: Not verifying by differentiation.
+    Always differentiate the result. This catches sign errors, missing
+    factors, and algebra mistakes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE ALGORITHM
+    1. Check degrees. If deg P ≥ deg Q, divide.
+    2. Factor Q completely.
+    3. Write the decomposition according to the four cases.
+    4. Determine the constants (cover-up, coefficient matching, or mixed).
+    5. Integrate each simple fraction.
+    6. Verify by differentiation.
+
+  THE FOUR CASES
+    Distinct linear:        A₁/(x − r₁) + A₂/(x − r₂) + …
+    Repeated linear:        A₁/(x − r) + A₂/(x − r)² + … + Aₘ/(x − r)^m
+    Distinct quadratic:     (Ax + B)/(x² + bx + c)
+    Repeated quadratic:     (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + …
+
+  THE STANDARD INTEGRALS
+    ∫ dx/x = ln|x| + C.
+    ∫ dx/(x − a) = ln|x − a| + C.
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
+    ∫ dx/(x − a)^j = −1/((j − 1)(x − a)^{j−1}) + C,  j ≥ 2.
+    ∫ dx/(x² + a²)^n = x/(2(n − 1)a²(x² + a²)^{n−1})
+                        + (2n − 3)/(2(n − 1)a²) ∫ dx/(x² + a²)^{n−1}.
+
+  COMPLETING THE SQUARE
+    x² + bx + c = (x + b/2)² + k²,   k² = c − b²/4 > 0.
+    ∫ dx/(x² + bx + c) = (1/k) arctan((x + b/2)/k) + C.
+
+  SPLITTING A QUADRATIC NUMERATOR
+    (Ax + B)/(x² + bx + c) = (A/2)(2x + b)/(x² + bx + c)
+                            + (B − Ab/2)/(x² + bx + c).
+
+  HEAVISIDE COVER-UP
+    For a distinct linear factor (x − r): A = P(r)/∏_{j≠i}(r − rⱼ).
+
+  WORKED EXAMPLE RESULTS
+    ∫ 1/[(x − 1)(x + 2)] dx = (1/3) ln|(x − 1)/(x + 2)| + C.
+    ∫ (2x + 3)/[(x − 1)(x + 2)] dx = (5/3) ln|x − 1| + (1/3) ln|x + 2| + C.
+    ∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C.
+    ∫ (x² + 1)/[x(x − 1)²] dx = ln|x| − 2/(x − 1) + C.
+    ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
+    ∫ (3x + 5)/[(x − 1)(x² + 4)] dx = (8/5) ln|x − 1| − (4/5) ln(x² + 4) + (7/10) arctan(x/2) + C.
+    ∫ dx/(x² + 4x + 8) = (1/2) arctan((x + 2)/2) + C.
+    ∫ dx/(x² + 1)² = x/(2(x² + 1)) + (1/2) arctan x + C.
+    ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C.
+    ∫ (x + 1)/[(x − 1)(x − 2)(x − 3)] dx = ln|x − 1| − 3 ln|x − 2| + 2 ln|x − 3| + C.
+    ∫ x/[(x − 1)²(x + 2)] dx = (2/9) ln|x − 1| − 1/(3(x − 1)) − (2/9) ln|x + 2| + C.
+
+  COMMON MISTAKES
+    Forgetting polynomial division; not factoring completely; wrong form for
+    repeated linear or quadratic factors; miscomputing constants; forgetting
+    absolute values in logs; forgetting 1/a in the arctangent; completing
+    the square incorrectly; forgetting to split the quadratic numerator;
+    forgetting the reduction formula for higher powers; forgetting the
+    polynomial part after division; not verifying by differentiation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Partial fractions is the complete algorithm for integrating rational
+  functions. After polynomial division (for improper fractions), factoring
+  the denominator, and decomposing into the four partial-fraction cases,
+  each simple fraction integrates to a logarithm, an arctangent, or a
+  rational term. Every rational function has an elementary antiderivative
+  of this form.
+
+The five operational truths:
+
+  1. The algorithm is complete.
+       Every rational function P(x)/Q(x) is integrable by the procedure:
+       check degrees → divide → factor → decompose → find constants → integrate
+       → verify. There is no rational function whose integral cannot be found
+       by this algorithm.
+
+  2. The four cases cover every factorization.
+       Distinct linear, repeated linear, distinct irreducible quadratic,
+       repeated irreducible quadratic these four cases exhaust every possible
+       factorization of the denominator. The decomposition form is determined
+       entirely by the factorization.
+
+  3. The numerator degree must be less than the denominator degree.
+       For a linear factor, the numerator is a constant. For an irreducible
+       quadratic factor, the numerator is linear (Ax + B). For a repeated
+       factor, every power contributes a term with the appropriate numerator
+       degree.
+
+  4. The constants are found by cover-up, coefficient matching, or a mix.
+       The Heaviside cover-up method is fastest for distinct linear factors.
+       Coefficient matching is the universal fallback. Convenient values
+       often simplify mixed cases. For repeated factors, differentiation
+       gives the constants for the lower powers.
+
+  5. Every simple fraction integrates to a standard form.
+       A/(x − r) → A ln|x − r| + C.
+       A/(x − r)^j (j ≥ 2) → rational term.
+       (Ax + B)/(x² + bx + c) → split into a logarithm (odd part) and an
+       arctangent (even part, after completing the square).
+       (Ax + B)/(x² + bx + c)^j (j ≥ 2) → split and use a reduction formula.
+       Every rational-function integral is therefore a combination of
+       polynomials, logarithms, arctangents, and rational terms and nothing
+       else.
+
+Partial fractions is the bridge between rational-function algebra and the
+four standard integrals. Its algorithm is complete, its cases are exhaustive,
+and its output is always elementary. Master the four cases, the constant-
+finding methods, and the integration of each simple fraction, and every
+rational function becomes integrable by a systematic, purely algebraic
+procedure.
   `,
   examples: [
-    "∫ 1/((x - 1)(x + 2)) dx = (1/3) ln|x - 1| - (1/3) ln|x + 2| + C",
-    "∫ 1/(x(x - 1)²) dx = ln|x| - ln|x - 1| - 1/(x - 1) + C",
-    "∫ (2x + 3)/((x - 1)(x + 2)) dx = (5/3) ln|x - 1| + (1/3) ln|x + 2| + C",
-    "∫ (x² + 1)/(x - 1) dx = x²/2 + x + 2 ln|x - 1| + C (improper fraction)",
-    "1/((x - 1)(x + 2)) = (1/3)/(x - 1) - (1/3)/(x + 2)",
-    "1/(x(x - 1)²) = 1/x - 1/(x - 1) + 1/(x - 1)²",
+    "The algorithm: check degrees → divide if improper → factor Q → decompose → find constants → integrate → verify",
+    "Distinct linear form: A/(x − r₁) + B/(x − r₂) + …",
+    "Repeated linear form: A₁/(x − r) + A₂/(x − r)² + … + Aₘ/(x − r)^m",
+    "Distinct quadratic form: (Ax + B)/(x² + bx + c)",
+    "Repeated quadratic form: (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + …",
+    "Standard integrals: ∫ dx/(x − a) = ln|x − a| + C; ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C",
+    "∫ 1/[(x − 1)(x + 2)] dx = (1/3) ln|(x − 1)/(x + 2)| + C",
+    "∫ (2x + 3)/[(x − 1)(x + 2)] dx = (5/3) ln|x − 1| + (1/3) ln|x + 2| + C",
+    "∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C",
+    "∫ (x² + 1)/[x(x − 1)²] dx = ln|x| − 2/(x − 1) + C",
+    "∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C",
+    "∫ (3x + 5)/[(x − 1)(x² + 4)] dx = (8/5) ln|x − 1| − (4/5) ln(x² + 4) + (7/10) arctan(x/2) + C",
+    "∫ dx/(x² + 4x + 8) = (1/2) arctan((x + 2)/2) + C (completing the square)",
+    "∫ dx/(x² + 1)² = x/(2(x² + 1)) + (1/2) arctan x + C (reduction formula)",
+    "Improper: ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C",
+    "Improper: ∫ (x³ + 1)/(x² − 1) dx = x²/2 + ln|x − 1| + C",
+    "Improper: ∫ x³/(x² + 1) dx = x²/2 − (1/2) ln(x² + 1) + C",
+    "Cover-up: ∫ (x + 1)/[(x − 1)(x − 2)(x − 3)] dx = ln|x − 1| − 3 ln|x − 2| + 2 ln|x − 3| + C",
+    "Complex: ∫ x/[(x − 1)²(x + 2)] dx = (2/9) ln|x − 1| − 1/(3(x − 1)) − (2/9) ln|x + 2| + C",
+    "Heaviside formula: A = P(r)/∏_{j≠i}(r − rⱼ) for a simple root r",
+    "Repeated-root formula: Aₘ = lim(x→r) [(x − r)^m P/Q]; Aₘ₋₁ = lim(x→r) d/dx [(x − r)^m P/Q]",
+    "Splitting quadratic numerator: (Ax + B)/(x² + bx + c) = (A/2)(2x + b)/(x² + bx + c) + (B − Ab/2)/(x² + bx + c)",
+    "Completing the square: x² + bx + c = (x + b/2)² + k² with k² = c − b²/4 > 0",
+    "Reduction formula: ∫ dx/(x² + a²)^n = x/(2(n − 1)a²(x² + a²)^{n−1}) + (2n − 3)/(2(n − 1)a²) ∫ dx/(x² + a²)^{n−1}",
+    "Verification: d/dx[(1/3) ln|(x − 1)/(x + 2)|] = 1/[(x − 1)(x + 2)]",
+    "Structural theorem: every rational-function integral is a combination of polynomials, logarithms, arctangents, and rational terms and nothing else",
+    "Common error: forgetting polynomial division for improper fractions",
+    "Common error: not factoring Q completely missing a factor gives the wrong form",
+    "Common error: wrong form for repeated linear factors (x−a)² requires A/(x−a) + B/(x−a)²",
+    "Common error: wrong form for irreducible quadratics requires (Ax+B)/(x²+bx+c), not A/(x²+bx+c)",
+    "Common error: wrong form for repeated quadratics requires (A₁x+B₁)/(x²+bx+c) + (A₂x+B₂)/(x²+bx+c)²",
+    "Common error: miscomputing the constants verify by recombining or checking values",
+    "Common error: forgetting absolute values in logs ln|x − r|, not ln(x − r)",
+    "Common error: forgetting 1/a in the arctangent ∫ dx/(x²+a²) = (1/a) arctan(x/a) + C",
+    "Common error: completing the square incorrectly x² + 4x + 8 = (x + 2)² + 4",
+    "Common error: not splitting the quadratic numerator need (A/2)(2x+b)/(x²+bx+c) + const/(x²+bx+c)",
+    "Common error: forgetting the reduction formula for higher powers of quadratics",
+    "Common error: forgetting the polynomial part after division integrate all terms",
+    "Common error: not verifying by differentiation",
   ],
 };
 

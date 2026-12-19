@@ -363,9 +363,13 @@ export default function Calculator({ definition }: CalculatorProps) {
           </div>
         </div>
 
-        <p className="mt-3 text-xs sm:text-sm text-gray-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-          {definition.description}
-        </p>
+        <div className="mt-3.5 px-3.5 py-2.5 rounded-xl bg-[#F0FDF4] dark:bg-emerald-950/30 border border-[#BBF7D0] dark:border-emerald-800/40 flex items-start gap-2.5 max-w-3xl">
+          <Info className="w-4 h-4 text-[#166534] dark:text-emerald-400 shrink-0 mt-0.5" />
+          <p className="text-xs sm:text-sm text-gray-700 dark:text-slate-200 leading-relaxed">
+            <span className="font-bold text-[#166534] dark:text-emerald-400">What this calculator can do: </span>
+            {definition.description}
+          </p>
+        </div>
 
         {/* Quick Example Suggestion Chip */}
         {definition.example && (
@@ -1163,11 +1167,13 @@ export default function Calculator({ definition }: CalculatorProps) {
                             </pre>
                           )}
 
-                          {step.explanation && (
-                            <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed pl-1">
-                              {step.explanation}
+                          <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-100 dark:border-emerald-800/40 flex items-start gap-2">
+                            <Info className="w-3.5 h-3.5 text-[#166534] dark:text-emerald-400 shrink-0 mt-0.5" />
+                            <p className="text-xs text-gray-700 dark:text-slate-300 leading-relaxed">
+                              <span className="font-bold text-[#166534] dark:text-emerald-400">Explanation: </span>
+                              {step.explanation || `Perform ${step.title.toLowerCase()} to advance toward the final solution.`}
                             </p>
-                          )}
+                          </div>
                         </div>
                       ))}
                     </motion.div>

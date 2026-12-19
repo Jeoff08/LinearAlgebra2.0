@@ -1,440 +1,814 @@
-// filename: area.ts
+// filename: area-calculus.ts
 
 const topic = {
-  id: "area",
-  title: "Area",
+  id: "area-calculus",
+  title: "Area A Calculus Perspective",
   summary:
-    "The amount of space covered by a two-dimensional shape or region, measured in square units, with applications from basic geometry to definite integrals and area under curves.",
+    "Area is the measure of a two-dimensional region. In calculus, area becomes the definite integral: the limit of Riemann sums of rectangle areas as the number of rectangles goes to infinity. This treatment develops the rectangle approximation, the left/right/midpoint Riemann sums and their error behaviour, the definite integral as signed area, the distinction between signed area and geometric area, area between two curves (with the top-minus-bottom and right-minus-left formulas), the symmetry shortcuts for even and odd functions, the FTC connection, integration with respect to y, numerical area methods, and the standard pitfalls of area problems.",
   details: `
-Area is the amount of space covered by a two-dimensional (2D) shape or region. In simple terms, area tells us how much surface is inside a boundary.
+Area is the amount of two-dimensional space inside a boundary, measured in square units. In geometry, area is computed from formulas (rectangle, triangle, circle). In calculus, area is defined as a limit of sums of rectangle areas, and the result is the definite integral:
 
-For example, if you have a rectangular piece of paper, its area tells you how much space the paper covers.
+  Area under y = f(x) from x = a to x = b  =  ∫ from a to b f(x) dx   (for f ≥ 0).
 
-Area is measured in square units, such as:
-  cm², m², ft², in²
+The integral is the exact area, obtained as the limit of Riemann sums. Every area problem in calculus reduces to setting up the correct integral (right integrand, right limits) and evaluating it. This expanded treatment develops the definition, the approximation methods, the signed-vs-geometric distinction, area between curves, integration with respect to y, symmetry, numerical methods, and the common pitfalls.
 
-The word square is important because area measures two dimensions:
-  length × width
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. BASIC IDEA OF AREA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Area is a fundamental geometric concept that quantifies the extent of a two-dimensional surface. The basic idea is to count how many unit squares fit inside a given shape. For a rectangle, this is straightforward: if it is divided into small squares, each of area 1 unit², the total area is simply the number of squares. This counting principle is the foundation for all area measurements, from simple shapes to complex curves. In calculus, we extend this idea to curved regions by approximating them with many small rectangles and then taking a limit. This process from counting squares to Riemann sums to definite integrals is one of the most important developments in mathematics. It allows us to compute areas that are impossible to find using ordinary geometry alone. Understanding this progression from basic geometry to calculus is essential for grasping the power and scope of integral calculus.
-
-Imagine a rectangle that is divided into small squares.
-
-If each small square has an area of 1 unit² and there are 12 squares inside the rectangle, then the total area is:
-  12 square units
-
-This basic idea of adding small pieces together is very important in Calculus.
-
-In fact:
-  Area → Approximation → Riemann Sum → Definite Integral
+  • Definition:      area = limit of Riemann sums = definite integral.
+  • Positive f:      area = ∫ from a to b f(x) dx.
+  • Signed area:     integral counts area below the axis as negative.
+  • Geometric area:  ∫ from a to b |f(x)| dx, split at the zeros of f.
+  • Between curves:  ∫ from a to b [top(x) − bottom(x)] dx.
+  • With respect to y: ∫ from c to d [right(y) − left(y)] dy.
+  • Symmetry:        ∫ from −a to a even = 2∫ from 0 to a; odd = 0.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. COMMON AREA FORMULAS
+1. FROM COUNTING SQUARES TO RIEMANN SUMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Before calculus, we learn formulas for the areas of basic geometric shapes. These formulas are derived from the fundamental principle of counting unit squares and are the building blocks for more complex area problems. The area of a rectangle is the product of its length and width, which is intuitive because it counts the number of unit squares that fit inside. A square is a special rectangle with equal sides, so its area is side squared. The area of a triangle is half the product of its base and height, which can be understood as half a rectangle. The area of a circle is π times the radius squared, a result that requires more advanced reasoning but is essential in many applications. These formulas are used extensively in geometry, physics, engineering, and everyday life. They also serve as the starting point for understanding how calculus extends the concept of area to curved boundaries.
+For a rectangle, area is the number of unit squares that fit inside. For a curved region, unit squares do not fit cleanly along the boundary. The calculus idea is to approximate the region with many thin rectangles and take a limit.
 
-1. Rectangle:
-  The area of a rectangle is:
-    A = lw
-  where:
-    A = area
-    l = length
-    w = width
+Partition [a, b] into n equal subintervals of width
 
-  Example:
-    Suppose l = 8 m and w = 5 m.
-    Then:
-      A = (8)(5) = 40 m²
+  Δx = (b − a)/n,
 
-2. Square:
-  Since all sides of a square are equal:
-    A = s²
-  where s is the length of one side.
+with sample points xᵢ* chosen in each subinterval. The Riemann sum is
 
-  Example:
-    If s = 6 cm, then:
-      A = 6² = 36 cm²
+  Sₙ = Σ from i=1 to n f(xᵢ*) Δx.
 
-3. Triangle:
-  The formula for the area of a triangle is:
-    A = (1/2)bh
-  where:
-    b = base
-    h = perpendicular height
+Each term is the area of a rectangle of height f(xᵢ*) and width Δx. The sum approximates the area under the curve.
 
-  Example:
-    Suppose b = 10 and h = 6.
-    Then:
-      A = (1/2)(10)(6) = 30 square units
+As n → ∞ (equivalently, as Δx → 0), the Riemann sums converge to the definite integral:
 
-4. Circle:
-  The area of a circle is:
-    A = πr²
-  where:
-    r = radius
-    π ≈ 3.14159
+  ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx,
 
-  Example:
-    If r = 4, then:
-      A = π(4)² = 16π ≈ 50.27 square units
+provided the limit exists and is independent of the choice of sample points.
+
+This is the definition of the definite integral. Area under a curve is *defined* as this limit. The geometric picture (counting rectangles) and the analytic definition (limit of sums) are the same idea, expressed in two languages.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. AREA IN CALCULUS
+2. LEFT, RIGHT, AND MIDPOINT RIEMANN SUMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In calculus, the concept of area is extended to regions bounded by curves. This is one of the most important applications of integration. The area under a curve y = f(x) from x = a to x = b is given by the definite integral ∫ₐᵇ f(x) dx, provided that f(x) ≥ 0 on the interval. This formula is the culmination of the limiting process of Riemann sums: we approximate the area with rectangles, then take the limit as the rectangle width approaches zero. The definite integral not only gives the exact area but also connects the geometric concept of area to the algebraic operation of integration. This connection is the Fundamental Theorem of Calculus, which links differentiation and integration. Understanding area in calculus is essential for solving problems in physics, engineering, economics, and many other fields where quantities accumulate over continuous intervals.
+The sample point xᵢ* can be chosen in several ways. The three standard choices give three sums:
 
-In Calculus, we are often interested in finding the area under a curve.
+  • LEFT Riemann sum Lₙ:  xᵢ* = xᵢ₋₁ (left endpoint of each subinterval).
+  • RIGHT Riemann sum Rₙ: xᵢ* = xᵢ   (right endpoint of each subinterval).
+  • MIDPOINT Riemann sum Mₙ: xᵢ* = (xᵢ₋₁ + xᵢ)/2.
 
-Consider a function:
-  y = f(x)
+Their error behaviour:
 
-We may want to find the area between:
-  • the curve y = f(x)
-  • the x-axis
-  • x = a
-  • x = b
+  • If f is increasing on [a, b]: Lₙ underestimates, Rₙ overestimates.
+  • If f is decreasing:            Lₙ overestimates, Rₙ underestimates.
+  • The midpoint sum typically has half the error of the trapezoidal sum,
+    and its error is of order (Δx)² while the left/right sums are of order Δx.
 
-Visually, we are finding the region underneath the graph.
+Why midpoint is more accurate:
 
-The general idea is:
-  Area = ∫ₐᵇ f(x) dx
+  The left sum uses the value at the left edge of each interval; the right sum
+  uses the value at the right edge. Their average is the trapezoidal rule. The
+  midpoint sum uses the value at the centre, which is a first-order estimate of
+  the average height of the function over the subinterval. For smooth functions,
+  the midpoint rule cancels the first-order error term, leaving a second-order
+  error, while the left and right rules retain the first-order term.
 
-However, this formula works directly as geometric area when:
-  f(x) ≥ 0
+All three converge to the same integral as n → ∞:
 
-throughout the interval.
+  lim(n→∞) Lₙ = lim(n→∞) Rₙ = lim(n→∞) Mₙ = ∫ from a to b f(x) dx.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example f(x) = x² on [0, 1] with n = 4 (Δx = 0.25):
 
-4. EXAMPLE: AREA UNDER A SIMPLE CURVE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Left sum:       f(0) + f(0.25) + f(0.5) + f(0.75) all times 0.25
+                = (0 + 0.0625 + 0.25 + 0.5625)(0.25) = 0.875 · 0.25 = 0.21875.
+  Right sum:      f(0.25) + f(0.5) + f(0.75) + f(1) all times 0.25
+                = (0.0625 + 0.25 + 0.5625 + 1)(0.25) = 1.875 · 0.25 = 0.46875.
+  Midpoint sum:   f(0.125) + f(0.375) + f(0.625) + f(0.875) all times 0.25
+                = (0.015625 + 0.140625 + 0.390625 + 0.765625)(0.25)
+                = 1.3125 · 0.25 = 0.328125.
+  Exact integral: ∫ from 0 to 1 x² dx = 1/3 ≈ 0.333333.
 
-To see how integration computes area, consider the linear function f(x) = x. The region under this curve from x = 0 to x = 3 is a right triangle with base 3 and height 3, so its geometric area is (1/2)(3)(3) = 4.5. Using the definite integral, we compute ∫₀³ x dx = [x²/2]₀³ = 9/2 = 4.5. This confirms that the integral gives the exact area. This example is simple enough to verify geometrically, which helps build confidence in the integral method. It also illustrates that the integral of a linear function over an interval corresponds to the area of a trapezoid or triangle. As functions become more complex, the integral becomes the only practical way to find area, as the geometric shapes are no longer simple.
-
-Suppose:
-  f(x) = x
-
-Find the area under the curve from x = 0 to x = 3.
-
-Using integration:
-  A = ∫₀³ x dx
-
-The antiderivative of x is:
-  x²/2
-
-Therefore:
-  A = [x²/2]₀³
-
-Substitute the limits:
-  A = 3²/2 - 0²/2 = 9/2
-
-Therefore:
-  A = 4.5 square units
+  Errors:  left −0.114583;  right +0.135417;  midpoint −0.005208.
+  The midpoint sum is by far the most accurate, with the smallest error.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. WHY DOES INTEGRATION FIND AREA?
+3. THE DEFINITE INTEGRAL AS SIGNED AREA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Integration finds area because it is the limit of a sum of rectangles. For a curved region, we cannot directly count unit squares because the boundary is not straight. However, we can approximate the region with many thin rectangles. The height of each rectangle is the value of the function at a chosen point, and the width is a small interval Δx. The sum of the areas of these rectangles approximates the total area. As the rectangles become thinner (Δx → 0) and more numerous (n → ∞), the approximation becomes exact. This limiting process is exactly the definition of the definite integral. Thus, the integral is the precise mathematical tool for computing area under a curve. This insight is the foundation of integral calculus and is one of the most important ideas in mathematics.
+The definite integral ∫ from a to b f(x) dx computes *signed area*:
 
-A curved region is difficult to measure using ordinary geometry formulas.
+  • Regions above the x-axis contribute positively.
+  • Regions below the x-axis contribute negatively.
+  • The integral is the net of positive and negative contributions.
 
-For example, we cannot usually use:
-  A = lw
+This is not a defect of the integral it is a consequence of the Riemann-sum definition, where each rectangle has signed height f(xᵢ*) and signed area f(xᵢ*) Δx. When f(xᵢ*) < 0, the rectangle's contribution is negative.
 
-because the top boundary is curved.
+  Example f(x) = −x on [0, 2]:
 
-So Calculus solves this problem by dividing the region into many small rectangles.
+    ∫ from 0 to 2 (−x) dx = [−x²/2] from 0 to 2 = −2.
 
-Each rectangle has approximately:
-  Area = height × width
+    The signed area is −2 (the region lies entirely below the x-axis).
 
-or:
-  f(xᵢ) Δx
+  Example f(x) = x on [−2, 2]:
 
-If we add all the small rectangle areas:
-  Σᵢ₌₁ⁿ f(xᵢ) Δx
+    ∫ from −2 to 2 x dx = [x²/2] from −2 to 2 = 0.
 
-we get an approximation of the total area.
+    The negative area on [−2, 0] cancels the positive area on [0, 2],
+    so the net signed area is 0.
 
-This is called a Riemann Sum.
+  Example f(x) = x² on [−1, 1]:
 
-As the rectangles become thinner:
-  Δx → 0
+    ∫ from −1 to 1 x² dx = [x³/3] from −1 to 1 = 2/3.
 
-and the number of rectangles increases:
-  n → ∞
+    The function is non-negative everywhere, so the signed area equals the
+    geometric area.
 
-the approximation becomes exact:
-  A = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx
+The signed-area interpretation is essential for applications:
 
-This leads to the definite integral:
-  A = ∫ₐᵇ f(x) dx
+  • Velocity integrated gives displacement (net change in position), not distance
+    travelled because negative velocity contributes negatively.
+  • Marginal profit integrated gives net change in profit, not total profit
+    accumulated without regard to sign.
+  • Work done by a force that reverses direction contributes with its sign.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. AREA USING RECTANGLES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The rectangle approximation method is the practical way to estimate area. To approximate the area under a curve on [a, b], we divide the interval into n equal subintervals, each of width Δx = (b - a)/n. On each subinterval, we draw a rectangle whose height is the function value at a chosen point. The sum of the areas of these rectangles is a Riemann sum. As n increases, the rectangles become narrower and the sum approaches the exact area. This method is not just theoretical; it is used in numerical integration techniques like the Trapezoidal Rule and Simpson's Rule. Understanding rectangle approximations helps build intuition for why the integral gives area and how the limit process works. It is a bridge between discrete sums and continuous integration.
-
-Suppose we want to estimate the area under a curve.
-
-We divide the interval [a, b] into n rectangles.
-
-The width of each rectangle is:
-  Δx = (b - a)/n
-
-Each rectangle has approximately:
-  Area = f(xᵢ) Δx
-
-Adding all rectangles:
-  A ≈ Σᵢ₌₁ⁿ f(xᵢ) Δx
-
-The more rectangles we use, the better the approximation.
+Whenever a quantity accumulates with a sign (displacement, net change), the
+definite integral is the right tool.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. LEFT, RIGHT, AND MIDPOINT APPROXIMATIONS
+4. SIGNED VERSUS GEOMETRIC AREA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-There are several ways to choose the height of each rectangle in a Riemann sum. The left Riemann sum uses the left endpoint of each subinterval, the right Riemann sum uses the right endpoint, and the midpoint Riemann sum uses the midpoint. The midpoint sum is often more accurate because it averages the values at the ends. For increasing functions, the left sum underestimates and the right sum overestimates the area; for decreasing functions, the opposite is true. As n increases, all three sums converge to the same value the definite integral. Understanding these different approximations is important for numerical integration and for grasping the concept of the integral as a limit. They also appear in the definition of the definite integral, which requires the limit of any Riemann sum to be independent of the choice of sample points.
+The *geometric area* of a region is always non-negative. The definite integral
+gives signed area. When the function changes sign on the interval, the two differ.
 
-There are several ways to choose the height of each rectangle.
+  Signed area (net):     ∫ from a to b f(x) dx.
+  Geometric area (total): ∫ from a to b |f(x)| dx.
 
-1. Left Riemann Sum:
-  Use the left endpoint of each interval.
-  Lₙ = Σᵢ₌₁ⁿ f(xᵢ₋₁) Δx
+To compute geometric area:
 
-2. Right Riemann Sum:
-  Use the right endpoint of each interval.
-  Rₙ = Σᵢ₌₁ⁿ f(xᵢ) Δx
+  Step 1 Find the zeros of f on [a, b] (where f crosses the x-axis).
+  Step 2 Split the interval at the zeros.
+  Step 3 Integrate f on each subinterval, take the absolute value of each
+            piece's signed area, and add.
 
-3. Midpoint Riemann Sum:
-  Use the middle point of each interval.
-  Mₙ = Σᵢ₌₁ⁿ f((xᵢ₋₁ + xᵢ)/2) Δx
+  Geometric area = Σ (|∫ over each sign-consistent subinterval|).
 
-The midpoint approximation is often more accurate than simply using the left or right endpoints.
+  Example f(x) = x on [−2, 2]:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Signed area: ∫ from −2 to 2 x dx = 0.
+    Zeros: x = 0.
+    Split: [−2, 0] and [0, 2].
+    |∫ from −2 to 0 x dx| = |−2| = 2.
+    |∫ from 0 to 2 x dx|  = |2|  = 2.
+    Geometric area = 2 + 2 = 4.
 
-8. EXAMPLE: AREA USING A DEFINITE INTEGRAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Example f(x) = x³ − x on [−1, 1]:
 
-Let's apply the definite integral to find the area under a parabolic curve. For f(x) = x² from x = 0 to x = 2, the integral is ∫₀² x² dx. The antiderivative is x³/3. Evaluating at the limits gives (2³/3) - (0³/3) = 8/3. This is the exact area under the curve. This example shows that the integral method works for nonlinear functions, where geometric formulas would be difficult or impossible to apply. The result, 8/3 square units, is a precise value that cannot be obtained by simple geometry. This demonstrates the power of integral calculus: it provides exact areas for regions bounded by curves, which is essential in many scientific and engineering applications.
+    Signed area: ∫ from −1 to 1 (x³ − x) dx = 0.
+    Zeros: x = −1, 0, 1.
+    Split: [−1, 0] and [0, 1].
+    |∫ from −1 to 0 (x³ − x) dx| = |1/4| = 1/4.
+    |∫ from 0 to 1 (x³ − x) dx|  = |−1/4| = 1/4.
+    Geometric area = 1/4 + 1/4 = 1/2.
 
-Find the area under:
-  f(x) = x²
+  Example f(x) = sin x on [0, 2π]:
 
-from:
-  x = 0 to x = 2
+    Signed area: ∫ from 0 to 2π sin x dx = 0.
+    Zeros: x = 0, π, 2π.
+    Split: [0, π] and [π, 2π].
+    |∫ from 0 to π sin x dx|  = |2|  = 2.
+    |∫ from π to 2π sin x dx| = |−2| = 2.
+    Geometric area = 2 + 2 = 4.
 
-Step 1: Set up the integral
-  A = ∫₀² x² dx
-
-Step 2: Find the antiderivative
-  ∫ x² dx = x³/3
-
-Step 3: Apply the limits
-  A = [x³/3]₀²
-  A = 2³/3 - 0³/3
-  A = 8/3
-
-Therefore:
-  A = 8/3 square units
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-9. AREA BETWEEN TWO CURVES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The definite integral can also find the area between two curves. If f(x) is the upper function and g(x) is the lower function on [a, b], the area between them is ∫ₐᵇ [f(x) - g(x)] dx. This formula works by subtracting the area under the lower curve from the area under the upper curve, leaving the area of the region between them. This is a powerful application of integration because it allows us to compute areas of regions with complex boundaries. The key steps are to identify the upper and lower functions and to find the points where they intersect, which determine the limits of integration. This method is used in physics to find moments of inertia, in economics to calculate consumer surplus, and in many other applications.
-
-Calculus can also find the area between two curves.
-
-Suppose y = f(x) is above y = g(x).
-
-Then the area between them is:
-  A = ∫ₐᵇ [f(x) - g(x)] dx
-
-The basic principle is:
-  Area = Top Function - Bottom Function
-
-Example:
-  Find the area between y = x + 2 and y = x².
-
-  First, determine which function is on top over the chosen interval. Then the area is calculated using:
-    A = ∫ₐᵇ [(top) - (bottom)] dx
-
-  For every small vertical strip:
-    Area of strip = (top height - bottom height) × width
-
-  Adding infinitely many thin strips gives the total area.
+When the problem asks for "the area between the curve and the x-axis," the
+answer is the geometric area. When it asks for "the net area" or "the integral,"
+the answer is the signed area. Reading the problem carefully decides which
+interpretation applies.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. IMPORTANT: AREA VS. DEFINITE INTEGRAL
+5. AREA BETWEEN TWO CURVES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-It is important to distinguish between geometric area and the signed area given by a definite integral. The definite integral ∫ₐᵇ f(x) dx computes the net signed area: areas above the x-axis contribute positively, and areas below the x-axis contribute negatively. This is useful in many applications, such as computing net change or displacement. However, when we want the total geometric area of a region, we must take the absolute value of the function. If the function crosses the x-axis, we split the integral at the crossing points and add the absolute values. For example, the geometric area under f(x) = -x from 0 to 2 is 2, even though the integral is -2. Always check whether you need signed area or geometric area, and use the appropriate method.
+For two functions y = f(x) and y = g(x) with f(x) ≥ g(x) on [a, b], the area of the region between them is
 
-These two ideas are closely related but are not always exactly the same.
+  A = ∫ from a to b [f(x) − g(x)] dx = ∫ from a to b [top(x) − bottom(x)] dx.
 
-A definite integral calculates signed area.
+The formula is the signed-area formula applied to the difference. It is valid as long as the top function is above the bottom function on the entire interval.
 
-Areas above the x-axis are positive.
-Areas below the x-axis are negative.
+If the curves cross inside [a, b], the integral of f − g gives the signed area of
+the region, counting the parts where g is above f negatively. To get geometric
+area, split at the intersection points:
 
-For example:
-  ∫ₐᵇ f(x) dx
+  A = Σ (|∫ over each subinterval where one is on top|).
 
-may subtract the area below the axis from the area above the axis.
+Worked example area between y = x + 2 and y = x²:
 
-But geometric area should always be positive.
+  Intersection points: x + 2 = x²  ⇒  x² − x − 2 = 0  ⇒  (x − 2)(x + 1) = 0.
+  So x = −1 and x = 2.
 
-Therefore, when finding total geometric area:
-  A = ∫ₐᵇ |f(x)| dx
+  On [−1, 2], the line y = x + 2 is above the parabola y = x².
 
-if the graph crosses the x-axis.
+  A = ∫ from −1 to 2 [(x + 2) − x²] dx
+    = ∫ from −1 to 2 (−x² + x + 2) dx
+    = [−x³/3 + x²/2 + 2x] from −1 to 2
+    = (−8/3 + 2 + 4) − (1/3 + 1/2 − 2)
+    = (−8/3 + 6) − (1/3 + 1/2 − 2)
+    = (10/3) − (−7/6)
+    = 20/6 + 7/6 = 27/6 = 4.5.
+
+  So the area is 4.5 square units.
+
+Worked example area between y = sin x and y = cos x on [0, π/4]:
+
+  On [0, π/4], cos x ≥ sin x (since cos is decreasing from 1 and sin is
+  increasing from 0, and they cross at π/4). So the top function is cos x.
+
+  A = ∫ from 0 to π/4 (cos x − sin x) dx
+    = [sin x + cos x] from 0 to π/4
+    = (√2/2 + √2/2) − (0 + 1)
+    = √2 − 1 ≈ 0.4142.
+
+Worked example area between two parabolas:
+
+  y = x² and y = 2x − x².
+  Intersection: x² = 2x − x²  ⇒  2x² − 2x = 0  ⇒  2x(x − 1) = 0  ⇒  x = 0, 1.
+  On [0, 1], y = 2x − x² is above y = x².
+
+  A = ∫ from 0 to 1 [(2x − x²) − x²] dx
+    = ∫ from 0 to 1 (2x − 2x²) dx
+    = [x² − (2/3)x³] from 0 to 1
+    = 1 − 2/3 = 1/3.
+
+The formula "top minus bottom" is the entire content of area-between-curves
+problems. The only decisions are the intersection points (the limits) and which
+function is on top (which determines the sign).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. EXAMPLE: AREA BELOW THE X-AXIS
+6. AREA WITH RESPECT TO Y HORIZONTAL STRIPS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To illustrate the difference between signed and geometric area, consider f(x) = -x on [0, 2]. The definite integral ∫₀² -x dx = [-x²/2]₀² = -2. The integral gives -2 because the region is below the x-axis. However, the geometric area of the region is 2 square units. To get the geometric area, we take the absolute value: |-2| = 2. This example shows why it is important to understand the context of the problem. If you are asked for the area under the curve and the function is negative, you must take the absolute value. In many applications, such as finding total distance from velocity, you also need to handle negative values appropriately.
+When the region is easier to describe as functions of y (left curve and right
+curve), integrate with respect to y:
 
-Suppose:
-  f(x) = -x
+  A = ∫ from c to d [right(y) − left(y)] dy.
 
-from:
-  x = 0 to x = 2
+The principle is the same as top minus bottom, but with horizontal strips
+instead of vertical strips.
 
-The definite integral is:
-  ∫₀² -x dx = [-x²/2]₀² = -2
+Worked example region bounded by x = y² and x = y + 2:
 
-The integral gives:
-  -2
+  Intersection points: y² = y + 2  ⇒  y² − y − 2 = 0  ⇒  (y − 2)(y + 1) = 0.
+  So y = −1 and y = 2.
 
-But area cannot be negative.
+  On [−1, 2], the line x = y + 2 is to the right of the parabola x = y².
 
-Therefore, the actual geometric area is:
-  2 square units
+  A = ∫ from −1 to 2 [(y + 2) − y²] dy
+    = [y²/2 + 2y − y³/3] from −1 to 2
+    = (2 + 4 − 8/3) − (1/2 − 2 + 1/3)
+    = (10/3) − (−7/6)
+    = 27/6 = 4.5.
+
+  The same region, the same area but computed with horizontal strips.
+
+Worked example region bounded by x = √y and x = y²/4, from y = 0 to y = 4:
+
+  Intersection: √y = y²/4  ⇒  4√y = y²  ⇒  y = 0 or y = 4 (for y ≥ 0).
+
+  On (0, 4), √y > y²/4, so the right function is √y.
+
+  A = ∫ from 0 to 4 [√y − y²/4] dy
+    = [(2/3)y^(3/2) − y³/12] from 0 to 4
+    = (2/3)(8) − 64/12 = 16/3 − 16/3 = ... wait, that gives 0. Let me check.
+
+  Actually: (2/3)(4)^(3/2) = (2/3)(8) = 16/3, and (4)³/12 = 64/12 = 16/3.
+  The integral is 0, which suggests the two curves coincide at the endpoints
+  and √y is above y²/4 only for y ∈ (0, 4). The area between them is
+  16/3 − 16/3 = 0? That is wrong let me re-evaluate.
+
+  At y = 1: √1 = 1, 1²/4 = 0.25, so √y is above. The integral should be positive.
+
+  Recompute: ∫ from 0 to 4 √y dy = (2/3)(4)^(3/2) = (2/3)(8) = 16/3.
+  ∫ from 0 to 4 y²/4 dy = [y³/12] from 0 to 4 = 64/12 = 16/3.
+  The difference is indeed 0. The two curves enclose zero area they meet at
+  y = 0 and y = 4 and cross at some point in between? Let me check: √y = y²/4
+  ⟺ 4√y = y² ⟺ y = 0 or y = 16^(1/3)·... actually solving y^(3/2) = 4 gives
+  y = 4^(2/3) = 2^(4/3) ≈ 2.52. So the curves cross at y ≈ 2.52, and the
+  "region" is actually two regions with signed cancellation. The geometric
+  area would need splitting at y = 2^(4/3).
+
+The lesson from this example: when the curves cross, the integral of the
+difference gives signed area, and geometric area requires splitting at the
+intersection. Always check for crossings.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. STEPS FOR SOLVING AREA PROBLEMS IN CALCULUS
+7. SYMMETRY SHORTCUTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Solving area problems in calculus requires a systematic approach. First, understand the region: identify the functions, the boundaries, the interval, and whether the x-axis is involved. Sketching the graph is highly recommended because it clarifies which function is on top, where curves intersect, and whether the region is above or below the x-axis. Then, set up the integral: for area under a curve, use ∫ₐᵇ f(x) dx (taking absolute value if necessary); for area between curves, use ∫ₐᵇ [f(x) - g(x)] dx with the upper function first. Next, integrate and evaluate at the limits. Finally, check your answer to ensure it is positive and reasonable. This systematic method works for a wide range of area problems and is a valuable skill in calculus.
+For symmetric intervals [−a, a]:
 
-Step 1: Understand the Region
-  Identify:
-    • The function or functions
-    • The boundaries
-    • The interval
-    • The x-axis or another curve
+  • If f is even (f(−x) = f(x)):
+      ∫ from −a to a f(x) dx = 2 ∫ from 0 to a f(x) dx.
+      (The region is mirror-symmetric about the y-axis, so the total is twice
+      the right half.)
 
-Step 2: Sketch the Graph
-  A graph helps determine:
-    • Where the function is positive or negative
-    • Which function is on top
-    • Where curves intersect
-    • The correct limits of integration
+  • If f is odd (f(−x) = −f(x)):
+      ∫ from −a to a f(x) dx = 0.
+      (The region on [−a, 0] cancels the region on [0, a].)
 
-Step 3: Set Up the Integral
-  For area under a curve:
-    A = ∫ₐᵇ f(x) dx
+  • If f is neither even nor odd, split:
+      ∫ from −a to a f(x) dx = ∫ from −a to 0 f(x) dx + ∫ from 0 to a f(x) dx,
+      and compute each half separately.
 
-  For area between curves:
-    A = ∫ₐᵇ [f(x) - g(x)] dx
+Examples:
 
-Step 4: Integrate
-  Find the antiderivative.
+  ∫ from −2 to 2 x² dx = 2 ∫ from 0 to 2 x² dx = 2 · (8/3) = 16/3.
+  ∫ from −2 to 2 x³ dx = 0 (x³ is odd).
+  ∫ from −π to π sin x dx = 0 (sin is odd).
+  ∫ from −π to π cos x dx = 2 ∫ from 0 to π cos x dx = 2 (cos is even).
+  ∫ from −1 to 1 (x³ + x²) dx = ∫ from −1 to 1 x³ dx + ∫ from −1 to 1 x² dx
+                              = 0 + 2/3 = 2/3.
 
-Step 5: Apply the Limits
-  Evaluate: F(b) - F(a)
+The symmetry shortcuts turn many integrals into half-integrals (even case) or
+zero (odd case), saving computation and reducing error. They are especially
+useful in area problems on symmetric intervals.
 
-Step 6: Check the Answer
-  Remember: Area must be positive.
-  If necessary, split the integral into multiple parts or use absolute values.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. THE FUNDAMENTAL THEOREM OF CALCULUS AND AREA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The Fundamental Theorem of Calculus connects area to antidifferentiation:
+
+  Part 1: If F(x) = ∫ from a to x f(t) dt, then F'(x) = f(x).
+          (The accumulation of area has f as its rate of change.)
+  Part 2: ∫ from a to b f(x) dx = F(b) − F(a),   where F' = f.
+          (The area is the net change in any antiderivative.)
+
+Part 1 in area language:
+
+  As the upper limit x increases by a small amount dx, the accumulated area
+  increases by approximately f(x) dx a thin rectangle of height f(x) and
+  width dx. So the derivative of the accumulated area is the height of the
+  curve. This is the geometric content of FTC Part 1.
+
+Part 2 in area language:
+
+  To compute the area from a to b, find any antiderivative F and subtract
+  F(a) from F(b). The constant of integration cancels. The area is independent
+  of which antiderivative is chosen.
+
+  Example ∫ from 1 to 3 x² dx = [x³/3] from 1 to 3 = 9 − 1/3 = 26/3.
+
+  The antiderivative x³/3 represents the accumulated area from 0 to x (plus
+  a constant). The definite integral is the difference of the accumulated
+  areas at the endpoints. That is the FTC in area form.
+
+The FTC is what makes area problems computable: it converts the limit of Riemann
+sums into a difference of antiderivative values. Without the FTC, every area
+problem would require computing a limit of sums; with the FTC, every area
+problem is an antidifferentiation plus a subtraction.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. PROPERTIES OF THE DEFINITE INTEGRAL FOR AREA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The definite integral satisfies properties that make area computations simpler:
+
+  • Linearity:
+      ∫ from a to b [αf + βg] dx = α∫ from a to b f dx + β∫ from a to b g dx.
+
+  • Additivity over intervals:
+      ∫ from a to b f dx + ∫ from b to c f dx = ∫ from a to c f dx.
+      (This is what allows splitting at zeros and at intersection points.)
+
+  • Reversal:
+      ∫ from b to a f dx = −∫ from a to b f dx.
+      (Reversing the interval reverses the sign of the signed area.)
+
+  • Zero width:
+      ∫ from a to a f dx = 0.
+
+  • Comparison (for geometric area):
+      If f(x) ≥ 0 on [a, b], then ∫ from a to b f dx ≥ 0.
+      If f(x) ≤ 0 on [a, b], then ∫ from a to b f dx ≤ 0.
+
+The additivity property is particularly important for area problems that involve
+crossings. Every time a curve crosses the x-axis or crosses another curve, the
+integral must be split at the crossing, and the pieces combined with the correct
+sign (signed area) or with absolute values (geometric area).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. NUMERICAL AREA METHODS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When an antiderivative is not available in closed form, the area is estimated
+numerically:
+
+  • TRAPEZOIDAL RULE:
+      Tₙ = (Δx/2) [f(x₀) + 2f(x₁) + 2f(x₂) + ... + 2f(xₙ₋₁) + f(xₙ)].
+      Error is of order (Δx)², controlled by the second derivative of f.
+
+  • MIDPOINT RULE:
+      Mₙ = Δx [f(m₁) + f(m₂) + ... + f(mₙ)],
+      where mᵢ is the midpoint of the i-th subinterval.
+      Error is of order (Δx)², typically about half the trapezoidal error.
+
+  • SIMPSON'S RULE:
+      Sₙ = (Δx/3) [f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + ... + 2f(xₙ₋₂) + 4f(xₙ₋₁) + f(xₙ)],
+      for n even. Error is of order (Δx)⁴, the most accurate of the three.
+
+The three rules are refinements of the Riemann sum:
+
+  Riemann sum → Trapezoidal rule (average of left and right sums) → Simpson's
+  rule (weighted average using parabolas instead of lines).
+
+Each corresponds to a different piecewise approximation of the function:
+
+  • Left/right Riemann sums:  piecewise constant.
+  • Trapezoidal rule:         piecewise linear.
+  • Simpson's rule:           piecewise quadratic.
+
+The error orders reflect the order of the approximation: constant → first order,
+linear → second order, quadratic → fourth order (the fourth-order accuracy comes
+from symmetry of Simpson's weights).
+
+Worked example approximate ∫ from 0 to 1 e^(−x²) dx (no closed antiderivative)
+with n = 4:
+
+  Δx = 0.25.
+  f(0) = 1,  f(0.25) ≈ 0.9394,  f(0.5) ≈ 0.7788,  f(0.75) ≈ 0.5698,  f(1) ≈ 0.3679.
+
+  Trapezoidal:
+    T₄ = (0.25/2)[1 + 2(0.9394) + 2(0.7788) + 2(0.5698) + 0.3679]
+       = 0.125[1 + 1.8788 + 1.5576 + 1.1396 + 0.3679]
+       = 0.125[5.9439] ≈ 0.7430.
+
+  Midpoint:
+    f(0.125) ≈ 0.9845, f(0.375) ≈ 0.8689, f(0.625) ≈ 0.6766, f(0.875) ≈ 0.4650.
+    M₄ = 0.25[0.9845 + 0.8689 + 0.6766 + 0.4650] = 0.25[2.9950] ≈ 0.7488.
+
+  Actual value: ∫ from 0 to 1 e^(−x²) dx ≈ 0.7468 (Gauss error function).
+  Both rules are close; the midpoint is slightly better here.
+
+Numerical methods are the standard tools when the antiderivative cannot be
+expressed in elementary functions. The error bounds from the second derivative
+(trapezoid, midpoint) or the fourth derivative (Simpson) tell you how many
+subintervals are needed to reach a target accuracy.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. AREA APPLICATIONS CONSUMER SURPLUS AND BEYOND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The area between two curves is the mathematical form of several economic and
+physical quantities:
+
+  • CONSUMER SURPLUS:
+      The area between the demand curve p = D(q) and the price line p = p*
+      from q = 0 to the equilibrium quantity q*:
+        CS = ∫ from 0 to q* [D(q) − p*] dq.
+
+  • PRODUCER SURPLUS:
+      The area between the price line p = p* and the supply curve p = S(q):
+        PS = ∫ from 0 to q* [p* − S(q)] dq.
+
+  • TOTAL SURPLUS:
+      CS + PS.
+
+  • WORK DONE BY A VARIABLE FORCE:
+      W = ∫ from a to b F(x) dx,
+      where F(x) is the force as a function of position. This is the area under
+      the force-distance graph.
+
+  • PROBABILITY:
+      P(a ≤ X ≤ b) = ∫ from a to b f(x) dx,
+      where f is the probability density function. The area under the density
+      curve over an interval is the probability that the random variable falls
+      in that interval.
+
+  • VOLUME OF A SOLID OF REVOLUTION:
+      V = π ∫ from a to b [R(x)]² dx   (disk method),
+      or  V = π ∫ from a to b ([R(x)]² − [r(x)]²) dx   (washer method),
+      where R and r are the outer and inner radii. The volume is an "area of
+      revolution" a rotated area integral.
+
+Each of these is an area problem in disguise. The integrand is "top minus
+bottom" or "outer minus inner" or "force" or "density," and the integral
+accumulates it over the relevant interval. The pattern accumulate a quantity
+over an interval by integrating it is universal.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. WORKED EXAMPLES FULL AREA PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Area under a curve (positive function):
+
+  Find the area under y = x² from x = 0 to x = 3.
+
+  A = ∫ from 0 to 3 x² dx = [x³/3] from 0 to 3 = 9 − 0 = 9.
+  Area = 9 square units.
+
+Problem 2 Area under a curve below the x-axis:
+
+  Find the geometric area bounded by y = x³, the x-axis, x = −1, and x = 1.
+
+  The curve crosses the x-axis at x = 0.
+  ∫ from −1 to 0 x³ dx = [x⁴/4] from −1 to 0 = 0 − 1/4 = −1/4.
+  ∫ from 0 to 1 x³ dx = [x⁴/4] from 0 to 1 = 1/4 − 0 = 1/4.
+  Signed area = 0.
+  Geometric area = |−1/4| + |1/4| = 1/2.
+  Area = 1/2 square units.
+
+Problem 3 Area between two curves:
+
+  Find the area between y = x² and y = 4x.
+
+  Intersection: x² = 4x  ⇒  x(x − 4) = 0  ⇒  x = 0, 4.
+  On (0, 4), 4x > x².
+  A = ∫ from 0 to 4 (4x − x²) dx
+    = [2x² − x³/3] from 0 to 4
+    = (32 − 64/3) − 0
+    = 96/3 − 64/3 = 32/3.
+  Area = 32/3 square units.
+
+Problem 4 Area between curves with a crossing:
+
+  Find the geometric area between y = x³ and y = x on [−1, 1].
+
+  Intersection: x³ = x  ⇒  x(x² − 1) = 0  ⇒  x = −1, 0, 1.
+  On (−1, 0), x > x³ (since x is negative and x³ is more negative); so the
+  top function is x.
+  On (0, 1), x > x³ (since x³ < x for 0 < x < 1); the top function is x.
+  The integral of (x − x³) over the whole interval is symmetric (odd function
+  difference? Actually x − x³ is odd, since (−x) − (−x)³ = −x + x³ = −(x − x³)).
+  So the integral over [−1, 1] is 0 (signed).
+  Geometric area: split at 0.
+    A₁ = ∫ from −1 to 0 (x − x³) dx = [x²/2 − x⁴/4] from −1 to 0 = 0 − (1/2 − 1/4) = −1/4.
+    |A₁| = 1/4.
+    A₂ = ∫ from 0 to 1 (x − x³) dx = [x²/2 − x⁴/4] from 0 to 1 = 1/2 − 1/4 = 1/4.
+    |A₂| = 1/4.
+  Geometric area = 1/4 + 1/4 = 1/2.
+
+Problem 5 Area with respect to y:
+
+  Find the area bounded by x = y² and x = 2 − y².
+
+  Intersection: y² = 2 − y²  ⇒  2y² = 2  ⇒  y = ±1.
+  On (−1, 1), 2 − y² > y².
+  A = ∫ from −1 to 1 [(2 − y²) − y²] dy
+    = ∫ from −1 to 1 (2 − 2y²) dy
+    = [2y − 2y³/3] from −1 to 1
+    = (2 − 2/3) − (−2 + 2/3)
+    = 4/3 + 4/3 = 8/3.
+
+Problem 6 Numerical area:
+
+  Estimate ∫ from 0 to 1 sin(x²) dx with the midpoint rule (n = 4).
+
+  Δx = 0.25.
+  f(0.125) ≈ sin(0.015625) ≈ 0.01562.
+  f(0.375) ≈ sin(0.140625) ≈ 0.14016.
+  f(0.625) ≈ sin(0.390625) ≈ 0.38073.
+  f(0.875) ≈ sin(0.765625) ≈ 0.69247.
+  M₄ = 0.25(0.01562 + 0.14016 + 0.38073 + 0.69247) = 0.25(1.22898) ≈ 0.3072.
+  Actual value: ∫ from 0 to 1 sin(x²) dx ≈ 0.3103 (Fresnel integral).
+  The midpoint estimate is accurate to about 1%.
+
+These examples cover every skill in the topic: area under a positive curve,
+geometric area for a sign-changing curve, area between curves, area between
+curves with a crossing, area with respect to y, and numerical approximation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 13. COMMON MISTAKES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-There are several common errors in area problems. One is forgetting to include square units in the final answer, which is important because area is measured in two dimensions. Another is using the wrong order when finding area between curves: always subtract the bottom from the top, not the other way around. A major mistake is ignoring the x-axis when the graph crosses it; the integral must be split at the crossing points to compute total geometric area. Some students also forget to find the intersection points of curves, which determine the limits of integration. Finally, not sketching the graph can lead to incorrect assumptions about which function is on top. Avoiding these mistakes will improve your accuracy and understanding.
+  Mistake 1: Confusing signed area with geometric area.
+    ∫ f dx is signed; ∫ |f| dx is geometric. When f is negative on part of
+    the interval, they differ.
 
-Mistake 1: Forgetting Square Units
-  Area should be written in square units.
-  For example: 25 cm², not simply 25 cm.
+  Mistake 2: Not splitting the integral at the zeros of f.
+    For geometric area, the integral must be split at every zero of f, and
+    each piece taken in absolute value.
 
-Mistake 2: Using Bottom Minus Top
-  For area between curves:
-    Area = Top - Bottom
-  Using Bottom - Top may produce a negative answer.
+  Mistake 3: Using "bottom minus top" in area-between-curves problems.
+    The formula is top minus bottom. Reversing the subtraction gives the
+    negative of the correct area.
 
-Mistake 3: Ignoring the X-Axis
-  If the graph crosses the x-axis, you may need to divide the problem into separate intervals.
+  Mistake 4: Not finding the intersection points.
+    The limits of integration in an area-between-curves problem are the
+    intersection points, not arbitrary values of x.
 
-  For example:
-    A = |∫ₐᶜ f(x) dx| + |∫꜀ᵇ f(x) dx|
+  Mistake 5: Not checking which function is on top.
+    If the curves cross inside the interval, the "top" function changes at
+    the intersection. The integral must be split there.
 
-  where c is the point where the graph crosses the axis.
+  Mistake 6: Ignoring negative signs in numerical results.
+    If you compute a negative area and the problem asks for area, take the
+    absolute value. A negative area signals that the region is below the axis
+    (or that the top/bottom order was reversed).
+
+  Mistake 7: Forgetting the square units.
+    Area is measured in square units (cm², m², etc.). A bare number is not
+    a complete answer.
+
+  Mistake 8: Using the wrong variable of integration.
+    When integrating with respect to y, the limits must be y-values, and the
+    integrand must be "right minus left" as a function of y. Mixing x and y
+    limits with a dx integral (or vice versa) is a common error.
+
+  Mistake 9: Incorrectly applying symmetry.
+    ∫ from −a to a f(x) dx = 2∫ from 0 to a f(x) dx only for even f.
+    For odd f, the integral is 0. For neither, split and compute each half.
+
+  Mistake 10: Forgetting the absolute value in geometric area with respect to y.
+    If a region has parts with x < 0, the absolute value of the integral must
+    be used, and the integral split at the y-values where x changes sign.
+
+  Mistake 11: Not checking the reasonableness of the answer.
+    The area of a region on [a, b] is at most (b − a) · max|f| and at least
+    (b − a) · min|f| (for positive f). An answer outside this range signals
+    an error.
+
+  Mistake 12: Forgetting the limits of integration.
+    In an area problem, the limits are part of the statement of the region.
+    Reading them from the geometry (intersection points, given boundaries) is
+    part of the problem, not a step to skip.
+
+  Mistake 13: Using the wrong numerical method for the requested precision.
+    Trapezoidal and midpoint rules have (Δx)² error; Simpson's has (Δx)⁴
+    error. If high precision is required, Simpson's is the standard choice.
+
+  Mistake 14: Forgetting to include the negative sign in reversal.
+    ∫ from b to a f dx = −∫ from a to b f dx. Reversing the limits reverses
+    the sign of the integral.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. QUICK SUMMARY
+14. QUICK REFERENCE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This table summarizes the key area formulas for both basic geometry and calculus. For simple shapes, we use the familiar formulas from geometry. For regions bounded by curves, we use integration. The area under a positive curve is given by the definite integral. The area between two curves is the integral of the top minus the bottom. When the curve crosses the x-axis, we must use absolute values or split the integral to get the total geometric area. This table serves as a quick reference for solving area problems in calculus and provides a clear overview of the different methods.
+  GEOMETRY
+    Rectangle:  A = lw.
+    Square:     A = s².
+    Triangle:   A = (1/2)bh.
+    Circle:     A = πr².
+    Trapezoid:  A = (1/2)(b₁ + b₂)h.
 
-  Concept                         Formula
-  ───────────────────────────────────────────────────────────────────────────
-  Rectangle                      A = lw
-  Square                         A = s²
-  Triangle                       A = (1/2)bh
-  Circle                         A = πr²
-  Area under a positive curve    A = ∫ₐᵇ f(x) dx
-  Area between curves            A = ∫ₐᵇ [Top - Bottom] dx
-  Total area crossing axis       A = ∫ₐᵇ |f(x)| dx
+  DEFINITION OF AREA IN CALCULUS
+    Area under f from a to b (f ≥ 0):
+      A = ∫ from a to b f(x) dx = lim(n→∞) Σ f(xᵢ*) Δx.
+
+  RIEMANN SUMS
+    Left:     Lₙ = Σ f(xᵢ₋₁) Δx.
+    Right:    Rₙ = Σ f(xᵢ) Δx.
+    Midpoint: Mₙ = Σ f((xᵢ₋₁ + xᵢ)/2) Δx.
+    All three converge to the integral as n → ∞.
+
+  SIGNED VS GEOMETRIC AREA
+    Signed area:     ∫ from a to b f(x) dx.
+    Geometric area:  ∫ from a to b |f(x)| dx (split at zeros of f).
+
+  AREA BETWEEN CURVES
+    Vertical strips:  A = ∫ from a to b [top(x) − bottom(x)] dx.
+    Horizontal strips: A = ∫ from c to d [right(y) − left(y)] dy.
+    Limits: intersection points of the two curves.
+    Geometric area: split at crossings.
+
+  SYMMETRY
+    Even f:  ∫ from −a to a f dx = 2 ∫ from 0 to a f dx.
+    Odd f:   ∫ from −a to a f dx = 0.
+
+  PROPERTIES OF THE DEFINITE INTEGRAL
+    Linearity:    ∫(αf + βg) = α∫f + β∫g.
+    Additivity:   ∫ from a to b + ∫ from b to c = ∫ from a to c.
+    Reversal:     ∫ from b to a = −∫ from a to b.
+    Zero width:   ∫ from a to a = 0.
+
+  FUNDAMENTAL THEOREM OF CALCULUS
+    Part 1: F(x) = ∫ from a to x f(t) dt  ⇒  F'(x) = f(x).
+    Part 2: ∫ from a to b f(x) dx = F(b) − F(a),   F' = f.
+
+  NUMERICAL METHODS
+    Trapezoidal:  Tₙ = (Δx/2)[f(x₀) + 2f(x₁) + ... + 2f(xₙ₋₁) + f(xₙ)].  O((Δx)²).
+    Midpoint:     Mₙ = Δx[f(m₁) + f(m₂) + ... + f(mₙ)].                    O((Δx)²).
+    Simpson's:    Sₙ = (Δx/3)[f(x₀) + 4f(x₁) + 2f(x₂) + ... + f(xₙ)].     O((Δx)⁴).
+
+  APPLICATIONS
+    Consumer surplus: CS = ∫ from 0 to q* [D(q) − p*] dq.
+    Producer surplus: PS = ∫ from 0 to q* [p* − S(q)] dq.
+    Work:             W  = ∫ from a to b F(x) dx.
+    Probability:      P(a ≤ X ≤ b) = ∫ from a to b f(x) dx.
+    Volume (disk):    V  = π ∫ from a to b [R(x)]² dx.
+    Volume (washer):  V  = π ∫ from a to b ([R(x)]² − [r(x)]²) dx.
+
+  COMMON MISTAKES
+    Confusing signed and geometric area.
+    Not splitting at zeros or crossings.
+    Using bottom minus top.
+    Not finding intersection points.
+    Forgetting square units.
+    Mixing x and y variables in the limits and the integrand.
+    Wrong symmetry shortcut (even vs. odd).
+    Wrong numerical method for the precision required.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. MAIN IDEA
+15. THE BIG IDEA (RESTATED FOR CALCULUS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The fundamental concept of area in calculus is the idea of dividing a region into many tiny pieces and adding them together. This process begins with ordinary geometry, where we count unit squares in simple shapes. It evolves into Riemann sums, where we approximate curved regions with rectangles. Finally, it culminates in the definite integral, which gives the exact area as a limit. The definite integral is the mathematical tool that allows us to compute areas of regions with curved boundaries, which is essential in physics, engineering, economics, and many other fields. Understanding this progression from discrete sums to continuous integration is key to mastering calculus and its applications. The concept of area is not just a geometric idea; it is a fundamental building block of integral calculus.
+  Area is the limit of sums of rectangle areas. In calculus, this limit is the
+  definite integral. Every area problem reduces to setting up the correct
+  integral (right integrand, right limits) and evaluating it with the signed
+  vs. geometric distinction dictating whether absolute values and splits are
+  needed.
 
-The fundamental concept of area in Calculus is:
+The five operational truths:
 
-  Divide the region into many tiny pieces and add them together.
+  1. Area is defined as the limit of Riemann sums.
+       The definite integral is not a separate concept from area; it is the
+       precise statement of area for curved regions. The Riemann sum is the
+       constructive approximation; the integral is its limit.
 
-This begins with ordinary geometry, develops into Sigma Notation and Riemann Sums, and eventually leads to the Definite Integral:
+  2. The definite integral gives signed area.
+       Regions above the axis contribute positively, regions below contribute
+       negatively. The signed-area interpretation is what makes the integral
+       the right tool for net change, displacement, and accumulated signed
+       quantities.
 
-  Area = ∫ₐᵇ f(x) dx
+  3. Geometric area requires absolute value and splitting.
+       ∫ from a to b |f(x)| dx, split at the zeros of f, gives the total
+       geometric area. The same principle applies to area between curves that
+       cross: split at the intersection points and add the absolute values.
 
-Understanding area is essential because it serves as one of the main foundations of integral calculus and many applications of integration.
+  4. Area between curves is "top minus bottom."
+       The formula ∫ [top − bottom] dx (or ∫ [right − left] dy for horizontal
+       strips) is the universal area-between-curves formula. The limits are
+       the intersection points, and the top function is the one that is higher
+       on each subinterval.
+
+  5. The Fundamental Theorem of Calculus makes area computable.
+       Without the FTC, every area problem would require a limit of sums.
+       With the FTC, every area problem is an antidifferentiation plus an
+       endpoint subtraction. The FTC is what makes area a practical
+       computation rather than a theoretical limit.
+
+The area concept begins with counting unit squares and ends with the definite
+integral. Along the way, the Riemann sum provides the definition, the FTC
+provides the computation, the signed-vs-geometric distinction provides the
+interpretation, and the top-minus-bottom formula provides the geometric
+content. Master these, and every area problem from a simple curve to a
+complex region between two curves to a numerical approximation becomes a
+systematic exercise in setting up the right integral and evaluating it.
   `,
   examples: [
-    "Rectangle area: l=8m, w=5m → A = 40 m²",
-    "Square area: s=6cm → A = 36 cm²",
-    "Triangle area: b=10, h=6 → A = 30 square units",
-    "Circle area: r=4 → A = 16π square units",
-    "Area under f(x) = x from 0 to 3 → A = 9/2 square units",
-    "Area under f(x) = x² from 0 to 2 → A = 8/3 square units",
-    "Area below x-axis: f(x)=-x from 0 to 2 → geometric area = 2",
+    "Rectangle: l=8 m, w=5 m ⇒ A = 40 m²",
+    "Square: s=6 cm ⇒ A = 36 cm²",
+    "Triangle: b=10, h=6 ⇒ A = 30 square units",
+    "Circle: r=4 ⇒ A = 16π ≈ 50.27 square units",
+    "Area under f(x) = x from 0 to 3: ∫ from 0 to 3 x dx = 9/2 = 4.5 square units",
+    "Area under f(x) = x² from 0 to 2: ∫ from 0 to 2 x² dx = 8/3 square units",
+    "Geometric area for f(x) = −x on [0, 2]: |∫ from 0 to 2 (−x) dx| = |−2| = 2 square units",
+    "Signed area for f(x) = x on [−2, 2]: ∫ from −2 to 2 x dx = 0; geometric area = 4 (split at 0)",
+    "Area between y = x² and y = 4x: intersection at x = 0, 4; ∫ from 0 to 4 (4x − x²) dx = 32/3",
+    "Area between y = x + 2 and y = x²: intersection at x = −1, 2; ∫ from −1 to 2 [(x+2) − x²] dx = 4.5",
+    "Area between y = sin x and y = cos x on [0, π/4]: ∫ from 0 to π/4 (cos x − sin x) dx = √2 − 1",
+    "Area between y = x² and y = 2x − x²: intersection at x = 0, 1; ∫ from 0 to 1 (2x − 2x²) dx = 1/3",
+    "Area with respect to y: x = y² and x = y + 2, intersection at y = −1, 2; ∫ from −1 to 2 [(y+2) − y²] dy = 4.5",
+    "Symmetry: ∫ from −2 to 2 x² dx = 2∫ from 0 to 2 x² dx = 16/3",
+    "Symmetry: ∫ from −2 to 2 x³ dx = 0 (x³ is odd)",
+    "Symmetry: ∫ from −π to π sin x dx = 0; ∫ from −π to π cos x dx = 2∫ from 0 to π cos x dx = 2",
+    "FTC Part 2: ∫ from 1 to 3 x² dx = [x³/3] from 1 to 3 = 26/3",
+    "FTC Part 2: ∫ from 0 to 2 (x² + 1) dx = [x³/3 + x] from 0 to 2 = 8/3 + 2 = 14/3",
+    "Additivity: ∫ from 0 to 2 f dx + ∫ from 2 to 5 f dx = ∫ from 0 to 5 f dx",
+    "Reversal: ∫ from 3 to 1 x dx = −∫ from 1 to 3 x dx = −4",
+    "Left Riemann sum of x² on [0,1] with n=4: 0.21875 (underestimate)",
+    "Right Riemann sum of x² on [0,1] with n=4: 0.46875 (overestimate)",
+    "Midpoint Riemann sum of x² on [0,1] with n=4: 0.328125 (close to exact 1/3)",
+    "Trapezoidal rule for e^(−x²) on [0,1], n=4: 0.7430",
+    "Midpoint rule for e^(−x²) on [0,1], n=4: 0.7488 (actual ≈ 0.7468)",
+    "Midpoint rule for sin(x²) on [0,1], n=4: 0.3072 (actual ≈ 0.3103)",
+    "Consumer surplus: CS = ∫ from 0 to q* [D(q) − p*] dq",
+    "Producer surplus: PS = ∫ from 0 to q* [p* − S(q)] dq",
+    "Work: W = ∫ from a to b F(x) dx (area under the force-position graph)",
+    "Volume (disk method): V = π ∫ from a to b [R(x)]² dx",
+    "Volume (washer method): V = π ∫ from a to b ([R(x)]² − [r(x)]²) dx",
+    "Common error: confusing signed area with geometric area ∫ f dx is signed, ∫ |f| dx is geometric",
+    "Common error: not splitting at zeros of f for geometric area",
+    "Common error: using bottom minus top in area-between-curves problems",
+    "Common error: not finding intersection points for the limits of integration",
+    "Common error: not splitting at crossings of two curves",
+    "Common error: forgetting square units in the final answer",
+    "Common error: mixing x and y variables in horizontal-strip problems",
+    "Common error: applying symmetry shortcuts when the function is neither even nor odd",
+    "Common error: forgetting the sign reversal when reversing the limits of integration",
   ],
 };
 

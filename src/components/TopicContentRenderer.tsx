@@ -1,5 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { FileText, ZoomIn, X, Image as ImageIcon } from "lucide-react";
+import { FileText, ZoomIn, X, Image as ImageIcon, ChevronDown, ChevronUp, Copy, Check } from "lucide-react";
+import {
+  getSectionVisuals,
+  getTopicGraphForTopic,
+  getTopicTableForTopic,
+  type TopicTableSpec,
+} from "../utils/topicVisualsGenerator";
 
 export interface ContentSegment {
   type: "text" | "image";
@@ -28,6 +34,7 @@ function sanitizeTextContent(text: string): string {
     .replace(/3%38%20font-family[\s\S]*?(?=\n\n|━|$)/gi, "")
     .replace(/data:image\/svg\+xml;utf8,[^\s\n]+/g, "")
     .replace(/%20[a-zA-Z0-9%=-]{20,}/g, "")
+    .replace(/^[ \t]*[\-─━═_]{5,}[ \t]*$/gm, "")
     .replace(/\n{3,}/g, "\n\n");
 }
 
@@ -249,9 +256,9 @@ export function TopicImage({
           }`}
         >
           {activeSvg ? (
-            /* Render SVG vector diagram directly */
+            /* Render SVG vector diagram directly on crisp white background */
             <div
-              className="relative p-2 sm:p-3 bg-[#0b1610] flex items-center justify-center cursor-pointer overflow-hidden rounded-2xl w-full"
+              className="relative p-2 sm:p-3 bg-white border border-[#800018]/25 flex items-center justify-center cursor-pointer overflow-hidden rounded-2xl w-full"
               onClick={() => setIsZoomed(true)}
               title="Click to zoom diagram"
             >
@@ -336,7 +343,7 @@ export function TopicImage({
           onClick={() => setIsZoomed(false)}
         >
           <div
-            className="relative max-w-5xl max-h-[90vh] bg-[#0b1610] rounded-2xl p-4 shadow-2xl overflow-hidden cursor-default flex flex-col items-center justify-center"
+            className="relative max-w-5xl max-h-[90vh] bg-white rounded-2xl p-4 shadow-2xl border-2 border-[#800018] overflow-hidden cursor-default flex flex-col items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -368,10 +375,309 @@ export function TopicImage({
   );
 }
 
+function InteractiveLabeledBlock({
+  label,
+  body,
+  isDark,
+  defaultOpen = true,
+}: {
+  label: string;
+  body: string;
+  isDark: boolean;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [copied, setCopied] = useState(false);
+  const isExample = /example/i.test(label);
+
+  return (
+    <div
+      className={`my-2.5 rounded-2xl border transition-all duration-200 overflow-hidden ${
+        isExample
+          ? "border-[#800018]/25 dark:border-[#9F1239]/50 bg-[#FDF2F4]/60 dark:bg-[#24131B]/70 hover:border-[#800018]/50"
+          : "border-gray-200/90 dark:border-slate-700/80 bg-gray-50/70 dark:bg-slate-800/40 hover:border-[#800018]/35 dark:hover:border-emerald-500/40"
+      }`}
+    >
+      <div
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center justify-between px-4 py-2.5 cursor-pointer select-none group/hdr"
+      >
+        <div className="flex items-center gap-2">
+          <span
+            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+              isExample
+                ? "bg-[#800018] text-white"
+                : "bg-[#800018]/10 dark:bg-[#9F1239]/30 text-[#800018] dark:text-[#FDA4AF]"
+            }`}
+          >
+            {label}
+          </span>
+          {!open && (
+            <span className="text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[260px] sm:max-w-[420px]">
+              {body.split("\n")[0]}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(`${label}: ${body}`);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1600);
+            }}
+            className="opacity-0 group-hover/hdr:opacity-100 p-1 rounded-md text-gray-400 hover:text-[#800018] dark:hover:text-white transition cursor-pointer"
+            title="Copy section"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
+          <span className="text-[11px] font-semibold text-gray-400 dark:text-slate-400 flex items-center gap-1">
+            {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
+        </div>
+      </div>
+
+      {open && (
+        <div className="px-4 pb-3 pt-0.5 text-xs sm:text-[13.5px] leading-relaxed text-gray-700 dark:text-slate-300 whitespace-pre-line break-words text-justify border-t border-black/5 dark:border-white/5">
+          {renderFormattedText(body, isDark)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InteractiveTopicSection({
+  heading,
+  children,
+}: {
+  heading: string;
+  children: React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <div className="my-4 rounded-2xl border border-gray-200/80 dark:border-slate-700/70 bg-white/70 dark:bg-[#131B2B]/60 shadow-2xs hover:border-[#800018]/35 dark:hover:border-emerald-500/35 transition-all duration-200 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setExpanded((e) => !e)}
+        className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left cursor-pointer hover:bg-gray-50/80 dark:hover:bg-slate-800/40 transition-colors"
+      >
+        <h3 className="text-sm sm:text-base font-black tracking-tight text-gray-900 dark:text-slate-100">
+          {heading}
+        </h3>
+        <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300">
+          {expanded ? (
+            <>
+              <span>Hide</span>
+              <ChevronUp className="w-3.5 h-3.5" />
+            </>
+          ) : (
+            <>
+              <span>Show</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </>
+          )}
+        </span>
+      </button>
+      {expanded && <div className="px-4 sm:px-5 pb-4 space-y-3">{children}</div>}
+    </div>
+  );
+}
+
+function MaroonWhiteTable({
+  headers,
+  rows,
+  caption,
+}: {
+  headers: string[];
+  rows: string[][];
+  caption?: string;
+}) {
+  return (
+    <div className="my-5">
+      {caption && (
+        <p className="text-xs font-extrabold uppercase tracking-wider text-[#800018] dark:text-[#FDA4AF] mb-2">
+          {caption}
+        </p>
+      )}
+      <div className="overflow-x-auto rounded-2xl border-2 border-[#800018] dark:border-[#9F1239] bg-[#FFFFFF] dark:bg-[#1E1016] shadow-sm">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead className="bg-[#800018] dark:bg-[#7F1D1D] text-white font-bold border-b-2 border-[#800018] dark:border-[#9F1239]">
+            <tr className="divide-x divide-white/25">
+              {headers.map((h, hIdx) => (
+                <th
+                  key={hIdx}
+                  className="py-3 px-4 uppercase tracking-wider text-[11px] font-extrabold whitespace-nowrap"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#800018]/25 dark:divide-[#9F1239]/40">
+            {rows.map((row, rIdx) => (
+              <tr
+                key={rIdx}
+                className={`divide-x divide-[#800018] dark:divide-[#9F1239]/50 transition-colors ${
+                  rIdx % 2 === 0
+                    ? "bg-[#FFFFFF] dark:bg-[#1B131B]"
+                    : "bg-[#FCE7EC] dark:bg-[#2D1420]"
+                } hover:bg-[#FAD4DE] dark:hover:bg-[#3B1829]`}
+              >
+                {row.map((cell, cIdx) => (
+                  <td
+                    key={cIdx}
+                    className="py-2.5 px-4 text-black dark:text-slate-100 font-semibold"
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Detects structured multi-line blocks (Steps, Case/Examples, Quick Reference key:value,
+ * arrow mappings => / ->, or 3+ space aligned columns) and converts them into a
+ * Maroon & White table with descriptive column headers.
+ */
+function tryParseStructuredTableBlock(
+  para: string
+): { caption?: string; headers: string[]; rows: string[][] } | null {
+  const rawLines = para
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim().length > 0);
+
+  if (rawLines.length < 2) return null;
+
+  // Optional single-line header above the list (e.g. "Examples:", "VELOCITY v(t):", "Case A: ...")
+  let caption: string | undefined;
+  let dataLines = rawLines;
+  const firstTrimmed = rawLines[0].trim();
+  if (
+    rawLines.length >= 3 &&
+    firstTrimmed.endsWith(":") &&
+    !firstTrimmed.startsWith("•") &&
+    !firstTrimmed.startsWith("-") &&
+    !/^Step\s+\d+/i.test(firstTrimmed)
+  ) {
+    caption = firstTrimmed.slice(0, -1).trim();
+    dataLines = rawLines.slice(1);
+  }
+
+  // Merge wrapped continuation lines (deeply indented lines that don't start a bullet/step/key)
+  const mergedLines: string[] = [];
+  for (const line of dataLines) {
+    const t = line.trim();
+    const isNewEntry =
+      /^[•\-*]\s+/.test(t) ||
+      /^Step\s+\d+[:.\s]/i.test(t) ||
+      /^[^:]{1,42}:\s+/.test(t) ||
+      /\s{3,}\S/.test(t) ||
+      /\s(?:⇒|→)\s/.test(t);
+    if (mergedLines.length > 0 && !isNewEntry && /^\s{8,}/.test(line)) {
+      mergedLines[mergedLines.length - 1] += " " + t;
+    } else {
+      mergedLines.push(t);
+    }
+  }
+
+  if (mergedLines.length < 2) return null;
+
+  // 1. Consecutive Step N lines -> [Step | Action / Procedure]
+  const stepLines = mergedLines.filter((l) => /^Step\s+\d+[:.\s]/i.test(l));
+  if (stepLines.length >= 2 && stepLines.length === mergedLines.length) {
+    const rows = mergedLines.map((l) => {
+      const m = l.match(/^(Step\s+\d+)[:.\s]+(.*)$/i);
+      return m ? [m[1].trim(), m[2].trim()] : [l, ""];
+    });
+    return { caption, headers: ["Step", "Action / Procedure"], rows };
+  }
+
+  // Clean leading bullet markers for key/arrow parsing
+  const cleanLines = mergedLines.map((l) => l.replace(/^[•\-*]\s+/, "").trim());
+
+  // 2. Three-column: "Condition : Analysis ⇒ Result" (e.g., v = 5, a = 3: moving in + direction ⇒ speeding up.)
+  const threeColMatches = cleanLines.map((l) =>
+    l.match(/^([^:]{1,45}):\s+(.+?)\s*(?:⇒|→)\s*(.+)$/)
+  );
+  if (threeColMatches.filter(Boolean).length >= 2 && threeColMatches.filter(Boolean).length >= Math.ceil(cleanLines.length * 0.7)) {
+    const rows = cleanLines
+      .map((l, idx) => {
+        const m = threeColMatches[idx];
+        if (m) return [m[1].trim(), m[2].trim(), m[3].trim()];
+        const c = l.match(/^([^:]{1,45}):\s+(.+)$/);
+        return c ? [c[1].trim(), c[2].trim(), "—"] : [l, "—", "—"];
+      });
+    return {
+      caption,
+      headers: ["Case / Condition", "Behavior / Analysis", "Outcome / Result"],
+      rows,
+    };
+  }
+
+  // 3. Arrow mapping: "Condition ⇒ Result" or "Condition → Result"
+  const arrowMatches = cleanLines.map((l) => l.match(/^(.+?)\s*(?:⇒|→)\s*(.+)$/));
+  if (arrowMatches.filter(Boolean).length >= 2 && arrowMatches.filter(Boolean).length >= Math.ceil(cleanLines.length * 0.7)) {
+    const rows = cleanLines.map((l, idx) => {
+      const m = arrowMatches[idx];
+      return m ? [m[1].trim(), m[2].trim()] : [l, "—"];
+    });
+    return {
+      caption,
+      headers: ["Condition / Expression", "Meaning / Result"],
+      rows,
+    };
+  }
+
+  // 4. Key: Value lines (e.g. Quick Reference "Distance: d = ...", or "v = 0, a ≠ 0: momentarily at rest...")
+  const colonMatches = cleanLines.map((l) => l.match(/^([^:]{1,45}):\s+(.+)$/));
+  if (colonMatches.filter(Boolean).length >= 2 && colonMatches.filter(Boolean).length >= Math.ceil(cleanLines.length * 0.7)) {
+    const rows = cleanLines.map((l, idx) => {
+      const m = colonMatches[idx];
+      return m ? [m[1].trim(), m[2].trim()] : [l, "—"];
+    });
+    return {
+      caption,
+      headers: ["Concept / Case", "Formula / Description"],
+      rows,
+    };
+  }
+
+  // 5. Aligned 3+ space columns (e.g. "v > 0     the object is moving in the positive direction")
+  const spaceMatches = cleanLines.map((l) => l.match(/^(.{1,38}?)\s{3,}(.+)$/));
+  if (spaceMatches.filter(Boolean).length >= 2 && spaceMatches.filter(Boolean).length >= Math.ceil(cleanLines.length * 0.7)) {
+    const rows = cleanLines.map((l, idx) => {
+      const m = spaceMatches[idx];
+      return m ? [m[1].trim(), m[2].trim()] : [l, "—"];
+    });
+    return {
+      caption,
+      headers: ["Condition / Term", "Meaning / Formula"],
+      rows,
+    };
+  }
+
+  return null;
+}
+
 /**
  * Parses and renders Markdown tables or text lines.
  */
-function renderContentWithTables(text: string, isDark: boolean) {
+function renderContentWithTables(
+  text: string,
+  isDark: boolean,
+  topicTitle?: string,
+  category?: string,
+  seenVisualKeys?: Set<string>
+) {
   const lines = text.split("\n");
   const blocks: Array<{ type: "table"; headers: string[]; rows: string[][] } | { type: "text"; lines: string[] }> = [];
 
@@ -420,129 +726,210 @@ function renderContentWithTables(text: string, isDark: boolean) {
   return blocks.map((block, bIdx) => {
     if (block.type === "table") {
       return (
-        <div
+        <MaroonWhiteTable
           key={`tbl-block-${bIdx}`}
-          className="overflow-x-auto my-4 rounded-xl border border-emerald-200/90 dark:border-slate-700 shadow-xs"
-        >
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-emerald-50 dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-300 font-bold border-b border-emerald-200 dark:border-slate-700">
-              <tr>
-                {block.headers.map((h, hIdx) => (
-                  <th key={hIdx} className="py-2.5 px-3.5 uppercase tracking-wider text-[11px]">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
-              {block.rows.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className={`transition-colors ${
-                    rIdx % 2 === 0
-                      ? "bg-white dark:bg-[#161F30]"
-                      : "bg-gray-50/60 dark:bg-slate-800/40"
-                  } hover:bg-emerald-50/40 dark:hover:bg-slate-800`}
-                >
-                  {row.map((cell, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className="py-2.5 px-3.5 text-gray-700 dark:text-slate-300 font-medium"
-                    >
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          headers={block.headers}
+          rows={block.rows}
+        />
       );
     }
 
     const paragraphs = block.lines.join("\n").split(/\n{2,}/);
-    return (
-      <div key={`txt-block-${bIdx}`} className="space-y-4 my-2.5">
-        {paragraphs.map((para, pIdx) => {
-          const trimmed = para.trim();
-          if (!trimmed) return null;
 
-          // Horizontal divider
-          if (/^━+$/.test(trimmed.replace(/\s+/g, "")) || /^[\-─━═_]{5,}$/.test(trimmed)) {
-            return (
-              <hr
-                key={`hr-${pIdx}`}
-                className="my-5 border-gray-200 dark:border-slate-700/80"
-              />
-            );
+    const renderParagraphNode = (para: string, pIdx: number, sectionHeading?: string): React.ReactNode => {
+      const trimmed = para.trim();
+      if (!trimmed) return null;
+
+      // Strip standalone horizontal divider lines
+      if (/^━+$/.test(trimmed.replace(/\s+/g, "")) || /^[\-─━═_]{5,}$/.test(trimmed)) {
+        return null;
+      }
+
+      // Section Callout: Practice / Checkpoints ("YOUR TURN")
+      if (trimmed.startsWith("### 🎯") || trimmed.startsWith("🎯 YOUR TURN")) {
+        return (
+          <div
+            key={`p-${pIdx}`}
+            className="my-4 p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 shadow-xs"
+          >
+            <div className="font-extrabold text-sm text-[#166534] dark:text-emerald-300 flex items-center gap-2 mb-2">
+              <span>🎯 Checkpoint &amp; Practice Problems</span>
+            </div>
+            <div className="text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line">
+              {renderFormattedText(trimmed.replace(/^###\s*🎯\s*/, ""), isDark)}
+            </div>
+          </div>
+        );
+      }
+
+      // Section Callout: Example
+      if (trimmed.startsWith("### 📝") || trimmed.startsWith("📝 Example")) {
+        return (
+          <div
+            key={`p-${pIdx}`}
+            className="my-4 p-4 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/30 shadow-xs"
+          >
+            <div className="font-extrabold text-sm text-blue-900 dark:text-blue-300 flex items-center gap-2 mb-2">
+              <span>📝 Worked Derivation / Example</span>
+            </div>
+            <div className="text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line">
+              {renderFormattedText(trimmed.replace(/^###\s*📝\s*/, ""), isDark)}
+            </div>
+          </div>
+        );
+      }
+
+      // Solution Callout Block
+      if (trimmed.startsWith("**Solution") || trimmed.startsWith("Solution:")) {
+        return (
+          <div
+            key={`p-${pIdx}`}
+            className="my-3 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line"
+          >
+            {renderFormattedText(trimmed, isDark)}
+          </div>
+        );
+      }
+
+      // Structured Table Block (Steps, Quick Reference, Cases, Examples with : / ⇒ / → / aligned columns)
+      const structuredTbl = tryParseStructuredTableBlock(trimmed);
+      if (structuredTbl) {
+        return (
+          <MaroonWhiteTable
+            key={`stbl-${pIdx}`}
+            caption={structuredTbl.caption}
+            headers={structuredTbl.headers}
+            rows={structuredTbl.rows}
+          />
+        );
+      }
+
+      // Interactive Labeled Profile / Example / Interpretation / Integration / Form / Graph blocks
+      const labeledMatch = trimmed.match(
+        /^(Form|Graph|Calculus profile|Integration|Interpretation|Example|Worked Example(?:\s+\d+)?|Key Idea|Properties|Important|Warning|Note):\s*([\s\S]+)$/i
+      );
+      if (labeledMatch && trimmed.length > 55) {
+        return (
+          <InteractiveLabeledBlock
+            key={`lbl-${pIdx}`}
+            label={labeledMatch[1]}
+            body={labeledMatch[2].trim()}
+            isDark={isDark}
+            defaultOpen={!/^example/i.test(labeledMatch[1]) || trimmed.length < 320}
+          />
+        );
+      }
+
+      // Inline Graph description block: e.g. "Graph: horizontal line at height c." -> show text + Maroon-on-White graph (only if not already shown)
+      if (/^Graph:\s*/i.test(trimmed)) {
+        const inlineGraph = getTopicGraphForTopic(`${sectionHeading || ""} ${trimmed}`, category);
+        const inlineGraphKey = inlineGraph ? `grp:${inlineGraph.caption}` : undefined;
+        let showInlineGraph = false;
+        if (inlineGraph && inlineGraphKey) {
+          if (!seenVisualKeys || !seenVisualKeys.has(inlineGraphKey)) {
+            showInlineGraph = true;
+            seenVisualKeys?.add(inlineGraphKey);
           }
-
-          // Section Callout: Practice / Checkpoints ("YOUR TURN")
-          if (trimmed.startsWith("### 🎯") || trimmed.startsWith("🎯 YOUR TURN")) {
-            return (
-              <div
-                key={`p-${pIdx}`}
-                className="my-4 p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/40 shadow-xs"
-              >
-                <div className="font-extrabold text-sm text-[#166534] dark:text-emerald-300 flex items-center gap-2 mb-2">
-                  <span>🎯 Checkpoint &amp; Practice Problems</span>
-                </div>
-                <div className="text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line">
-                  {renderFormattedText(trimmed.replace(/^###\s*🎯\s*/, ""), isDark)}
-                </div>
-              </div>
-            );
-          }
-
-          // Section Callout: Example
-          if (trimmed.startsWith("### 📝") || trimmed.startsWith("📝 Example")) {
-            return (
-              <div
-                key={`p-${pIdx}`}
-                className="my-4 p-4 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/60 dark:bg-blue-950/30 shadow-xs"
-              >
-                <div className="font-extrabold text-sm text-blue-900 dark:text-blue-300 flex items-center gap-2 mb-2">
-                  <span>📝 Worked Derivation / Example</span>
-                </div>
-                <div className="text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line">
-                  {renderFormattedText(trimmed.replace(/^###\s*📝\s*/, ""), isDark)}
-                </div>
-              </div>
-            );
-          }
-
-          // Section Heading (e.g. "### Heading" or "1. UNDERSTANDING...")
-          if (trimmed.startsWith("### ") || /^\d+\.\s+[A-Z\s]{4,}/.test(trimmed)) {
-            const headingText = trimmed.replace(/^###\s*/, "");
-            return (
-              <div key={`p-${pIdx}`} className="pt-3 pb-1">
-                <h3 className="text-base sm:text-lg font-black tracking-tight text-gray-900 dark:text-slate-100">
-                  {headingText}
-                </h3>
-              </div>
-            );
-          }
-
-          // Solution Callout Block
-          if (trimmed.startsWith("**Solution") || trimmed.startsWith("Solution:")) {
-            return (
-              <div
-                key={`p-${pIdx}`}
-                className="my-3 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs sm:text-[13.5px] leading-relaxed text-gray-800 dark:text-slate-200 whitespace-pre-line"
-              >
-                {renderFormattedText(trimmed, isDark)}
-              </div>
-            );
-          }
-
-          // Standard paragraph
-          return (
-            <p
-              key={`p-${pIdx}`}
-              className="text-xs sm:text-[13.5px] leading-relaxed text-gray-700 dark:text-slate-300 whitespace-pre-line break-words"
-            >
+        }
+        return (
+          <div key={`p-${pIdx}`} className="space-y-2.5">
+            <p className="text-xs sm:text-[13.5px] leading-relaxed text-gray-700 dark:text-slate-300 whitespace-pre-line break-words text-justify">
               {renderFormattedText(trimmed, isDark)}
             </p>
+            {showInlineGraph && inlineGraph && (
+              <TopicImage
+                src={inlineGraph.svg}
+                alt={inlineGraph.caption}
+                size="md"
+                isDark={false}
+              />
+            )}
+          </div>
+        );
+      }
+
+      // Standard paragraph
+      return (
+        <p
+          key={`p-${pIdx}`}
+          className="text-xs sm:text-[13.5px] leading-relaxed text-gray-700 dark:text-slate-300 whitespace-pre-line break-words text-justify"
+        >
+          {renderFormattedText(trimmed, isDark)}
+        </p>
+      );
+    };
+
+    // Group paragraphs under each numbered section heading into collapsible InteractiveTopicSection cards
+    const groups: Array<{ heading?: string; headingIdx: number; items: Array<{ para: string; idx: number }> }> = [];
+    paragraphs.forEach((para, pIdx) => {
+      const trimmed = para.trim();
+      if (!trimmed) return;
+      const isSectionHeading =
+        trimmed.startsWith("### ") ||
+        /^\d+\.\s+[A-Z\s]{4,}/.test(trimmed) ||
+        /^(QUICK REFERENCE|KEY TAKEAWAYS|THE BIG IDEA|SUMMARY)(\s|$|\/)/i.test(trimmed);
+
+      if (isSectionHeading && !trimmed.startsWith("### 🎯") && !trimmed.startsWith("### 📝")) {
+        groups.push({ heading: trimmed.replace(/^###\s*/, ""), headingIdx: pIdx, items: [] });
+      } else {
+        if (groups.length === 0) {
+          groups.push({ headingIdx: -1, items: [] });
+        }
+        groups[groups.length - 1].items.push({ para, idx: pIdx });
+      }
+    });
+
+    return (
+      <div key={`txt-block-${bIdx}`} className="space-y-4 my-2.5">
+        {groups.map((grp, gIdx) => {
+          if (!grp.heading) {
+            return (
+              <React.Fragment key={`grp-${gIdx}`}>
+                {grp.items.map((it) => renderParagraphNode(it.para, it.idx))}
+              </React.Fragment>
+            );
+          }
+
+          const headingText = grp.heading;
+          const secVisuals = topicTitle
+            ? getSectionVisuals(headingText, topicTitle, category)
+            : { table: null, graph: null };
+
+          let showSecTable = false;
+          if (secVisuals.table && secVisuals.tableKey) {
+            if (!seenVisualKeys || !seenVisualKeys.has(secVisuals.tableKey)) {
+              showSecTable = true;
+              seenVisualKeys?.add(secVisuals.tableKey);
+            }
+          }
+
+          let showSecGraph = false;
+          if (secVisuals.graph && secVisuals.graphKey) {
+            if (!seenVisualKeys || !seenVisualKeys.has(secVisuals.graphKey)) {
+              showSecGraph = true;
+              seenVisualKeys?.add(secVisuals.graphKey);
+            }
+          }
+
+          return (
+            <InteractiveTopicSection key={`sec-${gIdx}-${grp.headingIdx}`} heading={headingText}>
+              {showSecGraph && secVisuals.graph && (
+                <TopicImage
+                  src={secVisuals.graph.svg}
+                  alt={secVisuals.graph.caption}
+                  size="md"
+                  isDark={false}
+                />
+              )}
+              {showSecTable && secVisuals.table && (
+                <MaroonWhiteTable
+                  caption={secVisuals.table.caption}
+                  headers={secVisuals.table.headers}
+                  rows={secVisuals.table.rows}
+                />
+              )}
+              {grp.items.map((it) => renderParagraphNode(it.para, it.idx, headingText))}
+            </InteractiveTopicSection>
           );
         })}
       </div>
@@ -726,8 +1113,45 @@ export default function TopicContentRenderer({
     return parsed;
   }, [content, image, alt]);
 
+  const topicTable: TopicTableSpec | null = useMemo(() => {
+    if (!title) return null;
+    return getTopicTableForTopic(title, category);
+  }, [title, category]);
+
+  const topicGraph = useMemo(() => {
+    if (!title) return null;
+    return getTopicGraphForTopic(title, category);
+  }, [title, category]);
+
+  const seenVisualKeys = new Set<string>();
+  if (topicTable) {
+    seenVisualKeys.add(`tbl:${topicTable.caption}`);
+  }
+  if (topicGraph) {
+    seenVisualKeys.add(`grp:${topicGraph.caption}`);
+  }
+
   return (
     <div className={`overflow-x-hidden max-w-full break-words ${className}`}>
+      {/* Topic-Specific Maroon & White Graph (White Background, Maroon Axes & Plot) */}
+      {topicGraph && (
+        <TopicImage
+          src={topicGraph.svg}
+          alt={topicGraph.caption}
+          size="lg"
+          isDark={false}
+        />
+      )}
+
+      {/* Topic-Specific Maroon & White Table (Maroon Header, Alternating White/Rose Rows, Black Text) */}
+      {topicTable && (
+        <MaroonWhiteTable
+          caption={topicTable.caption}
+          headers={topicTable.headers}
+          rows={topicTable.rows}
+        />
+      )}
+
       {segments.map((seg, idx) => {
         if (seg.type === "image") {
           return (
@@ -743,7 +1167,13 @@ export default function TopicContentRenderer({
 
         return (
           <React.Fragment key={`seg-txt-${idx}`}>
-            {renderContentWithTables(seg.value, effectiveDark)}
+            {renderContentWithTables(
+              seg.value,
+              effectiveDark,
+              title,
+              category,
+              seenVisualKeys
+            )}
           </React.Fragment>
         );
       })}

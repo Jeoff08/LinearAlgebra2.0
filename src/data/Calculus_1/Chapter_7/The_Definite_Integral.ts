@@ -1,479 +1,662 @@
-// filename: the-definite-integral.ts
+// filename: the-definite-integral-calculus.ts
 
 const topic = {
-  id: "the-definite-integral",
-  title: "The Definite Integral",
+  id: "the-definite-integral-calculus",
+  title: "The Definite Integral A Calculus Perspective",
   summary:
-    "A fundamental concept in calculus used to find the accumulated quantity over an interval, representing signed area under a curve, defined as the limit of Riemann sums.",
+    "The definite integral ∫ from a to b f(x) dx is the limit of Riemann sums over partitions of [a, b]. In calculus it is the central object of integral calculus: the definition via Riemann sums makes the integral rigorous, the Fundamental Theorem of Calculus makes it computable, the signed-area interpretation makes it meaningful in applications, the properties (linearity, additivity, reversal, comparison, boundedness, symmetry) make it manipulable, and the numerical integration rules make it approximable when no antiderivative exists. This treatment develops the definition, the existence theorem for continuous functions, both parts of the FTC, the signed-vs-geometric distinction, the algebraic and order properties, the evaluation procedure, the applications (area, displacement, work, accumulated change), the numerical methods, the improper-integral preview, and the standard pitfalls.",
   details: `
-A definite integral is a fundamental concept in Calculus used to find the accumulated quantity over an interval. One of its most common applications is finding the signed area under a curve.
+The definite integral of a function f over an interval [a, b] is written
 
-The general form is:
-  ∫ₐᵇ f(x) dx
+  ∫ from a to b f(x) dx,
 
-It represents the accumulation of the function f(x) from x = a to x = b.
+where a is the lower limit, b is the upper limit, f(x) is the integrand, and dx indicates that x is the variable of integration. The integral represents the net accumulation of f over [a, b] signed area under the graph, or accumulated change when f is a rate of change. It is defined as the limit of Riemann sums as the partition becomes infinitely fine, and it is evaluated in practice by the Fundamental Theorem of Calculus.
 
-The symbols a and b are called the limits of integration.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. UNDERSTANDING THE PARTS OF A DEFINITE INTEGRAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A definite integral is denoted by the integral sign ∫ with lower and upper limits. The integrand f(x) is the function being accumulated, and dx indicates that the variable of integration is x. The lower limit a is the starting point of the interval, and the upper limit b is the ending point. The definite integral represents the net accumulation of f(x) over the interval [a, b]. This accumulation can be thought of as the sum of infinitely many infinitesimal products f(x) dx, where dx is an infinitesimal change in x. The notation ∫ₐᵇ f(x) dx is read as "the integral from a to b of f of x, dx." Understanding each part of this notation is crucial for correctly interpreting and evaluating definite integrals. The definite integral is a powerful tool that generalizes the concept of summation to continuous functions, allowing us to compute total quantities such as area, volume, work, and accumulated change in many scientific and engineering contexts.
-
-Consider:
-  ∫ₐᵇ f(x) dx
-
-Each part has a meaning:
-
-  Part            Meaning
-  ──────────────┼─────────────────────────────────────────────────
-  ∫               Integral symbol; represents accumulation
-  a               Lower limit or starting value
-  b               Upper limit or ending value
-  f(x)            Integrand or function being integrated
-  dx              Indicates that the variable is x
-  ∫ₐᵇ f(x) dx     Accumulated value from a to b
-
-The notation:
-  ∫ₐᵇ
-
-means:
-  Add infinitely many extremely small quantities from x = a to x = b.
+  • Definition:      ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx.
+  • Existence:       the limit exists whenever f is continuous (or Riemann integrable).
+  • FTC Part 1:      d/dx ∫ from a to x f(t) dt = f(x).
+  • FTC Part 2:      ∫ from a to b f(x) dx = F(b) − F(a),   F' = f.
+  • Signed area:     the integral is signed; geometric area is ∫ |f|.
+  • Properties:      linearity, additivity, reversal, comparison, boundedness, symmetry.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. THE BASIC IDEA
+1. THE PARTS OF THE NOTATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Before the invention of calculus, finding the area under a curved graph was a challenging problem because the boundary is not straight. The key insight of integral calculus is to approximate the curved region with many thin rectangles, sum their areas, and then take a limit as the rectangles become infinitely thin. This process is the basis for the definite integral. For a function f(x) that is continuous on [a, b], we divide the interval into n subintervals of equal width Δx = (b - a)/n. In each subinterval, we choose a sample point xᵢ* and form a rectangle with height f(xᵢ*) and width Δx. The sum of these rectangle areas is a Riemann sum. As n increases, the rectangles become thinner, and the Riemann sum approaches the exact area under the curve. The limit of the Riemann sum as n → ∞ is the definite integral. This definition not only provides a rigorous foundation for integration but also connects the geometric concept of area to the algebraic operation of integration. It is one of the most important ideas in mathematics, as it allows us to compute accumulated quantities for a wide range of continuous functions.
+  ∫           the integral sign, meaning "accumulate"
+  a           the lower limit of integration
+  b           the upper limit of integration
+  f(x)        the integrand (the function being accumulated)
+  dx          the differential of the integration variable
 
-Before Calculus, finding the exact area under a curved graph was difficult.
+The whole expression ∫ from a to b f(x) dx is read "the integral from a to b of f of x, dx." The dummy variable x can be renamed:
 
-For example, suppose we have:
-  y = f(x)
+  ∫ from a to b f(x) dx = ∫ from a to b f(t) dt = ∫ from a to b f(u) du.
 
-between:
-  x = a and x = b
+The result is a number (for a definite integral), independent of the choice of dummy variable. This is the fundamental distinction from the indefinite integral ∫ f(x) dx, which is a family of functions.
 
-Calculus solves this problem by dividing the region into many tiny rectangles.
+The number produced by the definite integral is the *net signed accumulation* of f over [a, b]:
 
-Each rectangle has approximately:
-  Width: Δx
-  Height: f(xᵢ)
+  • Positive where f(x) > 0.
+  • Negative where f(x) < 0.
+  • Zero where f(x) = 0.
 
-Therefore, the area of one rectangle is:
-  f(xᵢ) Δx
-
-Adding all the small rectangles gives a Riemann Sum:
-  Σᵢ₌₁ⁿ f(xᵢ) Δx
-
-As the number of rectangles becomes larger:
-  n → ∞
-
-their widths become smaller:
-  Δx → 0
-
-The approximation approaches the exact accumulated value:
-  ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx
-
-This is the fundamental definition of the definite integral.
+The sign is essential: the definite integral is not the same as the geometric area (see §5).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. VISUAL EXAMPLE
+2. THE DEFINITION VIA RIEMANN SUMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider the definite integral ∫₀³ x² dx. This integral represents the net signed area under the curve y = x² from x = 0 to x = 3. Geometrically, this is the area of the region bounded by the parabola, the x-axis, and the vertical lines x = 0 and x = 3. Since x² is non-negative on this interval, the integral gives the total geometric area. The value of this integral is 9, which means the area under the curve is 9 square units. This example illustrates how a definite integral can be interpreted as the area under a curve when the function is positive. It also shows how the integral notation compactly represents the accumulation of f(x) over the interval. Visualizing the region helps in understanding why the integral gives the area and why the process of adding infinitely many rectangles is necessary. This visual interpretation is a powerful tool for building intuition about definite integrals.
+Partition [a, b] into n subintervals with endpoints
 
-Consider:
-  ∫₀³ x² dx
+  a = x₀ < x₁ < x₂ < … < xₙ = b.
 
-This represents the signed area under y = x² from x = 0 to x = 3.
+Let Δxᵢ = xᵢ − xᵢ₋₁ be the width of the i-th subinterval, and choose a sample point xᵢ* in [xᵢ₋₁, xᵢ]. The Riemann sum is
 
-The graph can be imagined as a curved region. Instead of measuring the entire curved region at once, Calculus adds together infinitely many tiny pieces of area.
+  S = Σ from i=1 to n f(xᵢ*) Δxᵢ.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Each term is the signed area of a rectangle of height f(xᵢ*) and width Δxᵢ. The sum approximates the net accumulation of f over [a, b].
 
-4. FROM RIEMANN SUMS TO DEFINITE INTEGRALS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The definite integral is the limit of Riemann sums as the partition becomes fine:
 
-The relationship between Riemann sums and definite integrals is the cornerstone of integral calculus. A Riemann sum is a finite approximation of the area under a curve, computed by summing the areas of rectangles. As the number of rectangles increases, the approximation improves. The definite integral is defined as the limit of these Riemann sums as the number of rectangles approaches infinity. This definition is rigorous and does not depend on the choice of sample points, as long as the function is continuous. The transition from sums to integrals is a major conceptual leap: it replaces discrete summation with continuous accumulation. This connection is essential for understanding the Fundamental Theorem of Calculus, which provides a practical way to evaluate definite integrals using antiderivatives. Without the limit definition, we would not have a precise mathematical basis for integration. The Riemann sum definition also forms the basis for numerical integration methods, which are used when an antiderivative cannot be found.
+  ∫ from a to b f(x) dx = lim(max Δxᵢ → 0) Σ from i=1 to n f(xᵢ*) Δxᵢ,
 
-The relationship between Riemann sums and definite integrals is extremely important:
+provided the limit exists and is independent of the partition and the sample-point choices.
 
-  Riemann Sum → Limit → Definite Integral
+For equal subintervals (Δx = (b − a)/n) the definition becomes the familiar
 
-A Riemann sum with a finite number of rectangles gives an approximation:
-  Σᵢ₌₁ⁿ f(xᵢ) Δx
+  ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx.
 
-But as n → ∞, we obtain:
-  ∫ₐᵇ f(x) dx
-
-Therefore:
-  Definite Integral = Exact accumulation obtained from infinitely many tiny pieces
+The sample point xᵢ* can be chosen as the left endpoint (left Riemann sum), the right endpoint (right Riemann sum), the midpoint (midpoint Riemann sum), or any point in the subinterval. For continuous f, all choices give the same limit the definite integral.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. DEFINITE INTEGRAL AS SIGNED AREA
+3. EXISTENCE WHEN THE INTEGRAL EXISTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A crucial concept to understand is that the definite integral represents signed area. This means that regions above the x-axis contribute positive area, while regions below the x-axis contribute negative area. The definite integral sums these signed contributions, which can result in a positive, negative, or zero value. This is different from ordinary geometric area, which is always non-negative. For example, the integral of a negative function over an interval will be negative, even though the geometric area is positive. To find total geometric area, we must take the absolute value of the function or split the integral at points where the function crosses the x-axis. The concept of signed area is essential in many applications, such as computing net displacement from velocity, where positive and negative velocities represent motion in opposite directions. Understanding signed area is key to correctly interpreting the results of definite integrals in context.
+The definite integral exists (f is *Riemann integrable*) when the limit of Riemann sums exists. Two sufficient conditions:
 
-One important thing to understand is that a definite integral gives signed area, not always ordinary geometric area.
+  • CONTINUITY: every continuous function on [a, b] is Riemann integrable.
+    (Proved by the uniform continuity of f on a closed interval: the gap
+    between the upper and lower sums shrinks to zero as the partition becomes
+    fine.)
 
-Above the x-axis:
-  If f(x) > 0, then ∫ₐᵇ f(x) dx > 0.
-  The contribution is positive.
+  • BOUNDED WITH FINITELY MANY DISCONTINUITIES: a bounded function with
+    finitely many jump discontinuities on [a, b] is Riemann integrable.
 
-Below the x-axis:
-  If f(x) < 0, then ∫ₐᵇ f(x) dx < 0.
-  The contribution is negative.
+The integral may fail to exist for functions with infinitely many discontinuities dense in the interval. For example, the Dirichlet function (1 on rationals, 0 on irrationals) is not Riemann integrable on any interval, because every subinterval contains both rationals and irrationals, so the lower sum is 0 and the upper sum is (b − a) regardless of the partition.
 
-Example:
-  Suppose f(x) = -x from x = 0 to x = 2.
-
-  Then:
-    ∫₀² -x dx = [-x²/2]₀² = -2
-
-  The definite integral is -2.
-
-  The negative sign means that the region lies below the x-axis.
-
-  However, the actual geometric area is:
-    2 square units
+In elementary calculus, the functions encountered polynomials, rationals on their domains, exponentials, logarithms, trigonometric and inverse trigonometric functions are continuous on their intervals of integration, so the integral always exists. The continuity hypothesis is what guarantees that both the Riemann-sum limit and the FTC apply.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. EVALUATING A DEFINITE INTEGRAL
+4. THE FUNDAMENTAL THEOREM OF CALCULUS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The most common and efficient method for evaluating a definite integral is to use the Fundamental Theorem of Calculus (Part 2). This theorem states that if F is an antiderivative of f on [a, b], then the definite integral of f from a to b is F(b) - F(a). In practice, this means we find an antiderivative of the integrand, evaluate it at the upper limit, evaluate it at the lower limit, and subtract. This process is much simpler than computing Riemann sums. The antiderivative is often written with brackets and the limits of integration. It is important to remember that the constant of integration cancels out when evaluating a definite integral, so we do not include it. This method is the standard way to compute definite integrals in calculus and is used in virtually every application of integration. It requires a good understanding of antiderivatives and integration techniques, but it makes evaluation straightforward.
+The FTC connects the definition (Riemann sums) to computation (antiderivatives):
 
-The most common method for evaluating a definite integral uses the Fundamental Theorem of Calculus.
+  PART 1 (the accumulation function):
+    If f is continuous on [a, b], then F(x) = ∫ from a to x f(t) dt is
+    differentiable on (a, b), and F'(x) = f(x).
 
-If:
-  F'(x) = f(x)
+  PART 2 (the evaluation theorem):
+    If f is continuous on [a, b] and F is any antiderivative of f (F' = f),
+    then ∫ from a to b f(x) dx = F(b) − F(a).
 
-then:
-  ∫ₐᵇ f(x) dx = F(b) - F(a)
+Part 1 says the accumulation function is an antiderivative. It is the bridge from the Riemann-sum definition to differentiation. Part 2 says any antiderivative evaluates the definite integral. It is the bridge from antiderivatives to the definite integral.
 
-This means:
-  • Find the antiderivative.
-  • Substitute the upper limit.
-  • Substitute the lower limit.
-  • Subtract.
+The two parts together are the precise statement that differentiation and integration are inverse operations. They are also the reason the definite integral is computable: Part 2 reduces the limit of Riemann sums to an endpoint difference of an antiderivative.
 
-This is often written as:
-  [F(x)]ₐᵇ
+Worked example FTC Part 2:
 
-which means:
-  F(b) - F(a)
+  ∫ from 1 to 3 x² dx = [x³/3] from 1 to 3 = 27/3 − 1/3 = 26/3.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ∫ from 0 to π/2 cos x dx = [sin x] from 0 to π/2 = 1.
 
-7. EXAMPLE 1: SIMPLE DEFINITE INTEGRAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1.
 
-Let's evaluate a simple definite integral using the Fundamental Theorem of Calculus. We want to compute ∫₀³ x² dx. The antiderivative of x² is x³/3. Evaluating at the upper limit gives 3³/3 = 9. Evaluating at the lower limit gives 0³/3 = 0. Subtracting gives 9 - 0 = 9. Therefore, the integral equals 9, which represents the area under the curve y = x² from 0 to 3. This example is straightforward and illustrates the basic process: find the antiderivative, evaluate at the limits, and subtract. It is a good starting point for understanding how definite integrals work. As functions become more complex, the process remains the same, but finding the antiderivative may require more advanced techniques. This example also confirms that the definite integral of a non-negative function over an interval gives the geometric area.
+  ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1.
 
-Evaluate:
-  ∫₀³ x² dx
-
-Step 1: Find the antiderivative
-  ∫ x² dx = x³/3
-
-Therefore:
-  ∫₀³ x² dx = [x³/3]₀³
-
-Step 2: Substitute the upper limit
-  3³/3 = 9
-
-Step 3: Substitute the lower limit
-  0³/3 = 0
-
-Step 4: Subtract
-  9 - 0 = 9
-
-Therefore:
-  ∫₀³ x² dx = 9
+Each is a three-step procedure: find an antiderivative, evaluate at the upper limit, evaluate at the lower limit, subtract. The result is a number the net signed accumulation of f over the interval.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. EXAMPLE 2: POLYNOMIAL FUNCTION
+5. SIGNED AREA VERSUS GEOMETRIC AREA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now let's evaluate a definite integral of a linear polynomial. We want to compute ∫₁³ (2x + 1) dx. The antiderivative of 2x + 1 is x² + x. Evaluating at the upper limit 3 gives 3² + 3 = 12. Evaluating at the lower limit 1 gives 1² + 1 = 2. Subtracting gives 12 - 2 = 10. Therefore, the integral equals 10. This example shows that the process works for any polynomial, and the result is a number that can be interpreted as the signed area under the line y = 2x + 1 from x = 1 to x = 3. Since the function is positive on this interval, the integral also gives the geometric area. This example reinforces the procedure and demonstrates that definite integrals can be computed for any function for which we can find an antiderivative. It also shows how integration accumulates the values of the function over the interval.
+The definite integral is the *signed* accumulation:
 
-Evaluate:
-  ∫₁³ (2x + 1) dx
+  ∫ from a to b f(x) dx = (positive contributions above the axis)
+                          − (negative contributions below the axis).
 
-Step 1: Find the antiderivative
-  ∫ (2x + 1) dx = x² + x
+Geometric area is the *unsigned* accumulation:
 
-Step 2: Apply the limits
-  [x² + x]₁³
+  Area = ∫ from a to b |f(x)| dx.
 
-This means:
-  (3² + 3) - (1² + 1)
-  = (9 + 3) - (1 + 1)
-  = 12 - 2
-  = 10
+If f ≥ 0 on [a, b], the signed integral equals the geometric area:
 
-Therefore:
-  ∫₁³ (2x + 1) dx = 10
+  ∫ from a to b f(x) dx = Area.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+If f changes sign on [a, b], the signed integral and the geometric area differ:
 
-9. EXAMPLE 3: CONSTANT FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Signed integral:  ∫ from a to b f(x) dx.
+  Geometric area:   ∫ from a to b |f(x)| dx (split at the zeros of f).
 
-Evaluating the definite integral of a constant function is particularly simple. For ∫₂⁵ 4 dx, the antiderivative of 4 is 4x. Evaluating at 5 gives 20, and at 2 gives 8. Subtracting gives 12. This result also makes geometric sense: the graph y = 4 is a horizontal line, and the region under it from x = 2 to x = 5 is a rectangle with height 4 and width 3, so its area is 12. This example illustrates that the definite integral of a constant function is simply the constant times the length of the interval. This property is consistent with the interpretation of the integral as accumulation: a constant function accumulates at a constant rate, so the total accumulation is the rate times the elapsed interval. This is a useful check for evaluating integrals and for understanding the relationship between integration and geometry.
+Worked example f(x) = x on [−1, 1]:
 
-Evaluate:
-  ∫₂⁵ 4 dx
+  Signed:    ∫ from −1 to 1 x dx = 0 (the two regions cancel).
+  Geometric: ∫ from −1 to 1 |x| dx = 1 (the two triangles add).
 
-The antiderivative of 4 is:
-  4x
+  The signed integral is 0; the geometric area is 1.
 
-Therefore:
-  [4x]₂⁵ = 4(5) - 4(2)
-  = 20 - 8
-  = 12
+Worked example f(x) = x² − 1 on [−2, 2]:
 
-This also makes sense geometrically.
+  Zeros at x = ±1.
+  Signed:    ∫ from −2 to 2 (x² − 1) dx = 4/3.
+  Geometric: |∫ from −2 to −1| + |∫ from −1 to 1| + |∫ from 1 to 2|
+           = |2/3| + |−4/3| + |2/3| = 8/3.
 
-The graph y = 4 creates a rectangle with:
-  Height = 4
-  Width = 5 - 2 = 3
+The additivity property is what makes the split-and-absolute-value procedure
+rigorous: split at the zeros, take the absolute value of each piece, and sum.
 
-Therefore:
-  A = (4)(3) = 12
+Always check which quantity the problem is asking for. "Find the integral" or
+"find the net change" wants the signed integral. "Find the area bounded by the
+curve and the x-axis" wants the geometric area.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-10. THE FUNDAMENTAL THEOREM OF CALCULUS
+6. THE ALGEBRAIC AND ORDER PROPERTIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Fundamental Theorem of Calculus (FTC) is the central theorem that connects differentiation and integration. It has two parts. Part 1 states that if f is continuous on [a, b] and F(x) = ∫ₐˣ f(t) dt, then F is differentiable and F'(x) = f(x). This means that integration (accumulation) and differentiation are inverse operations: the derivative of an integral with a variable upper limit returns the original function. Part 2 states that if f is continuous on [a, b] and F is any antiderivative of f, then ∫ₐᵇ f(x) dx = F(b) - F(a). This is the evaluation theorem that we use to compute definite integrals. Together, these two parts form the basis of calculus. They show that the two main operations of calculus differentiation and integration are inverse processes. The FTC is what makes integration practical: it allows us to evaluate integrals without having to compute Riemann sums. It is also the foundation for many applications, such as finding areas, volumes, work, and solving differential equations.
+The definite integral satisfies the following structural properties:
 
-The Fundamental Theorem of Calculus connects:
-  Differentiation and Integration
+  ORIENTATION
+    Zero width:  ∫ from a to a f = 0.
+    Reversal:    ∫ from b to a f = −∫ from a to b f.
 
-There are two major ideas.
+  ADDITIVITY
+    For any c:
+      ∫ from a to b f = ∫ from a to c f + ∫ from c to b f.
 
-Part 1: Accumulation Function
-  Suppose F(x) = ∫ₐˣ f(t) dt.
-  Then F'(x) = f(x).
-  This means that differentiation can undo the accumulation process.
+  LINEARITY
+    Constant multiple: ∫ from a to b c·f = c·∫ from a to b f.
+    Sum:               ∫ from a to b (f + g) = ∫ f + ∫ g.
+    Difference:        ∫ from a to b (f − g) = ∫ f − ∫ g.
+    General:           ∫ from a to b (αf + βg) = α∫ f + β∫ g.
 
-Part 2: Evaluation of Definite Integrals
-  If F'(x) = f(x), then:
-    ∫ₐᵇ f(x) dx = F(b) - F(a)
-  This is the formula most commonly used to calculate definite integrals.
+  CONSTANT
+    ∫ from a to b c dx = c(b − a).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ORDER
+    Comparison:  f ≥ g on [a, b]  ⇒  ∫ f ≥ ∫ g.
+    Positivity:  f ≥ 0 on [a, b]  ⇒  ∫ f ≥ 0.
+    Negativity:  f ≤ 0 on [a, b]  ⇒  ∫ f ≤ 0.
+    Boundedness: m ≤ f ≤ M on [a, b]  ⇒  m(b − a) ≤ ∫ f ≤ M(b − a).
+    Absolute value: |∫ f| ≤ ∫ |f|.
 
-11. DEFINITE INTEGRAL VS. INDEFINITE INTEGRAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SYMMETRY
+    Even: f(−x) = f(x)  ⇒  ∫ from −a to a f = 2∫ from 0 to a f.
+    Odd:  f(−x) = −f(x) ⇒  ∫ from −a to a f = 0.
 
-It is essential to distinguish between definite and indefinite integrals. An indefinite integral, denoted ∫ f(x) dx, represents a family of antiderivatives of f(x) and includes an arbitrary constant +C. It is a function of x. A definite integral, denoted ∫ₐᵇ f(x) dx, represents a numerical value, the net accumulation of f over the interval [a, b]. The definite integral does not include +C because the constant cancels out when evaluating F(b) - F(a). While the indefinite integral is used to find antiderivatives, the definite integral is used to compute accumulated quantities. The Fundamental Theorem of Calculus connects the two: the definite integral of f from a to b is the difference of an antiderivative evaluated at the endpoints. Understanding this distinction is crucial for correctly solving problems and for understanding the role of integration in calculus. In practice, we often find an antiderivative (indefinite integral) to evaluate a definite integral.
+These properties are the discrete-sum properties taken to the limit (or, equivalently, the FTC endpoint-difference properties). They make the integral computable and interpretable:
 
-It is important not to confuse these two concepts.
+  • Additivity is what allows splitting at discontinuities, zeros, and crossings.
+  • Linearity is what allows term-by-term integration of sums and constant multiples.
+  • Order properties are what make integral estimates, bounds, and inequalities valid.
+  • Symmetry shortcuts reduce half-integrals and zero-integrals.
 
-  Definite Integral             Indefinite Integral
-  ──────────────────────────────────────────────────────────────────────
-  ∫ₐᵇ f(x) dx                    ∫ f(x) dx
-  Has limits                     No limits
-  Produces a number              Produces a function
-  Represents accumulation        Represents a family of antiderivatives
-  Usually no +C                  Includes +C
+Worked example linearity:
 
-Example of an Indefinite Integral:
-  ∫ x² dx = x³/3 + C
+  ∫ from 0 to 2 (3x² + 4x − 5) dx
+    = 3∫ from 0 to 2 x² dx + 4∫ from 0 to 2 x dx − 5∫ from 0 to 2 1 dx
+    = 3(8/3) + 4(2) − 5(2)
+    = 8 + 8 − 10 = 6.
 
-Example of a Definite Integral:
-  ∫₀³ x² dx = 9
+Worked example symmetry:
 
-Notice that the definite integral produces a specific numerical result.
+  ∫ from −3 to 3 x² dx = 2∫ from 0 to 3 x² dx = 2(9) = 18.  (Even.)
+  ∫ from −2 to 2 x³ dx = 0.                                  (Odd.)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example comparison:
 
-12. IMPORTANT PROPERTIES OF DEFINITE INTEGRALS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  x² + 2 ≥ x² on [0, 3]  ⇒  ∫ from 0 to 3 (x² + 2) dx ≥ ∫ from 0 to 3 x² dx.
+  Check: 15 ≥ 9. ✔
 
-Definite integrals obey several useful properties that simplify their evaluation and manipulation. The zero-width property states that the integral over an interval of zero length is zero. Reversing the limits changes the sign of the integral. The additive property allows us to split the integral at any point c between a and b. The constant multiple rule and sum/difference rules allow us to factor constants and break sums into separate integrals. These properties are essential for simplifying complex integrals and for solving problems involving piecewise functions or multiple intervals. They also reflect the linearity of the integral operator and are used extensively in calculus. Understanding these properties helps in both theoretical and applied contexts, making the definite integral a versatile tool.
+Worked example boundedness:
 
-1. Same Upper and Lower Limit:
-  ∫ₐᵃ f(x) dx = 0
-  There is no interval, so there is no accumulation.
-
-2. Reversing the Limits:
-  ∫ᵇₐ f(x) dx = -∫ₐᵇ f(x) dx
-  Reversing the direction changes the sign.
-
-3. Splitting an Integral:
-  If a < c < b, then:
-    ∫ₐᵇ f(x) dx = ∫ₐᶜ f(x) dx + ∫꜀ᵇ f(x) dx
-  This allows us to divide a large interval into smaller intervals.
-
-4. Constant Multiple Rule:
-  ∫ₐᵇ c f(x) dx = c ∫ₐᵇ f(x) dx
-
-5. Sum Rule:
-  ∫ₐᵇ [f(x) + g(x)] dx = ∫ₐᵇ f(x) dx + ∫ₐᵇ g(x) dx
-
-6. Difference Rule:
-  ∫ₐᵇ [f(x) - g(x)] dx = ∫ₐᵇ f(x) dx - ∫ₐᵇ g(x) dx
+  2 ≤ f(x) ≤ 5 on [1, 4]  ⇒  6 ≤ ∫ from 1 to 4 f dx ≤ 15.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. DEFINITE INTEGRAL AND AREA
+7. THE EVALUATION PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-One of the most common applications of the definite integral is finding the area under a curve. When the function f(x) is non-negative on [a, b], the definite integral ∫ₐᵇ f(x) dx gives the exact geometric area of the region bounded by the curve, the x-axis, and the vertical lines x = a and x = b. This is because the integral accumulates the positive heights of the function over the interval. However, if the function dips below the x-axis, the integral gives the signed area, where regions below the axis contribute negatively. To find the total geometric area of a region that crosses the x-axis, we must split the integral at the points where f(x) = 0 and take the absolute value of each part, or compute the integral of the absolute value of the function. This distinction is important when interpreting the result of a definite integral in geometric terms. In many practical problems, we use the definite integral to compute areas, volumes, and other accumulated quantities, so understanding the relationship between the integral and area is essential.
+The standard procedure for evaluating ∫ from a to b f(x) dx:
 
-When f(x) ≥ 0 on the interval [a, b], the definite integral gives the actual area:
-  A = ∫ₐᵇ f(x) dx
+  Step 1 Identify the integrand and the limits.
+            Is the integrand continuous on [a, b]? (If not, split at the
+            discontinuities.)
 
-However, when the function crosses the x-axis, the definite integral may subtract areas below the axis.
+  Step 2 Find an antiderivative F of f.
+            (Power rule, exponential rule, trigonometric rules, substitution,
+            integration by parts, partial fractions, etc.)
 
-For total geometric area:
-  A = ∫ₐᵇ |f(x)| dx
+  Step 3 Evaluate F at the upper limit: F(b).
+  Step 4 Evaluate F at the lower limit: F(a).
+  Step 5 Subtract: F(b) − F(a).
 
-or split the integral at the points where f(x) = 0.
+The constant of integration is omitted because it cancels:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  [F(x) + C] from a to b = (F(b) + C) − (F(a) + C) = F(b) − F(a).
 
-14. EXAMPLE: FUNCTION CROSSING THE X-AXIS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example polynomial:
 
-Consider f(x) = x - 1 on the interval [0, 2]. This linear function crosses the x-axis at x = 1. The definite integral from 0 to 2 is ∫₀² (x - 1) dx. The antiderivative is x²/2 - x. Evaluating from 0 to 2 gives (2²/2 - 2) - (0²/2 - 0) = (2 - 2) - 0 = 0. The signed area is zero because the negative area from 0 to 1 cancels the positive area from 1 to 2. However, the total geometric area is not zero. To find the geometric area, we split the integral at x = 1: the area from 0 to 1 is ∫₀¹ (1 - x) dx (taking the absolute value), and the area from 1 to 2 is ∫₁² (x - 1) dx. Both are 1/2, so the total area is 1. This example clearly illustrates the difference between signed area and geometric area. It is a common source of confusion, so always check whether the function crosses the x-axis and adjust the integral accordingly.
+  ∫ from 1 to 4 (3x² + 2x) dx = [x³ + x²] from 1 to 4 = (64 + 16) − (1 + 1) = 78.
 
-Suppose:
-  f(x) = x - 1
+Worked example exponential:
 
-on:
-  [0, 2]
+  ∫ from 0 to 1 e^x dx = [e^x] from 0 to 1 = e − 1.
 
-The graph crosses the x-axis when:
-  x - 1 = 0
-  x = 1
+Worked example trigonometric:
 
-The definite integral is:
-  ∫₀² (x - 1) dx
+  ∫ from 0 to π/2 sin x dx = [−cos x] from 0 to π/2 = 0 + 1 = 1.
 
-Because the negative area from 0 to 1 and positive area from 1 to 2 are equal, the result is:
-  0
+Worked example rational:
 
-But the actual geometric area is not zero.
+  ∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1.
 
-To find the total area:
-  A = ∫₀¹ (1 - x) dx + ∫₁² (x - 1) dx
-  = 1/2 + 1/2 = 1
+Worked example requiring splitting:
 
-The total area is:
-  1 square unit
+  f(x) = |x| on [−1, 1].
+  ∫ from −1 to 1 |x| dx = ∫ from −1 to 0 (−x) dx + ∫ from 0 to 1 x dx
+                       = 1/2 + 1/2 = 1.
 
-This is a very important distinction.
+The evaluation procedure is mechanical once the antiderivative is found. The only nontrivial steps are finding the antiderivative (which requires the integration techniques) and checking for discontinuities or sign changes (which require splitting the integral).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. GENERAL STEPS FOR EVALUATING A DEFINITE INTEGRAL
+8. APPLICATIONS OF THE DEFINITE INTEGRAL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-To evaluate a definite integral, follow a systematic process. First, identify the integrand and the limits of integration. Then, find the antiderivative of the integrand. Next, evaluate the antiderivative at the upper limit and at the lower limit. Finally, subtract the value at the lower limit from the value at the upper limit. This procedure is based on the Fundamental Theorem of Calculus and works for any integrand for which an antiderivative can be found. It is important to be careful with signs and to use the correct order of subtraction. The result is a numerical value representing the accumulated quantity. This process is used in almost all calculus problems involving definite integrals. With practice, it becomes second nature.
+The definite integral is the tool for every "accumulate a rate" problem:
 
-Step 1: Identify the Integrand
-  Example: ∫₁⁴ (3x² + 2x) dx
-  The integrand is: 3x² + 2x
+  • AREA UNDER A CURVE:
+      A = ∫ from a to b f(x) dx   (for f ≥ 0).
+      A = ∫ from a to b |f(x)| dx  (for general f).
 
-Step 2: Find the Antiderivative
-  ∫ (3x² + 2x) dx = x³ + x²
+  • AREA BETWEEN CURVES:
+      A = ∫ from a to b [top(x) − bottom(x)] dx.
+      Limits are the intersection points; split at crossings.
 
-Step 3: Apply the Limits
-  [x³ + x²]₁⁴
+  • DISPLACEMENT AND DISTANCE:
+      Displacement = ∫ from a to b v(t) dt.
+      Distance     = ∫ from a to b |v(t)| dt.
 
-Step 4: Substitute the Upper Limit
-  4³ + 4² = 64 + 16 = 80
+  • NET CHANGE:
+      If Q'(t) = r(t), then Q(b) − Q(a) = ∫ from a to b r(t) dt.
+      (The integral of a rate of change is the net change in the quantity.)
 
-Step 5: Substitute the Lower Limit
-  1³ + 1² = 1 + 1 = 2
+  • WORK:
+      W = ∫ from a to b F(x) dx   (force times displacement).
 
-Step 6: Subtract
-  80 - 2 = 78
+  • VOLUME (disk and washer methods):
+      V = π∫ from a to b [R(x)]² dx.
+      V = π∫ from a to b ([R(x)]² − [r(x)]²) dx.
 
-Therefore:
-  ∫₁⁴ (3x² + 2x) dx = 78
+  • AVERAGE VALUE:
+      f_avg = (1/(b − a)) ∫ from a to b f(x) dx.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • CONSUMER AND PRODUCER SURPLUS:
+      CS = ∫ from 0 to q* [D(q) − p*] dq.
+      PS = ∫ from 0 to q* [p* − S(q)] dq.
 
-16. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • PROBABILITY:
+      P(a ≤ X ≤ b) = ∫ from a to b f(x) dx   (f is a probability density).
 
-There are several common errors when working with definite integrals. One is forgetting to evaluate at the lower limit; the correct evaluation is F(b) - F(a), not just F(b). Another is reversing the order of subtraction, which changes the sign of the result. Students sometimes include the constant of integration +C in the evaluation of a definite integral, but it cancels out, so it is not needed. A more conceptual mistake is confusing signed area with total geometric area, especially when the function crosses the x-axis. To avoid these errors, always double-check the limits, use the correct order, and consider whether the function is positive or negative on the interval. Practicing with a variety of examples helps build confidence and reduces the likelihood of mistakes. Remember that the definite integral is a powerful tool, but it must be used correctly.
+  • MASS AND CENTER OF MASS:
+      m = ∫ from a to b ρ(x) dx.
+      x̄ = (1/m) ∫ from a to b x ρ(x) dx.
 
-Mistake 1: Forgetting the Lower Limit
-  Remember: F(b) - F(a)
-  You must substitute both limits.
-
-Mistake 2: Using F(a) - F(b)
-  The correct order is:
-    Upper Limit - Lower Limit
-  or:
-    F(b) - F(a)
-
-Mistake 3: Adding +C
-  For a definite integral ∫ₐᵇ f(x) dx, you normally do not include +C
-  because the constants cancel when subtracting:
-    [F(x) + C]ₐᵇ = (F(b) + C) - (F(a) + C) = F(b) - F(a)
-
-Mistake 4: Confusing Signed Area with Total Area
-  A definite integral can be negative or zero.
-  But physical geometric area cannot be negative.
-  Always check whether the graph crosses the x-axis.
+Each is the same structure: a rate or density is integrated over an interval to give the accumulated total. The signed-area interpretation of the integral makes all of these consistent, including the ones where the result can be negative (displacement, net profit change).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. QUICK SUMMARY
+9. NUMERICAL INTEGRATION WHEN NO ANTIDERIVATIVE EXISTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The general form of the definite integral is ∫ₐᵇ f(x) dx. It represents the net accumulation of f(x) from a to b. It is defined as the limit of Riemann sums: ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx. The most common method for evaluating it is the Fundamental Theorem of Calculus: ∫ₐᵇ f(x) dx = F(b) - F(a), where F is any antiderivative of f. The definite integral gives signed area; to get total geometric area, take the absolute value or split at crossings. The definite integral is a central concept in calculus with applications in area, volume, work, and many other accumulated quantities.
+Many continuous functions have no elementary antiderivative (e.g., e^(−x²), sin(x)/x, √(1 + x³)). For these, the definite integral is approximated numerically. The standard methods are refinements of the Riemann sum:
 
-The general form is:
-  ∫ₐᵇ f(x) dx
+  • LEFT/RIGHT RIEMANN SUMS: first-order accuracy O(Δx).
+  • MIDPOINT RULE: second-order O((Δx)²).
+  • TRAPEZOIDAL RULE: second-order O((Δx)²).
+  • SIMPSON'S RULE: fourth-order O((Δx)⁴).
 
-It represents the accumulation of f(x) from a to b.
+The error bounds give a priori guarantees:
 
-The definite integral is defined using Riemann sums:
-  ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx
+  |E_T| ≤ (b − a) max|f''| (Δx)² / 12.
+  |E_M| ≤ (b − a) max|f''| (Δx)² / 24.
+  |E_S| ≤ (b − a) max|f⁽⁴⁾| (Δx)⁴ / 180.
 
-The most common method for evaluating it is the Fundamental Theorem of Calculus:
-  ∫ₐᵇ f(x) dx = F(b) - F(a)
+These bounds allow the number of subintervals to be chosen to meet a target
+tolerance. The numerical methods are not a separate theory they are direct
+consequences of the Riemann-sum definition and its error analysis. The definite
+integral *is* the limit of Riemann sums, and numerical integration is a finite
+approximation to that limit.
 
-where:
-  F'(x) = f(x)
+Worked example Simpson's rule for ∫ from 0 to 1 e^(−x²) dx with n = 4:
+
+  Δx = 0.25.
+  S₄ = (0.25/3)[1 + 4(0.9394) + 2(0.7788) + 4(0.5698) + 0.3679]
+     ≈ 0.7469.
+  Exact ≈ 0.7468. Fourth-order accuracy at n = 4.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. THE MAIN IDEA
+10. IMPROPER INTEGRALS A PREVIEW
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The definite integral is the accumulation of infinitely many tiny quantities over an interval. It is one of the most important concepts in Calculus because it connects areas, Riemann sums, antiderivatives, and real-world accumulation problems such as distance, velocity, economics, probability, and many other applications. The definite integral allows us to compute total quantities from rates of change, making it an indispensable tool in science and engineering. By understanding the definite integral, you gain the ability to analyze and solve problems involving continuous change, which is the essence of calculus.
+The definite integral ∫ from a to b f(x) dx requires f to be defined and finite on [a, b]. When f has an infinite discontinuity inside the interval, or when one of the limits is infinite, the integral is *improper* and is defined as a limit:
 
-Definite Integral = Accumulation of infinitely many tiny quantities
+  • Infinite limit:
+      ∫ from a to ∞ f(x) dx = lim(t→∞) ∫ from a to t f(x) dx.
 
-It is one of the most important concepts in Calculus because it connects areas, Riemann sums, antiderivatives, and real-world accumulation problems such as distance, velocity, economics, probability, and many other applications.
+  • Infinite integrand at a:
+      ∫ from a to b f(x) dx = lim(t→a⁺) ∫ from t to b f(x) dx.
+
+The improper integral *converges* if the limit is finite, and *diverges* otherwise.
+
+  Example ∫ from 1 to ∞ 1/x² dx = lim(t→∞) [−1/x] from 1 to t = 1 (converges).
+  Example ∫ from 1 to ∞ 1/x dx = lim(t→∞) ln t = ∞ (diverges).
+  Example ∫ from 0 to 1 1/√x dx = lim(t→0⁺) [2√x] from t to 1 = 2 (converges).
+
+The p-test:
+
+  ∫ from 1 to ∞ 1/x^p dx converges iff p > 1.
+  ∫ from 0 to 1 1/x^p dx converges iff p < 1.
+
+Improper integrals are the extension of the definite integral to unbounded intervals and unbounded integrands. They inherit the same properties (linearity, additivity, reversal) when the integrals converge, and they are evaluated by the same FTC after the limit is taken.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Basic polynomial:
+
+  ∫ from 0 to 3 x² dx = [x³/3] from 0 to 3 = 9.
+
+Problem 2 Linear polynomial:
+
+  ∫ from 1 to 3 (2x + 1) dx = [x² + x] from 1 to 3 = 12 − 2 = 10.
+
+Problem 3 Constant:
+
+  ∫ from 2 to 5 4 dx = [4x] from 2 to 5 = 20 − 8 = 12.
+  (Geometric check: rectangle of height 4 and width 3 → area 12.)
+
+Problem 4 Trigonometric:
+
+  ∫ from 0 to π sin x dx = [−cos x] from 0 to π = 1 + 1 = 2.
+
+Problem 5 Exponential:
+
+  ∫ from 0 to 1 e^(2x) dx = [(1/2)e^(2x)] from 0 to 1 = (e² − 1)/2.
+
+Problem 6 Signed vs geometric area:
+
+  f(x) = −x on [0, 2].
+  Signed:    ∫ from 0 to 2 (−x) dx = [−x²/2] from 0 to 2 = −2.
+  Geometric: |−2| = 2.
+
+Problem 7 Function crossing the axis:
+
+  f(x) = x − 1 on [0, 2].
+  Signed:    ∫ from 0 to 2 (x − 1) dx = [x²/2 − x] from 0 to 2 = 0.
+  Geometric: |∫ from 0 to 1 (x − 1) dx| + |∫ from 1 to 2 (x − 1) dx|
+           = |−1/2| + |1/2| = 1.
+
+Problem 8 Displacement vs distance:
+
+  v(t) = t on [−1, 1] (regard t as time, v as velocity).
+  Displacement = ∫ from −1 to 1 t dt = 0 (the object returns).
+  Distance     = ∫ from −1 to 1 |t| dt = 1.
+
+Problem 9 Numerical approximation:
+
+  Approximate ∫ from 0 to 1 e^(−x²) dx with Simpson's rule (n = 4).
+  S₄ ≈ 0.7469.  Exact ≈ 0.7468.
+
+Problem 10 Improper integral:
+
+  ∫ from 1 to ∞ 1/x² dx = lim(t→∞) [−1/x] from 1 to t = 0 − (−1) = 1.
+  Converges.
+
+These examples cover every skill in the topic: polynomials, linear, constant, trigonometric, exponential, signed-vs-geometric area, crossing the axis, displacement-vs-distance, numerical approximation, and improper integrals.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting the lower limit.
+    ∫ from a to b f = F(b) − F(a), not just F(b).
+
+  Mistake 2: Reversing the subtraction.
+    F(b) − F(a), not F(a) − F(b). The result is the negative of the correct answer.
+
+  Mistake 3: Adding +C to a definite integral.
+    The constant cancels in F(b) − F(a) and should not appear in the answer.
+
+  Mistake 4: Confusing signed area with geometric area.
+    ∫ f is signed; ∫ |f| is geometric. When f changes sign, they differ.
+
+  Mistake 5: Forgetting to split at the zeros of f for geometric area.
+    ∫ |f| must be split at the zeros, and the absolute value taken on each piece.
+
+  Mistake 6: Reversing the limits without changing the sign.
+    ∫ from b to a f = −∫ from a to b f.
+
+  Mistake 7: Using linearity with products or quotients.
+    ∫ (f·g) ≠ ∫ f · ∫ g. Only sums and constant multiples split.
+
+  Mistake 8: Applying the FTC to a discontinuous integrand without splitting.
+    The standard FTC requires continuity. If f has a jump, split at the jump
+    and apply the FTC on each piece.
+
+  Mistake 9: Forgetting to check the existence of the integral.
+    For unbounded integrands or infinite intervals, the integral is improper
+    and requires a limit. The FTC applies only after convergence is established.
+
+  Mistake 10: Treating the integral as a geometric area when the problem asks
+  for signed accumulation.
+    "Find the integral" wants the signed value; "find the area" wants the
+    geometric value.
+
+  Mistake 11: Forgetting the dummy-variable equivalence.
+    ∫ from a to b f(x) dx = ∫ from a to b f(t) dt. The letter does not matter;
+    do not confuse it with the upper limit x in the accumulation function.
+
+  Mistake 12: Using the Riemann-sum approximation for the exact value.
+    The Riemann sum is an approximation; the integral is the limit. The two
+    coincide only in the limit n → ∞ (or for special functions and partitions).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  NOTATION
+    ∫ from a to b f(x) dx.
+    a = lower limit, b = upper limit, f(x) = integrand, dx = integration variable.
+
+  DEFINITION
+    ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx.
+
+  EXISTENCE
+    Continuous f on [a, b] is Riemann integrable.
+    Bounded f with finitely many discontinuities is Riemann integrable.
+
+  FUNDAMENTAL THEOREM
+    Part 1:  d/dx ∫ from a to x f(t) dt = f(x).
+    Part 2:  ∫ from a to b f(x) dx = F(b) − F(a),   F' = f.
+
+  SIGNED VS GEOMETRIC
+    Signed:    ∫ from a to b f(x) dx.
+    Geometric: ∫ from a to b |f(x)| dx (split at the zeros of f).
+
+  PROPERTIES
+    Zero width:    ∫ from a to a f = 0.
+    Reversal:      ∫ from b to a f = −∫ from a to b f.
+    Additivity:    ∫ from a to b f = ∫ from a to c f + ∫ from c to b f.
+    Constant:      ∫ from a to b c dx = c(b − a).
+    Linear:        ∫ from a to b (αf + βg) = α∫f + β∫g.
+    Comparison:    f ≥ g  ⇒  ∫f ≥ ∫g.
+    Positivity:    f ≥ 0  ⇒  ∫f ≥ 0.
+    Negativity:    f ≤ 0  ⇒  ∫f ≤ 0.
+    Boundedness:   m ≤ f ≤ M  ⇒  m(b − a) ≤ ∫f ≤ M(b − a).
+    Absolute value: |∫f| ≤ ∫|f|.
+    Even:          f(−x) = f(x)  ⇒  ∫ from −a to a f = 2∫ from 0 to a f.
+    Odd:           f(−x) = −f(x) ⇒  ∫ from −a to a f = 0.
+
+  EVALUATION PROCEDURE
+    1. Identify the integrand and limits (check continuity).
+    2. Find an antiderivative F.
+    3. Evaluate F(b).
+    4. Evaluate F(a).
+    5. Subtract: F(b) − F(a).
+
+  WORKED EXAMPLE RESULTS
+    ∫ from 0 to 3 x² dx = 9.
+    ∫ from 1 to 3 (2x + 1) dx = 10.
+    ∫ from 2 to 5 4 dx = 12.
+    ∫ from 0 to π sin x dx = 2.
+    ∫ from 0 to 1 e^(2x) dx = (e² − 1)/2.
+    ∫ from 0 to 2 (−x) dx = −2 (signed); geometric area = 2.
+    ∫ from 0 to 2 (x − 1) dx = 0 (signed); geometric area = 1.
+    ∫ from −1 to 1 t dt = 0 (displacement); ∫ from −1 to 1 |t| dt = 1 (distance).
+
+  NUMERICAL INTEGRATION
+    Trapezoidal:  O((Δx)²).
+    Midpoint:     O((Δx)²).
+    Simpson's:    O((Δx)⁴).
+    Error bounds: |E_T| ≤ (b−a)max|f''|(Δx)²/12; |E_M| ≤ (b−a)max|f''|(Δx)²/24;
+                  |E_S| ≤ (b−a)max|f⁽⁴⁾|(Δx)⁴/180.
+
+  IMPROPER INTEGRALS
+    Infinite limit: ∫ from a to ∞ f = lim(t→∞) ∫ from a to t f.
+    Infinite integrand: ∫ from a to b f = lim(t→a⁺) ∫ from t to b f.
+    p-test: ∫ from 1 to ∞ 1/x^p converges iff p > 1.
+            ∫ from 0 to 1 1/x^p converges iff p < 1.
+
+  APPLICATIONS
+    Area under a curve, area between curves, displacement, distance, net change,
+    work, volume, average value, consumer/producer surplus, probability.
+
+  COMMON MISTAKES
+    Forgetting the lower limit; reversing the subtraction; adding +C; confusing
+    signed and geometric area; not splitting at zeros; reversing limits without
+    flipping the sign; using linearity with products; applying the FTC to
+    discontinuous integrands; forgetting improper-integral limits; confusing
+    the integral with a geometric area; misidentifying the dummy variable;
+    treating a Riemann sum as exact.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The definite integral is the limit of Riemann sums: it accumulates the signed
+  contributions of f over [a, b]. It is computed by the Fundamental Theorem of
+  Calculus as the endpoint difference of an antiderivative. Its signed-area
+  interpretation makes it meaningful in every application, and its properties
+  make it a well-behaved mathematical object.
+
+The five operational truths:
+
+  1. The definition is the limit of Riemann sums.
+       ∫ from a to b f(x) dx = lim(n→∞) Σ f(xᵢ*) Δx. Every property, every
+       numerical method, and both parts of the FTC are built on this definition.
+       The integral is not an algebraic symbol it is a limit of finite sums,
+       and the limit exists for continuous functions.
+
+  2. The FTC makes the integral computable.
+       Part 2: ∫ from a to b f = F(b) − F(a). This reduces the limit of
+       Riemann sums to an endpoint difference of an antiderivative. The entire
+       integration toolkit power rule, substitution, integration by parts,
+       partial fractions, trigonometric integrals exists to find F and apply
+       this formula.
+
+  3. The integral is signed, not geometric.
+       Positive where f > 0, negative where f < 0, zero where f = 0. The
+       geometric area is ∫ |f| dx, obtained by splitting at the zeros of f and
+       taking the absolute value of each piece. Reading the problem determines
+       which quantity is wanted.
+
+  4. The properties make the integral manipulable.
+       Linearity, additivity, reversal, comparison, boundedness, absolute-value
+       inequality, and even/odd symmetry are the algebraic and order rules that
+       allow the integral to be broken apart, estimated, bounded, and simplified.
+       Every integral computation uses at least one of these.
+
+  5. The integral is the universal accumulation tool.
+       Area, displacement, distance, net change, work, volume, average value,
+       surplus, probability every "accumulate a rate" problem is a definite
+       integral. The integral of a rate of change is the net change; the
+       integral of a density is the total; the integral of a positive function
+       is the area. The definite integral is the single object that unifies
+       all of these applications.
+
+The definite integral is the central object of integral calculus. Its Riemann-sum
+definition makes it rigorous; its FTC evaluation makes it computable; its
+signed-area interpretation makes it meaningful; its properties make it
+manipulable; and its applications make it indispensable. Master the definition,
+the FTC, the signed-versus-geometric distinction, the properties, and the
+evaluation procedure, and every accumulation problem in calculus becomes a
+systematic exercise in setting up the right integral and evaluating it.
   `,
   examples: [
-    "∫₀³ x² dx = [x³/3]₀³ = 9",
-    "∫₁³ (2x + 1) dx = [x² + x]₁³ = 10",
-    "∫₂⁵ 4 dx = [4x]₂⁵ = 12",
-    "∫₀² -x dx = [-x²/2]₀² = -2 (signed area)",
-    "∫₀² (x - 1) dx = 0 (signed), total geometric area = 1",
-    "∫ₐᵇ f(x) dx = F(b) - F(a) (FTC)",
-    "Definite integral definition: lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ) Δx",
+    "∫ from 0 to 3 x² dx = [x³/3] from 0 to 3 = 9",
+    "∫ from 1 to 3 (2x + 1) dx = [x² + x] from 1 to 3 = 10",
+    "∫ from 2 to 5 4 dx = [4x] from 2 to 5 = 12",
+    "∫ from 0 to π sin x dx = [−cos x] from 0 to π = 2",
+    "∫ from 0 to 1 e^(2x) dx = [(1/2)e^(2x)] from 0 to 1 = (e² − 1)/2",
+    "∫ from 1 to e (1/x) dx = [ln|x|] from 1 to e = 1",
+    "∫ from 1 to 4 (3x² + 2x) dx = [x³ + x²] from 1 to 4 = 78",
+    "∫ from 0 to 2 (−x) dx = −2 (signed); geometric area = 2",
+    "∫ from 0 to 2 (x − 1) dx = 0 (signed); geometric area = 1 (split at x = 1)",
+    "∫ from −1 to 1 t dt = 0 (displacement); ∫ from −1 to 1 |t| dt = 1 (distance)",
+    "Definition: ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx",
+    "FTC Part 1: d/dx ∫ from a to x f(t) dt = f(x)",
+    "FTC Part 2: ∫ from a to b f(x) dx = F(b) − F(a), F' = f",
+    "Linearity: ∫ from 0 to 2 (3x² + 4x − 5) dx = 3(8/3) + 4(2) − 5(2) = 6",
+    "Reversal: ∫ from b to a f = −∫ from a to b f",
+    "Additivity: ∫ from a to b f = ∫ from a to c f + ∫ from c to b f",
+    "Comparison: x² + 2 ≥ x² on [0, 3] ⇒ ∫(x² + 2) ≥ ∫x² (15 ≥ 9)",
+    "Boundedness: 2 ≤ f ≤ 5 on [1, 4] ⇒ 6 ≤ ∫f ≤ 15",
+    "Absolute value: |∫ from 0 to 2π sin x dx| = 0 ≤ ∫ from 0 to 2π |sin x| dx = 4",
+    "Even: ∫ from −3 to 3 x² dx = 2∫ from 0 to 3 x² dx = 18",
+    "Odd: ∫ from −2 to 2 x³ dx = 0",
+    "Improper: ∫ from 1 to ∞ 1/x² dx = lim(t→∞) [−1/x] from 1 to t = 1 (converges)",
+    "Improper: ∫ from 1 to ∞ 1/x dx = lim(t→∞) ln t = ∞ (diverges)",
+    "Improper: ∫ from 0 to 1 1/√x dx = lim(t→0⁺) [2√x] from t to 1 = 2 (converges)",
+    "Numerical: Simpson's rule for ∫ from 0 to 1 e^(−x²) dx with n = 4 gives ≈ 0.7469 (exact ≈ 0.7468)",
+    "Numerical error bounds: |E_T| ≤ (b−a)max|f''|(Δx)²/12; |E_S| ≤ (b−a)max|f⁽⁴⁾|(Δx)⁴/180",
+    "Application: displacement = ∫ from a to b v(t) dt; distance = ∫ from a to b |v(t)| dt",
+    "Application: net change = ∫ from a to b r(t) dt when Q' = r",
+    "Application: work = ∫ from a to b F(x) dx",
+    "Application: average value = (1/(b−a)) ∫ from a to b f(x) dx",
+    "Application: area between curves = ∫ from a to b [top(x) − bottom(x)] dx",
+    "Common error: forgetting the lower limit ∫ from a to b f = F(b) − F(a), not F(b)",
+    "Common error: reversing the subtraction F(b) − F(a), not F(a) − F(b)",
+    "Common error: adding +C to a definite integral the constant cancels",
+    "Common error: confusing signed and geometric area ∫f is signed, ∫|f| is geometric",
+    "Common error: not splitting at zeros of f for geometric area",
+    "Common error: reversing limits without flipping the sign ∫ from b to a f = −∫ from a to b f",
+    "Common error: using linearity with products ∫(f·g) ≠ ∫f · ∫g",
+    "Common error: applying the FTC to a discontinuous integrand without splitting",
+    "Common error: forgetting improper integrals require a limit",
   ],
 };
 

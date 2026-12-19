@@ -1,833 +1,567 @@
-// filename: IntegrationOfRationalFunctionsOfSineAndCosine.ts
+// filename: integration-of-rational-functions-calculus.ts
 
 const topic = {
-  id: "integration-of-rational-functions-of-sine-and-cosine",
-  title: "Integration of Rational Functions of Sine and Cosine",
+  id: "integration-of-rational-functions-calculus",
+  title: "Integration of Rational Functions A Calculus Perspective",
   summary:
-    "A comprehensive guide to integrating rational expressions involving sine and cosine. Covers direct substitution, Pythagorean identities, power-reduction formulas, and the tangent half-angle (Weierstrass) substitution.",
+    "A rational function P(x)/Q(x) is integrated by a systematic procedure: polynomial division for improper fractions, u-substitution when the numerator resembles the derivative of the denominator, partial fractions for proper fractions with factorable denominators (covering distinct linear, repeated linear, distinct irreducible quadratic, and repeated irreducible quadratic factors), completing the square and the arctangent form for irreducible quadratics, and trigonometric substitution when radicals appear. In calculus, this is the complete algorithm for integrating every rational function the algebraic analogue of the FTC applied after algebraic decomposition. This treatment develops the decision tree, all four partial-fraction cases, the standard integrals (ln, arctan), the reduction of improper fractions, the connection to the logarithmic derivative, and the standard pitfalls.",
   details: `
-Integration of Rational Functions of Sine and Cosine is a Calculus 2 technique used for integrals involving expressions such as:
+A rational function is a quotient of two polynomials:
 
-  ∫ R(sin x, cos x) dx,
+  f(x) = P(x)/Q(x),   Q(x) ≠ 0.
 
-where R is a rational expression involving powers or products of sin x and cos x.
+There is no single differentiation-style rule for integrating rational functions. Instead, integration of rational functions is a *decision procedure*: based on the degrees of P and Q and the factorization of Q, choose one of a small set of techniques polynomial division, u-substitution, partial fractions, completing the square, or trigonometric substitution and apply it. The integration of any rational function reduces, after the appropriate algebraic preprocessing, to one or more of the four standard integrals:
 
-Typical examples include:
+  ∫ dx/x = ln|x| + C
+  ∫ dx/(x − a) = ln|x − a| + C
+  ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C
+  ∫ f'(x)/f(x) dx = ln|f(x)| + C
 
-  ∫ 1/(1 + sin x) dx, ∫ sin x / cos x dx, ∫ 1/(sin x + cos x) dx,
-
-and more complicated expressions such as:
-
-  ∫ sin² x / (1 + cos x) dx.
-
-The main goal is to transform the trigonometric expression into a form that can be integrated using ordinary algebraic techniques, often substitution or partial fractions.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHAT IS A RATIONAL FUNCTION OF SINE AND COSINE?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-A rational function of sine and cosine is an expression that can be written using:
-
-  sin x, cos x
-
-and their powers, products, and quotients.
-
-For example:
-
-  (sin x + cos x)/(1 + sin x),
-
-is a rational function of sine and cosine.
-
-Another example is:
-
-  sin² x / cos³ x.
-
-The challenge is deciding which trigonometric identity or substitution will simplify the integral.
+  • Proper vs improper:   deg P < deg Q → proper;  deg P ≥ deg Q → improper.
+  • Improper:            polynomial division first, then integrate the remainder.
+  • Proper, factorable:  partial fractions.
+  • Proper, quadratic:   completing the square → arctan form.
+  • Derivative match:    if P is a multiple of Q', use u = Q.
+  • The four PF cases:   distinct linear, repeated linear, distinct irreducible
+                         quadratic, repeated irreducible quadratic.
+  • Standard integrals:  ln|x − a|,  (1/a) arctan(x/a),  ln|f(x)|.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. THE MOST IMPORTANT IDENTITIES
+1. THE DECISION TREE THE COMPLETE ALGORITHM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Several identities are particularly useful.
+Given ∫ P(x)/Q(x) dx, follow this procedure:
 
-Pythagorean Identity
+  STEP 1 Check degrees.
+    If deg P ≥ deg Q, perform polynomial division:
+      P/Q = S(x) + R(x)/Q(x),  deg R < deg Q.
+    Integrate S(x) directly; handle R/Q as a proper fraction.
 
-  sin² x + cos² x = 1
+  STEP 2 Check for a derivative match.
+    If P(x) is a constant multiple of Q'(x), use u = Q(x):
+      ∫ Q'(x)/Q(x) dx = ln|Q(x)| + C.
+    (If P is a linear combination of Q' and a constant, split the numerator
+    as (a Q' + b) and integrate each part.)
 
-Therefore:
+  STEP 3 Factor the denominator.
+    Write Q(x) as a product of linear factors (x − r)^m and irreducible
+    quadratic factors (x² + bx + c)^n, with x² + bx + c having no real roots.
 
-  sin² x = 1 - cos² x
+  STEP 4 Partial fractions.
+    Decompose R/Q into a sum of simple fractions according to the four cases.
 
-and:
+  STEP 5 Integrate each simple fraction using the standard integrals.
 
-  cos² x = 1 - sin² x.
-
-Tangent and Secant
-
-Dividing the Pythagorean identity by cos² x:
-
-  1 + tan² x = sec² x.
-
-Thus:
-
-  1 + tan² x = sec² x.
-
-Cotangent and Cosecant
-
-Dividing by sin² x:
-
-  1 + cot² x = csc² x.
-
-Therefore:
-
-  1 + cot² x = csc² x.
-
-These identities allow us to convert complicated combinations of sine and cosine into simpler expressions.
+The decision tree is the complete algorithm: every rational function is integrated by this procedure, and every step reduces the problem to one of the four standard integrals.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. THE SIMPLEST CASES: DIRECT SUBSTITUTION
+2. IMPROPER RATIONAL FUNCTIONS POLYNOMIAL DIVISION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Before using complicated identities, always check whether ordinary substitution works.
+When deg P ≥ deg Q, divide P by Q:
 
-For example:
+  P(x) = S(x) Q(x) + R(x),   deg R < deg Q.
 
-  ∫ sin x / cos x dx.
+Then
 
-Let:
+  ∫ P(x)/Q(x) dx = ∫ S(x) dx + ∫ R(x)/Q(x) dx.
 
-  u = cos x.
+The first integral is a polynomial integral. The second is a proper rational function, handled by partial fractions or the standard integrals.
 
-Then:
+Worked example ∫ (x² + 1)/(x − 1) dx:
 
-  du = -sin x dx.
+  Divide: x² + 1 = (x − 1)(x + 1) + 2.
+  So (x² + 1)/(x − 1) = x + 1 + 2/(x − 1).
+  ∫ (x + 1 + 2/(x − 1)) dx = x²/2 + x + 2 ln|x − 1| + C.
 
-Therefore:
+Worked example ∫ x³/(x² + 1) dx:
 
-  sin x dx = -du.
+  Divide: x³ = x(x² + 1) − x.
+  So x³/(x² + 1) = x − x/(x² + 1).
+  ∫ x dx − ∫ x/(x² + 1) dx = x²/2 − (1/2) ln(x² + 1) + C.
+  (The second integral is u = x² + 1, du = 2x dx.)
 
-The integral becomes:
+Worked example ∫ (x³ + 1)/(x² − 1) dx:
 
-  -∫ 1/u du.
+  Divide: x³ + 1 = x(x² − 1) + x + 1.
+  So (x³ + 1)/(x² − 1) = x + (x + 1)/(x² − 1) = x + (x + 1)/[(x − 1)(x + 1)]
+                       = x + 1/(x − 1).
+  ∫ x dx + ∫ 1/(x − 1) dx = x²/2 + ln|x − 1| + C.
 
-Thus:
-
-  -ln|u| + C
-
-and:
-
-  -ln|cos x| + C.
-
-Since:
-
-  -ln|cos x| = ln|sec x|,
-
-we can also write:
-
-  ln|sec x| + C.
+The division step is essential: integrating an improper fraction directly is rarely possible without the algebraic decomposition.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. ANOTHER EXAMPLE: ∫ tan x dx
+3. THE LOGARITHMIC DERIVATIVE u-SUBSTITUTION MATCH
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Recall:
+The single most important pattern is
 
-  tan x = sin x / cos x.
+  ∫ Q'(x)/Q(x) dx = ln|Q(x)| + C.
 
-Therefore:
+This is the logarithmic derivative: the integrand is the derivative of a logarithm. Whenever the numerator is the derivative of the denominator (or a constant multiple of it), the integral is immediately a logarithm.
 
-  ∫ tan x dx = ∫ sin x / cos x dx.
+Worked example ∫ (2x + 3)/(x² + 3x + 7) dx:
 
-Let:
+  Q = x² + 3x + 7,  Q' = 2x + 3.  The numerator is exactly Q'.
+  ∫ Q'/Q dx = ln|x² + 3x + 7| + C = ln(x² + 3x + 7) + C.
+  (Since the quadratic is always positive discriminant 9 − 28 < 0.)
 
-  u = cos x.
+Worked example ∫ x/(x² + 1) dx:
 
-Then:
+  Q' = 2x,  numerator = x = Q'/2.
+  ∫ x/(x² + 1) dx = (1/2) ∫ Q'/Q dx = (1/2) ln(x² + 1) + C.
 
-  du = -sin x dx.
+Worked example ∫ 6x²/(2x³ + 5) dx:
 
-So:
+  Q' = 6x²,  numerator = 6x².  Matches exactly.
+  ∫ 6x²/(2x³ + 5) dx = ln|2x³ + 5| + C.
 
-  -∫ 1/u du = -ln|u| + C.
+More generally, when P is a linear combination
 
-Therefore:
+  P = a Q' + b   (a, b constants),
 
-  ∫ tan x dx = ln|sec x| + C.
+split the numerator:
 
-This is a basic example of integrating a rational expression involving sine and cosine.
+  ∫ (a Q' + b)/Q dx = a ln|Q| + b ∫ dx/Q.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The first part is the logarithm; the second part is handled by completing the square (if Q is a quadratic) or by partial fractions (if Q is a higher-degree polynomial).
 
-5. WHEN POWERS OF SINE AND COSINE APPEAR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example ∫ (x + 1)/(x² + 1) dx:
 
-Consider:
+  P = x + 1 = (1/2)(2x) + 1 = (1/2) Q' + 1.
+  ∫ = (1/2) ln(x² + 1) + arctan x + C.
 
-  ∫ sinᵐ x cosⁿ x dx.
-
-The strategy depends heavily on whether m and n are even or odd.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. WHEN THE POWER OF SINE IS ODD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Suppose:
-
-  ∫ sin³ x cos² x dx.
-
-Since the sine power is odd, separate one sine:
-
-  sin³ x = sin² x · sin x.
-
-Then:
-
-  sin² x = 1 - cos² x.
-
-Therefore:
-
-  ∫ (1 - cos² x) cos² x · sin x dx.
-
-Let:
-
-  u = cos x.
-
-Then:
-
-  du = -sin x dx.
-
-Thus:
-
-  -∫ (1 - u²) u² du.
-
-Expand:
-
-  -∫ (u² - u⁴) du.
-
-Integrate:
-
-  -u³/3 + u⁵/5 + C.
-
-Substitute back:
-
-  -cos³ x/3 + cos⁵ x/5 + C
-
-Important pattern
-
-If the sine power is odd, save one sin x and convert the remaining sine powers using:
-
-  sin² x = 1 - cos² x.
-
-Then use:
-
-  u = cos x.
+This splitting technique is the standard way to handle numerators that are "almost" the derivative of the denominator. After the split, one part becomes a logarithm and the other becomes an arctangent (or a partial-fraction problem).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. WHEN THE POWER OF COSINE IS ODD
+4. PARTIAL FRACTIONS THE FOUR CASES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider:
+For a proper rational function R(x)/Q(x), factor Q into linear and irreducible quadratic factors. The partial-fraction decomposition has one of the following four forms, depending on the factors.
 
-  ∫ sin² x cos³ x dx.
+CASE 1 DISTINCT LINEAR FACTORS:
 
-Save one cosine:
+  If Q(x) = (x − r₁)(x − r₂)⋯(x − rₙ), then
 
-  cos³ x = cos² x · cos x.
+    R(x)/Q(x) = A₁/(x − r₁) + A₂/(x − r₂) + ⋯ + Aₙ/(x − rₙ).
 
-Use:
+  Each term integrates to Aᵢ ln|x − rᵢ|.
 
-  cos² x = 1 - sin² x.
+Worked example ∫ 1/(x² − x − 6) dx:
 
-Therefore:
+  Q = (x − 3)(x + 2).
+  1/[(x − 3)(x + 2)] = A/(x − 3) + B/(x + 2).
+  1 = A(x + 2) + B(x − 3).
+  x = 3: 1 = 5A ⇒ A = 1/5.
+  x = −2: 1 = −5B ⇒ B = −1/5.
+  ∫ = (1/5) ln|x − 3| − (1/5) ln|x + 2| + C = (1/5) ln|(x − 3)/(x + 2)| + C.
 
-  ∫ sin² x (1 - sin² x) · cos x dx.
+CASE 2 REPEATED LINEAR FACTORS:
 
-Let:
+  If Q(x) contains (x − r)^m, the decomposition contains
 
-  u = sin x.
+    A₁/(x − r) + A₂/(x − r)² + ⋯ + Aₘ/(x − r)^m.
 
-Then:
+  The terms integrate to A₁ ln|x − r| + A₂(−1)/(x − r) + ⋯ + Aₘ(−1/(m−1))/(x − r)^{m−1}.
 
-  du = cos x dx.
+Worked example ∫ 1/[x(x − 1)²] dx:
 
-The integral becomes:
+  Decomposition:  A/x + B/(x − 1) + C/(x − 1)².
+  1 = A(x − 1)² + Bx(x − 1) + Cx.
+  x = 0: 1 = A ⇒ A = 1.
+  x = 1: 1 = C ⇒ C = 1.
+  x = 2: 1 = A + 2B + 2C = 1 + 2B + 2 ⇒ 2B = −2 ⇒ B = −1.
+  ∫ = ln|x| − ln|x − 1| − 1/(x − 1) + C = ln|x/(x − 1)| − 1/(x − 1) + C.
 
-  ∫ u² (1 - u²) du.
+CASE 3 DISTINCT IRREDUCIBLE QUADRATIC FACTORS:
 
-Expand:
+  If Q(x) contains an irreducible quadratic (x² + bx + c) (no real roots), the
+  decomposition contains
 
-  ∫ (u² - u⁴) du.
+    (Ax + B)/(x² + bx + c).
 
-Thus:
+  After determining A and B, split the numerator as (A/2)(2x + b) + (B − Ab/2),
+  integrate the first part as a logarithm and the second part as an arctangent
+  (after completing the square).
 
-  u³/3 - u⁵/5 + C.
+Worked example ∫ (x + 3)/(x² + 4) dx:
 
-Substitute back:
+  Q = x² + 4 is irreducible.
+  Decomposition (no other factors):  (x + 3)/(x² + 4) = (Ax + B)/(x² + 4).
+  So A = 1, B = 3.
+  Split: x/(x² + 4) + 3/(x² + 4).
+  ∫ x/(x² + 4) dx = (1/2) ln(x² + 4) + C.
+  ∫ 3/(x² + 4) dx = (3/2) arctan(x/2) + C.
+  Total: (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
 
-  sin³ x/3 - sin⁵ x/5 + C
+CASE 4 REPEATED IRREDUCIBLE QUADRATIC FACTORS:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  If Q(x) contains (x² + bx + c)^n, the decomposition contains
 
-8. WHEN BOTH POWERS ARE EVEN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + ⋯ + (Aₙx + Bₙ)/(x² + bx + c)^n.
 
-Suppose:
+  Each term is integrated by completing the square (for the (x² + bx + c) part)
+  and by a reduction formula (for the higher powers). This is the most involved
+  case, and it rarely appears in a first course beyond n = 2.
 
-  ∫ sin² x cos² x dx.
+Worked example partial-fraction setup for 1/[(x − 1)(x² + 4)²]:
 
-Neither sine nor cosine has an odd power, so the previous strategy does not work directly.
+  Decomposition:
+    A/(x − 1) + (Bx + C)/(x² + 4) + (Dx + E)/(x² + 4)².
 
-Instead, use the power-reduction identities:
-
-  sin² x = (1 - cos 2x)/2
-
-and:
-
-  cos² x = (1 + cos 2x)/2.
-
-Therefore:
-
-  sin² x cos² x = ((1 - cos 2x)(1 + cos 2x))/4.
-
-Using:
-
-  (1 - a)(1 + a) = 1 - a²,
-
-we get:
-
-  (1 - cos² 2x)/4.
-
-Since:
-
-  1 - cos² 2x = sin² 2x,
-
-we have:
-
-  (1/4) sin² 2x.
-
-Using:
-
-  sin²(2x) = (1 - cos 4x)/2,
-
-we obtain:
-
-  (1/8)(1 - cos 4x).
-
-Therefore:
-
-  ∫ sin² x cos² x dx = (1/8) ∫ (1 - cos 4x) dx.
-
-Thus:
-
-  x/8 - sin 4x/32 + C
+The four cases cover every proper rational function. The decomposition is determined by solving for the unknown constants A, B, C, … by clearing denominators and matching coefficients (or by evaluating at the roots of the linear factors).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. TANGENT AND SECANT FORMS
+5. COMPLETING THE SQUARE AND THE ARCTANGENT FORM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Sometimes it is easier to rewrite sine and cosine in terms of:
+When the denominator is an irreducible quadratic ax² + bx + c (a ≠ 0, discriminant b² − 4ac < 0), the standard approach is to complete the square:
 
-  tan x
+  ax² + bx + c = a[(x + b/(2a))² + (c/a − b²/(4a²))].
 
-and:
+Let u = x + b/(2a) and k² = c/a − b²/(4a²) > 0 (since the quadratic is irreducible, k² > 0). Then
 
-  sec x.
+  ax² + bx + c = a(u² + k²).
 
-For example:
+The integral ∫ dx/(ax² + bx + c) becomes (1/a) ∫ du/(u² + k²) = (1/(ak)) arctan(u/k) + C.
 
-  sin x / cos² x.
+For a numerator of the form Ax + B, split:
 
-Rewrite:
+  (Ax + B)/(ax² + bx + c) = (A/(2a)) · (2ax + b)/(ax² + bx + c) + [B − Ab/(2a)]/(ax² + bx + c).
 
-  (sin x / cos x) · (1 / cos x).
+The first term integrates to (A/(2a)) ln|ax² + bx + c|. The second term is the arctangent integral with the constant [B − Ab/(2a)].
 
-Therefore:
+Worked example ∫ 1/(x² + 4x + 8) dx:
 
-  tan x · sec x.
+  Complete the square: x² + 4x + 8 = (x + 2)² + 4.
+  Let u = x + 2, du = dx:
+    ∫ du/(u² + 4) = (1/2) arctan(u/2) + C = (1/2) arctan((x + 2)/2) + C.
 
-So:
+Worked example ∫ (2x + 5)/(x² + 4x + 8) dx:
 
-  ∫ sin x / cos² x dx = ∫ tan x · sec x dx.
+  Split: 2x + 5 = (2x + 4) + 1 = Q' + 1.
+  ∫ (2x + 4)/(x² + 4x + 8) dx = ln(x² + 4x + 8) + C.
+  ∫ 1/(x² + 4x + 8) dx = (1/2) arctan((x + 2)/2) + C.
+  Total: ln(x² + 4x + 8) + (1/2) arctan((x + 2)/2) + C.
 
-Since:
+Worked example ∫ 1/(9x² + 4) dx:
 
-  d/dx (sec x) = sec x · tan x,
+  Factor out 9: (1/9) ∫ 1/(x² + 4/9) dx = (1/9) · (1/(2/3)) arctan(x/(2/3)) + C
+             = (1/6) arctan(3x/2) + C.
 
-we immediately get:
-
-  sec x + C.
-
-This illustrates an important principle:
-
-  Rewrite the integrand into a form whose derivative you recognize.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. RATIONAL EXPRESSIONS SUCH AS 1/(1 + sin x)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider:
-
-  ∫ 1/(1 + sin x) dx.
-
-At first glance, this does not have an obvious substitution.
-
-A useful technique is to multiply the numerator and denominator by the conjugate:
-
-  1 - sin x.
-
-Thus:
-
-  1/(1 + sin x) · (1 - sin x)/(1 - sin x).
-
-We obtain:
-
-  (1 - sin x)/(1 - sin² x).
-
-Using:
-
-  1 - sin² x = cos² x,
-
-we get:
-
-  (1 - sin x)/cos² x.
-
-Separate:
-
-  1/cos² x - sin x/cos² x.
-
-Therefore:
-
-  sec² x - sec x · tan x.
-
-Now integrate:
-
-  ∫ sec² x dx - ∫ sec x · tan x dx.
-
-Thus:
-
-  tan x - sec x + C
-
-This is a useful technique for rational trigonometric expressions.
+Completing the square is the universal tool for irreducible quadratic denominators. It converts every such denominator into the arctangent form u² + k².
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. RATIONALIZATION USING THE CONJUGATE
+6. THE STANDARD INTEGRALS THE FOUR BUILDING BLOCKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The previous example demonstrates a broader strategy.
+Every rational-function integral reduces, after the decision tree and the algebraic preprocessing, to a linear combination of four standard forms:
 
-If you have:
+  LOGARITHMIC (simple linear factor):
+    ∫ dx/(x − a) = ln|x − a| + C.
 
-  1/(a + sin x),
+  RECIPROCAL (special case):
+    ∫ dx/x = ln|x| + C.
 
-you might multiply by:
+  ARCTANGENT (irreducible quadratic, already in standard form):
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
 
-  a - sin x.
+  LOGARITHMIC DERIVATIVE:
+    ∫ f'(x)/f(x) dx = ln|f(x)| + C.
 
-Similarly, for:
-
-  1/(a + cos x),
-
-you can try:
-
-  a - cos x.
-
-The purpose is to produce a denominator involving:
-
-  1 - sin² x
-
-or:
-
-  1 - cos² x,
-
-which can then be replaced by:
-
-  cos² x
-
-or:
-
-  sin² x.
+Every partial-fraction term is one of these (or a power of a linear factor, which integrates to a negative power, or a power of an irreducible quadratic, which integrates by a reduction formula to arctangent and rational terms). The integration of any rational function is therefore completely determined by these four formulas plus algebra.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-12. THE UNIVERSAL TANGENT HALF-ANGLE SUBSTITUTION
+7. TRIGONOMETRIC SUBSTITUTION WHEN RADICALS APPEAR
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For a general rational function of sine and cosine, one of the most powerful methods is the tangent half-angle substitution:
+Trigonometric substitution is used when the integrand involves a radical of the form √(a² − x²), √(x² + a²), or √(x² − a²), and the integrand is rational in x and the radical. This is technically outside the strict category of rational functions (the radical is not a polynomial), but it arises in practice when rational functions are composed with radicals.
 
-  t = tan(x/2)
+  • √(a² − x²):  substitute x = a sin θ,  dx = a cos θ dθ.
+  • √(x² + a²):  substitute x = a tan θ,  dx = a sec² θ dθ.
+  • √(x² − a²):  substitute x = a sec θ,  dx = a sec θ tan θ dθ.
 
-This transforms both sine and cosine into rational functions of t.
-
-The formulas are:
-
-  sin x = 2t/(1 + t²)
-  cos x = (1 - t²)/(1 + t²)
-
-and:
-
-  dx = 2/(1 + t²) dt
-
-This is sometimes called the Weierstrass substitution.
+Trigonometric substitution is not part of the rational-function integration algorithm per se it is an additional technique for integrals that are rational in a radical. It is treated in a separate topic. The decision tree in §1 covers the strictly rational case.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. WHY IS THE HALF-ANGLE SUBSTITUTION POWERFUL?
+8. WORKED EXAMPLES FULL PIPELINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose we have:
+Problem 1 Improper, polynomial division:
 
-  R(sin x, cos x).
+  ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C.
 
-Substituting:
+Problem 2 Improper, division + u-substitution:
 
-  t = tan(x/2)
+  ∫ x³/(x² + 1) dx = x²/2 − (1/2) ln(x² + 1) + C.
 
-gives:
+Problem 3 Proper, distinct linear factors:
 
-  sin x = 2t/(1 + t²)
+  ∫ 1/(x² − x − 6) dx = (1/5) ln|(x − 3)/(x + 2)| + C.
 
-and:
+Problem 4 Proper, repeated linear factors:
 
-  cos x = (1 - t²)/(1 + t²).
+  ∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C.
 
-Both are rational expressions in t.
+Problem 5 Proper, irreducible quadratic:
 
-Also:
+  ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
 
-  dx = 2/(1 + t²) dt.
+Problem 6 Proper, completing the square:
 
-Therefore, the entire trigonometric integral becomes a rational-function integral in t.
+  ∫ 1/(x² + 4x + 8) dx = (1/2) arctan((x + 2)/2) + C.
 
-That means we can use:
+Problem 7 Derivative match:
 
-  algebraic simplification,
-  polynomial division,
-  partial fractions,
-  logarithms,
-  arctangent formulas.
+  ∫ (2x + 3)/(x² + 3x + 7) dx = ln(x² + 3x + 7) + C.
 
-This is why the substitution is so powerful.
+Problem 8 Split numerator:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ∫ (x + 1)/(x² + 1) dx = (1/2) ln(x² + 1) + arctan x + C.
 
-14. EXAMPLE USING HALF-ANGLE SUBSTITUTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Problem 9 Mixed (partial fractions with quadratic):
 
-Consider:
+  ∫ (3x + 5)/[(x − 1)(x² + 4)] dx.
 
-  ∫ 1/(1 + cos x) dx.
+  Decomposition:  A/(x − 1) + (Bx + C)/(x² + 4).
+  3x + 5 = A(x² + 4) + (Bx + C)(x − 1) = (A + B)x² + (−B + C)x + (4A − C).
+  Match: A + B = 0, −B + C = 3, 4A − C = 5.
+  From A + B = 0: B = −A.
+  From −B + C = 3: A + C = 3 ⇒ C = 3 − A.
+  From 4A − C = 5: 4A − (3 − A) = 5 ⇒ 5A − 3 = 5 ⇒ A = 8/5.
+  Then B = −8/5, C = 3 − 8/5 = 7/5.
+  ∫ = (8/5) ln|x − 1| + ∫ (−(8/5)x + 7/5)/(x² + 4) dx
+    = (8/5) ln|x − 1| − (4/5) ln(x² + 4) + (7/10) arctan(x/2) + C.
 
-Let:
+Problem 10 Repeated irreducible quadratic:
 
-  t = tan(x/2).
+  ∫ 1/(x² + 1)² dx.
 
-Then:
+  Use reduction: ∫ dx/(x² + a²)² = x/(2a²(x² + a²)) + (1/(2a²)) ∫ dx/(x² + a²).
+  With a = 1: ∫ dx/(x² + 1)² = x/(2(x² + 1)) + (1/2) arctan x + C.
 
-  cos x = (1 - t²)/(1 + t²)
+Problem 11 Improper with repeated factor:
 
-and:
+  ∫ (x² + 1)/(x(x − 1)²) dx.
 
-  dx = 2/(1 + t²) dt.
+  Divide: deg P = 2, deg Q = 3, so the fraction is actually proper (no
+  division needed). Q = x(x − 1)².
+  Decomposition: A/x + B/(x − 1) + C/(x − 1)².
+  x² + 1 = A(x − 1)² + Bx(x − 1) + Cx.
+  x = 0: 1 = A.
+  x = 1: 2 = C.
+  x = 2: 5 = A + 2B + 2C = 1 + 2B + 4 ⇒ 2B = 0 ⇒ B = 0.
+  ∫ = ln|x| + 2 ∫ 1/(x − 1)² dx = ln|x| − 2/(x − 1) + C.
 
-Substitute:
+Problem 12 Standard arctangent form:
 
-  ∫ [1/(1 + (1 - t²)/(1 + t²))] · [2/(1 + t²)] dt.
+  ∫ 1/(x² + 9) dx = (1/3) arctan(x/3) + C.
 
-Simplify the denominator:
-
-  1 + (1 - t²)/(1 + t²) = (1 + t² + 1 - t²)/(1 + t²) = 2/(1 + t²).
-
-So the integral becomes:
-
-  ∫ [1/(2/(1 + t²))] · [2/(1 + t²)] dt.
-
-Everything cancels:
-
-  ∫ dt = t + C.
-
-Since:
-
-  t = tan(x/2),
-
-the result is:
-
-  tan(x/2) + C
+These examples cover the full range: polynomial division, u-substitution match, partial fractions (distinct linear, repeated linear, distinct quadratic), completing the square, splitting the numerator, mixed partial fractions, repeated quadratic with reduction, and the standard arctangent.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. WHEN SHOULD YOU USE HALF-ANGLE SUBSTITUTION?
+9. COMMON MISTAKES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The substitution:
+  Mistake 1: Not checking degrees.
+    If deg P ≥ deg Q, polynomial division must be done first. Integrating an
+    improper fraction directly is rarely possible.
 
-  t = tan(x/2)
+  Mistake 2: Not factoring the denominator completely.
+    Q must be factored into linear and irreducible quadratic factors before
+    the partial-fraction decomposition. Missing a factor gives the wrong form.
 
-is especially useful when:
+  Mistake 3: Wrong partial-fraction form for repeated factors.
+    (x − a)² requires A/(x − a) + B/(x − a)², not just A/(x − a)².
+    (x − a)³ requires A/(x − a) + B/(x − a)² + C/(x − a)³.
 
-  • both sin x and cos x appear;
-  • ordinary substitution does not work;
-  • the expression is genuinely rational in sin x and cos x;
-  • trigonometric identities do not simplify the integral enough.
+  Mistake 4: Wrong partial-fraction form for irreducible quadratics.
+    An irreducible quadratic (x² + bx + c) requires (Ax + B)/(x² + bx + c),
+    not A/(x² + bx + c). The linear numerator is essential.
 
-It is a general-purpose method for rational trigonometric integrals.
+  Mistake 5: Forgetting to split the numerator in a quadratic factor.
+    For (Ax + B)/(x² + bx + c), split into (A/2)(2x + b)/(x² + bx + c) +
+    [B − Ab/2]/(x² + bx + c). The first integrates to a logarithm, the
+    second to an arctangent (after completing the square).
 
-However, it can sometimes produce much more algebra than necessary, so try simpler methods first.
+  Mistake 6: Forgetting absolute values in logarithms.
+    ∫ dx/(x − a) = ln|x − a| + C, not ln(x − a) + C. The absolute value is
+    required for x < a.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mistake 7: Forgetting the 1/a factor in the arctangent integral.
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C. Forgetting 1/a gives the wrong
+    answer.
 
-16. A PRACTICAL DECISION PROCESS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mistake 8: Completing the square incorrectly.
+    x² + 4x + 8 = (x + 2)² + 4, not (x + 2)² + 8 or (x + 4)².
 
-When you encounter:
+  Mistake 9: Forgetting the u-substitution factor.
+    ∫ x/(x² + 1) dx = (1/2) ln(x² + 1) + C, not ln(x² + 1) + C.
+    The factor 1/2 comes from du = 2x dx.
 
-  ∫ R(sin x, cos x) dx,
+  Mistake 10: Miscomputing the constants in partial fractions.
+    Solving the linear system for A, B, C, … is error-prone. Verify by
+    checking a few values of x, or by recombining the decomposition.
 
-try these methods in order.
+  Mistake 11: Forgetting to integrate the polynomial part after division.
+    ∫ (x + 1 + 2/(x − 1)) dx = x²/2 + x + 2 ln|x − 1| + C all three terms
+    must be integrated.
 
-Step 1: Look for direct substitution
-
-Does the integral contain:
-
-  sin x dx
-
-with powers of cosine?
-
-Try:
-
-  u = cos x.
-
-Does it contain:
-
-  cos x dx
-
-with powers of sine?
-
-Try:
-
-  u = sin x.
-
-Step 2: Look for Pythagorean identities
-
-Use:
-
-  sin² x + cos² x = 1.
-
-Convert one function into the other when useful.
-
-Step 3: Look for tangent and secant
-
-Use:
-
-  tan x = sin x / cos x
-
-and:
-
-  sec x = 1 / cos x.
-
-This can reveal recognizable derivatives such as:
-
-  d/dx (tan x) = sec² x
-
-and:
-
-  d/dx (sec x) = sec x · tan x.
-
-Step 4: Use power-reduction identities
-
-For even powers:
-
-  sin² x = (1 - cos 2x)/2
-
-and:
-
-  cos² x = (1 + cos 2x)/2.
-
-Step 5: Try the half-angle substitution
-
-If the expression remains a complicated rational function of both sine and cosine:
-
-  t = tan(x/2).
+  Mistake 12: Using trigonometric substitution for a purely rational integrand.
+    Trigonometric substitution is only needed when radicals appear. For a
+    rational function without radicals, use the decision tree.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. IMPORTANT DERIVATIVES TO RECOGNIZE
+10. QUICK REFERENCE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-These derivatives occur frequently:
+  DECISION TREE
+    1. Check degrees. If deg P ≥ deg Q, divide.
+    2. Check for derivative match: P = c Q' or P = a Q' + b → split and use ln.
+    3. Factor Q into linear and irreducible quadratic factors.
+    4. Decompose the proper remainder by partial fractions.
+    5. Integrate each simple fraction.
 
-  d/dx (sin x) = cos x
-  d/dx (cos x) = -sin x
-  d/dx (tan x) = sec² x
-  d/dx (cot x) = -csc² x
-  d/dx (sec x) = sec x · tan x
-  d/dx (csc x) = -csc x · cot x
+  PARTIAL-FRACTION CASES
+    Distinct linear:      A/(x − r₁) + B/(x − r₂) + …
+    Repeated linear:      A₁/(x − r) + A₂/(x − r)² + … + Aₘ/(x − r)^m
+    Distinct quadratic:   (Ax + B)/(x² + bx + c)
+    Repeated quadratic:   (A₁x + B₁)/(x² + bx + c) + (A₂x + B₂)/(x² + bx + c)² + …
 
-Recognizing these patterns can often eliminate the need for complicated substitutions.
+  STANDARD INTEGRALS
+    ∫ dx/x = ln|x| + C.
+    ∫ dx/(x − a) = ln|x − a| + C.
+    ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
+    ∫ f'(x)/f(x) dx = ln|f(x)| + C.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  COMPLETING THE SQUARE
+    ax² + bx + c = a[(x + b/(2a))² + (c/a − b²/(4a²))].
+    Then ∫ dx/(ax² + bx + c) = (1/(ak)) arctan((x + b/(2a))/k) + C,
+    where k² = c/a − b²/(4a²) > 0 (irreducible case).
 
-18. COMMON MISTAKES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SPLITTING A QUADRATIC NUMERATOR
+    (Ax + B)/(x² + bx + c) = (A/2)(2x + b)/(x² + bx + c)
+                           + (B − Ab/2)/(x² + bx + c).
+    The first is a logarithm; the second is an arctangent (after completing
+    the square).
 
-Mistake 1: Using the half-angle substitution too quickly
+  WORKED EXAMPLE RESULTS
+    ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C.
+    ∫ x³/(x² + 1) dx = x²/2 − (1/2) ln(x² + 1) + C.
+    ∫ 1/(x² − x − 6) dx = (1/5) ln|(x − 3)/(x + 2)| + C.
+    ∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C.
+    ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C.
+    ∫ 1/(x² + 4x + 8) dx = (1/2) arctan((x + 2)/2) + C.
+    ∫ (2x + 3)/(x² + 3x + 7) dx = ln(x² + 3x + 7) + C.
+    ∫ (x + 1)/(x² + 1) dx = (1/2) ln(x² + 1) + arctan x + C.
+    ∫ 1/(x² + 9) dx = (1/3) arctan(x/3) + C.
+    ∫ 1/(x² + 1)² dx = x/(2(x² + 1)) + (1/2) arctan x + C.
 
-Not every trigonometric rational integral requires:
-
-  t = tan(x/2).
-
-Always look for a simpler substitution first.
-
-Mistake 2: Forgetting the differential
-
-If:
-
-  t = tan(x/2),
-
-then:
-
-  dx = 2/(1 + t²) dt
-
-must also be substituted.
-
-Mistake 3: Using the wrong identity
-
-Remember:
-
-  1 - sin² x = cos² x
-
-while:
-
-  1 - cos² x = sin² x.
-
-Mistake 4: Expanding unnecessarily
-
-Sometimes an expression can be simplified immediately using an identity. Avoid creating unnecessary algebra.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-19. QUICK REFERENCE TABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  Situation                              Useful Method
-  ──────────────────────────────────────────────────────────────────────────
-  sin x with powers of cos x             u = cos x
-  cos x with powers of sin x             u = sin x
-  Odd power of sine                      Save one sin x
-  Odd power of cosine                    Save one cos x
-  Both powers even                       Power-reduction identities
-  tan x · sec x                          Recognize derivative of sec x
-  tan² x                                 Use 1 + tan² x = sec² x
-  sec² x                                 Use u = tan x
-  General rational expression in sin x, cos x    t = tan(x/2)
+  COMMON MISTAKES
+    Not checking degrees; not factoring the denominator; wrong PF form for
+    repeated factors or irreducible quadratics; not splitting the numerator
+    for a quadratic factor; forgetting absolute values in logs; forgetting
+    1/a in the arctangent integral; completing the square incorrectly;
+    forgetting the u-substitution factor; miscomputing constants in PF;
+    forgetting the polynomial part after division; using trig substitution
+    for a purely rational integrand.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. KEY FORMULAS TO REMEMBER
+11. THE BIG IDEA (RESTATED FOR CALCULUS)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  Pythagorean Identity:
-    sin² x + cos² x = 1
+  Integration of rational functions is a complete algorithm: divide if improper,
+  factor the denominator, decompose by partial fractions (using the four cases),
+  and integrate each simple fraction using the four standard integrals. Every
+  rational function is integrable by this procedure the integral is always a
+  combination of polynomial terms, logarithms, arctangents, and rational
+  functions.
 
-  Tangent Identity:
-    1 + tan² x = sec² x
+The five operational truths:
 
-  Cotangent Identity:
-    1 + cot² x = csc² x
+  1. The decision tree is the algorithm.
+       Check degrees → divide → check derivative match → factor → partial
+       fractions → integrate. Every rational function follows this procedure.
+       There is no rational function whose integral cannot be found by it.
 
-  Power-Reduction Identities:
-    sin² x = (1 - cos 2x)/2
-    cos² x = (1 + cos 2x)/2
+  2. Proper vs improper is the first split.
+       If deg P ≥ deg Q, polynomial division reduces the problem to a
+       polynomial integral plus a proper rational integral. The polynomial
+       part is integrated directly; the remainder goes through the partial-
+       fraction procedure.
 
-  Half-Angle Substitution (t = tan(x/2)):
-    sin x = 2t/(1 + t²)
-    cos x = (1 - t²)/(1 + t²)
-    dx = 2/(1 + t²) dt
+  3. The logarithmic derivative is the fastest path.
+       If the numerator is (a multiple of) the derivative of the denominator,
+       the integral is immediately a logarithm:
+       ∫ Q'/Q dx = ln|Q(x)| + C.
+       Recognizing this pattern can bypass the whole partial-fraction procedure.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. Partial fractions is the general method for proper fractions.
+       The four cases distinct linear, repeated linear, distinct quadratic,
+       repeated quadratic cover every factorization of the denominator. The
+       decomposition reduces the integral to a sum of simple fractions, each
+       of which integrates to a logarithm, an arctangent, or a rational term.
 
-21. THE BIG PICTURE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. The four standard integrals are the building blocks.
+       ∫ dx/x = ln|x| + C.
+       ∫ dx/(x − a) = ln|x − a| + C.
+       ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C.
+       ∫ f'/f dx = ln|f| + C.
+       Every rational-function integral reduces to a linear combination of
+       these four, plus polynomial terms and rational terms from repeated
+       factors.
 
-There are several levels of difficulty.
-
-Easy
-
-  ∫ sin x · cos x dx
-
-Use substitution.
-
-Moderate
-
-  ∫ sin³ x · cos² x dx
-
-Use odd-power strategy and the Pythagorean identity.
-
-More difficult
-
-  ∫ sin² x · cos² x dx
-
-Use power-reduction identities.
-
-General rational form
-
-  ∫ R(sin x, cos x) dx
-
-Use:
-
-  t = tan(x/2).
-
-The goal is always to transform the integral into something familiar.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-22. SIMPLE SUMMARY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Integration of Rational Functions of Sine and Cosine involves finding antiderivatives of expressions built from rational combinations of:
-
-  sin x
-
-and:
-
-  cos x.
-
-The most important tools are:
-
-  • Pythagorean identity: sin² x + cos² x = 1
-  • Tangent identity: 1 + tan² x = sec² x
-  • Cotangent identity: 1 + cot² x = csc² x
-  • Power-reduction identities: sin² x = (1 - cos 2x)/2, cos² x = (1 + cos 2x)/2
-  • Tangent half-angle substitution: t = tan(x/2)
-
-with:
-
-  sin x = 2t/(1 + t²), cos x = (1 - t²)/(1 + t²), dx = 2/(1 + t²) dt
-
-The central idea is:
-
-  Simplify the trigonometric expression → Choose a suitable substitution → Convert to an easier integral → Integrate
-
-The most important skill is recognizing the structure before choosing a technique. For simple expressions, use ordinary substitution or identities; for even powers, use power-reduction formulas; and for a genuinely general rational expression in sin x and cos x, the tangent half-angle substitution provides a systematic route to an ordinary rational-function integral.
-
-Easy way to remember: First try u = sin x or u = cos x. If that fails, look at the powers—odd means save one and use Pythagorean identity, even means use power-reduction. For general rational expressions, use t = tan(x/2).
+Integration of rational functions is therefore not a collection of unrelated
+tricks it is a single algorithm with a fixed decision tree, a finite list of
+partial-fraction cases, and four standard integrals. Master the decision tree,
+the four partial-fraction forms, and the four standard integrals, and every
+rational function becomes integrable by a systematic, purely algebraic
+procedure.
   `,
   examples: [
-    "∫ sin x / cos x dx = -ln|cos x| + C = ln|sec x| + C",
-    "∫ tan x dx = ln|sec x| + C",
-    "∫ sin³ x cos² x dx = -cos³ x/3 + cos⁵ x/5 + C",
-    "∫ sin² x cos³ x dx = sin³ x/3 - sin⁵ x/5 + C",
-    "∫ sin² x cos² x dx = x/8 - sin 4x/32 + C",
-    "∫ sin x / cos² x dx = sec x + C",
-    "∫ 1/(1 + sin x) dx = tan x - sec x + C",
-    "∫ 1/(1 + cos x) dx = tan(x/2) + C",
+    "∫ 1/x dx = ln|x| + C",
+    "∫ 1/(x − a) dx = ln|x − a| + C",
+    "∫ 1/(x² + a²) dx = (1/a) arctan(x/a) + C",
+    "∫ f'(x)/f(x) dx = ln|f(x)| + C",
+    "Improper: ∫ (x² + 1)/(x − 1) dx = x²/2 + x + 2 ln|x − 1| + C",
+    "Improper: ∫ x³/(x² + 1) dx = x²/2 − (1/2) ln(x² + 1) + C",
+    "Distinct linear: ∫ 1/(x² − x − 6) dx = (1/5) ln|(x − 3)/(x + 2)| + C",
+    "Repeated linear: ∫ 1/[x(x − 1)²] dx = ln|x/(x − 1)| − 1/(x − 1) + C",
+    "Irreducible quadratic: ∫ (x + 3)/(x² + 4) dx = (1/2) ln(x² + 4) + (3/2) arctan(x/2) + C",
+    "Complete the square: ∫ 1/(x² + 4x + 8) dx = (1/2) arctan((x + 2)/2) + C",
+    "Derivative match: ∫ (2x + 3)/(x² + 3x + 7) dx = ln(x² + 3x + 7) + C",
+    "Split numerator: ∫ (x + 1)/(x² + 1) dx = (1/2) ln(x² + 1) + arctan x + C",
+    "Standard arctangent: ∫ 1/(x² + 9) dx = (1/3) arctan(x/3) + C",
+    "Repeated quadratic: ∫ 1/(x² + 1)² dx = x/(2(x² + 1)) + (1/2) arctan x + C",
+    "Mixed PF: ∫ (3x + 5)/[(x − 1)(x² + 4)] dx = (8/5) ln|x − 1| − (4/5) ln(x² + 4) + (7/10) arctan(x/2) + C",
+    "u-substitution: ∫ x/(x² + 1) dx = (1/2) ln(x² + 1) + C",
+    "u-substitution: ∫ 6x²/(2x³ + 5) dx = ln|2x³ + 5| + C",
+    "Decision tree: check degrees → divide → check derivative match → factor → partial fractions → integrate",
+    "Partial-fraction forms: distinct linear A/(x−r₁) + B/(x−r₂); repeated linear A/(x−r) + B/(x−r)²; distinct quadratic (Ax+B)/(x²+bx+c); repeated quadratic (A₁x+B₁)/(x²+bx+c) + (A₂x+B₂)/(x²+bx+c)²",
+    "Completing the square: ax² + bx + c = a[(x + b/(2a))² + k²] where k² = c/a − b²/(4a²) > 0",
+    "Splitting numerator: (Ax+B)/(x²+bx+c) = (A/2)(2x+b)/(x²+bx+c) + (B − Ab/2)/(x²+bx+c)",
+    "Common error: not checking degrees polynomial division must come first if deg P ≥ deg Q",
+    "Common error: not factoring Q completely missing a factor gives the wrong PF form",
+    "Common error: wrong PF form for repeated factors (x−a)² requires A/(x−a) + B/(x−a)²",
+    "Common error: wrong PF form for irreducible quadratics requires (Ax+B)/(x²+bx+c), not A/(x²+bx+c)",
+    "Common error: not splitting the numerator for a quadratic factor need (A/2)Q' + const",
+    "Common error: forgetting absolute values in logs ln|x − a|, not ln(x − a)",
+    "Common error: forgetting 1/a in ∫ dx/(x² + a²) = (1/a) arctan(x/a) + C",
+    "Common error: completing the square incorrectly x² + 4x + 8 = (x + 2)² + 4, not (x + 2)² + 8",
+    "Common error: forgetting the u-substitution factor ∫ x/(x²+1) dx = (1/2) ln(x²+1) + C, not ln(x²+1) + C",
+    "Common error: miscomputing constants in partial fractions verify by recombining",
+    "Common error: forgetting the polynomial part after division integrate all terms",
   ],
 };
 

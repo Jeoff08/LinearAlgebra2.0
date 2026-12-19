@@ -1,694 +1,806 @@
-// filename: applications-of-antidifferentiation-in-economics.ts
+// filename: applications-of-antidifferentiation-in-economics-calculus.ts
 
 const topic = {
-  id: "applications-of-antidifferentiation-in-economics",
-  title: "Applications of Antidifferentiation in Economics",
+  id: "applications-of-antidifferentiation-in-economics-calculus",
+  title: "Applications of Antidifferentiation in Economics A Calculus Perspective",
   summary:
-    "Using antidifferentiation to recover total economic functions from marginal information, including cost, revenue, profit, production, utility, and growth models.",
+    "Antidifferentiation recovers total economic functions from their marginal counterparts: total cost from marginal cost, total revenue from marginal revenue, total profit from marginal profit, total product from marginal product, total utility from marginal utility, total benefit from marginal benefit, and accumulated quantity from a growth rate. In calculus, each of these is a Fundamental Theorem of Calculus problem: the total function is an antiderivative of the marginal function, the constant of integration encodes the fixed cost, zero revenue, initial loss, or initial stock, and the definite integral of the marginal gives the incremental change over an interval. This treatment develops the marginal-to-total workflow, the economic interpretation of the constant, the profit identity P = R − C and its marginal form MP = MR − MC, the profit-maximising condition MR = MC, break-even analysis, elasticity via marginal functions, and the growth/decay differential equations behind compound interest and economic growth.",
   details: `
-Antidifferentiation has many important applications in economics because economic quantities often describe rates of change. If we know how quickly something is changing, antidifferentiation allows us to recover the total quantity or original function.
+Antidifferentiation has many important applications in economics because economic quantities often describe rates of change. If we know how quickly something is changing the marginal quantity antidifferentiation recovers the total quantity, provided we know an initial condition (the fixed cost, the zero-revenue point, the initial stock, or the initial loss).
 
-For example, economists may know:
-  • Marginal cost → find total cost
-  • Marginal revenue → find total revenue
-  • Marginal profit → find total profit
-  • Marginal product → find total production
-  • Growth rate → find the total quantity over time
+The core idea:
 
-The main idea is:
-  Marginal Function → Total Function
+  Marginal Function  →  Total Function
+  (rate of change)      (antiderivative)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Total Cost:        C(x) = ∫ MC(x) dx + C,   with C = fixed cost C(0)
+  Total Revenue:     R(x) = ∫ MR(x) dx + C,   with C = 0 because R(0) = 0
+  Total Profit:      P(x) = ∫ MP(x) dx + C,   with C = P(0), typically −fixed cost
+  Total Product:     Q(L) = ∫ MP_L dL + C,    with C = 0 because Q(0) = 0
+  Total Utility:     U(x) = ∫ MU(x) dx + C,   with C = 0 because U(0) = 0
+  Total Benefit:     B(x) = ∫ MB(x) dx + C,   with C = 0 because B(0) = 0
+  Accumulated stock: Q(t) = ∫ r(t) dt + C,    with C = Q(0), initial stock
 
-1. WHAT DOES "MARGINAL" MEAN IN ECONOMICS?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+In calculus terms, each line is an application of the Fundamental Theorem of Calculus: the total function is an antiderivative of the marginal function, the constant of integration is the initial condition, and the definite integral of the marginal function over an interval gives the incremental change in the total over that interval.
 
-In economics, the term "marginal" refers to the additional change in a total quantity resulting from a one‑unit increase in the underlying variable. It is essentially the derivative of the total function with respect to that variable. Marginal cost, for instance, tells us how much total cost increases when production rises by one unit. Marginal revenue measures the extra revenue from selling one more unit. Marginal profit is the additional profit from producing one more unit. These marginal concepts are central to economic decision‑making because they help businesses determine optimal production levels, pricing strategies, and resource allocation. By understanding marginal changes, firms can make informed choices about whether to expand or contract operations. Antidifferentiation allows us to reverse this process: from the marginal function, we can recover the original total function, provided we know the initial condition (such as fixed cost or zero revenue at zero output). This is a powerful tool for reconstructing total cost, revenue, and profit from their derivatives.
-
-In economics, the word marginal usually means:
-  The rate of change of one economic quantity with respect to another quantity.
-
-For example:
-
-Marginal Cost:
-  MC = dC/dx
-  where:
-    C(x) = total cost
-    x = number of units produced
-    MC = marginal cost
-
-Marginal Revenue:
-  MR = dR/dx
-  where:
-    R(x) = total revenue
-
-Marginal Profit:
-  MP = dP/dx
-  where:
-    P(x) = total profit
-
-Therefore, antidifferentiation allows us to reverse the process:
-  C(x) = ∫ MC dx
-  R(x) = ∫ MR dx
-  P(x) = ∫ MP dx
+  • Incremental change:  C(b) − C(a) = ∫ from a to b MC(x) dx.
+  • Average quantity:    AC(x) = C(x)/x;  AC minimised where MC = AC.
+  • Profit identity:     P(x) = R(x) − C(x);  MP = MR − MC.
+  • Profit maximum:      solve MR = MC (i.e., MP = 0), verify with second derivative.
+  • Break-even:          solve P(x) = 0.
+  • Growth/decay ODE:    dQ/dt = kQ  ⇒  Q(t) = Q₀ e^(kt).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. MARGINAL COST AND TOTAL COST
+1. MARGINAL VERSUS TOTAL THE DERIVATIVE–ANTIDERIVATIVE PAIR
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The marginal cost function tells us how total cost changes when output increases by one unit. It is the derivative of the total cost function with respect to quantity. If we have the marginal cost function, we can recover the total cost by integrating it. This integration introduces a constant of integration, which has a clear economic meaning: it represents the fixed cost, i.e., the cost incurred even when production is zero. Fixed costs include rent, insurance, salaries, and other overheads that do not vary with output. By using an initial condition such as the fixed cost we can determine this constant exactly. This allows firms to derive their total cost structure from marginal cost data, which is often easier to estimate from production records. The total cost function then enables further analysis, such as finding average cost, break‑even points, and profit maximisation.
+In economics, the word "marginal" always means the derivative of a total function with respect to the relevant variable.
 
-The marginal cost function tells us how the total cost changes when one more unit is produced.
+  Marginal cost:      MC(x) = C'(x)       where C(x) is total cost, x is output.
+  Marginal revenue:   MR(x) = R'(x)       where R(x) is total revenue.
+  Marginal profit:    MP(x) = P'(x)       where P(x) is total profit.
+  Marginal product:   MP_L = dQ/dL        where Q(L) is total product, L is labour.
+  Marginal utility:   MU(x) = U'(x)       where U(x) is total utility.
+  Marginal benefit:   MB(x) = B'(x)       where B(x) is total benefit.
+  Growth rate:        Q'(t) = r(t)        where Q(t) is the accumulated quantity.
 
-Mathematically:
-  MC = C'(x)
+The total function is recovered by antidifferentiation:
 
-If we know marginal cost, we can find total cost by antidifferentiation:
-  C(x) = ∫ MC(x) dx + C
+  C(x) = ∫ MC(x) dx + C,    R(x) = ∫ MR(x) dx + C,    P(x) = ∫ MP(x) dx + C,
+  Q(L) = ∫ MP_L dL + C,     U(x) = ∫ MU(x) dx + C,    B(x) = ∫ MB(x) dx + C,
+  Q(t) = ∫ r(t) dt + C.
 
-The constant C is important because it often represents the fixed cost.
+This is the same inverse relationship from antidifferentiation, read in economic language:
 
-Example 1:
-  Suppose MC = 6x + 20.
+  Differentiate the total → get the marginal.
+  Antidifferentiate the marginal → recover the total, up to a constant.
+  The constant is fixed by an initial condition with an economic meaning.
 
-  Find the total cost function.
-
-  Since C'(x) = 6x + 20, integrate:
-    C(x) = ∫ (6x + 20) dx
-
-  Therefore:
-    C(x) = 3x² + 20x + C
-
-  Suppose the fixed cost is C(0) = 500.
-
-  Substitute x = 0:
-    500 = 3(0)² + 20(0) + C
-
-  Therefore:
-    C = 500
-
-  Thus:
-    C(x) = 3x² + 20x + 500
-
-Interpretation:
-  3x² + 20x represents costs that change with production.
-  500 represents the fixed cost.
+The calculus content is therefore identical to the general antidifferentiation theory; the economics consists of knowing the initial condition and interpreting the constant.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. WHY IS THE CONSTANT IMPORTANT IN ECONOMICS?
+2. MARGINAL COST AND TOTAL COST FIXED COST AS THE CONSTANT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In calculus, the constant of integration is often seen as an arbitrary value, but in economics it frequently has a concrete interpretation. For total cost, the constant corresponds to the fixed cost the expenses that a firm must pay even if it produces nothing. This includes rent, equipment leases, insurance, and administrative salaries. These costs are independent of output and must be covered regardless of production volume. Determining the constant is therefore not just a mathematical step; it is essential for capturing the true cost structure of the business. Similarly, for revenue, the constant is typically zero because no sales yield no revenue. For profit, the constant may represent initial losses (if fixed costs exceed any revenue at zero output). Recognising the economic meaning of the integration constant helps in interpreting results and ensuring that the recovered total function aligns with real‑world conditions.
+Total cost is recovered from marginal cost by:
 
-In calculus, the constant is written as +C.
+  C(x) = ∫ MC(x) dx + C.
 
-In economics, this constant often has a meaningful interpretation.
+The constant C is fixed by the fixed cost C(0):
 
-For total cost:
-  C(0) = Fixed Cost
+  C(0) = fixed cost  ⇒  C = fixed cost.
 
-This is because when no units are produced (x = 0), the company may still have expenses such as:
-  • Rent
-  • Equipment
-  • Salaries
-  • Insurance
-  • Utilities
-  • Building maintenance
+The economic interpretation: when x = 0 units are produced, total cost is the fixed cost. The fixed cost is the constant of integration.
 
-Therefore, when integrating marginal cost, the constant is usually determined using the fixed cost.
+Worked example MC(x) = 6x + 20, fixed cost 500:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  C(x) = ∫ (6x + 20) dx = 3x² + 20x + C.
+  C(0) = 500  ⇒  C = 500.
+  C(x) = 3x² + 20x + 500.
 
-4. MARGINAL REVENUE AND TOTAL REVENUE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The term 3x² + 20x is the variable cost (it depends on x).
+  The term 500 is the fixed cost (it does not depend on x).
+  Together they form the total cost function.
 
-Revenue is the income generated from selling a product or service. The marginal revenue is the additional revenue earned from selling one more unit. It is the derivative of total revenue with respect to quantity. Given the marginal revenue function, we can recover total revenue by antidifferentiation. In most economic contexts, total revenue is zero when no units are sold, so the constant of integration is typically zero. This makes the recovery of total revenue straightforward: simply integrate the marginal revenue function. Total revenue is essential for profit analysis because profit is the difference between total revenue and total cost. By reconstructing total revenue from marginal revenue, firms can assess their pricing strategies, estimate the impact of sales volume on income, and identify the output level that maximises revenue.
+Worked example MC(x) = 4x + 30, fixed cost 1000:
 
-Revenue is the money earned from selling products.
+  C(x) = ∫ (4x + 30) dx = 2x² + 30x + C.
+  C(0) = 1000  ⇒  C = 1000.
+  C(x) = 2x² + 30x + 1000.
 
-Let R(x) represent total revenue.
+The average cost function follows by division:
 
-The marginal revenue is:
-  MR = R'(x)
+  AC(x) = C(x)/x = 2x + 30 + 1000/x.
 
-Therefore:
-  R(x) = ∫ MR dx + C
-
-Example 2:
-  Suppose MR = 100 - 4x.
-
-  Find the total revenue function if R(0) = 0.
-
-  Integrate:
-    R(x) = ∫ (100 - 4x) dx
-
-  Therefore:
-    R(x) = 100x - 2x² + C
-
-  Since R(0) = 0, we have:
-    0 = C
-
-  Therefore:
-    R(x) = 100x - 2x²
+Average cost is the cost per unit; the fixed-cost term 1000/x decreases as x grows (fixed costs are spread over more units). The minimisation of AC by setting MC = AC is the standard economies-of-scale result, and it is the next step after the total cost is recovered.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. WHY IS R(0) = 0?
+3. THE ECONOMIC MEANING OF THE CONSTANT OF INTEGRATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In the context of revenue, it is natural that total revenue is zero when no units are sold. This assumption holds in most standard economic models because revenue is directly tied to sales volume. If no product is sold, there is no income from sales. Therefore, the constant of integration in the revenue function is determined by setting R(0) = 0. This condition reflects the economic reality that revenue is a function of sales and that there is no revenue without sales. It is a simple but important boundary condition that ensures the recovered revenue function is consistent with basic economic principles. Without this condition, the integrated function would include an arbitrary constant that could lead to unrealistic revenue figures at zero output. This is why R(0) = 0 is typically used when reconstructing total revenue from marginal revenue.
+In pure calculus, C is an arbitrary constant. In economics, it almost always has a specific interpretation determined by the initial condition of the problem.
 
-If a company sells zero products, it usually earns zero revenue.
+  Cost:      C(0) = fixed cost. The constant is rent, equipment, insurance,
+             salaries, utilities, and other overheads that are incurred even
+             when nothing is produced.
 
-Therefore:
-  R(0) = 0
+  Revenue:   R(0) = 0. The constant is zero because no sales yield no revenue.
 
-This helps determine the constant of integration.
+  Profit:    P(0) = −fixed cost (if revenue at zero output is zero). The constant
+             is the initial loss, the amount lost before any sale is made.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Product:   Q(0) = 0. The constant is zero because zero input yields zero output.
 
-6. MARGINAL PROFIT AND TOTAL PROFIT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Utility:   U(0) = 0. The constant is zero because zero consumption yields zero
+             utility.
 
-Profit is the difference between total revenue and total cost. The marginal profit is the derivative of profit with respect to output, showing how profit changes when one more unit is produced and sold. If we know the marginal profit function, we can recover the total profit function by integration. The constant of integration here often represents the profit (or loss) at zero output. Since at zero production, revenue is zero but fixed costs are still incurred, the initial profit is typically negative, equal to the fixed cost. This constant is determined by the initial condition, such as P(0) = -Fixed Cost. Reconstructing total profit from marginal profit is valuable for identifying the output level that maximises profit, as well as for understanding the relationship between production volume and profitability.
+  Benefit:   B(0) = 0. The constant is zero because zero consumption yields zero
+             benefit.
 
-Profit is generally:
-  P(x) = R(x) - C(x)
+  Stock:     Q(0) = Q₀. The constant is the initial quantity or principal.
 
-Marginal profit is the derivative:
-  MP = P'(x)
-
-If we know marginal profit, we can find total profit through antidifferentiation:
-  P(x) = ∫ MP(x) dx + C
-
-Example 3:
-  Suppose MP = 50 - 2x.
-
-  Find the profit function if P(0) = -200.
-
-  Integrate:
-    P(x) = ∫ (50 - 2x) dx
-
-  Therefore:
-    P(x) = 50x - x² + C
-
-  Use P(0) = -200:
-    -200 = C
-
-  Therefore:
-    P(x) = 50x - x² - 200
-
-Interpretation:
-  At x = 0, P(0) = -200.
-  This means the company has a loss of 200 monetary units before selling anything, possibly because of fixed costs.
+The economic meaning of the constant is the reason antidifferentiation problems in economics are always initial value problems. The mathematical workflow antidifferentiate, then substitute the initial condition is the same as in motion problems; only the interpretation of the constant changes.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. THE RELATIONSHIP BETWEEN COST, REVENUE, AND PROFIT
+4. MARGINAL REVENUE AND TOTAL REVENUE THE ZERO CONDITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The fundamental identity in economics is that profit equals revenue minus cost. Differentiating both sides with respect to quantity gives the relationship between marginal profit, marginal revenue, and marginal cost: MP = MR - MC. This is a powerful connection because it allows us to derive marginal profit from the marginal revenue and marginal cost functions without needing the total functions. Conversely, if we have the marginal profit, we can integrate to find total profit. This relationship also underpins the profit‑maximising condition MR = MC, which is derived by setting MP = 0. Understanding how these marginal quantities relate to their total counterparts is key to applying calculus in economic analysis. Antidifferentiation provides the means to move from marginal to total, completing the picture.
+Total revenue is recovered from marginal revenue by:
 
-The fundamental relationship is:
-  P(x) = R(x) - C(x)
+  R(x) = ∫ MR(x) dx + C.
 
-Differentiating:
-  P'(x) = R'(x) - C'(x)
+The constant C is fixed by R(0) = 0:
 
-Therefore:
-  MP = MR - MC
+  R(0) = 0  ⇒  C = 0.
 
-This equation tells us:
-  Marginal profit equals marginal revenue minus marginal cost.
+The economic interpretation: no sales, no revenue. The revenue function is the pure antiderivative of the marginal revenue, with no constant. This is the simplest of the economic initial value problems.
 
-Using antidifferentiation, we can reverse this relationship.
+Worked example MR(x) = 100 − 4x:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  R(x) = ∫ (100 − 4x) dx = 100x − 2x² + C.
+  R(0) = 0  ⇒  C = 0.
+  R(x) = 100x − 2x².
 
-8. EXAMPLE: FINDING PROFIT FROM MARGINAL FUNCTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example MR(x) = 100 − 2x:
 
-Suppose we are given the marginal revenue and marginal cost functions and want to find the total profit function. We first compute the marginal profit as MR - MC, then integrate to get total profit. The constant of integration is determined by the profit at zero output. This example illustrates how the marginal relationships can be combined to reconstruct total profit. It also demonstrates the practical value of antidifferentiation: given only the rates of change, we can recover the total function and then perform further analysis, such as finding the profit‑maximising quantity or evaluating profit at different production levels. This is a common task in managerial economics and business planning.
+  R(x) = ∫ (100 − 2x) dx = 100x − x² + C.
+  R(0) = 0  ⇒  C = 0.
+  R(x) = 100x − x².
 
-Suppose:
-  MR = 80 - 2x
-and:
-  MC = 20 + x
+Once total revenue is recovered, the marginal revenue at any output level is just its derivative (which returns the original MR), and the revenue-maximising output is found by solving MR = 0 (revenue maximum where marginal revenue is zero) and verifying with MR' < 0.
 
-Find the marginal profit.
+Worked example maximise R(x) = 100x − x²:
 
-Since:
-  MP = MR - MC
+  R'(x) = 100 − 2x = 0  ⇒  x = 50.
+  R''(x) = −2 < 0  ⇒  local maximum.
+  R(50) = 5000 − 2500 = 2500.
 
-we get:
-  MP = (80 - 2x) - (20 + x)
-
-Simplify:
-  MP = 60 - 3x
-
-Now antidifferentiate:
-  P(x) = ∫ (60 - 3x) dx
-
-Therefore:
-  P(x) = 60x - (3/2)x² + C
-
-If:
-  P(0) = -100
-
-then:
-  C = -100
-
-Thus:
-  P(x) = 60x - (3/2)x² - 100
+The revenue-maximising output is 50 units, with maximum revenue 2500. This is the standard revenue optimisation problem, solved entirely from the recovered revenue function.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. MARGINAL PRODUCT AND TOTAL PRODUCT
+5. MARGINAL PROFIT AND TOTAL PROFIT THE INITIAL LOSS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In production economics, the marginal product of an input (such as labour) measures the additional output generated by using one more unit of that input. It is the derivative of the total product function with respect to the input quantity. If we know the marginal product function, we can recover the total product function by integration. The constant of integration is usually determined by the assumption that zero input yields zero output (Q(0) = 0). This is a standard initial condition in production theory. The total product function describes how output varies with input usage, which is essential for understanding productivity, returns to scale, and optimal resource allocation. Antidifferentiation allows economists to move from the marginal productivity data, which may be observable, to the total production function.
+Profit is revenue minus cost:
 
-In production economics, a company may study how output changes as more resources are used.
+  P(x) = R(x) − C(x).
 
-Suppose Q(L) represents total production, where L represents labor.
+Marginal profit is therefore marginal revenue minus marginal cost:
 
-The marginal product of labor is:
-  MP_L = dQ/dL
+  MP(x) = P'(x) = R'(x) − C'(x) = MR(x) − MC(x).
 
-If we know the marginal product, we can recover the total production:
-  Q(L) = ∫ MP_L dL + C
+Total profit is recovered from marginal profit by:
 
-Example:
-  Suppose MP_L = 40 - 2L.
+  P(x) = ∫ MP(x) dx + C.
 
-  Then:
-    Q(L) = ∫ (40 - 2L) dL
+The constant C is fixed by P(0), the profit at zero output. Since R(0) = 0 and C(0) = fixed cost, we have:
 
-  Therefore:
-    Q(L) = 40L - L² + C
+  P(0) = R(0) − C(0) = 0 − fixed cost = −fixed cost.
 
-  If Q(0) = 0, then:
-    C = 0
+So the constant of integration for profit is the initial loss (the fixed cost incurred before any sales).
 
-  Thus:
-    Q(L) = 40L - L²
+Worked example MP(x) = 50 − 2x, P(0) = −200:
 
-This tells us how total production changes as labor increases.
+  P(x) = ∫ (50 − 2x) dx = 50x − x² + C.
+  P(0) = −200  ⇒  C = −200.
+  P(x) = 50x − x² − 200.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Interpretation: at x = 0, the firm has lost 200 units (the fixed cost).
+  As x increases, profit rises, peaks, and eventually falls.
 
-10. TOTAL CHANGE FROM A MARGINAL FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example MP(x) = MR − MC = (80 − 2x) − (20 + x) = 60 − 3x, P(0) = −100:
 
-Antidifferentiation is not only used to recover the entire total function; it also enables us to calculate the total change in a quantity over a specific interval. The definite integral of the marginal function from a to b gives the net change in the total quantity between those two points. For example, the integral of marginal cost from x = a to x = b gives the increase in total cost when production rises from a to b units. This is a direct application of the Fundamental Theorem of Calculus. It is particularly useful for evaluating the impact of changes in production levels on total cost, revenue, or profit, without needing to know the entire total function. This approach is often used in budgeting and financial planning.
+  P(x) = ∫ (60 − 3x) dx = 60x − (3/2)x² + C.
+  P(0) = −100  ⇒  C = −100.
+  P(x) = 60x − (3/2)x² − 100.
 
-Antidifferentiation can also calculate the total change in an economic quantity.
-
-Suppose the marginal cost is MC(x).
-
-The change in total cost from producing a units to b units is:
-  C(b) - C(a) = ∫ₐᵇ MC(x) dx
-
-This is an important application of definite integrals.
-
-Example:
-  Suppose MC(x) = 2x + 10.
-
-  Find the change in total cost when production increases from 5 units to 10 units.
-
-  ΔC = ∫₅¹⁰ (2x + 10) dx
-
-  Antidifferentiate:
-    x² + 10x
-
-  Evaluate:
-    [x² + 10x]₅¹⁰
-
-  At x = 10:
-    100 + 100 = 200
-
-  At x = 5:
-    25 + 50 = 75
-
-  Therefore:
-    ΔC = 200 - 75 = 125
-
-  So the total cost increases by 125 monetary units.
+The profit identity MP = MR − MC is a differentiation identity, and the recovery of P from MP is an antidifferentiation problem. The full chain MR, MC → MP → P is one differentiation followed by one antidifferentiation, with the initial loss as the constant.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. AVERAGE COST AND TOTAL COST
+6. PROFIT MAXIMISATION MR = MC AND THE SECOND-ORDER TEST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Average cost is the total cost divided by the quantity produced. Once we have recovered the total cost function from marginal cost, we can easily compute average cost by dividing C(x) by x. This is a common economic metric used to assess efficiency and to determine the optimal scale of production. By analysing average cost, firms can identify the output level that minimises per‑unit cost, which is important for pricing and competitiveness. The relationship between marginal cost and average cost is also significant: when marginal cost is below average cost, average cost is falling; when marginal cost is above average cost, average cost is rising. This interplay is crucial in understanding cost structures and in making production decisions.
+Once the total profit function is recovered, profit maximisation is a standard calculus problem:
 
-The average cost is:
-  AC(x) = C(x)/x
+  Step 1 Find critical points: solve MP(x) = 0, i.e., MR(x) = MC(x).
+  Step 2 Classify: check MP'(x) = MR'(x) − MC'(x) < 0 at the critical point.
+  Step 3 Evaluate: compute P at the critical point and compare with endpoints
+            if the domain is bounded.
 
-Therefore:
-  C(x) = x · AC(x)
+The profit-maximising condition MR = MC is the economic form of the derivative condition MP = 0. The second-order condition MP' < 0 (equivalently, MR' < MC') is the economic form of the concavity test.
 
-Sometimes, after finding a total cost function using antidifferentiation, economists calculate average cost to determine the average expense per unit.
+Worked example MR = 80 − 2x, MC = 20 + x:
 
-For example, if:
-  C(x) = 3x² + 20x + 500
+  MP = MR − MC = 60 − 3x.
+  Set MP = 0:  60 − 3x = 0  ⇒  x = 20.
+  Second-order: MP' = −3 < 0  ⇒  local maximum.
+  Profit at x = 20 (with P(0) = −100):  P(20) = 60(20) − (3/2)(400) − 100
+    = 1200 − 600 − 100 = 500.
 
-then:
-  AC(x) = (3x² + 20x + 500)/x
+So the profit-maximising output is 20 units, with maximum profit 500.
 
-Simplify:
-  AC(x) = 3x + 20 + 500/x
+The chain of reasoning:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MR, MC given
+    → MP = MR − MC by differentiation identity
+    → P by antidifferentiation
+    → critical point from MP = 0
+    → classification from MP'
+    → maximum profit from P at the critical point.
 
-12. MARGINAL COST AND AVERAGE COST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Marginal cost and average cost are two distinct but related measures. Marginal cost is the cost of producing one additional unit, while average cost is the total cost divided by the number of units. They are connected through the derivative of the average cost function. In fact, average cost is minimised when marginal cost equals average cost (under standard assumptions). Antidifferentiation helps us move from marginal cost to total cost, and then from total cost to average cost. This chain allows us to derive the average cost function from marginal cost data, which is often easier to obtain. Understanding the relationship between MC and AC is fundamental for cost analysis and for making production decisions that minimise per‑unit costs.
-
-These two concepts are related but different.
-
-Marginal Cost:
-  MC = C'(x)
-  It measures the approximate cost of producing one additional unit.
-
-Average Cost:
-  AC = C(x)/x
-  It measures the average cost per unit.
-
-Antidifferentiation helps us move from:
-  MC → C
-
-while algebra allows us to find:
-  C → AC
+Every step after the first is an antidifferentiation or a derivative, and the entire analysis is a calculus problem with an economic interpretation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. CONSUMER AND PRODUCER ECONOMICS
+7. BREAK-EVEN ANALYSIS SOLVING P(x) = 0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Beyond cost, revenue, and profit, antidifferentiation is also applied in consumer economics to recover utility and benefit functions from marginal utility and marginal benefit. Utility measures the satisfaction a consumer derives from consuming a good, and marginal utility is the additional satisfaction from consuming one more unit. If we have the marginal utility function, we can integrate to get total utility. The constant of integration is typically set to zero at zero consumption, assuming that consuming nothing yields zero utility. Similarly, marginal benefit can be integrated to obtain total benefit. These reconstructions are essential for understanding consumer behaviour, demand, and welfare analysis. They allow economists to quantify the total value consumers place on goods and services.
+A break-even point is an output level x where profit is zero:
 
-Antidifferentiation is also useful for reconstructing economic functions from marginal information.
+  P(x) = 0  ⇔  R(x) = C(x).
 
-For example, if:
-  dU/dx = MU(x)
+Once P is recovered from MP, break-even analysis reduces to solving a quadratic or polynomial equation.
 
-where:
-  U(x) = utility
-  MU(x) = marginal utility
+Worked example P(x) = 50x − x² − 200:
 
-then:
-  U(x) = ∫ MU(x) dx + C
+  Set P(x) = 0:  −x² + 50x − 200 = 0
+                x² − 50x + 200 = 0
+                x = [50 ± √(2500 − 800)] / 2 = [50 ± √1700] / 2 ≈ [50 ± 41.23] / 2.
+  Roots: x ≈ 4.38 and x ≈ 45.62.
 
-Similarly, marginal benefit can be integrated to find total benefit.
+  The break-even points are x ≈ 4.38 and x ≈ 45.62. Between these two
+  outputs, the firm makes a profit; outside them, it loses money.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-14. MARGINAL UTILITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Utility is a measure of satisfaction or well‑being that a consumer obtains from consuming goods and services. Marginal utility is the additional utility gained from consuming one more unit. In microeconomics, the law of diminishing marginal utility states that marginal utility tends to decrease as consumption increases. By knowing the marginal utility function, we can recover the total utility function through integration. This is particularly useful in analysing consumer choices, as total utility helps in understanding how consumers allocate their budgets to maximise satisfaction. The constant of integration is often set to zero because consuming zero units yields zero utility. This application of antidifferentiation bridges the gap between observed marginal behaviour and overall welfare assessment.
-
-Utility represents the satisfaction a consumer receives from consuming goods or services.
-
-Let U(x) represent total utility.
-
-Then marginal utility is:
-  MU = dU/dx
-
-Therefore:
-  U(x) = ∫ MU(x) dx + C
-
-Example:
-  Suppose MU = 100 - 5x.
-
-  Find the total utility.
-
-  U(x) = ∫ (100 - 5x) dx
-
-  Therefore:
-    U(x) = 100x - (5/2)x² + C
-
-  If U(0) = 0, then:
-    C = 0
-
-  Thus:
-    U(x) = 100x - (5/2)x²
+Break-even analysis uses the recovered total profit function to identify the range of profitable operation. The endpoints of the profit range are the roots of the polynomial P(x), found by standard algebra once the antidifferentiation has produced P.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. MARGINAL BENEFIT
+8. MARGINAL PRODUCT AND TOTAL PRODUCT LABOUR INPUT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Marginal benefit is the additional benefit received from consuming one more unit of a good or service. It is the derivative of the total benefit function. If we have the marginal benefit function, we can integrate to get total benefit. The constant of integration is usually zero because no consumption yields no benefit. Total benefit is used in cost‑benefit analysis to evaluate the overall value of a project or policy. By comparing total benefit with total cost, decision‑makers can determine whether an action is worthwhile. Antidifferentiation provides the mathematical tool to compute total benefit from marginal benefit data, which is often obtained from surveys or market studies. This application is central to public economics and environmental economics.
+Total product is recovered from marginal product by:
 
-Suppose MB(x) represents marginal benefit.
+  Q(L) = ∫ MP_L(L) dL + C,   with C = 0 because Q(0) = 0.
 
-Then total benefit can be found using:
-  B(x) = ∫ MB(x) dx + C
+Worked example MP_L = 40 − 2L:
 
-For example:
-  MB = 200 - 10x
+  Q(L) = ∫ (40 − 2L) dL = 40L − L² + C.
+  Q(0) = 0  ⇒  C = 0.
+  Q(L) = 40L − L².
 
-Then:
-  B(x) = 200x - 5x² + C
+Analysis:
 
-If B(0) = 0, then:
-  B(x) = 200x - 5x²
+  Average product:  AP_L = Q(L)/L = 40 − L.
+  Marginal product = 0 when 40 − 2L = 0  ⇒  L = 20.
+  At L = 20, Q = 40(20) − 400 = 400 (maximum total product).
+  The law of diminishing marginal returns: MP_L = 40 − 2L decreases as L increases.
+  Once MP_L < 0 (for L > 20), total product decreases too much labour is
+  counterproductive.
+
+The total product function is recovered by antidifferentiation, and its analysis (maximum, diminishing returns, average product) follows from standard calculus and algebra.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. GROWTH MODELS IN ECONOMICS
+9. MARGINAL UTILITY AND TOTAL UTILITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Antidifferentiation is also used in modelling economic growth. If we know the rate of change of a quantity, such as national income, investment, or population, we can recover the total quantity by integrating the rate function. This is the reverse of differentiation: given the derivative, we find the original function. The constant of integration is determined by the initial value of the quantity at time zero. Growth models are essential in macroeconomics for forecasting future economic indicators and for understanding the dynamics of economic development. For example, if the rate of growth of GDP is known, we can integrate to obtain the GDP function. This allows policymakers to assess the impact of growth policies and to plan for future resource needs.
+Total utility is recovered from marginal utility by:
 
-Antidifferentiation is also used in economic growth models.
+  U(x) = ∫ MU(x) dx + C,   with C = 0 because U(0) = 0.
 
-Suppose a quantity Q(t) changes at the rate:
-  dQ/dt = r(t)
+Worked example MU = 100 − 5x:
 
-Then the total quantity can be found by integrating:
-  Q(t) = ∫ r(t) dt + C
+  U(x) = ∫ (100 − 5x) dx = 100x − (5/2)x² + C.
+  U(0) = 0  ⇒  C = 0.
+  U(x) = 100x − (5/2)x².
 
-For example, suppose national income grows according to:
+Analysis:
+
+  Marginal utility is zero when 100 − 5x = 0  ⇒  x = 20.
+  At x = 20, U = 2000 − 1000 = 1000 (maximum total utility).
+  The law of diminishing marginal utility: MU decreases as x increases.
+  Once MU < 0 (for x > 20), additional consumption reduces total utility.
+
+The total utility function recovered from MU has the same structure as total product, cost, and revenue: a quadratic with a maximum, whose location is the point where the marginal equals zero.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. MARGINAL BENEFIT AND TOTAL BENEFIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Total benefit is recovered from marginal benefit by:
+
+  B(x) = ∫ MB(x) dx + C,   with C = 0 because B(0) = 0.
+
+Worked example MB = 200 − 10x:
+
+  B(x) = ∫ (200 − 10x) dx = 200x − 5x² + C.
+  B(0) = 0  ⇒  C = 0.
+  B(x) = 200x − 5x².
+
+The maximum total benefit is at MB = 0, i.e., x = 20; total benefit at that point is 2000.
+
+Total benefit is used in cost-benefit analysis: total benefit compared with total cost determines the net social benefit of a project, and the marginal-benefit-equals-marginal-cost condition determines the socially optimal level of provision.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. TOTAL CHANGE FROM A MARGINAL FUNCTION FTC PART 2 IN ECONOMICS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The definite integral of the marginal function over an interval gives the incremental change in the total over that interval:
+
+  C(b) − C(a) = ∫ from a to b MC(x) dx
+  R(b) − R(a) = ∫ from a to b MR(x) dx
+  P(b) − P(a) = ∫ from a to b MP(x) dx
+  Q(b) − Q(a) = ∫ from a to b MP_L(L) dL
+  U(b) − U(a) = ∫ from a to b MU(x) dx
+  B(b) − B(a) = ∫ from a to b MB(x) dx
+
+This is the Fundamental Theorem of Calculus (Part 2) in economic form: the change in the total is the definite integral of the marginal. The constant of integration cancels in the subtraction, so the incremental change is computable without knowing the fixed cost.
+
+Worked example MC(x) = 2x + 10, incremental cost from 5 to 10 units:
+
+  ΔC = ∫ from 5 to 10 (2x + 10) dx
+     = [x² + 10x] from 5 to 10
+     = (100 + 100) − (25 + 50)
+     = 200 − 75
+     = 125.
+
+The incremental cost is 125 units, regardless of the fixed cost. This is the cost of producing the 6th through 10th units the variable cost over that interval.
+
+The FTC form is especially useful because it avoids computing the fixed cost at all. For budgeting and planning, the question is usually "how much will costs rise if we increase production from a to b?" and the answer is the definite integral of MC over [a, b].
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. AVERAGE COST AND THE MARGINAL–AVERAGE RELATIONSHIP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Once total cost C(x) is recovered from MC, the average cost follows by division:
+
+  AC(x) = C(x)/x.
+
+The marginal–average relationship is a consequence of the quotient rule:
+
+  AC'(x) = d/dx [C(x)/x] = [x·C'(x) − C(x)] / x² = [MC(x) − AC(x)] / x.
+
+So:
+
+  AC'(x) = 0  ⇔  MC(x) = AC(x).
+
+  MC < AC  ⇒  AC is decreasing (average cost falls as output rises).
+  MC > AC  ⇒  AC is increasing (average cost rises as output rises).
+  MC = AC  ⇒  AC is at a minimum (or maximum, but for typical cost functions, minimum).
+
+This is the economic version of the standard calculus result: the average is minimised where the marginal equals the average. It is the basis of the "efficient scale" of production the output at which average cost is lowest.
+
+Worked example C(x) = 2x² + 30x + 1000:
+
+  AC(x) = 2x + 30 + 1000/x.
+  MC(x) = 4x + 30.
+
+  Set MC = AC:
+    4x + 30 = 2x + 30 + 1000/x
+    2x = 1000/x
+    2x² = 1000
+    x² = 500
+    x = √500 ≈ 22.36.
+
+  At this output, AC is minimised;  AC(22.36) ≈ 2(22.36) + 30 + 1000/22.36
+    ≈ 44.72 + 30 + 44.72 ≈ 119.4.
+
+The minimum average cost is about 119.4 per unit, at an output of about 22.36 units. This is the efficient scale of production.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. ELASTICITY MARGINAL VERSUS AVERAGE IN DEMAND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The price elasticity of demand is the ratio of the marginal change to the average level:
+
+  E(p) = (p/Q) · (dQ/dp),
+
+where Q(p) is the demand function and dQ/dp is its marginal (the derivative of demand with respect to price). The marginal function dQ/dp is often estimated directly, and the total demand function is recovered by antidifferentiation:
+
+  Q(p) = ∫ (dQ/dp) dp + C,   with C fixed by an observed quantity at a known price.
+
+Elasticity is a marginal-to-average ratio, so it inherits the marginal–average structure from the cost side: elastic demand (|E| > 1) corresponds to marginal demand exceeding average demand in magnitude, and inelastic demand (|E| < 1) corresponds to marginal demand below average demand in magnitude.
+
+Worked example dQ/dp = −10, observed Q(10) = 100:
+
+  Q(p) = ∫ (−10) dp = −10p + C.
+  Q(10) = 100  ⇒  −100 + C = 100  ⇒  C = 200.
+  Q(p) = 200 − 10p.
+
+  Elasticity at p = 10:  E = (10/100)(−10) = −1 (unit elastic).
+
+The recovery of demand from marginal demand is an antidifferentiation problem with an observed-data initial condition.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. GROWTH MODELS LINEAR AND EXPONENTIAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If a quantity Q(t) changes at a known rate r(t), then:
+
+  Q(t) = ∫ r(t) dt + C,   with C = Q(0), the initial quantity.
+
+LINEAR GROWTH r(t) is a polynomial:
+
   dI/dt = 1000 + 50t
+  I(t) = ∫ (1000 + 50t) dt = 1000t + 25t² + C.
+  I(0) = initial income  ⇒  C = initial income.
 
-Then:
-  I(t) = ∫ (1000 + 50t) dt
+The total income is a quadratic in t, whose leading term is the accumulated linear growth.
 
-Therefore:
-  I(t) = 1000t + 25t² + C
+EXPONENTIAL GROWTH rate proportional to current size:
 
-If the initial income is known, we can determine C.
+  dQ/dt = kQ   (k > 0 for growth, k < 0 for decay)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Separate: dQ/Q = k dt.
+  Integrate: ln|Q| = kt + C.
+  Exponentiate: Q = A e^(kt),   where A = e^C.
+  Apply Q(0) = Q₀:  A = Q₀.
+  So Q(t) = Q₀ e^(kt).
 
-17. EXPONENTIAL ECONOMIC GROWTH
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is the solution of the linear first-order differential equation dQ/dt = kQ. It is derived by antidifferentiation (after separating variables), and it is the fundamental model of compound interest, population growth, inflation, and any quantity whose rate of change is proportional to its current value.
 
-Many economic quantities grow at a rate proportional to their current size. This leads to exponential growth models, where the derivative is proportional to the function itself: dQ/dt = kQ. Solving this differential equation by separation of variables yields Q(t) = Ce^(kt). This model is used to describe compound interest, population growth, inflation, and other phenomena where growth accelerates as the base increases. The constant C is the initial quantity at t = 0. Exponential growth models are fundamental in finance for calculating future values of investments and in macroeconomics for projecting economic expansion. Antidifferentiation is the key tool for solving these differential equations, as it involves integrating both sides after separating variables.
+The economic interpretation:
 
-Many economic quantities grow proportionally to their current size.
+  k > 0:  exponential growth (compound interest, population, economic expansion).
+  k < 0:  exponential decay (depreciation, radioactive decay, cooling).
+  k = 0:  constant quantity (no growth).
 
-For example:
-  dP/dt = kP
-
-This means the rate of growth is proportional to the current amount.
-
-Separate variables:
-  dP/P = k dt
-
-Integrate:
-  lnP = kt + C
-
-Therefore:
-  P = Ce^(kt)
-
-This type of model can be applied to:
-  • Investments
-  • Population
-  • Economic growth
-  • Inflation models
-  • Compound interest
+The doubling time for exponential growth is t = ln(2)/k, and the half-life for exponential decay is t = ln(2)/|k|. Both are derived from the antidifferentiated solution.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. CONTINUOUS COMPOUND INTEREST
+15. CONTINUOUS COMPOUND INTEREST THE CANONICAL ODE APPLICATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Continuous compound interest is a classic application of exponential growth. The amount A(t) grows at a rate proportional to itself, with proportionality constant r (the interest rate). Solving dA/dt = rA gives A(t) = Ce^(rt). The constant C is the initial principal P, so A(t) = Pe^(rt). This formula is used in finance to calculate the future value of an investment with continuous compounding, which is the limit of compounding at increasingly frequent intervals. It is also used in discounted cash flow analysis and in valuing financial instruments. The derivation of this formula demonstrates the power of antidifferentiation in solving differential equations that model real‑world economic processes. Understanding this application is essential for students of economics and finance.
+Continuous compound interest is the canonical application of exponential growth in finance:
 
-A classic application is continuous compounding.
+  dA/dt = rA,   A(0) = P.
 
-Suppose:
-  dA/dt = rA
+  Separate:  dA/A = r dt.
+  Integrate: ln|A| = rt + C.
+  Exponentiate: A = A₀ e^(rt),  where A₀ = e^C.
+  Apply A(0) = P: A₀ = P.
+  So A(t) = P e^(rt).
 
-Separate:
-  dA/A = r dt
+This is the limit of discrete compounding as the compounding frequency goes to infinity:
 
-Integrate:
-  lnA = rt + C
+  A(t) = P(1 + r/n)^(nt)  →  P e^(rt)  as  n → ∞.
 
-Therefore:
-  A = Ce^(rt)
+The derivation via antidifferentiation is the cleanest proof: the ODE dA/dt = rA is solved by separating variables and integrating both sides.
 
-If A(0) = P, then:
-  C = P
+Economic interpretation:
 
-Thus:
-  A(t) = Pe^(rt)
+  P     initial principal
+  r     continuous interest rate (per unit time)
+  t     time
+  A(t)  amount after time t
+  e^(rt) the continuous growth factor
 
-Where:
-  P = initial investment
-  r = interest rate
-  t = time
-  A(t) = amount after time t
+For discounting finding the present value of a future amount A at time t invert the formula:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  P = A e^(−rt).
 
-19. SUMMARY OF IMPORTANT ECONOMIC APPLICATIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The present value and future value formulas are both direct consequences of the antidifferentiated solution of the ODE.
 
-The table below summarises the key economic functions and their corresponding marginal functions, along with the integration that recovers the total function. This provides a quick reference for the applications covered in this topic. The general pattern is that the derivative of a total function gives the marginal function, and antidifferentiation of the marginal function (with appropriate initial conditions) gives back the total function. This duality is at the heart of the relationship between calculus and economics. By mastering these conversions, you can analyse a wide range of economic problems involving cost, revenue, profit, production, utility, and growth.
+Worked example P = 1000, r = 0.05, t = 10:
 
-  Given                        Antidifferentiate to Find
-  ─────────────────────────────────────────────────────────────
-  Marginal Cost MC             Total Cost C
-  Marginal Revenue MR          Total Revenue R
-  Marginal Profit MP           Total Profit P
-  Marginal Product             Total Production
-  Marginal Utility MU          Total Utility
-  Marginal Benefit MB          Total Benefit
-  Growth Rate                  Total Quantity
+  A(10) = 1000 e^(0.5) ≈ 1000 × 1.6487 = 1648.72.
 
-The general pattern is:
-  Rate of Change → Total Quantity
+  Present value of 1648.72 due in 10 years at 5% continuous: 1000.
+
+The worked example is short because the entire content is the ODE solution, which is itself the result of an antidifferentiation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. COMPLETE EXAMPLE
+16. ECONOMIC GROWTH WITH EXPONENTIAL MODELS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let's put everything together in a comprehensive example. Suppose a company has a marginal cost function MC(x) = 4x + 30 and fixed costs of 1000. We integrate MC to get total cost: C(x) = 2x² + 30x + 1000. Next, given marginal revenue MR(x) = 100 - 2x and R(0) = 0, we integrate to get R(x) = 100x - x². Finally, profit is P(x) = R(x) - C(x) = -3x² + 70x - 1000. This profit function can then be used to find the profit‑maximising output, break‑even points, and other economic insights. This example demonstrates the complete chain: from marginal cost and marginal revenue, we recovered the total functions, and then derived profit. It illustrates the practical power of antidifferentiation in economic analysis.
+The same ODE structure applies to any economic quantity that grows proportionally to its current size:
 
-Suppose a company has:
-  MC = 4x + 30
+  dY/dt = kY     (Y = national income, GDP, population, price level)
+  Y(t) = Y₀ e^(kt)
 
-and the fixed cost is:
-  C(0) = 1000
+  dP/dt = kP     (P = price level, for continuous inflation)
+  P(t) = P₀ e^(kt)
 
-Find the total cost.
+  dV/dt = kV     (V = investment value, with continuous return)
+  V(t) = V₀ e^(kt)
 
-Since C'(x) = 4x + 30, antidifferentiate:
-  C(x) = ∫ (4x + 30) dx
+The economic interpretation is uniform: the constant k is the continuous growth rate, Y₀ is the initial level, and the solution Y(t) = Y₀ e^(kt) is the exponential growth path.
 
-Therefore:
-  C(x) = 2x² + 30x + C
+Inflation: if the price level grows continuously at 3% per year, then:
 
-Use C(0) = 1000:
-  1000 = C
+  P(t) = P₀ e^(0.03t)
+  After 10 years: P(10) = P₀ e^(0.3) ≈ P₀ × 1.3499.
+  Prices have risen by about 35% over 10 years.
 
-Therefore:
-  C(x) = 2x² + 30x + 1000
-
-Now suppose:
-  MR = 100 - 2x
-
-Find total revenue.
-
-R(x) = ∫ (100 - 2x) dx
-
-Thus:
-  R(x) = 100x - x² + C
-
-Since R(0) = 0, we have:
-  C = 0
-
-Therefore:
-  R(x) = 100x - x²
-
-Now find profit:
-  P(x) = R(x) - C(x)
-
-Substitute:
-  P(x) = (100x - x²) - (2x² + 30x + 1000)
-
-Simplify:
-  P(x) = -3x² + 70x - 1000
-
-This example shows how antidifferentiation can reconstruct important economic functions from marginal information.
+This exponential-growth model is the standard first approximation in macroeconomics and finance. It is obtained by solving the ODE dP/dt = kP by antidifferentiation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-21. KEY CONCEPTS TO REMEMBER
+17. THE COMPLETE ECONOMIC PIPELINE FROM MARGINAL TO OPTIMISED TOTAL
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This section consolidates the essential formulas and relationships for applying antidifferentiation in economics. The key is that marginal functions are derivatives of total functions, and integrating them (with appropriate initial conditions) recovers the totals. The profit identity P = R - C leads to the marginal relationship MP = MR - MC. Remember that the constant of integration often has an economic interpretation fixed costs for cost functions, zero for revenue, and initial loss for profit. Keeping these relationships in mind will help you solve a variety of economic problems using calculus.
+The standard economic analysis pipeline runs:
 
-  Marginal Cost:
-    MC = C'(x)
-    C(x) = ∫ MC(x) dx + C
+  Step 1 Recover the total functions from the marginal functions.
+             C(x) from MC(x), R(x) from MR(x), P(x) from MP(x).
+  Step 2 Form the profit identity.
+             P(x) = R(x) − C(x), and MP = MR − MC.
+  Step 3 Find critical points.
+             MR = MC (equivalently MP = 0) for profit maximisation.
+  Step 4 Classify with the second derivative.
+             MP' < 0 for a maximum.
+  Step 5 Compute the maximum (or minimum) value.
+             P at the profit-maximising output.
+  Step 6 Analyse break-even and other benchmarks.
+             Solve P(x) = 0 for the break-even points.
 
-  Marginal Revenue:
-    MR = R'(x)
-    R(x) = ∫ MR(x) dx + C
+Worked example MC = 4x + 30, fixed cost 1000;  MR = 100 − 2x, R(0) = 0:
 
-  Marginal Profit:
-    MP = P'(x)
-    P(x) = ∫ MP(x) dx + C
+  Step 1 Total cost and total revenue:
+    C(x) = ∫ (4x + 30) dx = 2x² + 30x + C.
+    C(0) = 1000  ⇒  C(x) = 2x² + 30x + 1000.
 
-  Profit Relationship:
-    P(x) = R(x) - C(x)
-  and:
-    MP = MR - MC
+    R(x) = ∫ (100 − 2x) dx = 100x − x² + C.
+    R(0) = 0  ⇒  R(x) = 100x − x².
+
+  Step 2 Profit:
+    P(x) = R(x) − C(x) = (100x − x²) − (2x² + 30x + 1000)
+                        = −3x² + 70x − 1000.
+
+  Step 3 Profit-maximising output:
+    P'(x) = −6x + 70 = 0  ⇒  x = 70/6 ≈ 11.67.
+
+  Step 4 Second-order check:
+    P''(x) = −6 < 0  ⇒  local maximum.
+
+  Step 5 Maximum profit:
+    P(70/6) = −3(70/6)² + 70(70/6) − 1000
+            = −3(4900/36) + 4900/6 − 1000
+            ≈ −408.33 + 816.67 − 1000
+            ≈ −591.67.
+
+  The firm loses money even at the profit-maximising output: the fixed cost
+  is too high relative to the margin. The maximally "least negative" profit
+  is about −591.67 at x ≈ 11.67.
+
+  Step 6 Break-even:
+    Solve P(x) = 0:  −3x² + 70x − 1000 = 0  ⇒  3x² − 70x + 1000 = 0.
+    Discriminant: 4900 − 12000 = −7100 < 0. No real roots.
+    The firm cannot break even the fixed cost of 1000 is higher than the
+    maximum profit the margin can generate.
+
+This example shows the complete pipeline, including a case where the analysis reveals an infeasible economic situation (the fixed cost prevents break-even). The calculus is mechanical; the economic interpretation of the result is the answer.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-22. THE BIG IDEA
+18. WORKED EXAMPLE CONSUMER SURPLUS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The most important principle behind applications of antidifferentiation in economics is that we can recover total functions from their marginal counterparts. In economics, we often have data on how quantities change (marginal cost, marginal revenue, marginal product), and we need to know the total values. Antidifferentiation provides the mathematical bridge. If differentiation tells us the rate of change, antidifferentiation tells us the accumulated total. For example, marginal cost is the rate at which total cost changes; integrating it gives total cost. The same applies to revenue, profit, utility, production, and growth. This principle is widely used in business, finance, and public policy to make informed decisions based on rates of change. The big idea is that economics gives us marginal information, and calculus gives us the tool to reconstruct the whole picture.
+Consumer surplus is an area between the demand curve and the price line. If the demand function is Q(p) or the inverse demand is p(Q), and the market price is p*, consumer surplus is:
 
-The most important principle behind applications of antidifferentiation in economics is:
+  CS = ∫ from 0 to Q* [p(Q) − p*] dQ,
 
-  Marginal Function → Total Function
+where Q* is the quantity demanded at price p*. This is a definite-integral application of the recovered demand function.
 
-through integration.
+Worked example inverse demand p(Q) = 100 − 2Q, market price p* = 40:
 
-If differentiation answers:
-  "How fast is an economic quantity changing?"
+  At p* = 40, solve 100 − 2Q = 40  ⇒  2Q = 60  ⇒  Q* = 30.
 
-then antidifferentiation answers:
-  "What is the total economic quantity that produces this rate of change?"
+  CS = ∫ from 0 to 30 [(100 − 2Q) − 40] dQ
+     = ∫ from 0 to 30 (60 − 2Q) dQ
+     = [60Q − Q²] from 0 to 30
+     = (1800 − 900) − 0
+     = 900.
 
-For example:
-  MC = C'(x)
+The consumer surplus is 900. This is a triangle in the price–quantity diagram, but the integral formulation is the one that generalises to non-linear demand.
 
-means marginal cost is the rate at which total cost changes.
+Producer surplus is the analogous area below the price line and above the supply curve, and it is also computed as a definite integral of a recovered supply function.
 
-By antidifferentiating:
-  C(x) = ∫ MC(x) dx + C
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-we recover the total cost function.
+19. COMMON MISTAKES IN ECONOMIC ANTIDIFFERENTIATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The same principle applies to revenue, profit, production, utility, benefit, investment, and economic growth.
+  Mistake 1: Omitting the constant of integration.
+    C(x) = ∫ MC dx + C, not just ∫ MC dx. The constant carries the fixed cost.
 
-In short:
-  Economics often gives us marginal information (rates of change), and 
-  antidifferentiation allows us to reconstruct the total quantity.
+  Mistake 2: Using zero as the constant for cost functions.
+    Fixed cost is not zero in general; C(0) = fixed cost, not 0.
+
+  Mistake 3: Using a nonzero constant for revenue.
+    R(0) = 0 in the standard model. Adding a constant to revenue double-counts.
+
+  Mistake 4: Forgetting that the profit constant is negative.
+    P(0) = −fixed cost (when R(0) = 0). The initial profit is a loss.
+
+  Mistake 5: Setting MP = MR + MC.
+    Profit is R − C, so MP = MR − MC. Not plus.
+
+  Mistake 6: Setting MR = MC for revenue maximisation.
+    Revenue maximisation uses MR = 0. MR = MC is profit maximisation.
+
+  Mistake 7: Forgetting the second-order condition.
+    MR = MC gives a critical point; the second derivative distinguishes
+    maximum from minimum. Without MP' < 0, the critical point might be
+    a minimum (or an inflection).
+
+  Mistake 8: Using MC(b) − MC(a) for the incremental cost.
+    The incremental cost is ∫ from a to b MC dx = C(b) − C(a).
+    It is the definite integral of MC, not the difference of MC at the endpoints.
+
+  Mistake 9: Confusing marginal and average.
+    MC is the derivative of C.  AC is C/x.  They are different quantities,
+    related by AC' = (MC − AC)/x.
+
+  Mistake 10: Forgetting the initial condition in growth models.
+    Q(t) = ∫ r(t) dt + C.  Without Q(0) = Q₀, the solution is incomplete.
+
+  Mistake 11: Solving dQ/dt = kQ as Q = Q₀ + kt.
+    The solution of dQ/dt = kQ is exponential, Q = Q₀ e^(kt), not linear.
+    Linear growth corresponds to a constant rate dQ/dt = k, not a proportional rate.
+
+  Mistake 12: Confusing continuous and discrete compounding.
+    A(t) = P e^(rt) is the continuous limit; A(t) = P(1 + r/n)^(nt) is the
+    discrete formula. Both arise from the same ODE in the limit n → ∞.
+
+  Mistake 13: Ignoring domain restrictions.
+    Production quantities are non-negative (x ≥ 0). Roots or critical points
+    outside the economic domain should be discarded.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MARGINAL-TO-TOTAL (ANTIDIFFERENTIATION WITH INITIAL CONDITION)
+    Total cost:       C(x) = ∫ MC(x) dx + C,     C = fixed cost (C(0))
+    Total revenue:    R(x) = ∫ MR(x) dx + C,     C = 0 (R(0) = 0)
+    Total profit:     P(x) = ∫ MP(x) dx + C,     C = P(0), typically −fixed cost
+    Total product:    Q(L) = ∫ MP_L(L) dL + C,   C = 0 (Q(0) = 0)
+    Total utility:    U(x) = ∫ MU(x) dx + C,     C = 0 (U(0) = 0)
+    Total benefit:    B(x) = ∫ MB(x) dx + C,     C = 0 (B(0) = 0)
+    Accumulated stock: Q(t) = ∫ r(t) dt + C,    C = Q(0), initial stock
+
+  PROFIT IDENTITY
+    P(x) = R(x) − C(x)
+    MP(x) = MR(x) − MC(x)
+
+  PROFIT MAXIMISATION
+    Critical point:   MR(x) = MC(x)   (equivalently MP(x) = 0)
+    Classification:   MP'(x) < 0     (or MR'(x) < MC'(x))
+    Maximum profit:   P at the critical point
+
+  BREAK-EVEN
+    P(x) = 0  ⇒  R(x) = C(x)
+    Solve for the break-even outputs.
+
+  AVERAGE COST AND MARGINAL COST
+    AC(x) = C(x)/x
+    AC'(x) = [MC(x) − AC(x)]/x
+    AC minimised where MC(x) = AC(x)
+
+  INCREMENTAL CHANGE (FTC PART 2)
+    C(b) − C(a) = ∫ from a to b MC(x) dx
+    R(b) − R(a) = ∫ from a to b MR(x) dx
+    P(b) − P(a) = ∫ from a to b MP(x) dx
+    Q(b) − Q(a) = ∫ from a to b MP_L dL
+
+  CONSUMER SURPLUS
+    CS = ∫ from 0 to Q* [p(Q) − p*] dQ,
+    where p* is the market price and Q* the corresponding quantity demanded.
+
+  PRODUCER SURPLUS
+    PS = ∫ from 0 to Q* [p* − p_s(Q)] dQ,
+    where p_s(Q) is the supply function.
+
+  ELASTICITY
+    E(p) = (p/Q) · (dQ/dp)
+
+  GROWTH MODELS
+    Linear growth:       dQ/dt = r(t)  ⇒  Q(t) = ∫ r(t) dt + Q₀
+    Exponential growth:  dQ/dt = kQ    ⇒  Q(t) = Q₀ e^(kt)
+    Continuous interest: dA/dt = rA    ⇒  A(t) = P e^(rt)
+    Present value:       P = A e^(−rt)
+    Doubling time:       t = ln(2)/k
+    Half-life:           t = ln(2)/|k|
+
+  KEY CONSTANTS AND THEIR INTERPRETATIONS
+    Cost:      C = fixed cost
+    Revenue:   C = 0
+    Profit:    C = −fixed cost (initial loss)
+    Product:   C = 0
+    Utility:   C = 0
+    Benefit:   C = 0
+    Stock:     C = Q₀ (initial quantity)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+21. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Economics gives marginal information rates of change of cost, revenue,
+  profit, product, utility, benefit, and stock. Antidifferentiation reconstructs
+  the totals, with the constant of integration carrying the initial condition.
+
+The five operational truths:
+
+  1. Marginal means derivative; total means antiderivative.
+       Every economic "marginal" quantity is the derivative of a total.
+       Recovery is by antidifferentiation plus an initial condition.
+       The economic content is the initial condition fixed cost, zero revenue,
+       initial loss, initial stock.
+
+  2. The constant of integration has an economic meaning.
+       In cost, it is the fixed cost. In revenue, it is zero. In profit, it is
+       the initial loss. In product and utility, it is zero. In stock, it is the
+       initial quantity. The constant is not an arbitrary symbol it is the
+       fixed or initial value of the total quantity.
+
+  3. The profit identity P = R − C has a derivative form MP = MR − MC,
+     and a second-derivative form for optimisation.
+       Profit is recovered from MP by antidifferentiation; the critical point
+       is MR = MC; the classification is MP' < 0; the maximum profit is the
+       value of P at the critical point. The entire pipeline is antidifferentiation
+       followed by the standard optimisation procedure.
+
+  4. The FTC Part 2 gives incremental changes without the fixed cost.
+       The definite integral of the marginal over an interval is the incremental
+       change in the total over that interval. This is the FTC in economic form:
+       C(b) − C(a) = ∫ from a to b MC(x) dx. The constant cancels, so incremental
+       questions are answered directly by the definite integral.
+
+  5. Exponential growth is the solution of dQ/dt = kQ, obtained by
+     antidifferentiation after separation of variables.
+       Continuous compound interest, economic growth, inflation, and population
+       are all solutions of this ODE. The solution Q(t) = Q₀ e^(kt) is derived
+       by integrating both sides and applying the initial condition. It is the
+       most important single application of antidifferentiation in economics.
+
+The whole of economic calculus is this: marginal information is the derivative; total information is the antiderivative; the constant is the economic initial condition; the FTC converts marginal data into incremental totals; and the ODE dQ/dt = kQ converts a proportional rate into exponential growth. Master these five structures, and every economic application of antidifferentiation becomes a mechanical application of the antidifferentiation table plus the economic interpretation of the constant.
   `,
   examples: [
-    "MC = 6x + 20, C(0) = 500 → C(x) = 3x² + 20x + 500",
-    "MR = 100 - 4x, R(0) = 0 → R(x) = 100x - 2x²",
-    "MP = 50 - 2x, P(0) = -200 → P(x) = 50x - x² - 200",
-    "MR = 80 - 2x, MC = 20 + x, P(0) = -100 → P(x) = 60x - (3/2)x² - 100",
-    "MP_L = 40 - 2L, Q(0) = 0 → Q(L) = 40L - L²",
-    "dP/dt = kP → P = Ce^(kt) (exponential growth)",
-    "dA/dt = rA, A(0) = P → A(t) = Pe^(rt) (continuous compound interest)",
+    "MC(x) = 6x + 20, fixed cost 500 ⇒ C(x) = 3x² + 20x + 500",
+    "MC(x) = 4x + 30, fixed cost 1000 ⇒ C(x) = 2x² + 30x + 1000",
+    "MR(x) = 100 − 4x, R(0) = 0 ⇒ R(x) = 100x − 2x²",
+    "MR(x) = 100 − 2x, R(0) = 0 ⇒ R(x) = 100x − x²; max revenue at x = 50, R = 2500",
+    "MP(x) = 50 − 2x, P(0) = −200 ⇒ P(x) = 50x − x² − 200",
+    "MR = 80 − 2x, MC = 20 + x ⇒ MP = 60 − 3x, P(0) = −100 ⇒ P(x) = 60x − (3/2)x² − 100",
+    "Profit max: MP = 0 ⇒ x = 20; MP' = −3 < 0 ⇒ local max; P(20) = 500",
+    "Break-even: P(x) = 50x − x² − 200 = 0 ⇒ x ≈ 4.38 and x ≈ 45.62",
+    "MP_L = 40 − 2L, Q(0) = 0 ⇒ Q(L) = 40L − L²; max total product at L = 20, Q = 400",
+    "MU = 100 − 5x, U(0) = 0 ⇒ U(x) = 100x − (5/2)x²; max utility at x = 20, U = 1000",
+    "MB = 200 − 10x, B(0) = 0 ⇒ B(x) = 200x − 5x²; max benefit at x = 20, B = 2000",
+    "Incremental cost: MC = 2x + 10, from 5 to 10 units ⇒ ΔC = ∫ from 5 to 10 (2x+10) dx = 125",
+    "Average cost: C(x) = 2x² + 30x + 1000 ⇒ AC(x) = 2x + 30 + 1000/x",
+    "MC = AC condition: 4x + 30 = 2x + 30 + 1000/x ⇒ x = √500 ≈ 22.36, AC ≈ 119.4",
+    "Elasticity: dQ/dp = −10, Q(10) = 100 ⇒ Q(p) = 200 − 10p; E(10) = −1 (unit elastic)",
+    "Linear growth: dI/dt = 1000 + 50t ⇒ I(t) = 1000t + 25t² + I(0)",
+    "Exponential growth: dQ/dt = kQ ⇒ Q(t) = Q₀ e^(kt)",
+    "Continuous compound interest: dA/dt = rA, A(0) = P ⇒ A(t) = P e^(rt); P = 1000, r = 0.05, t = 10 ⇒ A = 1648.72",
+    "Inflation: dP/dt = 0.03P ⇒ P(t) = P₀ e^(0.03t); after 10 years, prices rise ≈ 35%",
+    "Doubling time: t = ln(2)/k; half-life: t = ln(2)/|k|",
+    "Consumer surplus: p(Q) = 100 − 2Q, p* = 40 ⇒ Q* = 30, CS = ∫ from 0 to 30 (60 − 2Q) dQ = 900",
+    "Complete pipeline: MC = 4x + 30 (fixed cost 1000), MR = 100 − 2x, R(0) = 0 ⇒ C(x) = 2x² + 30x + 1000, R(x) = 100x − x², P(x) = −3x² + 70x − 1000",
+    "Pipeline profit max: P'(x) = −6x + 70 = 0 ⇒ x = 70/6 ≈ 11.67; P'' = −6 < 0 (max); P(11.67) ≈ −591.67",
+    "Pipeline break-even: −3x² + 70x − 1000 = 0 has discriminant 4900 − 12000 < 0 ⇒ no break-even (fixed cost too high)",
+    "Common error: MP = MR + MC is wrong; the correct identity is MP = MR − MC",
+    "Common error: revenue maximisation uses MR = 0, not MR = MC (which is profit maximisation)",
+    "Common error: exponential growth dQ/dt = kQ gives Q = Q₀ e^(kt), not Q = Q₀ + kt (linear growth is dQ/dt = k)",
+    "Common error: incremental cost is ∫ MC dx, not MC(b) − MC(a)",
+    "Common error: omitting the constant of integration or using zero when the fixed cost is nonzero",
   ],
 };
 

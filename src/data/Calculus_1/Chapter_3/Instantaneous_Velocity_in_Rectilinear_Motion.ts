@@ -2,481 +2,918 @@
 
 const topic = {
   id: "instantaneous-velocity-in-rectilinear-motion",
-  title: "Instantaneous Velocity in Rectilinear Motion",
+  title: "Instantaneous Velocity in Rectilinear Motion A Calculus Perspective",
   summary:
-    "The velocity of an object at an exact moment in time while moving along a straight line, given by the derivative of position with respect to time: v(t) = s'(t).",
+    "The velocity of an object at an exact instant while moving along a straight line, defined as the derivative of position with respect to time: v(t) = s'(t) = lim(h→0) [s(t+h) − s(t)]/h. This treatment develops the position function, the average-velocity quotient, the limiting process that produces instantaneous velocity, the sign convention for direction, the distinction between velocity and speed, the position–velocity–acceleration hierarchy, the geometry of the tangent line to the position–time graph, and the analysis of motion (turning points, intervals of forward/backward motion, total distance versus displacement).",
   details: `
-Instantaneous velocity in rectilinear motion is an important application of the derivative in Calculus. It describes how fast an object is moving and in what direction at an exact moment in time. To understand this topic, imagine a car moving along a straight road. At any moment, the car may speed up, slow down, stop, or move in the opposite direction. Calculus allows us to determine the object's exact velocity at a specific instant. The key idea is that instantaneous velocity is the derivative of position with respect to time, written mathematically as v(t) = s'(t), where s(t) is the position function and t is time. This concept is fundamental because it connects the abstract idea of a derivative to the physical world of motion, providing the foundation for analysing speed, acceleration, and the behaviour of moving objects in physics, engineering, and everyday life.
+Instantaneous velocity is the derivative in its original physical setting. Long before the formal definition of the derivative was abstracted, Newton and Leibniz invented the calculus precisely to answer the question: how fast is a moving object travelling at a single, exact instant? Rectilinear motion motion along a straight line is the simplest setting in which this question has a clean answer, and it is the gateway to everything that follows: acceleration, related rates, optimisation, and the kinematics of physics.
 
-The key idea is:
+The one-sentence idea:
 
   Instantaneous velocity is the derivative of position with respect to time.
 
-Mathematically:
-  v(t) = s'(t)
-
-where:
-  s(t) = position of the object
-  t = time
-  v(t) = instantaneous velocity
-
-"image": "src/assets/119.png",
+  • Definition:     v(t) = s'(t) = lim(h→0) [s(t + h) − s(t)] / h
+  • Average:        v_avg over [t₁, t₂] = [s(t₂) − s(t₁)] / (t₂ − t₁)
+  • Hierarchy:      s(t) → v(t) = s'(t) → a(t) = v'(t) = s''(t)
+  • Direction:      v > 0 forward, v < 0 backward, v = 0 at rest
+  • Speed:          |v(t)| the magnitude, always non-negative
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHAT IS RECTILINEAR MOTION?
+1. RECTILINEAR MOTION THE SETTING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Rectilinear motion means motion along a straight line. The term comes from the Latin roots "recti" meaning straight and "linear" meaning line. This type of motion is the simplest form of motion to analyse mathematically because it involves only one spatial dimension. Examples include a car moving along a straight road, an elevator going up or down, a ball thrown vertically, a train on a straight track, or a person walking in a straight line. In calculus, we represent the position of an object using a function of time, s(t), which gives the object's location at any time t. By studying rectilinear motion, we develop the tools to understand more complex motion in two or three dimensions, making it a fundamental starting point in physics and engineering. The simplicity of one‑dimensional motion allows us to focus on the core ideas of position, velocity, and acceleration without the added complexity of direction changes in multiple axes.
+Rectilinear motion means motion along a straight line. The term comes from the Latin roots:
 
-The word rectilinear comes from:
-  Recti = straight
-  Linear = line
+  • recti = straight
+  • linear = line
 
-Therefore, rectilinear motion simply means:
-  The movement of an object along a straight path.
+So rectilinear motion is the motion of a particle along a single spatial axis. It is the simplest form of motion to analyse mathematically because it involves only one spatial dimension position is a single real number, and the only possible change is along that axis. There are no curves, no turns, no second axis to keep track of.
 
-Examples include:
-  • A car moving along a straight road
-  • An elevator moving up or down
-  • A ball moving vertically
-  • A train moving along a straight track
-  • A person walking in a straight direction
+Examples:
+  • A car driving along a straight road
+  • An elevator moving up or down a vertical shaft
+  • A ball thrown vertically upward and falling back down
+  • A train on a straight track
+  • A person walking in a straight line
+  • A piston sliding in a cylinder
+  • A block on an inclined plane (with position measured along the incline)
 
-In Calculus, we usually represent the position of an object using a function:
-  s(t)
+In calculus, we represent the position of the object along the line by a function of time:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  s(t)  =  the signed position of the object at time t.
 
-2. POSITION FUNCTION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The word "signed" is important: s(t) is measured from a chosen origin on the line, and its sign tells us on which side of the origin the object currently is. The choice of origin is arbitrary the physics does not depend on it but once chosen, the sign convention is fixed.
 
-The position function, denoted s(t), tells us where an object is located at any particular time t. It is the fundamental quantity from which velocity and acceleration are derived. For example, if s(t) = t² + 3t, then at t = 2, the position is s(2) = 2² + 3(2) = 4 + 6 = 10. The units of position depend on the context they could be meters, kilometers, feet, or miles. The position function completely describes the motion of the object over time, and it is the starting point for all motion analysis. By understanding how position changes with time, we can determine how fast the object is moving (velocity) and how that speed itself is changing (acceleration). In real‑world applications, position functions can be obtained from measurements, experiments, or physical laws, and they serve as the basis for predicting future motion and analysing past behaviour.
+The "straight line" assumption is what makes the theory clean:
+  • Position is a single number.
+  • Velocity has a single signed component its sign tells you direction.
+  • Acceleration likewise.
 
-For example:
-  s(t) = t² + 3t
-
-The value of s(t) represents the position of the object at time t.
-
-If t = 2, then:
-  s(2) = 2² + 3(2)
-  = 4 + 6
-  = 10
-
-Therefore, at t = 2, the object is located at position 10.
-
-The units could be:
-  • Meters
-  • Kilometers
-  • Feet
-  • Miles
-
-depending on the problem.
+In two or three dimensions, these quantities become vectors, and the analysis generalises but the one-dimensional case is the foundation. Every multi-dimensional motion can be decomposed into one-dimensional components, and the velocity along each axis is exactly the derivative of the corresponding coordinate.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. AVERAGE VELOCITY
+2. THE POSITION FUNCTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Before learning instantaneous velocity, we need to understand average velocity. Average velocity measures the change in position over a time interval, giving us an overall sense of how fast the object moved during that period. The formula is v_avg = Δs/Δt = (s(t₂) - s(t₁))/(t₂ - t₁). This is a simple ratio: the total displacement divided by the total time elapsed. Average velocity does not tell us about variations in speed during the interval; it only gives the net rate of change. For example, if a car travels 8 units in 2 seconds, its average velocity is 4 units per second. However, the car may have been speeding up, slowing down, or even stopping during that time. Average velocity is useful for understanding overall motion but is insufficient for describing motion at a specific instant. This limitation leads naturally to the concept of instantaneous velocity, which captures the exact speed at a given moment.
+The position function s(t) tells us where the object is at every time t. It is the fundamental description of the motion everything else (velocity, acceleration, turning points) is derived from it.
 
-Average velocity measures the change in position over a time interval.
+Worked example: if s(t) = t² + 3t, then at t = 2:
 
-The formula is:
-  v_avg = Δs/Δt
+  s(2) = 2² + 3(2) = 4 + 6 = 10.
 
-or:
-  v_avg = (s(t₂) - s(t₁))/(t₂ - t₁)
+So at t = 2 seconds, the object is at position 10 (units of distance from the origin).
 
-This tells us how fast the object moved on average during a period of time.
+Units: the units of s depend on the physical setting meters, kilometers, feet, miles, centimeters. Time is almost always in seconds, minutes, or hours, depending on context. The units of velocity will then be distance per time (m/s, km/h, ft/s), and the units of acceleration will be distance per time² (m/s²).
 
-Example:
-  Suppose s(t) = t².
+Two things to note about the position function:
 
-  Find the average velocity from t = 1 to t = 3.
+  (1) The value s(t) is a signed coordinate, not a distance travelled.
+      The object's "distance from origin" is |s(t)|, not s(t) itself.
+      The object's "total distance travelled" over an interval is a different
+      quantity entirely (§9), computed by integrating |v(t)| or by summing
+      the lengths of the monotonic segments.
 
-  First, find the positions:
-    s(1) = 1² = 1
-    s(3) = 3² = 9
+  (2) The position function must be differentiable (at least where we want
+      velocity to exist). A break or corner in s(t) would mean a jump in
+      velocity or an undefined velocity physically implausible for a
+      macroscopic object.
 
-  Now apply the formula:
-    v_avg = (9 - 1)/(3 - 1)
-    = 8/2
-    = 4
+In applied problems, s(t) is typically given by:
 
-  The average velocity is:
-    4 units per second
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-4. WHAT IS INSTANTANEOUS VELOCITY?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Instantaneous velocity is the velocity of an object at one exact moment in time. Unlike average velocity, which considers a whole interval, instantaneous velocity zooms in on a single instant. For example, we might ask: "What is the velocity of a car exactly at 5 seconds?" or "What is the velocity of a falling object exactly at 2 seconds?" To find instantaneous velocity, we take the limit of the average velocity as the time interval shrinks to zero. This is precisely the definition of the derivative: v(t) = lim(h→0) (s(t + h) - s(t))/h. Thus, instantaneous velocity is the derivative of the position function with respect to time: v(t) = s'(t). This gives us the speed and direction of motion at any instant, allowing us to describe motion with great precision. Instantaneous velocity is what a speedometer in a car attempts to display the speed at that exact moment.
-
-Instantaneous velocity is the velocity of an object at one exact moment.
-
-For example:
-  • What is the velocity of a car exactly at 5 seconds?
-  • What is the velocity of a falling object exactly at 2 seconds?
-  • What is the velocity of an elevator at a particular moment?
-
-Average velocity gives information over an interval.
-
-Instantaneous velocity gives information at a specific instant.
-
-The formula is:
-  v(t) = lim(h→0) (s(t + h) - s(t))/h
-
-This is exactly the definition of the derivative.
-
-Therefore:
-  v(t) = s'(t)
+  • Polynomial formulas the simplest and most common in calculus exercises
+    (e.g. s(t) = at² + bt + c for constant acceleration, or s(t) = t³ − 6t² + 9t
+    for variable acceleration).
+  • Trigonometric formulas for oscillatory motion (e.g. s(t) = A sin(ωt + φ)).
+  • Exponential formulas for damped or driven motion.
+  • Piecewise formulas for motion with a change of regime (e.g. acceleration
+    suddenly changing, as in a car shifting gears).
+  • Measured data in experimental science, s(t) is a table of numbers, and
+    v(t) is approximated by finite differences.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. FROM AVERAGE VELOCITY TO INSTANTANEOUS VELOCITY
+3. AVERAGE VELOCITY THE QUOTIENT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Instantaneous velocity is obtained by making the time interval smaller and smaller. Suppose we want the velocity at t = a. The average velocity from a to a + h is (s(a + h) - s(a))/h. As h approaches zero, the interval shrinks, and the average velocity over that tiny interval becomes closer and closer to the instantaneous velocity at a. In the limit, as h → 0, this quotient gives the exact instantaneous velocity. This limiting process is the same as the definition of the derivative, which is why calculus is the natural language for describing instantaneous rates of change. This transition from average to instantaneous is a key conceptual leap in calculus, moving from discrete approximations to exact values, and it is the foundation for all of differential calculus. Understanding this process is essential for applying derivatives to real‑world problems involving motion and change.
+Before defining instantaneous velocity, we need average velocity the quantity that instantaneous velocity is a limit of.
 
-Suppose we want the velocity at t = a.
+Average velocity over the time interval [t₁, t₂] is:
 
-The average velocity from a to a + h is:
-  (s(a + h) - s(a))/h
+  v_avg = Δs / Δt
+        = [s(t₂) − s(t₁)] / (t₂ − t₁).
 
-As h → 0, the second time gets closer and closer to the first time.
+It is the net displacement divided by the elapsed time. Its units are distance per time.
 
-Therefore:
-  v(a) = lim(h→0) (s(a + h) - s(a))/h
+Worked example: s(t) = t², find the average velocity from t = 1 to t = 3.
 
-This gives the instantaneous velocity.
+  s(1) = 1² = 1
+  s(3) = 3² = 9
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v_avg = (9 − 1) / (3 − 1) = 8 / 2 = 4 units per second.
 
-6. EXAMPLE USING THE LIMIT DEFINITION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The object covers a net displacement of 8 units over 2 seconds, so its average velocity is 4 units/second.
 
-To see the limit definition in action, suppose s(t) = t² and we want the instantaneous velocity at t = 3. We use the formula v(a) = lim(h→0) (s(a + h) - s(a))/h. Substituting a = 3, we compute s(3 + h) = (3 + h)² = 9 + 6h + h² and s(3) = 9. The difference is 6h + h², and dividing by h gives 6 + h. Taking the limit as h → 0 gives 6. Thus, the instantaneous velocity at t = 3 is 6 units per second. This example illustrates the core idea: we start with the average velocity over a small interval and then let that interval shrink to zero. The result is the exact velocity at the instant. While this method works, it is often easier to use differentiation rules once they are established, but the limit definition is the foundation upon which all derivative rules are built.
+Three important observations about average velocity:
 
-Suppose s(t) = t².
+  (1) It is a net quantity.
+      If the object goes forward 10 meters and then back 4 meters, the net
+      displacement is 6 meters, not 14. The average velocity is (net displacement)
+      / (elapsed time), not (total distance) / (elapsed time).
 
-Find the instantaneous velocity at t = 3.
+  (2) It does not know anything about the internal structure of the motion.
+      In the t = 1 to 3 interval above, s(t) = t² happens to be strictly
+      increasing, so average velocity equals average speed. But if the object
+      had turned around mid-interval, the average velocity would still be 4,
+      even though the object might have spent most of the interval moving
+      backward.
 
-We use:
-  v(a) = lim(h→0) (s(a + h) - s(a))/h
+  (3) It depends on the choice of interval.
+      The average velocity from t = 1 to t = 3 is 4, but from t = 1 to t = 2
+      it is (4 − 1)/(2 − 1) = 3, and from t = 2 to t = 3 it is (9 − 4)/(3 − 2) = 5.
+      The average velocity is an interval-dependent notion.
 
-Substitute a = 3:
-  v(3) = lim(h→0) (s(3 + h) - s(3))/h
-
-Find:
-  s(3 + h) = (3 + h)²
-
-Expand:
-  = 9 + 6h + h²
-
-Also:
-  s(3) = 9
-
-Substitute:
-  v(3) = lim(h→0) ((9 + 6h + h²) - 9)/h
-
-Simplify:
-  = lim(h→0) (6h + h²)/h
-
-Factor:
-  = lim(h→0) h(6 + h)/h
-
-Cancel h:
-  = lim(h→0) (6 + h)
-
-Substitute:
-  6
-
-Therefore, the instantaneous velocity at t = 3 is:
-  6 units per second
+This third observation is the conceptual motivation for instantaneous velocity: as the interval shrinks, the average velocity carries finer and finer information about the motion, and in the limit it captures the motion at a single instant.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. USING THE DERIVATIVE TO FIND VELOCITY
+4. INSTANTANEOUS VELOCITY THE LIMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Usually, we do not need to use the limit definition every time. Once we know how to differentiate, we can simply find v(t) = s'(t) using standard differentiation rules. For example, if s(t) = 3t³ - 2t² + 5t, then differentiating term by term gives v(t) = 9t² - 4t + 5. To find the instantaneous velocity at a particular time, we substitute that value into the velocity function. For instance, at t = 2, v(2) = 9(4) - 8 + 5 = 33. This method is much faster than using the limit definition and is the standard approach in calculus problems. The derivative rules Power Rule, Sum Rule, Constant Multiple Rule make it easy to find velocity functions for a wide variety of position functions, including polynomials, trigonometric, exponential, and logarithmic functions. This efficiency is one of the main reasons calculus is so powerful for analysing motion.
+Instantaneous velocity at time t = a is the velocity of the object at that exact instant. It is defined as the limit of average velocities over intervals of shrinking width:
 
-Usually, we do not need to use the limit definition every time.
+  v(a) = lim(h→0) [s(a + h) − s(a)] / h
 
-Once we know how to differentiate, we can simply find:
-  v(t) = s'(t)
+Equivalently, using x → a notation:
 
-Example:
-  Suppose s(t) = 3t³ - 2t² + 5t.
+  v(a) = lim(t→a) [s(t) − s(a)] / (t − a)
 
-  Find the velocity function.
+Both expressions are the definition of the derivative of s at the point a. So:
 
-  Differentiate:
-    v(t) = 9t² - 4t + 5
+  v(a) = s'(a).
 
-  Therefore:
-    v(t) = 9t² - 4t + 5
+The instantaneous velocity is the derivative of position with respect to time.
 
-  To find the instantaneous velocity at a particular time, substitute that value.
+What the limit captures, intuitively:
 
-  For example, at t = 2:
-    v(2) = 9(2)² - 4(2) + 5
-    = 36 - 8 + 5
-    = 33
+  • When h is small, [s(a + h) − s(a)]/h is the average velocity over a very
+    short interval starting at a.
+  • As h → 0, this average velocity settles down to a limiting value the
+    velocity that the object "actually has" at the instant a, free of the
+    averaging over any interval.
+  • If the function s is smooth at a, the limit exists. If s has a corner at a
+    (a jump in velocity physically implausible for a real object but possible
+    for a piecewise model), the limit does not exist and velocity is undefined.
 
-  Therefore:
-    v(2) = 33 units per second
+Three conceptual points:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  (1) The definition uses a limit, not a substitution.
+      Plugging h = 0 directly into [s(a + h) − s(a)]/h gives 0/0 an
+      indeterminate form. The limit is what resolves the indeterminacy.
 
-8. POSITIVE AND NEGATIVE VELOCITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  (2) The instantaneous velocity is a local quantity.
+      It depends on the function s only in an arbitrarily small neighbourhood
+      of a.
 
-Velocity includes both speed and direction. The sign of velocity tells us the direction of motion along the coordinate axis. If v(t) > 0, the object is moving in the positive direction (typically to the right or upward). If v(t) < 0, the object is moving in the negative direction (to the left or downward). If v(t) = 0, the object is momentarily at rest it has stopped at that instant, though it may start moving again immediately. This sign information is crucial for understanding the full motion of an object, not just how fast it is going but also where it is heading. In many problems, determining the sign of velocity helps us analyse when an object changes direction, which is important for optimisation and for understanding the path of projectiles and other moving bodies.
-
-The sign of velocity tells us the direction of motion.
-
-Positive Velocity:
-  If v(t) > 0, the object is moving in the positive direction.
-
-Negative Velocity:
-  If v(t) < 0, the object is moving in the negative direction.
-
-Zero Velocity:
-  If v(t) = 0, the object is momentarily at rest.
-
-  However, being at rest does not necessarily mean the object will remain stopped.
-
-  It may change direction after that moment.
+  (3) It is the quantity a speedometer measures.
+      A speedometer reading at a particular instant is an attempt to report
+      the instantaneous speed |v(t)| of the vehicle at that moment.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. EXAMPLE: DIRECTION OF MOTION
+5. THE LIMIT DEFINITION IN ACTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Let us analyse the motion of an object with position function s(t) = t³ - 6t² + 9t. The velocity is v(t) = 3t² - 12t + 9 = 3(t - 1)(t - 3). Setting v(t) = 0 gives t = 1 and t = 3, the times when the object is at rest. By examining the sign of v(t) on the intervals separated by these times, we can determine the direction of motion. For t < 1, v(t) is positive, so the object moves forward. Between 1 and 3, v(t) is negative, so it moves backward. For t > 3, v(t) is positive again, so it moves forward once more. This analysis shows that the object changes direction at t = 1 and t = 3. Understanding the sign of velocity is essential for describing the complete motion of an object, including when and where it reverses direction. This kind of analysis is widely used in physics and engineering to understand trajectories and paths.
+Worked example: s(t) = t², find the instantaneous velocity at t = 3.
 
-Suppose s(t) = t³ - 6t² + 9t.
+  v(3) = lim(h→0) [s(3 + h) − s(3)] / h
 
-Find the velocity.
+  Compute the pieces:
 
-Differentiate:
-  v(t) = 3t² - 12t + 9
+    s(3 + h) = (3 + h)² = 9 + 6h + h²
+    s(3)     = 9
 
-Factor:
-  v(t) = 3(t² - 4t + 3)
-  v(t) = 3(t - 1)(t - 3)
+  Subtract:
 
-The object has zero velocity when:
-  t = 1 or t = 3
+    s(3 + h) − s(3) = (9 + 6h + h²) − 9 = 6h + h²
 
-These are times when the object is momentarily at rest.
+  Divide by h:
 
-To determine the direction, examine the sign of v(t).
+    [s(3 + h) − s(3)] / h = (6h + h²) / h = 6 + h   (valid for h ≠ 0)
 
-  Time Interval    Sign of v(t)    Motion
-  ───────────────────────────────────────────────────────
-  t < 1             Positive        Positive direction
-  1 < t < 3         Negative        Negative direction
-  t > 3             Positive        Positive direction
+  Take the limit:
 
-Therefore, the object:
-  • Moves forward
-  • Stops at t = 1
-  • Moves backward
-  • Stops at t = 3
-  • Moves forward again
+    v(3) = lim(h→0) (6 + h) = 6.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  So the instantaneous velocity at t = 3 is 6 units per second.
 
-10. VELOCITY VS. SPEED
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The entire computation hinged on one algebraic step: factoring h out of the numerator so the h in the denominator could be cancelled. This pattern expand, factor, cancel, take the limit is the universal algorithm for limit-definition derivatives of polynomials. After the derivative rules are established, we no longer need to do it by hand, but the limit definition is what justifies the rules.
 
-It is important to understand the difference between velocity and speed. Velocity is a vector quantity, meaning it has both magnitude and direction. Speed, on the other hand, is a scalar quantity that measures only the magnitude of motion, regardless of direction. Mathematically, speed is the absolute value of velocity: speed = |v(t)|. For example, if v(t) = -15 m/s, the object is moving in the negative direction at 15 meters per second, but its speed is 15 m/s. Speed is always non‑negative, while velocity can be positive, negative, or zero. In everyday language, people often use the word "speed" when they actually mean velocity, but in physics and calculus, the distinction is crucial. Speed tells us how fast an object is going, while velocity tells us both how fast and in which direction. Understanding this difference is essential for correctly interpreting motion problems and for applying the correct formulas.
+Second worked example: s(t) = t³, find the instantaneous velocity at t = a (general a).
 
-Velocity:
-  Velocity includes direction.
-  It can be:
-    +10 m/s
-  or:
-    -10 m/s
+  s(a + h) = (a + h)³ = a³ + 3a²h + 3ah² + h³
+  s(a)     = a³
 
-Speed:
-  Speed only measures how fast the object is moving.
-  Speed is always nonnegative.
+  Difference:
 
-The formula is:
-  Speed = |v(t)|
+    s(a + h) − s(a) = 3a²h + 3ah² + h³ = h(3a² + 3ah + h²)
 
-Example:
-  If v(t) = -15 m/s, then the object is moving in the negative direction.
+  Divide by h:
 
-  Its speed is:
-    |-15| = 15
+    [s(a + h) − s(a)] / h = 3a² + 3ah + h²
 
-  Therefore:
-    Speed = 15 m/s
+  Take the limit:
+
+    v(a) = lim(h→0) (3a² + 3ah + h²) = 3a².
+
+  So v(t) = 3t² for s(t) = t³, matching the Power Rule.
+
+Third worked example (a case where the limit does not exist): s(t) = |t|, at t = 0.
+
+  The difference quotient is:
+
+    [|0 + h| − |0|] / h = |h| / h.
+
+  For h > 0: |h|/h = h/h = 1.
+  For h < 0: |h|/h = (−h)/h = −1.
+
+  The left-hand limit is −1, the right-hand limit is +1 not equal. The limit
+  does not exist, and velocity is undefined at t = 0. Physically, this describes
+  an instantaneous reversal of direction (a V-shaped position graph) a
+  discontinuity in velocity, which would require an infinite acceleration.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. RELATIONSHIP BETWEEN POSITION, VELOCITY, AND ACCELERATION
+6. USING THE DERIVATIVE RULES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-In rectilinear motion, three functions are closely connected through differentiation. The position function s(t) describes where the object is at any time. The velocity function v(t) = s'(t) describes how fast and in what direction the position is changing. The acceleration function a(t) = v'(t) = s''(t) describes how the velocity itself is changing over time. This hierarchy is fundamental: position changes produce velocity, and changes in velocity produce acceleration. Conversely, we can go backwards by integration: acceleration integrates to velocity, and velocity integrates to position. This relationship is the foundation of kinematics in physics and is used to analyse everything from falling objects to planetary motion. Understanding how these three quantities are connected through derivatives and integrals is essential for solving motion problems and for applying calculus to real‑world situations.
+In practice, we do not use the limit definition for every problem. Once the differentiation rules are established Power Rule, Constant Multiple Rule, Sum Rule, Product Rule, Quotient Rule, Chain Rule, and the derivatives of exponentials and trigonometric functions we differentiate directly:
 
-Position:
-  s(t) tells us where the object is.
+  v(t) = s'(t).
 
-Velocity:
-  v(t) = s'(t) tells us how fast and in what direction the position is changing.
+The limit definition is the foundation, but the rules are the working method.
 
-Acceleration:
-  a(t) = v'(t) = s''(t) tells us how the velocity is changing.
+Worked example: s(t) = 3t³ − 2t² + 5t.
 
-The relationship can be shown as:
-  s(t) → v(t) → a(t)
+  Differentiate term by term:
 
-Differentiate s(t) to get v(t).
+    d/dt (3t³) = 9t²
+    d/dt (−2t²) = −4t
+    d/dt (5t) = 5
 
-Differentiate v(t) to get a(t).
+  So:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    v(t) = 9t² − 4t + 5.
 
-12. EXAMPLE: POSITION, VELOCITY, AND ACCELERATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  At t = 2:
 
-Suppose s(t) = 2t³ - 3t² + 4t. This is a polynomial position function. Differentiating once gives the velocity function: v(t) = 6t² - 6t + 4. Differentiating again gives the acceleration function: a(t) = 12t - 6. Thus, at any time t, we can compute the position, velocity, and acceleration. For example, at t = 1, s(1) = 2 - 3 + 4 = 3, v(1) = 6 - 6 + 4 = 4, and a(1) = 12 - 6 = 6. This means the object is at position 3, moving forward with velocity 4 units per second, and accelerating at 6 units per second². This complete description of motion is possible because of the derivative relationships between these functions. This example illustrates how calculus provides a full kinematic picture of an object's motion.
+    v(2) = 9(4) − 4(2) + 5 = 36 − 8 + 5 = 33 units per second.
 
-Suppose s(t) = 2t³ - 3t² + 4t.
+Worked example: s(t) = sin t.
 
-Step 1: Find Velocity
-  v(t) = 6t² - 6t + 4
+  v(t) = s'(t) = cos t.
 
-Step 2: Find Acceleration
-  a(t) = 12t - 6
+  At t = 0: v(0) = 1. At t = π/2: v(π/2) = 0 (turning point). At t = π: v(π) = −1.
 
-Therefore:
-  s(t) = 2t³ - 3t² + 4t
-  v(t) = 6t² - 6t + 4
-  a(t) = 12t - 6
+  This is simple harmonic motion the object oscillates, and the velocity is
+  the derivative of the position.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example: s(t) = e^(−t) (exponential decay of position).
 
-13. INSTANTANEOUS VELOCITY AND THE TANGENT LINE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v(t) = −e^(−t).
 
-Instantaneous velocity is directly connected to the tangent line to the position‑time graph. If position is represented by s(t), then the instantaneous velocity at time t = a is the slope of the tangent line to the position graph at that time. Therefore, v(a) = s'(a). This geometric interpretation is powerful: it connects the abstract concept of a derivative to the visual concept of a slope. A steep tangent line indicates a large velocity (fast motion), while a horizontal tangent line (slope zero) indicates that the object is momentarily at rest. The tangent line gives the instantaneous rate of change of position, which is exactly what we mean by instantaneous velocity. Understanding this connection helps in visualising motion and in interpreting graphs of position versus time. It also reinforces the idea that the derivative is a slope, and that slope is a rate of change.
+  The velocity is always negative (object moving backward) and decays in
+  magnitude the object slows as it recedes.
 
-If position is represented by s(t), then the instantaneous velocity at time t = a is the slope of the tangent line to the position graph at that time.
+Worked example: s(t) = ln t (t > 0).
 
-Therefore:
-  v(a) = s'(a)
+  v(t) = 1/t.
 
-The tangent line tells us the instantaneous rate at which position is changing.
+  The velocity is positive for all t > 0 and decreases to zero as t → ∞ the
+  object keeps moving forward but more and more slowly.
 
-A steep tangent line means a large velocity.
-
-A horizontal tangent line means v(t) = 0, which means the object is momentarily at rest.
+Note on the chain rule: if s(t) = f(g(t)), then v(t) = f'(g(t)) · g'(t). For
+example, s(t) = sin(2t) has v(t) = 2 cos(2t). The inner derivative 2 appears as
+a factor, and it is dimensionally significant: it changes the rate at which the
+motion oscillates.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. REAL-WORLD EXAMPLE
+7. SIGN OF VELOCITY DIRECTION OF MOTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Suppose a car's position is given by s(t) = 5t² + 2t, where s is measured in meters and t is measured in seconds. This is a quadratic position function, indicating constant acceleration. To find the instantaneous velocity at t = 4, we first find the velocity function by differentiating: v(t) = 10t + 2. Then we substitute t = 4: v(4) = 10(4) + 2 = 42 m/s. This means that exactly at 4 seconds, the car is moving at 42 meters per second in the positive direction. This is a typical problem in kinematics, where the position function is given and we need to find the velocity at a specific time. Such calculations are essential in physics and engineering for designing vehicles, predicting motion, and ensuring safety. The ability to compute instantaneous velocity from a position function is one of the most practical applications of derivatives.
+Instantaneous velocity is a signed quantity. Its sign carries physical meaning:
+
+  • v(t) > 0:  the object is moving in the positive direction
+               (to the right, or upward, or in the +x direction).
+  • v(t) < 0:  the object is moving in the negative direction
+               (to the left, or downward, or in the −x direction).
+  • v(t) = 0:  the object is momentarily at rest.
+
+The word "momentarily" is important: v(t) = 0 at a single instant does not mean the object stays at rest. The object is instantaneously stationary like a ball at the top of its trajectory but it may be about to move in either direction, and its acceleration (a(t) = s''(t)) will determine what happens next.
+
+This sign convention is the one that distinguishes velocity from speed (§8). Speed is the magnitude of velocity, always non-negative; velocity includes the direction through its sign.
+
+Graphically, the sign of velocity corresponds to the slope of the tangent to the position–time graph (§11):
+
+  • Positive slope → tangent going up to the right → object moving forward.
+  • Negative slope → tangent going down to the right → object moving backward.
+  • Zero slope → horizontal tangent → object at rest.
+
+The sign of velocity is what allows us to answer questions like:
+
+  • When is the object moving forward? → when v(t) > 0.
+  • When is it moving backward? → when v(t) < 0.
+  • When does it turn around? → when v(t) changes sign.
+
+These questions are the heart of motion analysis and are answered in §§9–10.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. VELOCITY VS. SPEED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Velocity and speed are related but distinct:
+
+  Velocity:   a signed quantity (a one-dimensional vector).
+              Its sign encodes direction along the axis.
+              v(t) ∈ ℝ.
+
+  Speed:      a non-negative scalar.
+              It is the magnitude of the velocity.
+              speed(t) = |v(t)| ≥ 0.
+
+Everyday language blurs the two people say "the car is going 60 mph" without specifying direction but in physics and calculus, the distinction is essential.
+
+Worked example: if v(t) = −15 m/s, then:
+
+  • Velocity is −15 m/s (object moving in the negative direction at 15 m/s).
+  • Speed is |−15| = 15 m/s.
+
+Worked example: if v(t) = +15 m/s, then:
+
+  • Velocity is +15 m/s (object moving in the positive direction at 15 m/s).
+  • Speed is |+15| = 15 m/s.
+
+The velocity and speed can differ in sign only if v(t) is negative; the speed loses the sign information. This matters for questions about:
+
+  • "How fast is the object moving?" that asks for speed, |v(t)|.
+  • "In what direction, and how fast?" that asks for velocity, v(t).
+  • "When does the object reach its top speed?" that asks for max of |v(t)|.
+  • "When is the object at rest?" that asks for v(t) = 0, which is the same
+    condition as speed = 0.
+
+The speedometer in a car measures speed, |v(t)| it does not distinguish forward from backward (which is why it is always non-negative, and why a car reversing at 5 mph shows "5" on the speedometer).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. THE POSITION → VELOCITY → ACCELERATION HIERARCHY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Three functions fully describe rectilinear motion:
+
+  Position:      s(t)               where the object is.
+  Velocity:      v(t) = s'(t)       how fast and in what direction.
+  Acceleration:  a(t) = v'(t) = s''(t) how the velocity is changing.
+
+The relationships:
+
+  s(t) → v(t) → a(t)      (differentiate)
+  s(t) ← v(t) ← a(t)      (integrate, with initial conditions)
+
+The forward direction (differentiation) is unambiguous: given s(t), compute v(t) by differentiating, then a(t) by differentiating again.
+
+The backward direction (integration) requires initial conditions: given a(t), one integration gives v(t) up to a constant v₀; a second integration gives s(t) up to a constant s₀. These constants are the initial velocity and initial position, respectively precisely the data required by a second-order differential equation (§13).
+
+Physical meaning:
+
+  • a(t) > 0: velocity is increasing the object is speeding up if moving
+    forward, slowing down if moving backward.
+  • a(t) < 0: velocity is decreasing the object is slowing down if moving
+    forward, speeding up if moving backward.
+  • a(t) = 0: velocity is momentarily constant.
+
+Crucially, acceleration tells us nothing on its own about whether the object is speeding up or slowing down. Speeding up occurs when v(t) and a(t) have the same sign; slowing down occurs when they have opposite signs. This is the motion analogue of the sign analysis that appears throughout calculus (concavity, inflection, second-derivative test).
+
+Standard example of constant acceleration: freely falling body under gravity.
+
+  a(t) = −g (≈ −9.8 m/s², taking upward as positive).
+
+  Integrating once: v(t) = −g t + v₀.
+  Integrating again: s(t) = −½ g t² + v₀ t + s₀.
+
+  This is the classical kinematic formula for projectile motion in one dimension.
+  It illustrates the complete position–velocity–acceleration relationship.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. SIGN ANALYSIS AND TURNING POINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The full motion of an object is described by the sign of v(t) across time. To determine when the object moves forward, backward, or turns around, follow this procedure:
+
+  Step 1: Find v(t) = s'(t).
+  Step 2: Solve v(t) = 0 to find the turning times.
+  Step 3: Determine the sign of v(t) on each interval between turning times.
+  Step 4: Interpret:
+    • v(t) > 0: moving in positive direction.
+    • v(t) < 0: moving in negative direction.
+    • At each turning time where v changes sign: the object reverses direction.
+
+Worked example: s(t) = t³ − 6t² + 9t.
+
+  Step 1: v(t) = 3t² − 12t + 9.
+
+  Step 2: Solve v(t) = 0:
+
+    3t² − 12t + 9 = 0
+    3(t² − 4t + 3) = 0
+    3(t − 1)(t − 3) = 0
+    ⇒ t = 1 or t = 3.
+
+  Step 3: Sign of v(t) on the three intervals:
+
+    t < 1:         v(0) = 9 > 0     (positive)
+    1 < t < 3:     v(2) = 3(4) − 24 + 9 = −3 < 0     (negative)
+    t > 3:         v(4) = 48 − 48 + 9 = 9 > 0     (positive)
+
+  Step 4: Interpretation:
+
+    t ∈ (−∞, 1):          moving in positive direction
+    t = 1:                momentarily at rest (turning point)
+    t ∈ (1, 3):           moving in negative direction
+    t = 3:                momentarily at rest (turning point)
+    t ∈ (3, ∞):           moving in positive direction
+
+  The object's motion is:
+    forward → stop at t = 1 → backward → stop at t = 3 → forward again.
+
+Notice that the turning points are where the velocity changes sign. They are precisely the critical points of s(t): the local maxima and minima of position. Between turning points, the position function is monotonic (strictly increasing or strictly decreasing), and the velocity has a constant sign.
+
+The sign analysis of v(t) is the motion analogue of the sign analysis of f'(x) in curve sketching the First Derivative Test, transplanted to kinematics.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. THE TANGENT LINE AND THE POSITION–TIME GRAPH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The geometric content of instantaneous velocity is the slope of the tangent line to the position–time graph.
+
+On the graph of s(t) (position on the vertical axis, time on the horizontal axis):
+
+  • v(t) at time a is the slope of the tangent line to the curve at (a, s(a)).
+  • The tangent slope varies continuously as a varies (if s is smooth).
+  • A steep positive slope means fast forward motion.
+  • A steep negative slope means fast backward motion.
+  • A horizontal tangent (slope zero) means momentarily at rest.
+
+The equation of the tangent line at t = a:
+
+  y − s(a) = v(a) · (t − a).
+
+This tangent line is the linearisation of the position function near a:
+
+  s(t) ≈ s(a) + v(a) · (t − a)   for t near a.
+
+Physically: if the object continued at its instantaneous velocity v(a) from time a onward, its position at time t would be exactly s(a) + v(a)(t − a). This is the first-order approximation to the actual trajectory accurate for very short times, increasingly inaccurate for longer ones as acceleration kicks in.
+
+The relationship to the secant line: the average velocity over [a, a + h] is the slope of the secant line through (a, s(a)) and (a + h, s(a + h)). As h → 0, the secant slides toward the tangent, and the average velocity converges to the instantaneous velocity. This is precisely the geometric picture of the derivative.
+
+This connection is what makes the physical concept (velocity) and the mathematical concept (derivative) the same thing: both are slopes of tangent lines, approached as limits of slopes of secant lines.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. DISPLACEMENT VS. DISTANCE TRAVELLED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Two related but distinct quantities describe the "amount of motion" of an object:
+
+  Displacement over [t₁, t₂]:   s(t₂) − s(t₁)
+                               The net change in position.
+                               Can be positive, negative, or zero.
+
+  Distance travelled over [t₁, t₂]:   total length of path travelled.
+                                       Always non-negative.
+                                       Computed as the integral of |v(t)|:
+                                         distance = ∫_{t₁}^{t₂} |v(t)| dt,
+                                       or, without integration, by summing the
+                                       lengths of the monotonic segments of s(t).
+
+The two quantities differ whenever the object reverses direction inside the interval. For a single monotonic segment, they are equal in magnitude.
+
+Worked example: s(t) = t³ − 6t² + 9t, over the interval [0, 4].
+
+  From §10:
+    t ∈ [0, 1): moving forward.
+    t ∈ [1, 3): moving backward.
+    t ∈ (3, 4]: moving forward.
+
+  Evaluate s at the turning points and endpoints:
+
+    s(0) = 0
+    s(1) = 1 − 6 + 9 = 4
+    s(3) = 27 − 54 + 27 = 0
+    s(4) = 64 − 96 + 36 = 4
+
+  Displacement over [0, 4]:
+
+    s(4) − s(0) = 4 − 0 = 4 units.
+
+  Distance travelled:
+
+    Segment [0, 1]:   forward from s = 0 to s = 4:   distance = 4.
+    Segment [1, 3]:   backward from s = 4 to s = 0:  distance = 4.
+    Segment [3, 4]:   forward from s = 0 to s = 4:   distance = 4.
+    Total: 4 + 4 + 4 = 12 units.
+
+  So displacement is 4, but distance travelled is 12. The object has wandered
+  considerably more than its net change of position suggests.
+
+The difference between these two quantities is often the source of subtle
+errors in motion problems. A question that asks "how far did the object travel?"
+is asking for distance; a question that asks "what is the object's displacement?"
+is asking for s(t₂) − s(t₁). Both answers are correct; they answer different
+questions.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. ACCELERATION AND THE SECOND DERIVATIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Acceleration is the rate of change of velocity:
+
+  a(t) = v'(t) = s''(t).
+
+It measures how quickly the velocity itself is changing. Its units are distance per time² (m/s², ft/s²). Its sign has physical meaning:
+
+  • a(t) > 0: velocity is increasing.
+              If v > 0, object is speeding up.
+              If v < 0, object is slowing down (becoming less negative).
+  • a(t) < 0: velocity is decreasing.
+              If v > 0, object is slowing down.
+              If v < 0, object is speeding up (becoming more negative).
+  • a(t) = 0: velocity is momentarily constant.
+
+The subtlety: acceleration alone does not say whether the object is speeding up
+or slowing down. It depends on the relationship between v and a:
+
+  • v and a have the same sign: speeding up.
+  • v and a have opposite signs: slowing down.
+
+This is the kinematic version of the second-derivative test: acceleration is to
+velocity what the second derivative is to the first derivative.
+
+Worked example: s(t) = t³ − 6t² + 9t.
+
+  v(t) = 3t² − 12t + 9
+  a(t) = 6t − 12 = 6(t − 2)
+
+  Analysis at t = 0, 1, 2, 3, 4:
+
+    t = 0:  v = 9 (positive), a = −12 (negative) → forward, slowing down.
+    t = 1:  v = 0 (at rest), a = −6 (negative) → momentarily stopped, about to reverse.
+    t = 2:  v = −3 (negative), a = 0 (zero) → backward, momentarily constant speed.
+    t = 3:  v = 0 (at rest), a = 6 (positive) → momentarily stopped, about to reverse.
+    t = 4:  v = 9 (positive), a = 12 (positive) → forward, speeding up.
+
+  The object slows down and stops at t = 1, then accelerates backward until t = 2,
+  then decelerates backward (still moving backward but with decreasing speed) until
+  it stops again at t = 3, then accelerates forward from t = 3 onward.
+
+Newton's second law: F = ma = m s''(t). The second derivative is the kinematic
+quantity that force directly controls. This is why second-order differential
+equations appear everywhere in mechanics (§14).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. THE DIFFERENTIAL EQUATION OF MOTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Given the acceleration a(t) as a function of time, the full motion is recovered by two integrations, each introducing a constant of integration. These constants are determined by initial conditions.
+
+Standard example: constant acceleration a(t) = −g (free fall, upward positive).
+
+  a(t) = −g
+  v(t) = ∫ a(t) dt = −gt + v₀       (v₀ = initial velocity)
+  s(t) = ∫ v(t) dt = −½ gt² + v₀ t + s₀    (s₀ = initial position)
+
+Worked example: a ball is thrown upward from ground level (s₀ = 0) with initial
+velocity v₀ = 20 m/s. Take g = 10 m/s² (for simplicity).
+
+  s(t) = −½ (10) t² + 20 t = −5t² + 20t
+  v(t) = −10t + 20
+  a(t) = −10
+
+  Time to apex (v = 0):   −10t + 20 = 0 ⇒ t = 2 seconds.
+  Apex height:            s(2) = −20 + 40 = 20 meters.
+  Time to return to ground (s = 0):
+    −5t² + 20t = 0 ⇒ t(−5t + 20) = 0 ⇒ t = 0 (launch) or t = 4 seconds.
+  Impact speed:           |v(4)| = |−40 + 20| = 20 m/s.
+
+The ball rises for 2 seconds, reaches its apex, and falls back down, arriving at
+the ground at t = 4 seconds with the same speed it was launched with (a consequence
+of energy conservation in constant gravity). The velocity at the apex is 0; the
+acceleration is constant −10 m/s² throughout, including at the apex.
+
+The crucial insight: the acceleration determines the entire motion once the two
+initial conditions are fixed. This is the physical content of the position–velocity–acceleration
+hierarchy the second-order differential equation s''(t) = a(t) has a two-parameter
+family of solutions, and the physical motion is a specific member of that family
+chosen by the initial state.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. REAL-WORLD EXAMPLE A CAR'S MOTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Suppose a car's position is given by:
-  s(t) = 5t² + 2t
 
-where s is measured in meters and t is measured in seconds.
+  s(t) = 5t² + 2t  (meters, with t in seconds).
 
-Find the instantaneous velocity at t = 4.
+Find:
+  (a) The instantaneous velocity at t = 4 s.
+  (b) The acceleration at t = 4 s.
+  (c) The time when the car is at rest (if any).
 
-Step 1: Find the Velocity Function
-  v(t) = 10t + 2
+  Step 1: Velocity function.
 
-Step 2: Substitute t = 4
-  v(4) = 10(4) + 2
-  = 40 + 2
-  = 42
+    v(t) = d/dt (5t² + 2t) = 10t + 2.
 
-Therefore, the instantaneous velocity is:
-  42 m/s
+  Step 2: Velocity at t = 4.
 
-This means that exactly at 4 seconds, the car is moving at 42 meters per second in the positive direction.
+    v(4) = 10(4) + 2 = 42 m/s.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    The car is moving at 42 meters per second in the positive direction at
+    exactly t = 4 seconds.
 
-15. WHY INSTANTANEOUS VELOCITY IS IMPORTANT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 3: Acceleration function.
 
-Instantaneous velocity is useful because real‑world objects rarely move at a perfectly constant speed. Knowing the velocity at an exact moment allows us to describe motion with precision, which is essential in fields like physics, engineering, transportation, robotics, astronomy, and sports science. For example, a car's speedometer attempts to show the instantaneous speed of the car at that moment, giving the driver immediate feedback. In physics, instantaneous velocity is used to analyse collisions, projectiles, and orbital motion. In engineering, it helps in designing control systems for robots and vehicles. In sports science, it helps analyse the performance of athletes. The concept of instantaneous velocity also serves as a foundation for acceleration, which is the rate of change of velocity, and for more advanced topics like motion in multiple dimensions and dynamics.
+    a(t) = d/dt (10t + 2) = 10 m/s².
 
-It helps us understand motion at an exact moment.
+    Acceleration is constant at 10 m/s² the car speeds up at a steady rate.
 
-It is used in:
-  • Physics
-  • Engineering
-  • Transportation
-  • Robotics
-  • Astronomy
-  • Sports science
-  • Computer simulations
+  Step 4: Time when at rest.
 
-For example, a car's speedometer attempts to show the instantaneous speed of the car at that moment.
+    v(t) = 0 ⇒ 10t + 2 = 0 ⇒ t = −0.2 seconds.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Since t = −0.2 is before the start of the motion (t ≥ 0 typically), the
+    car is never at rest during t ≥ 0. It is already in motion at t = 0, with
+    v(0) = 2 m/s, and accelerates from there.
 
-16. STEPS FOR SOLVING INSTANTANEOUS VELOCITY PROBLEMS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When solving problems involving instantaneous velocity, follow these steps systematically. First, identify the position function s(t) from the problem statement. Next, differentiate the position function with respect to time to obtain the velocity function v(t) = s'(t). Then, if a specific time is given, substitute that value into the velocity function to find the instantaneous velocity at that instant. Finally, interpret the result: a positive value means motion in the positive direction, a negative value means motion in the negative direction, and zero means the object is momentarily at rest. This procedure works for any position function that is differentiable, including polynomials, trigonometric functions, exponentials, and logarithms. By following these steps, you can efficiently solve a wide range of motion problems in calculus and physics.
-
-Step 1: Identify the Position Function
-  Usually: s(t)
-
-Step 2: Differentiate
-  Find: v(t) = s'(t)
-
-Step 3: Substitute the Given Time
-  If asked for velocity at t = a, calculate v(a).
-
-Step 4: Interpret the Answer
-  Positive → moving in the positive direction
-  Negative → moving in the negative direction
-  Zero → momentarily at rest
+This is a typical constant-acceleration problem in kinematics. The position
+function is quadratic; the velocity is linear; the acceleration is constant. Such
+problems appear throughout introductory physics and engineering designing
+braking distances, analysing launch trajectories, and estimating travel times.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. QUICK REFERENCE TABLE
+16. THE FULL PICTURE COMPLETE KINEMATIC ANALYSIS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/120.png",
+Given a position function s(t), the complete analysis of motion involves:
+
+  Step 1: Compute v(t) = s'(t).
+  Step 2: Compute a(t) = v'(t) = s''(t).
+  Step 3: Find the turning times by solving v(t) = 0.
+  Step 4: Determine the sign of v(t) on each interval between turning times.
+  Step 5: Interpret the motion: forward, backward, or at rest on each interval.
+  Step 6: Identify where the object speeds up or slows down:
+    • Speeding up when v and a have the same sign.
+    • Slowing down when v and a have opposite signs.
+  Step 7: (Optional) Compute displacement and distance over intervals of interest.
+  Step 8: (Optional) Find where the object is at a specific position by solving
+    s(t) = target.
+
+Worked example full analysis of s(t) = t³ − 6t² + 9t.
+
+  Step 1: v(t) = 3t² − 12t + 9 = 3(t − 1)(t − 3).
+  Step 2: a(t) = 6t − 12 = 6(t − 2).
+  Step 3: Turning times: t = 1, t = 3.
+  Step 4: Sign of v(t):
+    t < 1:         v > 0     (forward)
+    1 < t < 3:     v < 0     (backward)
+    t > 3:         v > 0     (forward)
+  Step 5: Motion: forward, turn at t = 1, backward, turn at t = 3, forward.
+  Step 6: Speeding up / slowing down:
+    t < 1:         v > 0, a < 0     → slowing down
+    1 < t < 2:     v < 0, a < 0     → speeding up (backward, more negative)
+    2 < t < 3:     v < 0, a > 0     → slowing down (backward, less negative)
+    t > 3:         v > 0, a > 0     → speeding up (forward)
+  At t = 2, acceleration is zero the velocity is momentarily constant (in
+  fact, v(2) = −3, the minimum of v(t), i.e., the maximum backward speed).
+
+  So the full story: the object moves forward, slowing down until it stops at
+  t = 1; then accelerates backward, reaching maximum backward speed at t = 2;
+  then decelerates backward, coming to rest again at t = 3; then accelerates
+  forward from then on.
+
+This is the complete kinematic picture. Every feature of the motion direction,
+speed, turning, speeding up, slowing down is read off from the signs of v(t)
+and a(t). It is the motion analogue of full curve sketching: v(t) is to s(t) as
+s'(t) is to f(x), and a(t) is to v(t) as s''(t) is to f'(x).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. THE BIG IDEA
+17. COMMON MISTAKES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Instantaneous velocity describes the velocity of an object at an exact moment in time while moving along a straight line. The most important formula is v(t) = s'(t), which means velocity is the derivative of position with respect to time. Using the limit definition, v(t) = lim(h→0) (s(t + h) - s(t))/h. The important relationship is that position leads to velocity, and velocity leads to acceleration: s(t) → s'(t) → s''(t). Velocity includes direction, so its sign indicates the direction of motion: positive for forward, negative for backward, zero for momentarily at rest. Speed is the absolute value of velocity, giving only the magnitude of motion. The most important idea to remember is that instantaneous velocity is the rate at which an object's position changes at one exact moment in time. This concept is one of the major applications of derivatives and forms the foundation for studying motion, acceleration, optimisation, and real‑world rates of change. Mastering it is essential for success in calculus and its applications in science and engineering.
+  Mistake 1: Confusing velocity with speed.
+    Velocity is signed; speed is not. A velocity of −15 m/s is not "−15 m/s of
+    speed" its speed is 15 m/s, in the negative direction.
 
-The most important idea to remember is:
+  Mistake 2: Confusing average velocity with instantaneous velocity.
+    The average velocity over [t₁, t₂] is (s(t₂) − s(t₁))/(t₂ − t₁).
+    The instantaneous velocity at t = a is lim(h→0) [s(a+h) − s(a)]/h.
+    Average velocity does not depend on the internal structure of the motion;
+    instantaneous velocity is a pointwise quantity.
 
-  Instantaneous velocity is the rate at which an object's position changes 
-  at one exact moment in time.
+  Mistake 3: Forgetting that v(t) = 0 means momentarily at rest, not permanently.
+    A ball at the apex of its throw has v = 0 at that instant, but it continues
+    moving (downward) immediately afterward. At rest for an instant ≠ at rest
+    forever.
 
-This concept is one of the major applications of derivatives and forms the foundation for studying motion, acceleration, optimization, and real-world rates of change.
+  Mistake 4: Confusing displacement with distance travelled.
+    Displacement is s(t₂) − s(t₁), signed; distance is the total path length,
+    non-negative. They coincide only if the object does not reverse direction.
+
+  Mistake 5: Assuming the object always moves in the positive direction.
+    The sign of v(t) must be checked on each interval. Direction changes occur
+    at the zeros of v(t).
+
+  Mistake 6: Confusing acceleration with "speeding up".
+    Acceleration is the rate of change of velocity. An object with negative
+    velocity and negative acceleration is *speeding up* (in the negative
+    direction). To determine whether speed increases, compare the signs of v
+    and a.
+
+  Mistake 7: Forgetting units.
+    Velocity has units of distance per time (m/s, km/h); acceleration has units
+    of distance per time² (m/s²). Leaving units off an answer is an error.
+
+  Mistake 8: Solving s'(t) = 0 without verifying the physics.
+    The zeros of v(t) give the moments when the object is at rest but not
+    every such moment is a genuine turning point. If v(t) has a double zero
+    (e.g. v(t) = (t − a)²), the velocity touches zero without changing sign
+    the object slows to a stop and then continues in the same direction. This
+    is a stationary inflection of position, not a turn.
+
+  Mistake 9: Using the position function's maximum or minimum as "velocity zero".
+    The turning points of motion are the local maxima and minima of position,
+    but position maxima and minima also occur at endpoints of an interval.
+    Always solve v(t) = 0 directly.
+
+  Mistake 10: Substituting a time into s(t) and calling it the velocity.
+    s(t) is position, not velocity. Velocity is s'(t). Substituting t = 5 into
+    s(t) gives the position at t = 5, not the velocity at t = 5.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  THE DEFINITIONS
+    Position:              s(t)
+    Average velocity:      v_avg = [s(t₂) − s(t₁)] / (t₂ − t₁)
+    Instantaneous velocity: v(t) = lim(h→0) [s(t+h) − s(t)]/h = s'(t)
+    Speed:                 |v(t)|
+    Acceleration:          a(t) = v'(t) = s''(t)
+
+  THE HIERARCHY
+    s(t) → v(t) = s'(t) → a(t) = v'(t) = s''(t)     (differentiate)
+    s(t) ← v(t) ← a(t)                                  (integrate, with constants)
+
+  SIGN CONVENTIONS
+    v > 0:   moving in positive direction
+    v < 0:   moving in negative direction
+    v = 0:   momentarily at rest
+    a > 0:   velocity increasing
+    a < 0:   velocity decreasing
+    v · a > 0:   speeding up
+    v · a < 0:   slowing down
+
+  TURNING POINTS
+    Solve v(t) = 0.
+    Check that v(t) changes sign at the zero.
+    A zero where the sign does not change is NOT a turning point.
+
+  THE GEOMETRY
+    v(a) = slope of tangent to s(t) at t = a.
+    Tangent line:   y − s(a) = v(a)(t − a).
+    Linearisation:  s(t) ≈ s(a) + v(a)(t − a) for t near a.
+
+  CONSTANT ACCELERATION
+    a(t) = a₀ (constant)
+    v(t) = a₀ t + v₀
+    s(t) = ½ a₀ t² + v₀ t + s₀
+    Free fall: a₀ = −g ≈ −9.8 m/s² (upward positive).
+
+  DISPLACEMENT VS. DISTANCE
+    Displacement over [t₁, t₂]:     s(t₂) − s(t₁)     (signed)
+    Distance over [t₁, t₂]:         ∫ |v(t)| dt       (non-negative)
+    Equal when the object does not reverse direction.
+
+  STANDARD DERIVATIVES FOR POSITION FUNCTIONS
+    d/dt (t^n) = n t^(n−1)
+    d/dt (sin t) = cos t
+    d/dt (cos t) = −sin t
+    d/dt (e^t) = e^t
+    d/dt (e^(kt)) = k e^(kt)
+    d/dt (ln t) = 1/t
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Instantaneous velocity is the derivative in the setting where the derivative
+  was first invented. It is the velocity of an object at one exact instant of
+  rectilinear motion, and it is computed as v(t) = s'(t), the rate of change of
+  position with respect to time.
+
+The five operational truths:
+
+  1. The instantaneous velocity is a limit of average velocities.
+       v(a) = lim(h→0) [s(a + h) − s(a)] / h.
+       This is exactly the definition of the derivative. The limiting process
+       collapses the average velocity over an interval into the exact velocity
+       at a single instant. Every velocity problem is, at bottom, a problem
+       about a limit of slopes of secant lines.
+
+  2. Velocity is signed; speed is not.
+       v(t) tells you both how fast and in what direction; |v(t)| tells you
+       only how fast. The sign of velocity is the one-dimensional analogue of
+       direction vector in higher dimensions. It is what allows you to answer
+       "where is the object heading?" rather than just "how fast is it going?".
+
+  3. The velocity function carries the full structure of motion.
+       Zeros of v(t) → moments of rest.
+       Sign changes of v(t) → turning points (reversals of direction).
+       Sign of v(t) on intervals → forward or backward motion.
+       Magnitude of v(t) → speed.
+       This is the First Derivative Test transplanted to kinematics, and it
+       describes the motion completely (in one dimension).
+
+  4. The hierarchy s → v → a is differentiation run forward.
+       v(t) = s'(t),  a(t) = v'(t) = s''(t).
+       Each quantity is the derivative of the previous. Acceleration tells you
+       how the velocity is changing; velocity tells you how the position is
+       changing. The chain of derivatives encodes the entire kinematic state.
+
+  5. The hierarchy a → v → s is integration run backward, plus initial conditions.
+       Given a(t), two integrations produce v(t) and s(t), each carrying a
+       constant of integration initial velocity v₀ and initial position s₀.
+       This is why the motion of a falling body is determined by its initial
+       state and the acceleration due to gravity: those two data plus the
+       constant acceleration characterise the entire trajectory.
+
+The connection to the rest of calculus:
+
+  Instantaneous velocity is the original motivating example for the derivative.
+  Newton's fluxions were literally velocities of "flowing quantities", and every
+  formal definition of the derivative the difference quotient, the limit of
+  secant slopes, the tangent-line interpretation traces back to the question of
+  how fast a moving object is travelling at a given instant.
+
+  The full conceptual package position, velocity, acceleration, sign analysis,
+  speeding up versus slowing down, displacement versus distance is the kinematic
+  analogue of curve sketching. It is the same mathematics (sign of the first and
+  second derivatives, first derivative test, second derivative test), applied to
+  the special case where the independent variable is time and the dependent
+  variable is position.
+
+  The single most important formula:
+    v(t) = s'(t) = lim(h→0) [s(t + h) − s(t)] / h.
+  Every velocity problem reduces to this: differentiate the position, evaluate
+  at the given time, and interpret the sign.
+
+  The single most important idea:
+    Velocity is the derivative of position. Acceleration is the derivative of
+    velocity. Everything else in one-dimensional kinematics follows.
   `,
   examples: [
-    "s(t) = t² → average velocity from 1 to 3: v_avg = 4",
-    "s(t) = t² → instantaneous velocity at t = 3: v(3) = 6",
-    "s(t) = 3t³ - 2t² + 5t → v(t) = 9t² - 4t + 5",
-    "s(t) = t³ - 6t² + 9t → v(t) = 3(t-1)(t-3)",
-    "Velocity sign: positive → forward, negative → backward, zero → at rest",
-    "Speed = |v(t)|",
-    "s(t) → v(t) → a(t)",
+    "s(t) = t²: average velocity from t = 1 to t = 3 is (9 − 1)/(3 − 1) = 4",
+    "s(t) = t²: instantaneous velocity at t = 3 via limit definition: v(3) = 6",
+    "s(t) = t³: instantaneous velocity at t = a via limit definition: v(a) = 3a²",
+    "s(t) = 3t³ − 2t² + 5t → v(t) = 9t² − 4t + 5; at t = 2, v(2) = 33",
+    "s(t) = t³ − 6t² + 9t → v(t) = 3(t−1)(t−3); at rest at t = 1 and t = 3",
+    "s(t) = t³ − 6t² + 9t → motion: forward before t = 1, backward 1 < t < 3, forward after t = 3",
+    "s(t) = t³ − 6t² + 9t → a(t) = 6(t − 2); at t = 2, velocity is minimum (−3), object at maximum backward speed",
+    "s(t) = t³ − 6t² + 9t → displacement on [0, 4] is 4; distance travelled is 12",
+    "s(t) = 5t² + 2t → v(t) = 10t + 2; at t = 4, v = 42 m/s; a(t) = 10 m/s² (constant)",
+    "s(t) = sin t → v(t) = cos t; simple harmonic motion",
+    "s(t) = e^(−t) → v(t) = −e^(−t); object moving backward and slowing",
+    "s(t) = ln t (t > 0) → v(t) = 1/t; positive velocity decreasing to zero",
+    "Free fall: a(t) = −g ⇒ v(t) = −gt + v₀, s(t) = −½gt² + v₀t + s₀",
+    "Ball thrown up at 20 m/s from ground: s(t) = −5t² + 20t; apex at t = 2s, height 20 m; returns to ground at t = 4s, speed 20 m/s",
+    "Speed = |v(t)|: velocity −15 m/s has speed 15 m/s",
+    "v · a > 0 → speeding up; v · a < 0 → slowing down",
+    "Tangent line to s(t) at t = a: y − s(a) = v(a)(t − a); linearisation s(t) ≈ s(a) + v(a)(t − a)",
+    "s(t) = |t| at t = 0: velocity undefined (corner in position graph, infinite acceleration required)",
+    "Common error: v(t) = 0 means momentarily at rest, not permanently a ball at the apex of its throw still moves afterward",
+    "Common error: displacement is signed; distance travelled is not they differ when direction reverses",
+    "Common error: acceleration ≠ 'speeding up'; acceleration has its own sign, and the sign relation v · a determines whether the object speeds up",
+    "Procedure: find v(t), solve v(t) = 0 for turning times, sign-analyse v(t), interpret motion on each interval",
   ],
 };
 

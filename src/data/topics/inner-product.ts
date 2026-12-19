@@ -12,6 +12,40 @@ The inner product is commonly written as ⟨u,v⟩ and produces a scalar.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+0. THE AXIOMS: WHAT MAKES AN INNER PRODUCT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+An inner product on a real vector space V is a function ⟨·,·⟩ : V × V → ℝ satisfying four axioms for all u, v, w ∈ V and c ∈ ℝ:
+
+  (I1) Additivity in the first slot:
+         ⟨u + v, w⟩ = ⟨u, w⟩ + ⟨v, w⟩
+
+  (I2) Homogeneity in the first slot:
+         ⟨c u, v⟩ = c ⟨u, v⟩
+
+  (I3) Symmetry:
+         ⟨u, v⟩ = ⟨v, u⟩
+
+  (I4) Positive definiteness:
+         ⟨v, v⟩ ≥ 0,  and  ⟨v, v⟩ = 0 ⟺ v = 0
+
+(I1) and (I2) together are called linearity in the first argument. By symmetry, the inner product is then also linear in the second argument. An inner product that is symmetric and linear in each slot is called bilinear.
+
+For a complex vector space, the axioms are the same except that symmetry is replaced by conjugate symmetry, and linearity is required in the first slot only:
+
+  (I3') Conjugate symmetry: ⟨u, v⟩ = conjugate(⟨v, u⟩)
+  (I4') Positive definiteness: ⟨v, v⟩ ≥ 0, with equality iff v = 0
+
+Conjugate symmetry forces ⟨v, v⟩ to be a real number, which is what makes positive definiteness meaningful. It also forces the inner product to be conjugate-linear (not linear) in the second slot:
+
+  ⟨u, c v⟩ = conjugate(c) ⟨u, v⟩
+
+A vector space equipped with such an inner product is called an inner product space (or a pre-Hilbert space). If the space is complete with respect to the norm it defines, it is a Hilbert space. ℝⁿ and ℂⁿ with their standard inner products are the basic examples.
+
+The payoff of the axioms is that everything in ordinary Euclidean geometry length, angle, distance, orthogonality, projection can be defined purely from ⟨·,·⟩ and will still obey the familiar rules, no matter what the underlying vector space is.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 1. THE STANDARD DOT PRODUCT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -41,6 +75,16 @@ Therefore:
 
   ⟨u,v⟩ = 11
 
+In matrix notation, the real dot product is
+
+  ⟨u,v⟩ = uᵀ v
+
+and the complex one is
+
+  ⟨u,v⟩ = u* v
+
+where u* = (ū)ᵀ is the conjugate transpose. Both are compact and convenient; the same quantity can be written ⟨u,v⟩, u·v, or uᵀv depending on context.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 2. PROPERTIES OF AN INNER PRODUCT
@@ -60,6 +104,17 @@ The inner product behaves linearly with respect to vector addition and scalar mu
 
 This means that we can distribute the inner product over vector operations.
 
+For real spaces, symmetry extends linearity to the second slot:
+
+  ⟨w, u + v⟩ = ⟨u, w⟩ + ⟨v, w⟩  = ... (by symmetry, also linear in the second slot)
+
+The general distributive consequences:
+
+  ⟨u + v, w + z⟩ = ⟨u,w⟩ + ⟨u,z⟩ + ⟨v,w⟩ + ⟨v,z⟩
+  ⟨c u, d v⟩     = c d ⟨u,v⟩
+  ⟨0, v⟩ = ⟨v, 0⟩ = 0
+  ⟨u, v + c w⟩ = ⟨u,v⟩ + c ⟨u,w⟩   (real case)
+
 ────────────────────────────────────────────────────────────────────────────────
 
 Symmetry
@@ -76,6 +131,8 @@ Reversing the vectors gives the same result:
 
   ⟨v,u⟩ = (3)(1) + (4)(2) = 3 + 8 = 11
 
+In the complex case, symmetry becomes conjugate symmetry: reversing the order conjugates the result, and ⟨v,v⟩ is always real.
+
 ────────────────────────────────────────────────────────────────────────────────
 
 Positive Definiteness
@@ -89,6 +146,19 @@ and:
   ⟨v,v⟩ = 0  only when  v = 0
 
 This property allows us to use the inner product to define the length of a vector.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Consequences worth knowing
+
+  • Uniqueness of the zero vector: the only vector orthogonal to everything is 0.
+  • Nondegeneracy: if ⟨u,w⟩ = ⟨v,w⟩ for all w, then u = v.
+  • Bilinearity lets you compute ⟨u,v⟩ from coordinates:
+      If u = Σ aᵢ eᵢ and v = Σ bⱼ eⱼ, then
+      ⟨u,v⟩ = Σᵢ Σⱼ aᵢ bⱼ ⟨eᵢ,eⱼ⟩.
+    So an inner product is completely determined by its Gram matrix ⟨eᵢ,eⱼ⟩ on a basis.
+  • ⟨v,v⟩ is a quadratic form in the coordinates of v. For the standard dot product it is
+    simply the sum of squares.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -122,6 +192,23 @@ Thus:
 
 This is the familiar Pythagorean theorem expressed using Linear Algebra.
 
+────────────────────────────────────────────────────────────────────────────────
+
+The four norm properties
+
+  (N1) Positivity:         ||v|| ≥ 0, with ||v|| = 0 iff v = 0
+  (N2) Absolute homogeneity: ||c v|| = |c| ||v||
+  (N3) Triangle inequality: ||u + v|| ≤ ||u|| + ||v||
+  (N4) Scaling of inner products follows: ||c v||² = c² ⟨v,v⟩ in the real case
+
+The norm always comes from the inner product by ||v|| = √⟨v,v⟩, but not every norm comes from an inner product. The parallelogram law in section 13 is the exact test: a norm is induced by an inner product if and only if it satisfies that law.
+
+A unit vector has norm 1. Every nonzero vector can be normalized:
+
+  v̂ = v / ||v||
+
+Normalization preserves direction and discards magnitude. It is the first step of Gram-Schmidt and is what orthonormal bases are made of.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 4. DISTANCE BETWEEN VECTORS
@@ -151,6 +238,26 @@ Therefore:
 
   d(u,v) = 3√2
 
+────────────────────────────────────────────────────────────────────────────────
+
+Metric properties of d
+
+  • d(u,v) ≥ 0, with d(u,v) = 0 iff u = v
+  • d(u,v) = d(v,u)
+  • d(u,w) ≤ d(u,v) + d(v,w)   (triangle inequality)
+
+Because the norm comes from an inner product, the distance additionally satisfies the parallelogram law:
+
+  d(u,v)² + d(u,w)² = 2 d((v+w)/2, u)² + 2 d((v-w)/2, u)²
+
+for any u, v, w. So d is not just any metric; it is a Euclidean-type metric.
+
+Translation invariance is another consequence:
+
+  d(u + w, v + w) = d(u, v)
+
+Distances in inner product spaces are unchanged by adding the same vector to both ends.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 5. ORTHOGONALITY
@@ -176,6 +283,21 @@ Therefore:
   u ⟂ v
 
 This means that the vectors are perpendicular.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Notes on orthogonality
+
+  • 0 is orthogonal to every vector, including itself.
+  • Orthogonality depends on the inner product, not only on the coordinates. Two vectors
+    that look perpendicular in the standard dot product may not be orthogonal under a
+    different inner product.
+  • Orthogonality in an inner product space is always relative to that inner product.
+  • In ℝⁿ with the standard inner product, u ⟂ v means uᵀv = 0, which is the familiar
+    perpendicularity condition.
+  • Pythagorean theorem generalizes: if u ⟂ v, then
+      ||u + v||² = ||u||² + ||v||².
+    The cross terms vanish because ⟨u,v⟩ = 0.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -215,6 +337,32 @@ Thus:
 
 So the angle between the vectors is 45°.
 
+────────────────────────────────────────────────────────────────────────────────
+
+Is the formula well defined?
+
+The cos formula requires that ⟨u,v⟩ / (||u|| ||v||) lie in [-1, 1], and the Cauchy-Schwarz inequality (section 11) guarantees exactly this. Without Cauchy-Schwarz, the inverse cosine could be undefined. This is one of the main reasons the inequality matters: it makes the geometric interpretation of the inner product legitimate.
+
+Endpoint cases:
+
+  ⟨u,v⟩ =  ||u|| ||v||   →  θ = 0      (same direction)
+  ⟨u,v⟩ =  0             →  θ = 90°    (orthogonal)
+  ⟨u,v⟩ = -||u|| ||v||   →  θ = 180°   (opposite directions)
+
+Cosine similarity
+
+Normalizing to remove magnitude yields
+
+  cos_sim(u,v) = ⟨u,v⟩ / (||u|| ||v||)
+
+which is the cosine of the angle. It is a similarity measure, not a distance: it ranges over [-1, 1], ignores magnitude, and does not satisfy the triangle inequality. Two vectors that point in the same direction get similarity 1 no matter how different their lengths are. This is why it is popular in text retrieval, where document length is largely irrelevant, and why it can be misleading when magnitude carries meaning.
+
+In the complex case the angle formula uses the real part:
+
+  cos θ = Re(⟨u,v⟩) / (||u|| ||v||)
+
+since ⟨u,v⟩ need not be real.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 7. ORTHOGONAL SETS
@@ -236,6 +384,32 @@ Their inner product is:
 Therefore, they form an orthogonal set.
 
 Orthogonal sets are very useful because their vectors are automatically linearly independent as long as none of the vectors is the zero vector.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Proof that an orthogonal set is linearly independent
+
+Let {v₁, ..., vₖ} be an orthogonal set of nonzero vectors. Suppose
+
+  c₁ v₁ + c₂ v₂ + ... + cₖ vₖ = 0
+
+Take the inner product of both sides with vⱼ:
+
+  ⟨c₁ v₁ + ... + cₖ vₖ, vⱼ⟩ = ⟨0, vⱼ⟩ = 0
+
+Expand using linearity:
+
+  c₁⟨v₁,vⱼ⟩ + ... + cⱼ⟨vⱼ,vⱼ⟩ + ... + cₖ⟨vₖ,vⱼ⟩ = 0
+
+Every term ⟨vᵢ,vⱼ⟩ with i ≠ j is zero by orthogonality, leaving
+
+  cⱼ ⟨vⱼ,vⱼ⟩ = 0
+
+Since vⱼ ≠ 0 and the inner product is positive definite, ⟨vⱼ,vⱼ⟩ > 0, so cⱼ = 0. This holds for every j, so all coefficients vanish and the set is linearly independent.
+
+The hypothesis "nonzero" is essential: {0, v₁, ...} is orthogonal but dependent, because 1 · 0 + 0 + ... = 0 is a nontrivial relation.
+
+An orthogonal set is therefore also a "free" set: no vector can be written as a combination of the others. This is why orthogonal bases are so convenient you get independence for free.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -263,6 +437,34 @@ They also have length 1:
   ||e₁|| = 1    and    ||e₂|| = 1
 
 Therefore, they form an orthonormal basis for ℝ².
+
+────────────────────────────────────────────────────────────────────────────────
+
+Coordinates in an orthonormal basis
+
+If {e₁, ..., eₙ} is an orthonormal basis of V, then every v ∈ V has the expansion
+
+  v = ⟨v,e₁⟩ e₁ + ⟨v,e₂⟩ e₂ + ... + ⟨v,eₙ⟩ eₙ
+
+and the coordinate vector of v in this basis is
+
+  [ ⟨v,e₁⟩, ⟨v,e₂⟩, ..., ⟨v,eₙ⟩ ]ᵀ
+
+No linear system needs to be solved: each coordinate is a single inner product. That is the computational advantage of orthonormality, and it is what makes Fourier expansions, wavelet transforms, and quantum-mechanical basis decompositions practical.
+
+Comparison of the three kinds of basis:
+
+  basis            coordinates require      effort
+  -----------      --------------------     -------------------------------
+  general basis    solve a linear system    row reduction
+  orthogonal       divide by ⟨eᵢ,eᵢ⟩        one inner product per coordinate
+  orthonormal      nothing extra            ⟨v,eᵢ⟩ directly
+
+For an orthogonal (not yet normalized) basis the expansion is
+
+  v = Σ ⟨v,eᵢ⟩ / ⟨eᵢ,eᵢ⟩ · eᵢ
+
+so normalization only saves a division.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -299,6 +501,45 @@ Thus:
               [0]
 
 The projection represents the component of u that lies in the direction of v.
+
+────────────────────────────────────────────────────────────────────────────────
+
+How the formula comes about
+
+We want a scalar t such that t v is the point on the line through v closest to u. "Closest" means minimizing ||u - t v||². Expand:
+
+  ||u - t v||² = ⟨u - t v, u - t v⟩
+               = ⟨u,u⟩ - 2t⟨u,v⟩ + t²⟨v,v⟩
+
+This is a quadratic in t. Its derivative with respect to t is
+
+  -2⟨u,v⟩ + 2t⟨v,v⟩
+
+Setting the derivative to zero gives
+
+  t = ⟨u,v⟩ / ⟨v,v⟩
+
+so the closest point is exactly (⟨u,v⟩ / ⟨v,v⟩) v. The same t arises from requiring that the residual u - t v be orthogonal to v:
+
+  ⟨u - t v, v⟩ = 0   →   ⟨u,v⟩ - t⟨v,v⟩ = 0
+
+Both derivations give the same answer, which is the geometric content of the projection formula.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Properties of projection onto a fixed nonzero v
+
+  • Residual orthogonality:  u - proj_v(u)  ⟂  v
+  • Linearity in u:          proj_v(c u + w) = c proj_v(u) + proj_v(w)
+  • Idempotence:             proj_v(proj_v(u)) = proj_v(u)
+  • Self-adjointness:        ⟨proj_v(u), w⟩ = ⟨u, proj_v(w)⟩
+  • Best approximation:      proj_v(u) minimizes ||u - w|| over all w in span{v}
+  • Direction:               proj_v(u) = (⟨u,v⟩/⟨v,v⟩) v is a scalar multiple of v
+  • Zero case:               u ⟂ v if and only if proj_v(u) = 0
+
+The scalar ⟨u,v⟩/⟨v,v⟩ is the signed coordinate of u along the line spanned by v. If v is a unit vector, it simplifies to ⟨u,v⟩, which is why unit vectors are convenient in computations.
+
+A geometric remark: when u and v are both nonzero, the length of the projection is ||proj_v(u)|| = ||u|| |cos θ|, the adjacent side of the right triangle formed by u and its projection. The residual is the opposite side. That is the original Euclidean picture, generalised to any inner product space.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -341,6 +582,32 @@ Therefore:
 
 This is one reason Inner Product Spaces are important when working with complex vector spaces and quantum mechanics.
 
+────────────────────────────────────────────────────────────────────────────────
+
+Why the conjugate is needed
+
+Consider u = (1, i)ᵀ in ℂ². Without conjugation, the naive sum of squares would be
+
+  1·1 + i·i = 1 + (-1) = 0
+
+which would be zero for a nonzero vector, violating positive definiteness. With conjugation:
+
+  ⟨u,u⟩ = (1)(1) + (conjugate of i)(i) = 1 + (-i)(i) = 1 + 1 = 2
+
+so ⟨u,u⟩ > 0 and ||u|| = √2, as it should be. Conjugation is exactly the adjustment that turns the "sum of squares" into a genuine length in the complex setting.
+
+Consequences:
+
+  • ⟨u,v⟩ = conjugate(⟨v,u⟩) rather than ⟨u,v⟩ = ⟨v,u⟩.
+  • ⟨v,v⟩ is real and ≥ 0, so ||v|| is well defined.
+  • ⟨u, c v⟩ = conjugate(c) ⟨u,v⟩: the inner product is linear in the first slot and
+    conjugate-linear in the second. (In physics, the convention is reversed: the inner
+    product is conjugate-linear in the first slot and linear in the second. Both
+    conventions are valid; only consistency matters.)
+  • The norm of a complex vector is still real: ||v|| = √⟨v,v⟩.
+  • All the geometric statements (Cauchy-Schwarz, triangle inequality, orthogonality,
+    projection) go through unchanged once symmetry is replaced by conjugate symmetry.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 11. CAUCHY-SCHWARZ INEQUALITY
@@ -361,6 +628,39 @@ Example:
   |⟨u,v⟩| ≤ 12
 
 This theorem is important in many areas of mathematics and is also used in proving other important results.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Proof sketch
+
+For any real t,
+
+  0 ≤ ||u - t v||² = ⟨u,u⟩ - 2t⟨u,v⟩ + t²⟨v,v⟩
+
+This quadratic in t is non-negative for every t, so its discriminant must be non-positive:
+
+  (2⟨u,v⟩)² - 4⟨u,u⟩⟨v,v⟩ ≤ 0
+
+which rearranges to
+
+  ⟨u,v⟩² ≤ ⟨u,u⟩ ⟨v,v⟩ = ||u||² ||v||²
+
+Taking square roots gives |⟨u,v⟩| ≤ ||u|| ||v||. If v = 0 the inequality is trivial. For the complex case, replace ⟨u,v⟩ by |⟨u,v⟩| in the argument and consider ||u - t e^{iφ} v||² with φ chosen to align phases.
+
+When equality holds
+
+Equality holds if and only if one vector is a scalar multiple of the other:
+
+  |⟨u,v⟩| = ||u|| ||v||   ⟺   u and v are linearly dependent
+
+So Cauchy-Schwarz is an equality precisely in the "same line" case, and strict otherwise. This is the algebraic statement of the geometric intuition that the cosine has magnitude 1 only when the vectors are parallel.
+
+Consequences:
+
+  • cos θ ∈ [-1, 1], so angles are well defined.
+  • |⟨u,v⟩| is a measure of alignment bounded by the product of magnitudes.
+  • For vectors in probability: Cov(X,Y)² ≤ Var(X) Var(Y).
+  • The triangle inequality follows in one line (section 12).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -383,6 +683,32 @@ Example:
 
 This makes intuitive sense: going from one point to another directly is never longer than taking a detour.
 
+────────────────────────────────────────────────────────────────────────────────
+
+Proof
+
+Square both sides:
+
+  ||u + v||² = ⟨u + v, u + v⟩
+             = ⟨u,u⟩ + ⟨u,v⟩ + ⟨v,u⟩ + ⟨v,v⟩
+             = ||u||² + 2 Re⟨u,v⟩ + ||v||²
+
+By Cauchy-Schwarz, |⟨u,v⟩| ≤ ||u|| ||v||, so Re⟨u,v⟩ ≤ ||u|| ||v||. Therefore
+
+  ||u + v||² ≤ ||u||² + 2||u|| ||v|| + ||v||² = (||u|| + ||v||)²
+
+Taking square roots (both sides are non-negative) gives
+
+  ||u + v|| ≤ ||u|| + ||v||
+
+The reverse triangle inequality follows by symmetry:
+
+  | ||u|| - ||v|| | ≤ ||u - v||
+
+Both versions are used constantly in error analysis, convergence proofs, and numerical stability arguments.
+
+Equality in the triangle inequality holds when u and v point in the same direction, i.e. one is a non-negative multiple of the other.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 13. ORTHOGONAL DECOMPOSITION
@@ -397,6 +723,32 @@ An inner product allows a vector to be separated into components that are parall
 Here, proj_v(u) is the component parallel to v, while u⊥ is perpendicular to v.
 
 This idea is extremely useful in least-squares approximation, where we find the closest possible vector to a target vector within a particular subspace.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Uniqueness and the Pythagorean relation
+
+The decomposition is unique. If u = a + b with a ∈ span{v} and b ⟂ v, then a must equal proj_v(u) and b = u - proj_v(u). Because a and b are orthogonal:
+
+  ||u||² = ||a||² + ||b||²
+
+which is the Pythagorean theorem in the inner product space. The "energy" splits without cross terms, and this additivity is what makes orthogonal bases so computationally clean.
+
+Projection onto a subspace
+
+Let W be a subspace with an orthogonal basis {w₁, ..., wₖ}. Then
+
+  proj_W(u) = Σ (⟨u,wᵢ⟩ / ⟨wᵢ,wᵢ⟩) wᵢ
+
+and u - proj_W(u) is orthogonal to every wᵢ, hence to all of W. The vector proj_W(u) is the unique closest point of W to u:
+
+  ||u - proj_W(u)|| ≤ ||u - w||   for all w ∈ W
+
+If the basis is orthonormal, the formula simplifies to
+
+  proj_W(u) = Σ ⟨u,wᵢ⟩ wᵢ
+
+Least squares is the special case where W is a column space: solving AᵀA x̂ = Aᵀb gives the projection of b onto Col(A), with A x̂ the closest possible vector to b in the column space. The residual b - A x̂ is orthogonal to Col(A). This is the link between inner products, projections, and the normal equations.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -423,9 +775,253 @@ If we then normalize them, we obtain an orthonormal basis.
 
 This is important in QR decomposition, numerical linear algebra, least-squares problems, computer graphics, and scientific computing.
 
+────────────────────────────────────────────────────────────────────────────────
+
+The general algorithm
+
+Given linearly independent v₁, ..., vₖ:
+
+  u₁ = v₁
+
+  uⱼ = vⱼ - Σ_{i=1}^{j-1} proj_{uᵢ}(vⱼ)
+      = vⱼ - Σ_{i=1}^{j-1} (⟨vⱼ,uᵢ⟩ / ⟨uᵢ,uᵢ⟩) uᵢ      for j = 2, ..., k
+
+Then optionally normalize:
+
+  eⱼ = uⱼ / ||uⱼ||
+
+The resulting {e₁, ..., eₖ} is orthonormal, and span{e₁, ..., eⱼ} = span{v₁, ..., vⱼ} for every j. The second property is the "nested" or "flag" structure: the orthonormal set builds up the same subspaces one dimension at a time.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Worked example in ℝ³
+
+Take:
+
+  v₁ = [1]   v₂ = [1]   v₃ = [0]
+       [1]        [0]        [1]
+       [0]        [1]        [1]
+
+Step 1.
+
+  u₁ = v₁ = [1, 1, 0]ᵀ
+  ||u₁||² = 2
+
+Step 2.
+
+  ⟨v₂, u₁⟩ = 1·1 + 0·1 + 1·0 = 1
+  proj_{u₁}(v₂) = (1/2) [1, 1, 0]ᵀ = [0.5, 0.5, 0]ᵀ
+  u₂ = v₂ - proj = [1, 0, 1]ᵀ - [0.5, 0.5, 0]ᵀ = [0.5, -0.5, 1]ᵀ
+  ||u₂||² = 0.25 + 0.25 + 1 = 1.5 = 3/2
+
+Check orthogonality:
+
+  u₁ · u₂ = 0.5 - 0.5 + 0 = 0
+
+Step 3.
+
+  ⟨v₃, u₁⟩ = 0·1 + 1·1 + 1·0 = 1
+  projection coefficient onto u₁: 1/2
+  ⟨v₃, u₂⟩ = 0·0.5 + 1·(-0.5) + 1·1 = 0.5
+  projection coefficient onto u₂: 0.5 / (3/2) = 1/3
+
+  u₃ = v₃ - (1/2)u₁ - (1/3)u₂
+     = [0, 1, 1]ᵀ - [0.5, 0.5, 0]ᵀ - [1/6, -1/6, 1/3]ᵀ
+     = [-2/3, 2/3, 2/3]ᵀ
+
+Check orthogonality:
+
+  u₃ · u₁ = -2/3 + 2/3 + 0 = 0
+  u₃ · u₂ = (-2/3)(0.5) + (2/3)(-0.5) + (2/3)(1) = -1/3 - 1/3 + 2/3 = 0
+
+Normalize:
+
+  ||u₁|| = √2
+  ||u₂|| = √(3/2) = √6 / 2
+  ||u₃|| = √(4/9 + 4/9 + 4/9) = √(4/3) = 2/√3
+
+so
+
+  e₁ = (1/√2) [1, 1, 0]ᵀ
+  e₂ = (√6/2)⁻¹ [1/2, -1/2, 1]ᵀ = (2/√6) [1/2, -1/2, 1]ᵀ = (1/√6) [1, -1, 2]ᵀ
+  e₃ = (√3/2) [-2/3, 2/3, 2/3]ᵀ = (1/√3) [-1, 1, 1]ᵀ
+
+Check: ||e₂||² = (1/6)(1 + 1 + 4) = 1, and ||e₃||² = (1/3)(1 + 1 + 1) = 1. Good. Every pair has zero inner product, so {e₁, e₂, e₃} is an orthonormal basis of ℝ³, and it has the same span (all of ℝ³) as the original set.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Numerical caution
+
+In exact arithmetic Gram-Schmidt produces perfectly orthogonal vectors. In floating-point arithmetic, repeated subtraction of projections can cause the vectors to lose orthogonality, especially for ill-conditioned sets. The modified Gram-Schmidt variant (subtracting one projection at a time, immediately reusing the updated vector) and the reorthogonalization pass reduce the drift. QR decomposition is the matrix-level version of the same process, and stable routines in libraries are preferable to hand-rolled loops for serious computation.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-15. APPLICATIONS OF INNER PRODUCT SPACES
+15. NON-STANDARD INNER PRODUCTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The dot product is not the only inner product on ℝⁿ. Any symmetric positive definite matrix W defines
+
+  ⟨u,v⟩_W = uᵀ W v
+
+which satisfies all four axioms. Choosing W = I recovers the dot product; other choices distort lengths and angles in a controlled way.
+
+Example: with
+
+  W = [2  0]
+      [0  5]
+
+the inner product of u = (1, 1)ᵀ and v = (1, 0)ᵀ is
+
+  ⟨u,v⟩_W = uᵀ W v = [1 1] [2 0] [1] = [1 1] [2] = 2
+                        [0 5] [0]           [0]
+
+and the weighted norm of u is
+
+  ||u||_W = √(uᵀ W u) = √(2 + 5) = √7
+
+rather than √2. The "directions" that look perpendicular in coordinates may no longer be orthogonal in this inner product, and vice versa.
+
+Function spaces
+
+On the space of continuous functions on [0, 1], a standard inner product is
+
+  ⟨f, g⟩ = ∫₀¹ f(x) g(x) dx
+
+It satisfies all four axioms, with positive definiteness coming from the fact that a continuous nonnegative function with zero integral must be identically zero. This inner product turns polynomials, trigonometric functions, and more into geometric objects: one can speak of the angle between sin x and cos x, project polynomials onto lower-degree polynomials, and build orthogonal families.
+
+Orthogonal families on [-1, 1] with ⟨f, g⟩ = ∫_{-1}^{1} f(x) g(x) dx:
+
+  1, x, x² - 1/3, ...   (Legendre polynomials)
+  cos(nx), sin(nx)       (trigonometric, on [0, 2π] with a different normalization)
+
+These arise from Gram-Schmidt applied to the monomials or to {1, cos x, sin x, cos 2x, ...}, and they are the basis of Fourier analysis and spectral methods for differential equations.
+
+Other standard inner product spaces:
+
+  • ℓ²: sequences (a₁, a₂, ...) with Σ |aᵢ|² < ∞, ⟨a,b⟩ = Σ aᵢ b̄ᵢ
+  • L²([a,b]): square-integrable functions with ⟨f,g⟩ = ∫ f ḡ dx
+  • Sobolev spaces: inner products also involving derivatives
+  • Weighted spaces: ⟨f,g⟩ = ∫ w(x) f(x) g(x) dx for a positive weight w
+
+The point of the axioms is that everything in the earlier sections norm, distance, angle, orthogonality, projection, Gram-Schmidt, Cauchy-Schwarz applies verbatim in all of these settings. One theory, many spaces.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. ORTHONORMAL SETS, BESSEL, AND PARSEVAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Let {e₁, ..., eₖ} be an orthonormal set in V (not necessarily a basis), and let v ∈ V. The numbers
+
+  cᵢ = ⟨v, eᵢ⟩
+
+are the Fourier coefficients of v with respect to the set. The vector
+
+  p = Σᵢ cᵢ eᵢ
+
+is the orthogonal projection of v onto span{e₁, ..., eₖ}, and the residual v - p is orthogonal to every eᵢ.
+
+Bessel's inequality
+
+  Σᵢ |⟨v, eᵢ⟩|²  ≤  ||v||²
+
+with equality if and only if v lies in span{e₁, ..., eₖ}. The quantity Σ |cᵢ|² is the squared norm of the projection p, so Bessel just says "the projection is no longer than the vector." It follows from
+
+  0 ≤ ||v - p||² = ||v||² - Σ |cᵢ|²
+
+Parseval's identity
+
+If {e₁, ..., eₙ} is an orthonormal basis of V, then
+
+  ||v||² = Σᵢ |⟨v, eᵢ⟩|²
+
+for every v. Energy computed in coordinates equals energy computed directly. This is the finite-dimensional version of Parseval's theorem for Fourier series, and in quantum mechanics the same identity expresses conservation of probability across basis states.
+
+Best approximation
+
+Among all vectors in W = span{e₁, ..., eₖ}, the projection p = Σ ⟨v, eᵢ⟩ eᵢ is the unique closest one to v:
+
+  ||v - p|| ≤ ||v - w||   for all w ∈ W
+
+This is the abstract least-squares principle, and it is the reason Fourier coefficients, orthogonal polynomial coefficients, and regression coefficients are all defined by the same inner-product formula.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. ORTHOGONAL MATRICES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A square real matrix Q is orthogonal if
+
+  Qᵀ Q = Q Qᵀ = I
+
+Equivalently:
+
+  • The columns of Q form an orthonormal basis of ℝⁿ.
+  • The rows of Q form an orthonormal basis of ℝⁿ.
+  • Q⁻¹ = Qᵀ.
+  • det Q = ±1.
+
+Orthogonal matrices preserve the inner product:
+
+  ⟨Q u, Q v⟩ = (Qu)ᵀ(Qv) = uᵀ Qᵀ Q v = uᵀ v = ⟨u,v⟩
+
+Consequences:
+
+  • ||Q v|| = ||v|| for every v.
+  • d(Q u, Q v) = d(u, v): distances are unchanged.
+  • Angles are unchanged: cos θ is invariant.
+  • det Q = ±1: rotations have +1, reflections have -1.
+
+Thus orthogonal matrices are exactly the rigid motions fixing the origin, and they are the discrete version of the "change of orthonormal basis" operation. The change of basis from one orthonormal basis to another is multiplication by an orthogonal matrix, and that is why orthonormal coordinates are stable: lengths and angles do not drift when you switch between them.
+
+Examples:
+
+  Rotation by θ:  Q = [ cos θ   -sin θ ]
+                     [ sin θ    cos θ ]
+
+  Reflection across x-axis:  Q = [1   0]
+                                 [0  -1]
+
+  Permutation matrices: any permutation of the rows of I is orthogonal.
+
+The complex analogue is a unitary matrix, satisfying U* U = I, where U* is the conjugate transpose. Unitary matrices preserve the Hermitian inner product and are the backbone of quantum mechanics.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. PARALLELOGRAM LAW AND POLARIZATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Two identities show exactly how much structure an inner product carries beyond a norm.
+
+Parallelogram law
+
+  ||u + v||² + ||u - v||² = 2||u||² + 2||v||²
+
+Proof:
+
+  ||u + v||² = ||u||² + 2⟨u,v⟩ + ||v||²
+  ||u - v||² = ||u||² - 2⟨u,v⟩ + ||v||²
+
+Adding cancels the cross terms. Geometrically, the sum of the squares of the diagonals of a parallelogram equals the sum of the squares of its sides.
+
+Polarization identity
+
+  ⟨u,v⟩ = (1/4)( ||u + v||² - ||u - v||² )     (real case)
+
+  ⟨u,v⟩ = (1/4) Σ_{k=0}^{3} i⁻ᵏ ||u + iᵏ v||²   (complex case)
+
+The polarization identity recovers the inner product from the norm. It says the norm and the inner product determine each other completely: knowing the length of every vector determines every angle and inner product.
+
+A norm satisfies the parallelogram law if and only if it is induced by an inner product. This is the exact test separating inner product spaces from general normed spaces:
+
+  ℓ¹ norm: ||u||₁ = Σ |uᵢ|        parallelogram law fails
+  ℓ∞ norm: ||u||∞ = max |uᵢ|       parallelogram law fails
+  ℓ² norm: ||u||₂ = √Σ uᵢ²        parallelogram law holds
+
+So ℓ² is the only ℓᵖ norm coming from an inner product. The same is true in function spaces: the L² norm comes from an inner product, while the L¹ and L∞ norms do not.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. APPLICATIONS OF INNER PRODUCT SPACES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Inner Product Spaces have many practical applications.
@@ -458,6 +1054,67 @@ Inner Product Spaces have many practical applications.
      • Covariance and correlation analysis
      • Regression and prediction
 
+More specific examples:
+
+  • Least squares: projecting b onto Col(A) to find the best-fit solution.
+  • PCA and SVD: choosing orthonormal directions that capture maximal variance.
+  • Fourier analysis: expanding functions in an orthonormal trigonometric basis.
+  • Support vector machines and kernels: measuring similarity via inner products.
+  • Cosine similarity for documents: inner product normalized by norms.
+  • Quantum states and probabilities: |⟨ψ|φ⟩|² as a transition probability.
+  • Orthogonal polynomials in numerical quadrature and PDE solvers.
+  • Kalman filtering: projections and error norms in estimation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. COMMON PITFALLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Writing ⟨u,v⟩ = 0 and concluding "u and v are perpendicular" without saying with
+    respect to which inner product. Orthogonality is inner-product dependent.
+  • Forgetting the conjugate in complex inner products, which can produce a nonzero
+    vector of zero "norm."
+  • Using the physics convention (conjugate-linear first slot) and the math convention
+    (conjugate-linear second slot) in the same derivation. Pick one and stay with it.
+  • Applying the angle formula to a zero vector. The angle is undefined when either
+    vector has norm zero.
+  • Treating cosine similarity as a distance. It is not a metric: it ignores magnitude
+    and violates the triangle inequality.
+  • Confusing the projection formula with the scalar coefficient:
+      coefficient = ⟨u,v⟩ / ⟨v,v⟩
+      projection  = (⟨u,v⟩ / ⟨v,v⟩) v
+  • Projecting onto a non-unit vector and forgetting to divide by ⟨v,v⟩.
+  • Assuming an orthogonal set is a basis. It is independent, but it need not span.
+  • Assuming an orthogonal set containing the zero vector is independent. It is not.
+  • Thinking every norm comes from an inner product. The parallelogram law is the test.
+  • Using Gram-Schmidt on a linearly dependent set. A zero vector will appear at some
+    step, and normalization by its norm will fail.
+  • Believing "⟨u,v⟩ = 0 implies ||u + v|| = ||u|| + ||v||." The Pythagorean relation
+    gives ||u + v||² = ||u||² + ||v||², which is different.
+  • Forgetting that the triangle inequality has an equality case: u and v must point in
+    the same direction.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+21. SELF-CHECK DIAGNOSTIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You have understood this topic if you can:
+
+  1. State the four axioms of a real inner product and the complex modification.
+  2. Verify that ⟨u,v⟩_W = uᵀWv is an inner product when W is symmetric positive definite.
+  3. Compute the norm, distance, and angle for a concrete pair of vectors in ℝ³.
+  4. Prove that an orthogonal set of nonzero vectors is linearly independent.
+  5. Compute the coordinates of a vector in a given orthonormal basis using only inner
+     products.
+  6. Derive the projection formula from the optimality condition ⟨u - tv, v⟩ = 0.
+  7. Explain why the angle formula requires Cauchy-Schwarz.
+  8. Sketch the proof of Cauchy-Schwarz and state its equality case.
+  9. Derive the triangle inequality from Cauchy-Schwarz.
+ 10. Run Gram-Schmidt on a three-vector set and verify orthogonality of the result.
+ 11. Explain the parallelogram law and what it rules out (ℓ¹ and ℓ∞ norms).
+ 12. Give one example of an inner product space of functions and one of sequences.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 SUMMARY
@@ -473,6 +1130,8 @@ The inner product provides the foundation for:
   • Orthogonality: ⟨u,v⟩ = 0
   • Projection:  proj_v(u) = (⟨u,v⟩ / ⟨v,v⟩) · v
   • Orthonormal Bases
+  • Orthogonal decomposition: u = proj_v(u) + u⊥
+  • Coordinates in an orthonormal basis: v = Σ ⟨v,eᵢ⟩ eᵢ
 
 For real vectors, the standard inner product is the dot product:
 
@@ -486,10 +1145,22 @@ Two vectors are orthogonal when:
 
   ⟨u,v⟩ = 0
 
+Axioms (real case): additivity, homogeneity, symmetry, positive definiteness.
+Axioms (complex case): additivity, homogeneity, conjugate symmetry, positive definiteness.
+
 Key Inequalities:
 
-  • Cauchy-Schwarz: |⟨u,v⟩| ≤ ||u|| · ||v||
-  • Triangle: ||u + v|| ≤ ||u|| + ||v||
+  • Cauchy-Schwarz:   |⟨u,v⟩| ≤ ||u|| · ||v||
+  • Triangle:         ||u + v|| ≤ ||u|| + ||v||
+  • Reverse triangle: | ||u|| - ||v|| | ≤ ||u - v||
+  • Bessel:           Σ |⟨v,eᵢ⟩|² ≤ ||v||² for an orthonormal set
+  • Parseval:         ||v||² = Σ |⟨v,eᵢ⟩|² for an orthonormal basis
+
+Key Identities:
+
+  • Pythagoras:       u ⟂ v  ⟹  ||u + v||² = ||u||² + ||v||²
+  • Parallelogram:    ||u + v||² + ||u - v||² = 2||u||² + 2||v||²
+  • Polarization:     ⟨u,v⟩ = (1/4)(||u + v||² - ||u - v||²)   (real case)
 
 The key idea to remember:
 
@@ -510,6 +1181,19 @@ Understanding Inner Product Spaces provides the foundation for more advanced top
     "Gram-Schmidt: Convert vectors to orthonormal basis",
     "Verify Cauchy–Schwarz for vectors",
     "Compute the norm induced by an inner product.",
+    "Axioms: linearity in first slot, symmetry, positive definiteness",
+    "Weighted inner product: ⟨u,v⟩_W = uᵀWv for symmetric positive definite W",
+    "Function inner product: ⟨f,g⟩ = ∫₀¹ f(x)g(x) dx",
+    "Normalization: v̂ = v/||v|| has norm 1",
+    "Orthogonal set of nonzero vectors is automatically independent",
+    "Orthonormal basis coordinates: v = Σ ⟨v,eᵢ⟩ eᵢ",
+    "Residual u − proj_v(u) is orthogonal to v",
+    "Pythagoras: u ⟂ v ⟹ ||u+v||² = ||u||² + ||v||²",
+    "Orthogonal matrix: QᵀQ = I, preserves norms and angles",
+    "Parallelogram law: ||u+v||² + ||u−v||² = 2||u||² + 2||v||²",
+    "Polarization: ⟨u,v⟩ = ¼(||u+v||² − ||u−v||²)",
+    "Bessel: Σ|⟨v,eᵢ⟩|² ≤ ||v||²; Parseval: equality for a basis",
+    "Cosine similarity ignores magnitude; not a metric",
   ],
 };
 

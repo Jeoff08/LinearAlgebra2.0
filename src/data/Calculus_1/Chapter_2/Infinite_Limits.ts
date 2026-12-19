@@ -1,370 +1,668 @@
-// filename: infinite-limits.ts
+// filename: infinite-limits-calculus.ts
 
 const topic = {
-  id: "infinite-limits",
-  title: "Infinite Limits",
+  id: "infinite-limits-calculus",
+  title: "Infinite Limits A Calculus Perspective",
   summary:
-    "When a function increases or decreases without bound as the input approaches a particular value, represented by ∞ or -∞, often associated with vertical asymptotes.",
+    "An infinite limit occurs when f(x) grows without bound as x approaches a finite number a. In calculus, infinite limits define vertical asymptotes, classify infinite discontinuities, drive the formal ε–M definition, govern the behaviour of rational functions at their poles, explain vertical tangents (f'(a) = ±∞), underpin improper integrals, and must be carefully distinguished from limits at infinity (x → ±∞). This treatment develops the formal definition, one-sided sign analysis, pole behaviour, asymptote classification, and the role of infinite limits in integration and differentiation.",
   details: `
-An infinite limit occurs when the value of a function increases or decreases without bound as the input approaches a particular number. In other words, as x gets closer and closer to a certain value, the function does not approach an ordinary finite number such as 2, -5, or 1/3. Instead, the function grows extremely large in the positive or negative direction. We use the symbols ∞ and -∞ to describe this behavior. For example, lim(x→0⁺) 1/x = ∞ means that as x approaches 0 from the positive side, the value of 1/x increases without bound. Understanding infinite limits is essential for analysing vertical asymptotes, discontinuities, and the overall behaviour of rational and other functions.
+An infinite limit occurs when a function's values grow without bound as the input approaches a particular finite number. In Algebra, this is introduced as "the graph shoots off to infinity." In Calculus, infinite limits are precise statements with formal definitions, geometric consequences (vertical asymptotes), and analytic roles (infinite discontinuities, improper integrals, vertical tangents). This expanded treatment traces infinite limits from their intuitive meaning into the formal ε–M definition and the calculus concepts they support.
 
-
-For example:
-  lim(x→0⁺) 1/x = ∞
-
-This means that as x approaches 0 from the positive side, the value of 1/x increases without bound.
-
-"image": "src/assets/99.png",
+  • Notation:      lim(x→a) f(x) = ∞   means f(x) grows without bound as x → a.
+  • Formal form:   ∀M > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ f(x) > M.
+  • Consequence:   the line x = a is a vertical asymptote.
+  • Distinction:   infinite limit (x → a, f → ±∞) ≠ limit at infinity (x → ±∞, f → L).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-1. WHAT DOES INFINITY MEAN?
+1. WHAT INFINITY MEANS IN A LIMIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The symbol ∞ does not represent an ordinary real number. Instead, it describes a quantity that grows without limit. For example, the sequence 10, 100, 1000, 10000, ... continues increasing without ever reaching a largest value. There is no largest real number, so when we write f(x) → ∞, we mean that the function becomes larger and larger without any upper limit. Similarly, f(x) → -∞ means that the function becomes more and more negative without any lower limit. Infinity is a concept, not a number; it describes the unbounded growth of a function's values as the input approaches a certain point. This distinction is crucial because many students mistakenly treat ∞ as a number, which can lead to incorrect algebraic manipulations. In calculus, infinity is used as a convenient shorthand to describe behaviour that is not finite, and it often signals the presence of a vertical asymptote.
+The symbol ∞ is not a real number. It is a shorthand for *unbounded growth*. When we write
 
-For example:
-  10, 100, 1000, 10000, ...
+  lim(x→a) f(x) = ∞,
 
-These numbers continue increasing.
+we mean: as x approaches a, the values of f(x) become larger than any preassigned positive number M. The statement says nothing about f "reaching" infinity it describes a *process* of unbounded increase.
 
-There is no largest real number.
+  Similarly:
+    lim(x→a) f(x) = -∞   means  f(x) < -M  for all sufficiently large M > 0.
+    lim(x→a) f(x) = ∞    does NOT mean the limit exists in the usual sense.
 
-Therefore, when we write f(x) → ∞, we mean:
-  The function becomes larger and larger without any upper limit.
+Key point: An infinite limit is a *descriptive* statement about divergence. It is not a finite limit, and the two-sided limit still "does not exist" in the strict sense of the definition (which requires a real number L). But the notation is useful: it captures *how* the limit fails to exist by unbounded growth in a specific direction.
 
-Similarly, f(x) → -∞ means:
-  The function becomes more and more negative without any lower limit.
+Common errors to avoid:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✗  ∞ - ∞ = 0                (indeterminate no operation defined on ∞)
+  ✗  ∞/∞ = 1                  (indeterminate form)
+  ✗  ∞ · 0 = 0                (indeterminate form)
+  ✓  lim(x→0) 1/x² = ∞        (the limit itself is well-defined as infinite)
+  ✗  lim(x→0) 1/x = ∞         (false the two sides go to opposite infinities)
 
-2. BASIC EXAMPLE OF AN INFINITE LIMIT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Let us examine the function f(x) = 1/x as x approaches zero from the right. As x takes values like 0.1, 0.01, 0.001, and 0.0001, the reciprocals become 10, 100, 1000, and 10000, respectively. These values grow without bound; there is no finite number that they approach. Thus, the function increases without limit, and we say that the limit is positive infinity. This example illustrates the core idea of an infinite limit: the function's output becomes arbitrarily large as the input gets closer to a particular value. It also shows that the behaviour depends on the direction of approach, which is why we often use one-sided limits when dealing with infinite limits.
-
-  x       1/x
-  ─────────────
-  0.1     10
-  0.01    100
-  0.001   1000
-  0.0001  10000
-
-As x → 0⁺, the values become larger and larger.
-
-Therefore:
-  lim(x→0⁺) 1/x = ∞
-
-The function increases without bound.
+Indeterminate forms like ∞ - ∞, ∞/∞, and 0·∞ are exactly the situations where the "arithmetic of infinity" fails and further analysis (L'Hôpital's rule, algebraic manipulation) is needed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. APPROACHING FROM THE LEFT
+2. THE FORMAL ε–M DEFINITION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now consider the same function f(x) = 1/x, but this time approach zero from the left, using negative values like -0.1, -0.01, -0.001, and -0.0001. The reciprocals become -10, -100, -1000, and -10000, respectively. These values become increasingly negative without bound. Thus, the function decreases without limit, and we write the limit as -∞. This example demonstrates that the direction of approach is critical: approaching from the right gives +∞, while approaching from the left gives -∞. This asymmetry often indicates that the two‑sided limit does not exist, even though the one‑sided limits are infinite. Understanding this is essential for correctly interpreting the behaviour of rational functions near points where the denominator is zero.
+The intuitive "grows without bound" is made rigorous with a definition analogous to the ε–δ definition of a finite limit, with M playing the role of ε:
 
-  x        1/x
-  ─────────────────
-  -0.1     -10
-  -0.01    -100
-  -0.001   -1000
-  -0.0001  -10000
+  lim(x→a) f(x) = ∞   ⇔   for every M > 0 there exists δ > 0 such that
+                            0 < |x - a| < δ  ⇒  f(x) > M.
 
-As x → 0⁻, the values become more and more negative.
+  lim(x→a) f(x) = -∞  ⇔   for every M > 0 there exists δ > 0 such that
+                            0 < |x - a| < δ  ⇒  f(x) < -M.
 
-Therefore:
-  lim(x→0⁻) 1/x = -∞
+  One-sided forms:
+    lim(x→a⁺) f(x) = ∞  ⇔  ∀M > 0 ∃δ > 0: a < x < a + δ ⇒ f(x) > M.
+    lim(x→a⁻) f(x) = ∞  ⇔  ∀M > 0 ∃δ > 0: a - δ < x < a ⇒ f(x) > M.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Compare the structures:
 
-4. TWO-SIDED INFINITE LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Finite limit:      ∀ε > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ |f(x) - L| < ε.
+  Infinite limit:    ∀M > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ f(x) > M.
 
-For f(x) = 1/x, we found that the left‑hand limit is -∞ and the right‑hand limit is +∞. Because these two one‑sided limits are not equal (in fact, they are opposite infinities), the two‑sided limit as x approaches 0 does not exist. In many textbooks, this is stated as lim(x→0) 1/x does not exist. It is important to distinguish between a limit that does not exist because of an infinite oscillation (like sin(1/x)) and one that does not exist because the function grows without bound in different directions. Even though the two‑sided limit does not exist, we can still describe the behaviour using one‑sided infinite limits. This is a common situation for rational functions that have a vertical asymptote where the sign of the denominator changes across the asymptote.
+The ε in the finite case is replaced by M, and the conclusion "f(x) is close to L" is replaced by "f(x) exceeds M." Both definitions express: *no matter how demanding the output condition, we can find an input neighborhood that forces it.*
 
-For f(x) = 1/x, we found:
-  lim(x→0⁻) 1/x = -∞
-and:
-  lim(x→0⁺) 1/x = ∞
+Worked example prove lim(x→0) 1/x² = ∞:
 
-The two sides behave differently.
+  Need: for every M > 0, find δ > 0 such that 0 < |x| < δ ⇒ 1/x² > M.
+  Simplify: 1/x² > M  ⇔  x² < 1/M  ⇔  |x| < 1/√M.
+  Choose: δ = 1/√M.
+  Then 0 < |x| < δ = 1/√M ⇒ |x|² < 1/M ⇒ 1/x² > M.  ∎
 
-Therefore:
-  lim(x→0) 1/x does not exist
+Worked example prove lim(x→2⁺) 1/(x - 2) = ∞:
 
-This is because the left-hand and right-hand behaviors are not the same.
+  Need: for every M > 0, find δ > 0 such that 2 < x < 2 + δ ⇒ 1/(x - 2) > M.
+  Simplify: 1/(x - 2) > M  ⇔  x - 2 < 1/M  ⇔  x < 2 + 1/M.
+  Choose: δ = 1/M.
+  Then 2 < x < 2 + δ = 2 + 1/M ⇒ x - 2 < 1/M ⇒ 1/(x - 2) > M.  ∎
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-5. EXAMPLE WHERE BOTH SIDES GO TO POSITIVE INFINITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Now consider f(x) = 1/x². As x approaches zero from either side, the denominator x² is always positive because squaring any non‑zero number gives a positive result. Therefore, the reciprocal is always positive, and it grows without bound as x gets closer to zero. For instance, at x = -0.1 and x = 0.1, the function value is 100. At x = -0.01 and x = 0.01, it is 10000. Both sides approach +∞. In this case, the two‑sided limit exists and is ∞. This is a simpler case than 1/x because the squared denominator eliminates the sign difference. Such functions have a vertical asymptote at x = 0 where the graph rises to +∞ on both sides. Recognising when the denominator is always positive helps determine the sign of the infinite limit.
-
-From the left:
-  x = -0.1 → 1/(-0.1)² = 100
-
-From the right:
-  x = 0.1 → 1/(0.1)² = 100
-
-Both sides become extremely large and positive.
-
-Therefore:
-  lim(x→0) 1/x² = ∞
-
-This happens because x² is always positive for values of x near zero, except at zero itself.
+These proofs follow the same pattern as ε–δ proofs, with the inequality rearranged to solve for the input bound.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. EXAMPLE WHERE BOTH SIDES GO TO NEGATIVE INFINITY
+3. ONE-SIDED INFINITE LIMITS AND SIGN ANALYSIS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider f(x) = -1/x². Here the numerator is negative, while the denominator is always positive near zero. Hence, the entire fraction is negative for all non‑zero x. As x approaches zero, the magnitude of the fraction grows without bound, but because of the negative sign, it goes to -∞ from both sides. This is the mirror image of the previous example: the graph has a vertical asymptote at x = 0, but it falls to -∞ on both sides. This illustrates that the sign of the infinite limit is determined by the signs of the numerator and denominator. By carefully analysing the signs, we can predict whether the function tends to +∞ or -∞ without computing many values.
+When a denominator approaches zero, the sign of the fraction as x approaches a from each side determines whether the limit is +∞ or -∞. The method is:
 
-As x → 0⁻, the denominator becomes a very small positive number, so the result becomes very negative.
+  Step 1: Locate the candidate point a (where the denominator vanishes).
+  Step 2: Determine the sign of the numerator near a (positive or negative, nonzero).
+  Step 3: Determine the sign of the denominator as x → a⁻ and as x → a⁺.
+  Step 4: Apply "sign of numerator / sign of denominator" to get the sign of the result.
+  Step 5: If the magnitudes blow up, assign +∞ or -∞ accordingly.
 
-As x → 0⁺, the same thing happens.
+For the linear denominator x - a:
 
-Therefore:
-  lim(x→0) -1/x² = -∞
+  x → a⁺:   x - a is small positive.
+  x → a⁻:   x - a is small negative.
 
-The function decreases without bound from both sides.
+  So for f(x) = P(x)/(x - a) with P(a) > 0:
+    lim(x→a⁺) f(x) = +∞   (positive / small positive)
+    lim(x→a⁻) f(x) = -∞   (positive / small negative)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For a squared denominator (x - a)²:
+    (x - a)² is always positive for x ≠ a.
+    So lim(x→a) P(x)/(x - a)² has the sign of P(a):
+      P(a) > 0  ⇒  lim = +∞  (both sides).
+      P(a) < 0  ⇒  lim = -∞  (both sides).
 
-7. INFINITE LIMITS AND VERTICAL ASYMPTOTES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For higher odd powers (x - a)³:
+    (x - a)³ changes sign at a.
+    x → a⁺: small positive.
+    x → a⁻: small negative.
+    Signs of the one-sided limits are opposite.
 
-Infinite limits are closely connected to vertical asymptotes. A vertical asymptote is a vertical line x = a that the graph approaches but never touches or crosses (in the sense that the function becomes unbounded). If either the left‑hand or right‑hand limit (or both) is infinite at x = a, then the line x = a is a vertical asymptote. For example, for f(x) = 1/(x - 2), as x approaches 2 from the right, the denominator is positive and very small, so the function goes to +∞; from the left, it goes to -∞. Therefore, x = 2 is a vertical asymptote. Vertical asymptotes indicate a discontinuity where the function is not defined, and they are important for sketching graphs and understanding the domain of rational functions. Recognising when a denominator factor causes an infinite limit helps us locate asymptotes quickly.
+  For even powers (x - a)⁴:
+    Always positive for x ≠ a.
+    Two-sided limit goes to the same-sign infinity.
 
-If:
-  lim(x→a⁻) f(x) = ∞
-or:
-  lim(x→a⁺) f(x) = ∞
+This sign analysis is a complete method for rational functions at their poles no numerical tables needed. It directly connects to the sign chart from the Sets, Real Numbers, and Inequalities topic.
 
-then x = a is usually a vertical asymptote.
+Examples:
 
-Example:
-  Consider f(x) = 1/(x - 2).
+  1/(x - 3):
+    x → 3⁺:  1/(small positive) = +∞.
+    x → 3⁻:  1/(small negative) = -∞.
+    Two-sided limit: does not exist.
 
-The denominator becomes zero when x = 2.
+  -2/(x - 3):
+    x → 3⁺:  -2/(small positive) = -∞.
+    x → 3⁻:  -2/(small negative) = +∞.
 
-Let's approach 2 from the right:
-  x = 2.1 → f(2.1) = 1/0.1 = 10
-  x = 2.01 → f(2.01) = 1/0.01 = 100
+  3/(x - 2)²:
+    (x - 2)² is always positive near 2.
+    Numerator 3 > 0  ⇒  lim = +∞ on both sides.
 
-Therefore:
-  lim(x→2⁺) 1/(x - 2) = ∞
-
-Now approach from the left:
-  x = 1.9 → f(1.9) = 1/(-0.1) = -10
-  x = 1.99 → f(1.99) = 1/(-0.01) = -100
-
-Therefore:
-  lim(x→2⁻) 1/(x - 2) = -∞
-
-The graph has a vertical asymptote at x = 2.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-8. HOW TO DETERMINE THE SIGN OF AN INFINITE LIMIT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When solving infinite limits involving fractions, it is essential to examine the signs of the numerator and denominator as x approaches the target value. For a fraction of the form P(x)/Q(x), if Q(x) → 0 and P(x) → a non‑zero constant, the sign of the limit is determined by the sign of P(x) divided by the sign of Q(x) as x approaches from the given side. For example, for 1/(x - 3) as x → 3⁺, the denominator is positive (small positive), so the fraction is positive and large, giving +∞. As x → 3⁻, the denominator is negative (small negative), so the fraction is negative and large, giving -∞. If the numerator is negative, the signs reverse. This sign analysis is a quick and reliable method for determining the direction of the infinite limit, especially when combined with knowledge of the behavior of linear factors near their roots.
-
-For example:
-  1/(x - 3)
-
-As x → 3⁺, the denominator is a very small positive number.
-  positive / small positive = very large positive
-
-So:
-  lim(x→3⁺) 1/(x - 3) = ∞
-
-As x → 3⁻, the denominator is a very small negative number.
-  positive / small negative = very large negative
-
-So:
-  lim(x→3⁻) 1/(x - 3) = -∞
+  -3/(x - 2)²:
+    Numerator -3 < 0  ⇒  lim = -∞ on both sides.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-9. INFINITE LIMITS OF RATIONAL FUNCTIONS
+4. TWO-SIDED INFINITE LIMITS AND WHEN THEY EXIST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Infinite limits commonly occur in rational functions, which are ratios of polynomials. The typical situation is when the denominator approaches zero while the numerator does not. The points where the denominator is zero are candidates for vertical asymptotes, provided the numerator is not also zero at that point (which would create a removable discontinuity instead). For example, f(x) = (x + 1)/(x - 4) has a vertical asymptote at x = 4 because the denominator is zero there and the numerator is 5, which is non‑zero. As x approaches 4, the fraction grows without bound. Rational functions can have multiple vertical asymptotes, one for each distinct real root of the denominator that does not cancel with the numerator. Understanding where these asymptotes occur is crucial for graphing rational functions and for evaluating their limits, as the function's behavior near these points is dominated by the denominator's approach to zero.
+A two-sided infinite limit lim(x→a) f(x) = ∞ exists (in the extended sense) only if *both* one-sided limits are +∞:
 
-A rational function has the form:
-  f(x) = P(x)/Q(x)
+  lim(x→a) f(x) = ∞  ⇔  lim(x→a⁻) f(x) = ∞  AND  lim(x→a⁺) f(x) = ∞.
 
-Infinite behavior often occurs when Q(x) = 0 and the numerator does not also cancel the factor causing the denominator to become zero.
+  lim(x→a) f(x) = -∞  ⇔  both one-sided limits are -∞.
 
-Example:
-  f(x) = (x + 1)/(x - 4)
+If the one-sided limits have different signs (+∞ on one side, -∞ on the other), the two-sided infinite limit does not exist:
 
-The denominator becomes zero when x = 4.
+  lim(x→a) f(x) does not exist (not even as an extended value).
 
-At values close to 4, the denominator becomes extremely small.
+  Example:  f(x) = 1/x at x = 0.
+    lim(x→0⁺) = +∞,  lim(x→0⁻) = -∞.
+    So lim(x→0) 1/x does not exist as a two-sided limit.
 
-Therefore, the function may become extremely large in either the positive or negative direction.
+  Example:  f(x) = 1/x² at x = 0.
+    lim(x→0⁺) = +∞,  lim(x→0⁻) = +∞.
+    So lim(x→0) 1/x² = +∞.  (Exists as an extended two-sided limit.)
 
-The vertical asymptote is x = 4.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. EXAMPLE WITH A SQUARED DENOMINATOR
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider f(x) = 3/(x - 2)². Here the denominator is the square of (x - 2), which is always non‑negative and equals zero only at x = 2. As x approaches 2, the denominator becomes a very small positive number (since a square is never negative), so the fraction becomes very large positive, regardless of the direction of approach. Therefore, the two‑sided limit is +∞. This is a common pattern: any positive constant divided by a squared linear factor will tend to +∞. If the numerator were negative, it would tend to -∞. Squared denominators often produce two‑sided infinite limits with the same sign because the denominator does not change sign near the asymptote. This makes them easier to handle than linear denominators, which change sign and produce different signs on each side.
-
-As x → 2, the denominator approaches 0, but (x - 2)² is always positive.
-
-Therefore, the fraction becomes extremely large and positive from both sides.
-
-Thus:
-  lim(x→2) 3/(x - 2)² = ∞
-
-The vertical asymptote is x = 2.
+This distinction is fundamental to classifying infinite discontinuities (§6) and to stating results cleanly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. EXAMPLE WITH A NEGATIVE NUMERATOR
+5. VERTICAL ASYMPTOTES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Now consider f(x) = -3/(x - 2)². The denominator is still positive near x = 2, but the numerator is negative. Therefore, the fraction is always negative, and its magnitude grows without bound as x approaches 2. Thus, the function tends to -∞ from both sides. This is the counterpart to the previous example and shows that the sign of the numerator determines the sign of the infinite limit when the denominator is always positive. In general, when dealing with even powers in the denominator, the sign of the limit is simply the sign of the numerator (or the constant factor). This rule simplifies the analysis of many rational functions and is a useful shortcut.
+Definition:  The line x = a is a vertical asymptote of f if at least one of the one-sided limits at a is +∞ or -∞.
 
-The denominator is always positive near x = 2.
+  x = a is a vertical asymptote  ⇔  lim(x→a⁻) f(x) = ±∞  or  lim(x→a⁺) f(x) = ±∞.
 
-The numerator is negative.
+Types of vertical asymptote behaviour:
 
-Therefore, the function becomes extremely negative from both sides.
+  • Both sides go to +∞:  the graph "rises to +∞" on both sides of x = a.
+  • Both sides go to -∞:  the graph "falls to -∞" on both sides.
+  • Opposite signs:        the graph rises on one side and falls on the other
+                            (typical of simple poles).
 
-Thus:
-  lim(x→2) -3/(x - 2)² = -∞
+  The sign pattern is determined by the sign analysis of §3.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+How to find vertical asymptotes of a rational function P(x)/Q(x):
 
-12. IMPORTANT DIFFERENCE: INFINITE LIMIT VS. LIMIT AT INFINITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 1: Find the zeros of Q: solve Q(x) = 0.
+  Step 2: For each zero a, check whether P(a) = 0 as well.
+    • If P(a) ≠ 0:  x = a is a vertical asymptote.
+    • If P(a) = 0:  factor out the common factor (x - a); the behaviour depends
+                    on the remaining multiplicities. This is a HOLE, not an
+                    asymptote.
+  Step 3: For each asymptote, classify the signs of the one-sided limits using §3.
 
-These two topics may sound similar, but they are distinct and should not be confused. An infinite limit examines what happens to the function's values as the input approaches a specific finite number, and the values themselves become unbounded (∞ or -∞). For example, lim(x→0) 1/x² = ∞ is an infinite limit because x approaches 0 (a finite number) and the function grows without bound. On the other hand, a limit at infinity examines what happens to the function's values as the input itself becomes arbitrarily large (positive or negative). For example, lim(x→∞) 1/x = 0 is a limit at infinity because x grows without bound and the function approaches a finite number (0). The notation is similar but the meaning is completely different. Mixing them up can lead to errors in problem solving. In calculus, both concepts are important but serve different purposes: infinite limits help locate vertical asymptotes, while limits at infinity help locate horizontal asymptotes.
+  Example:  f(x) = (x + 1)/(x - 4)
+    Zero of denominator: x = 4.  Numerator at 4: 5 ≠ 0.  Vertical asymptote x = 4.
+    Sign analysis:  x → 4⁺, numerator positive, denominator positive ⇒ +∞.
+                    x → 4⁻, numerator positive, denominator negative ⇒ -∞.
+    Graph:  rises to +∞ on the right of 4, falls to -∞ on the left.
 
-Infinite Limit:
-  An infinite limit examines what happens near a specific number.
-  Example:
-    lim(x→0) 1/x² = ∞
-  Here, x is approaching 0.
+  Example:  f(x) = (x - 2)/(x - 2)²
+    At x = 2: numerator 0, denominator 0.  Factor: (x - 2)/(x - 2)² = 1/(x - 2).
+    So the behaviour is that of 1/(x - 2) vertical asymptote at x = 2, with
+    opposite signs on the two sides. (The factor (x - 2) cancels once but not twice.)
 
-Limit at Infinity:
-  A limit at infinity examines what happens when x itself becomes extremely large.
-  Example:
-    lim(x→∞) 1/x = 0
-  Here, x is growing without bound.
+  Example:  f(x) = (x - 2)²/(x - 2)
+    At x = 2: numerator 0, denominator 0.  Factor: (x - 2)²/(x - 2) = x - 2 for x ≠ 2.
+    So x = 2 is a HOLE (removable discontinuity), not an asymptote.
 
-Therefore:
-  Infinite limits and limits at infinity are different concepts.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-13. INFINITE LIMITS AND ONE-SIDED LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Infinite limits often require one-sided limits because the behavior can be different on each side of the point in question. For instance, f(x) = 1/(x - 1) has a vertical asymptote at x = 1. Approaching from the left gives -∞, while approaching from the right gives +∞. Since the two one-sided limits are not equal (and are infinite in opposite directions), the two-sided limit does not exist. However, we can still state the one-sided limits. This is a common occurrence for rational functions with linear factors in the denominator. In some cases, both one-sided limits may be the same sign, as with 1/x², allowing the two-sided limit to be ∞ or -∞. When writing solutions, it is often necessary to specify the direction of approach using the superscript + or -. This precision is vital for correctly interpreting the behavior of the function and for graphing.
-
-For example:
-  f(x) = 1/(x - 1)
-
-Approaching from the left:
-  lim(x→1⁻) 1/(x - 1) = -∞
-
-Approaching from the right:
-  lim(x→1⁺) 1/(x - 1) = ∞
-
-Since the two sides are different, the ordinary limit does not exist:
-  lim(x→1) 1/(x - 1) does not exist
-
-However, we can still identify a vertical asymptote at x = 1.
+The distinction between a hole and a vertical asymptote is entirely a question of whether the numerator vanishes simultaneously with the denominator (and to what multiplicity).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. WHY INFINITE LIMITS ARE IMPORTANT
+6. INFINITE DISCONTINUITIES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Infinite limits are fundamental for understanding situations where a function becomes unbounded near a specific point. They are essential for identifying vertical asymptotes, which are critical features in the graph of a function. They also help us analyze discontinuities especially infinite discontinuities and understand the behavior of rational functions. In calculus, infinite limits appear when studying improper integrals, where the integrand becomes infinite within the interval of integration. They also play a role in the definition of the derivative and in understanding the slope of tangent lines when the function grows without bound. Moreover, they are a stepping stone to more advanced topics like asymptotic analysis and limits at infinity. Mastering infinite limits provides a deeper intuition for how functions behave, which is essential for success in calculus and its applications.
+An infinite limit at a point a means that f is **not continuous** at a and the discontinuity is called an **infinite discontinuity**.
 
-Infinite limits help us understand situations where a function becomes extremely large near a particular point.
+Recall the classification of discontinuities (from the Continuity topic):
 
-They are important for:
-  • Identifying vertical asymptotes
-  • Understanding rational functions
-  • Analyzing discontinuities
-  • Studying graph behavior
-  • Understanding rates of growth
-  • Preparing for advanced Calculus topics
+  • Removable:    lim(x→a) f(x) = L finite, but f(a) undefined or ≠ L.
+  • Jump:         lim(x→a⁻) f(x) ≠ lim(x→a⁺) f(x), both finite.
+  • Infinite:     at least one one-sided limit is ±∞. ← this topic.
+  • Oscillating:  limit fails to exist for other reasons (e.g., sin(1/x) at 0).
 
-Infinite limits also help us understand why some functions are not continuous.
+Infinite discontinuities are always **non-removable**. No redefinition of f(a) can repair them: any finite value at a would fail either continuity from the left or from the right (or both), since one side goes to ±∞.
 
-For example, a function with a vertical asymptote cannot be continuous at the asymptote.
+  Example:  f(x) = 1/(x - 2) at x = 2.
+    lim(x→2⁺) = +∞,  lim(x→2⁻) = -∞.
+    Infinite discontinuity (non-removable) at x = 2.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Example:  f(x) = 1/x² at x = 0.
+    lim(x→0) = +∞  (both sides).
+    Infinite discontinuity (non-removable) at x = 0.
 
-15. STEPS FOR SOLVING INFINITE LIMITS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-When solving an infinite limit, you can follow these systematic steps to ensure accuracy. First, identify the point that x is approaching; this is usually where the denominator might be zero. Second, check the denominator to see if it approaches zero; if it does, the limit may be infinite. Third, evaluate the left‑hand and right‑hand limits separately to see if they agree in sign and magnitude. Fourth, analyze the signs of the numerator and denominator as x approaches the point from each side; this determines whether the limit is +∞ or -∞. Finally, if the function grows without bound, identify the vertical asymptote. This process is especially useful for rational functions but can be adapted to other functions with similar unbounded behavior. By following these steps, you can confidently determine infinite limits and understand the function's behavior near critical points.
-
-Step 1: Identify the Point
-  Determine the value that x is approaching.
-  Example: x → 2
-
-Step 2: Check the Denominator
-  Determine whether the denominator approaches zero.
-  For example: 1/(x - 2)
-  At x = 2, the denominator becomes zero.
-
-Step 3: Check Each Side
-  Evaluate lim(x→2⁻) and lim(x→2⁺) separately.
-
-Step 4: Analyze the Signs
-  Determine whether the numerator and denominator are:
-    • Positive
-    • Negative
-  This helps determine whether the function approaches ∞ or -∞.
-
-Step 5: Identify the Vertical Asymptote
-  If the function increases or decreases without bound near x = a, then x = a is a vertical asymptote.
+For piecewise functions, an infinite limit at a join point means the piece's expression blows up there. For rational functions, infinite discontinuities occur exactly at the vertical asymptotes.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. QUICK REFERENCE TABLE
+7. INFINITE LIMITS VS. LIMITS AT INFINITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/81.png",
+These two concepts have similar notation but describe opposite situations:
+
+  INFINITE LIMIT:
+    lim(x→a) f(x) = ±∞
+    The INPUT approaches a finite number a; the OUTPUT grows without bound.
+    Geometric meaning:  vertical asymptote at x = a.
+    Example:  lim(x→0) 1/x² = ∞.
+
+  LIMIT AT INFINITY:
+    lim(x→±∞) f(x) = L
+    The INPUT grows without bound; the OUTPUT approaches a finite number L.
+    Geometric meaning:  horizontal asymptote y = L.
+    Example:  lim(x→∞) 1/x = 0.
+
+  MIXED CASE (possible, but each part analysed separately):
+    lim(x→∞) f(x) = ∞
+    Both input and output grow describes the end behaviour of f as x → ∞,
+    not a vertical or horizontal asymptote (but a "growth rate" statement).
+
+  MIXED CASE (another):
+    lim(x→a) f(x) = L  and  lim(x→∞) f(x) = M
+    Both a finite limit at a finite input AND a finite limit at infinite input
+    continuity at a, horizontal asymptote at M.
+
+The two ideas are independent, and confusing them leads to errors in graphing and in improper integral analysis. The distinction in symbol form:
+
+  x → a          (finite)      with  f → ±∞ (infinite)   ⇒  vertical asymptote
+  x → ±∞         (infinite)    with  f → L  (finite)     ⇒  horizontal asymptote
+  x → a          (finite)      with  f → L  (finite)     ⇒  ordinary continuity
+  x → ±∞         (infinite)    with  f → ±∞ (infinite)   ⇒  end behaviour of
+                                                              unbounded growth
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. THE BIG IDEA
+8. INFINITE LIMITS OF RATIONAL FUNCTIONS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An infinite limit occurs when a function increases or decreases without bound as x approaches a particular value. The notation lim(x→a) f(x) = ∞ means that f(x) becomes larger and larger without bound, while lim(x→a) f(x) = -∞ means that f(x) becomes more and more negative without bound. Infinite limits are closely related to vertical asymptotes, which are vertical lines that the graph approaches but does not cross. They are distinct from limits at infinity, which describe the function's behavior as x itself grows large. Understanding infinite limits is essential for analyzing rational functions, discontinuities, and graph behavior, and they are a fundamental concept in calculus. The most important idea to remember is that an infinite limit does not mean the function reaches infinity; it means the function grows or decreases without bound as the input approaches a particular value.
+Rational functions exhibit infinite limits at their poles, and the *order* of the pole (multiplicity of the factor in the denominator) determines the qualitative behaviour:
 
-The most important idea to remember is:
+  Simple pole (multiplicity 1):  factor (x - a)^1
+    Signs of one-sided limits are opposite.
+    Example:  lim(x→a⁺) = +∞,  lim(x→a⁻) = -∞  for P(a)/[(x - a) · Q(a)] with
+              P(a)/Q(a) > 0.
 
-  An infinite limit does not mean the function reaches infinity. It means 
-  the function grows or decreases without bound as the input approaches 
-  a particular value.
+  Even-order pole (multiplicity 2, 4, 6, …):  factor (x - a)^(2k)
+    Denominator is always positive near a (for even power).
+    Both one-sided limits have the same sign the sign of P(a)/Q(a).
+    Example:  lim(x→2) 3/(x - 2)² = +∞  (both sides).
 
-Infinite limits are essential for understanding rational functions, asymptotes, discontinuities, graph behavior, and more advanced topics in Calculus.
+  Odd-order pole (multiplicity 3, 5, 7, …):  factor (x - a)^(2k+1)
+    Denominator changes sign at a (like simple pole).
+    One-sided limits have opposite signs.
+    Example:  lim(x→2⁺) 1/(x - 2)³ = +∞,  lim(x→2⁻) = -∞.
+
+  Zero of numerator also at a (cancellation):
+    If both numerator and denominator vanish, factor and simplify first.
+    If the cancellation is complete (numerator's zero order ≥ denominator's zero
+    order):  hole (removable), not an infinite limit.
+    If the cancellation is partial (numerator's zero order < denominator's zero
+    order):  still an infinite limit, of reduced order.
+
+  Example multiplicity analysis for f(x) = (x + 1)/[(x - 2)³(x + 3)]:
+    Poles:  x = 2 (odd order 3),  x = -3 (simple order 1).
+    At x = 2:  numerator → 3 > 0,  denominator behaves like (x - 2)³ · 5.
+      x → 2⁺:  (x - 2)³ positive,  sign of f → +∞.
+      x → 2⁻:  (x - 2)³ negative,  sign of f → -∞.
+    At x = -3:  numerator → -2 < 0,  denominator behaves like (x + 3) · (-5)³.
+      x → -3⁺:  (x + 3) positive,  sign of f → (-2)/(positive · negative) = positive.
+      Limit → +∞  (numerator negative, denominator negative).
+      x → -3⁻:  (x + 3) negative,  sign of f → (-2)/(negative · negative) = negative.
+      Limit → -∞.
+
+Multiplicity analysis turns the sign computation into a systematic procedure.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. INFINITE LIMITS AND VERTICAL TANGENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Infinite limits can also appear in the **derivative**: if f'(a) = ±∞ (in the extended sense), the graph of f has a vertical tangent at x = a.
+
+  Example:  f(x) = √x at x = 0.
+    f'(x) = 1/(2√x).
+    lim(x→0⁺) f'(x) = +∞.
+    So the derivative has an infinite right-hand limit at 0 this corresponds
+    to the vertical tangent at the origin.
+
+  Example:  f(x) = x^(1/3) at x = 0.
+    f'(x) = (1/3) x^(-2/3) → +∞  as x → 0.
+    Vertical tangent at the origin.
+
+  Example:  f(x) = x^(2/3) at x = 0.
+    f'(x) = (2/3) x^(-1/3).
+    Right-hand limit: x → 0⁺, f'(x) = (2/3)(+∞) = +∞.
+    Left-hand limit: x → 0⁻, f'(x) = (2/3)(-∞) = -∞.
+    One-sided derivatives are opposite infinite this is a CUSP, not a vertical
+    tangent (the curve has a sharp point, not a smooth vertical tangent).
+
+So the precise classification depends on whether the one-sided limits of f' agree:
+
+  • Both +∞ (or both -∞):        vertical tangent (smooth, just vertical).
+  • Opposite infinities:          cusp (sharp point).
+  • Finite from one side, ∞ from the other:  corner with a vertical side.
+
+The sign of the derivative near a vertical tangent is analysed exactly like the sign of a rational function near a pole.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. INFINITE LIMITS AND IMPROPER INTEGRALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Improper integrals of the second kind occur when the integrand has an infinite limit at a finite endpoint:
+
+  ∫ from a to b f(x) dx,   where  lim(x→a⁺) f(x) = ±∞  (or at b).
+
+The integral is defined as a limit:
+
+  ∫ from a to b f(x) dx  =  lim(t→a⁺) ∫ from t to b f(x) dx.
+
+  If the limit exists and is finite, the improper integral converges.
+  If the limit is ±∞ or does not exist, it diverges.
+
+Example 1 convergent (p > 1):
+
+  ∫ from 1 to ∞ ... no, that is a limit at infinity.
+  ∫ from 0 to 1 1/√x dx,   where 1/√x → +∞ as x → 0⁺.
+    ∫ from t to 1 x^(-1/2) dx = [2x^(1/2)] from t to 1 = 2 - 2√t.
+    As t → 0⁺, 2 - 2√t → 2.
+    So the improper integral converges to 2.
+
+Example 2 divergent (p ≤ 1):
+
+  ∫ from 0 to 1 1/x dx,   where 1/x → +∞ as x → 0⁺.
+    ∫ from t to 1 1/x dx = [ln x] from t to 1 = 0 - ln(t) = -ln(t).
+    As t → 0⁺, -ln(t) → +∞.
+    So the improper integral diverges.
+
+The p-test for improper integrals of the second kind:
+
+  ∫ from 0 to a 1/x^p dx  converges  ⇔  p < 1.
+  ∫ from 0 to a 1/x^p dx  diverges   ⇔  p ≥ 1.
+
+The p-test connects directly to the infinite limit behaviour at the singularity:
+
+  • p < 1:  f(x) = 1/x^p grows to ∞ slowly enough that the area is finite.
+  • p ≥ 1:  f(x) = 1/x^p grows too fast; the area is infinite.
+
+More generally, if f has an infinite limit at a and behaves like C/(x - a)^p near a:
+
+  • p < 1:  the improper integral converges.
+  • p ≥ 1:  the improper integral diverges.
+
+This convergence/divergence distinction is the analytic face of the infinite limit the limit tells us the *rate* of blow-up, which determines whether the accumulated area is finite or infinite.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. INFINITE LIMITS AND COMPARISON OF GROWTH RATES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When multiple functions have infinite limits at the same point, comparing which grows faster matters for computing limits of ratios and for improper integral convergence.
+
+  Standard hierarchies near a pole x = a:
+
+    Slowest growth:    ln|x - a|            (grows to -∞ slowly)
+    Algebraic:         1/|x - a|^p          (p > 0)
+    Exponential:       e^(1/|x - a|)       (grows fastest)
+
+  Within algebraic powers, smaller p grows slower:
+
+    1/|x - a|^0.5  <  1/|x - a|^1  <  1/|x - a|^2
+
+  Ratio limits that discriminate:
+
+    lim(x→a) (1/|x - a|^p) / (1/|x - a|^q)  =  ∞  if p > q,
+                                               0  if p < q,
+                                               1  if p = q.
+
+    The larger exponent dominates the *faster-growing* function is in the
+    denominator for the ratio to go to 0, and in the numerator for it to go to ∞.
+
+  Growth-rate comparisons are used in:
+
+    • Computing limits of ratios (deciding whether 0/0 or ∞/∞ occurs and
+      resolving it by L'Hôpital or by comparing growth rates directly).
+    • Comparison tests for improper integrals: if 0 ≤ f ≤ g near a and
+      ∫ g converges, then ∫ f converges.
+    • Asymptotic analysis: identifying the dominant term near a singular point.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. INFINITE LIMITS AND L'HÔPITAL'S RULE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+L'Hôpital's rule resolves indeterminate forms by differentiating. It applies directly to forms where an infinite limit is involved:
+
+  If lim(x→a) f(x) = ∞ and lim(x→a) g(x) = ∞, then
+
+    lim(x→a) f(x)/g(x)  =  lim(x→a) f'(x)/g'(x),   provided the latter exists.
+
+  Similarly, the 0/0 form: if both f and g approach 0, the same formula applies.
+
+  Example ∞/∞ form:
+    lim(x→0⁺) (1/x) / (1/x²)  numerator and denominator both → ∞.
+    Simplify first: (1/x) / (1/x²) = x² / x = x.
+    So lim(x→0⁺) x = 0. (No L'Hôpital needed algebraic simplification works.)
+
+  Example ∞/∞ form requiring L'Hôpital:
+    lim(x→0⁺) ln(x) / (1/x)  numerator → -∞, denominator → +∞.
+    Apply L'Hôpital: lim (1/x) / (-1/x²) = lim (1/x) · (-x²) = lim -x = 0.
+    So the limit is 0.
+
+  Example 0 · ∞ form (converted to 0/0 or ∞/∞):
+    lim(x→0⁺) x ln x.
+    Rewrite: x ln x = ln(x) / (1/x). Now numerator → -∞, denominator → +∞.
+    L'Hôpital: lim (1/x) / (-1/x²) = lim -x = 0.
+    So lim(x→0⁺) x ln x = 0.
+
+The ∞ forms are precisely where L'Hôpital's rule is used the rule's power is that it converts an indeterminate infinite limit into a ratio of derivatives, which may be easier to evaluate.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1:  Analyse f(x) = (x + 2)/(x² - 1) at its vertical asymptotes.
+
+  Step 1 Find zeros of denominator: x² - 1 = 0  ⇒  x = ±1.
+  Step 2 Check numerator at these points:
+    At x = 1:  x + 2 = 3 ≠ 0.  Vertical asymptote.
+    At x = -1: x + 2 = 1 ≠ 0.  Vertical asymptote.
+  Step 3 Sign analysis at x = 1:
+    Near x = 1: numerator ≈ 3 > 0, denominator ≈ 2(x - 1).
+    x → 1⁺:  denominator positive ⇒ +∞.
+    x → 1⁻:  denominator negative ⇒ -∞.
+  Step 4 Sign analysis at x = -1:
+    Near x = -1: numerator ≈ 1 > 0, denominator ≈ (x + 1)(-2) (since x - 1 ≈ -2).
+    x → -1⁺:  x + 1 positive, x - 1 negative ⇒ denominator negative ⇒ -∞.
+    x → -1⁻:  x + 1 negative, x - 1 negative ⇒ denominator positive ⇒ +∞.
+  Conclusion:  two vertical asymptotes at x = 1 and x = -1, with opposite-sign
+              one-sided limits at each.
+
+Problem 2:  Evaluate lim(x→2) 1/(x - 2)² · sin(x).
+
+  Step 1 The factor 1/(x - 2)² → +∞ as x → 2.
+  Step 2 The factor sin(x) → sin(2) ≈ 0.909 > 0.
+  Step 3 Product: +∞ · positive finite = +∞.
+  Conclusion:  lim(x→2) sin(x)/(x - 2)² = +∞.
+
+Problem 3:  Evaluate lim(x→0⁺) x² ln(x).
+
+  Direct substitution: 0 · (-∞) indeterminate.
+  Rewrite:  x² ln(x) = ln(x) / x^(-2).  Now numerator → -∞, denominator → +∞.
+  L'Hôpital:  lim (1/x) / (-2x^(-3)) = lim (1/x) · (x³/(-2)) = lim -x²/2 = 0.
+  Conclusion:  lim(x→0⁺) x² ln(x) = 0.
+
+Problem 4:  Determine whether ∫ from 0 to 1 1/x^(1/2) dx converges.
+
+  Infinite limit at x = 0:  1/x^(1/2) = x^(-1/2) → +∞ as x → 0⁺.
+  p = 1/2 < 1  ⇒  integral converges.
+  Verify:  ∫ from t to 1 x^(-1/2) dx = [2x^(1/2)] from t to 1 = 2 - 2√t.
+  As t → 0⁺:  limit = 2.  Converges to 2.
+
+Problem 5:  Classify the discontinuity of f(x) = (x² - 1)/(x - 1)² at x = 1.
+
+  Factor: (x - 1)(x + 1)/(x - 1)² = (x + 1)/(x - 1)  for x ≠ 1.
+  At x = 1: denominator behaves like (x - 1); numerator → 2.
+  Sign: x → 1⁺: (x - 1) positive, (x + 1) positive ⇒ +∞.
+        x → 1⁻: (x - 1) negative, (x + 1) positive ⇒ -∞.
+  Conclusion:  infinite discontinuity (vertical asymptote) at x = 1, with
+              opposite-sign one-sided limits.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITIONS
+  lim(x→a) f(x) = ∞   ⇔  ∀M > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ f(x) > M.
+  lim(x→a) f(x) = -∞  ⇔  ∀M > 0 ∃δ > 0: 0 < |x - a| < δ ⇒ f(x) < -M.
+
+  ONE-SIDED VERSIONS
+  lim(x→a⁺) f(x) = ∞  ⇔  ∀M > 0 ∃δ > 0: a < x < a + δ ⇒ f(x) > M.
+  lim(x→a⁻) f(x) = -∞ ⇔  ∀M > 0 ∃δ > 0: a - δ < x < a ⇒ f(x) < -M.
+
+  TWO-SIDED INFINITE LIMIT
+  lim(x→a) f(x) = ∞  ⇔  both one-sided limits are +∞.
+  lim(x→a) f(x) = -∞ ⇔  both one-sided limits are -∞.
+  If one-sided limits have opposite signs:  lim(x→a) f(x) does not exist.
+
+  VERTICAL ASYMPTOTE
+  x = a is a vertical asymptote of f  ⇔  at least one one-sided limit at a is ±∞.
+
+  RATIONAL FUNCTION AT A POLE P(x)/Q(x)
+  Find zeros of Q. For each zero a where P(a) ≠ 0:
+    Simple pole (x - a):    one-sided limits have opposite signs.
+    Even-order pole:        both one-sided limits have the same sign (that of P(a)/Q(a)).
+    Odd-order pole:         one-sided limits have opposite signs (like simple pole).
+  If P(a) = 0 as well: cancel the common factor; hole if fully cancelled, still
+    infinite limit (of reduced order) if partially cancelled.
+
+  SIGN ANALYSIS NEAR A POLE (P(a) ≠ 0)
+  Compute sign of P(a). Determine sign of Q(x) as x → a⁺ and as x → a⁻.
+    Sign of limit = (sign of P) / (sign of Q near a).
+
+  INFINITE LIMIT vs. LIMIT AT INFINITY
+  Infinite limit:     x → a (finite),  f → ±∞.       Vertical asymptote.
+  Limit at infinity:  x → ±∞ (infinite),  f → L.     Horizontal asymptote.
+
+  INFINITE DISCONTINUITY
+  Any point where at least one one-sided limit is ±∞.
+  Always non-removable cannot be repaired by redefining f(a).
+
+  VERTICAL TANGENT
+  f'(a) = ±∞ (in the extended sense, one-sided).
+    Both one-sided limits of f' agree in sign (or both are same infinite sign)
+    ⇒ vertical tangent.
+    One-sided limits are opposite infinities ⇒ cusp.
+    One-sided limits are finite-and-infinite ⇒ corner with vertical side.
+
+  IMPROPER INTEGRALS (SECOND KIND)
+  ∫ from a to b f(x) dx with f infinite at a (or b):
+    Define as  lim(t→a⁺) ∫ from t to b f(x) dx.
+    Converges if the limit is finite; diverges if ±∞ or does not exist.
+
+  P-TEST (SINGULARITY AT ENDPOINT)
+  ∫ from 0 to a 1/x^p dx  converges  ⇔  p < 1.
+  ∫ from 0 to a 1/x^p dx  diverges   ⇔  p ≥ 1.
+
+  INDETERMINATE FORMS INVOLVING ∞
+  ∞ - ∞,  ∞/∞,  0 · ∞  all require further analysis.
+  L'Hôpital:  if both f(x) and g(x) → 0 or both → ±∞, then
+              lim f(x)/g(x) = lim f'(x)/g'(x)  (when the latter exists).
+
+  GROWTH-RATE HIERARCHY NEAR A POLE (from slowest to fastest):
+  ln|x - a|  ≪  1/|x - a|^p (p > 0)  ≪  e^(1/|x - a|)
+  Within algebraic powers:  smaller p grows slower.
+
+  STANDARD EXAMPLES
+  lim(x→0⁺) 1/x = +∞       lim(x→0⁻) 1/x = -∞
+  lim(x→0) 1/x² = +∞       lim(x→0) -1/x² = -∞
+  lim(x→2⁺) 1/(x - 2) = +∞  lim(x→2⁻) 1/(x - 2) = -∞
+  lim(x→2) 3/(x - 2)² = +∞  lim(x→2) -3/(x - 2)² = -∞
+  lim(x→0⁺) √x · ln x = 0   (0 · ∞ form, L'Hôpital)
+  lim(x→0⁺) x² ln x = 0     (0 · ∞ form, L'Hôpital)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  An infinite limit describes unbounded growth of f(x) as x approaches a finite
+  number a. It is not a finite limit, and it is not a limit at infinity it is
+  a statement about the *behaviour* of a function near a singular point.
+
+The five operational truths:
+
+  1. Infinity is not a number it is a description of unbounded growth.
+       The notation lim(x→a) f(x) = ∞ is shorthand for the formal ε–M statement:
+       for every M > 0, there is a δ-neighborhood of a on which f(x) > M.
+       Treating ∞ as a number leads to indeterminate forms (∞ - ∞, ∞/∞, 0·∞),
+       which require algebraic manipulation or L'Hôpital's rule.
+
+  2. Vertical asymptotes are the geometric face of infinite limits.
+       The line x = a is a vertical asymptote exactly when at least one one-sided
+       limit at a is ±∞. Finding vertical asymptotes of a rational function
+       reduces to finding the zeros of the denominator that do not cancel with
+       the numerator.
+
+  3. One-sided analysis determines the sign.
+       For a pole at a where the numerator is nonzero, the sign of the limit
+       on each side is determined by the sign of the numerator divided by the
+       sign of the denominator near a. Even-order poles give same-sign limits;
+       odd-order poles give opposite-sign limits. This is the calculus version
+       of the sign chart.
+
+  4. Infinite limits classify discontinuities.
+       An infinite discontinuity is one where at least one one-sided limit is
+       ±∞. It is always non-removable no finite f(a) can repair it. This is
+       the most severe kind of discontinuity, and it is what rational functions
+       exhibit at their poles.
+
+  5. Infinite limits underlie improper integrals and vertical tangents.
+       An improper integral with a singularity at an endpoint is defined as a
+       limit of proper integrals. Its convergence depends on the *rate* of
+       blow-up: 1/x^p near 0 converges iff p < 1. The derivative f'(a) can
+       also be infinite producing vertical tangents (both one-sided limits
+       agree in sign) or cusps (they disagree).
+
+The distinction between an infinite limit (x → a, f → ±∞) and a limit at infinity
+(x → ±∞, f → L) is fundamental: the first identifies vertical asymptotes, the
+second identifies horizontal asymptotes. Both are essential tools of graphing
+and analysis, and both rest on the same limit framework but they answer
+opposite questions about the behaviour of a function.
   `,
   examples: [
-    "lim(x→0⁺) 1/x = ∞",
-    "lim(x→0⁻) 1/x = -∞",
-    "lim(x→0) 1/x² = ∞",
-    "lim(x→0) -1/x² = -∞",
-    "lim(x→2⁺) 1/(x-2) = ∞",
-    "lim(x→2⁻) 1/(x-2) = -∞",
-    "lim(x→2) 3/(x-2)² = ∞",
+    "lim(x→0⁺) 1/x = +∞; lim(x→0⁻) 1/x = -∞; lim(x→0) 1/x does not exist",
+    "lim(x→0) 1/x² = +∞ (both sides positive because x² > 0)",
+    "lim(x→0) -1/x² = -∞ (both sides negative because numerator is -1)",
+    "lim(x→2⁺) 1/(x-2) = +∞; lim(x→2⁻) 1/(x-2) = -∞ (simple pole, opposite signs)",
+    "lim(x→2) 3/(x-2)² = +∞ (even-order pole, same sign)",
+    "lim(x→2) -3/(x-2)² = -∞ (even-order pole with negative numerator)",
+    "Formal ε–M proof: lim(x→0) 1/x² = ∞ via δ = 1/√M",
+    "Formal ε–M proof: lim(x→2⁺) 1/(x-2) = ∞ via δ = 1/M",
+    "Vertical asymptote: x = a is a vertical asymptote iff at least one one-sided limit at a is ±∞",
+    "Rational function f(x) = (x+1)/(x-4): vertical asymptote at x = 4 (numerator 5 ≠ 0); +∞ from right, -∞ from left",
+    "Hole vs. asymptote: (x-2)²/(x-2) = x-2 for x ≠ 2 hole at x = 2, not asymptote",
+    "Partial cancellation: (x-2)/(x-2)² = 1/(x-2) still a vertical asymptote at x = 2",
+    "Infinite limit vs. limit at infinity: lim(x→0) 1/x² = ∞ (infinite limit) vs. lim(x→∞) 1/x = 0 (limit at infinity)",
+    "Infinite discontinuity: lim(x→2) 1/(x-2) = ±∞ on the two sides non-removable, cannot be repaired",
+    "Vertical tangent: f(x) = √x at 0 has f'(x) = 1/(2√x) → +∞ as x → 0⁺",
+    "Cusp: f(x) = x^(2/3) at 0 has f'(x) = (2/3)x^(-1/3) → +∞ on right, -∞ on left",
+    "Improper integral convergent: ∫ from 0 to 1 1/√x dx = 2 (p = 1/2 < 1)",
+    "Improper integral divergent: ∫ from 0 to 1 1/x dx diverges (p = 1)",
+    "P-test: ∫ from 0 to a 1/x^p dx converges iff p < 1",
+    "L'Hôpital for ∞/∞: lim(x→0⁺) ln(x)/(1/x) = lim (1/x)/(-1/x²) = lim -x = 0",
+    "0·∞ form: lim(x→0⁺) x ln x = lim ln(x)/(1/x) = lim -x = 0 (via L'Hôpital)",
+    "0·∞ form: lim(x→0⁺) x² ln x = 0 (via L'Hôpital after rewriting)",
+    "Sign analysis: 1/(x-3) → +∞ as x → 3⁺ (positive / small positive), -∞ as x → 3⁻ (positive / small negative)",
+    "Sign analysis with negative numerator: -2/(x-3) → -∞ as x → 3⁺, +∞ as x → 3⁻",
+    "Multiplicity analysis: f(x) = 1/(x-2)³ has opposite-sign infinite limits (odd-order pole)",
+    "Growth-rate comparison: 1/|x-a|^p grows faster than 1/|x-a|^q iff p > q",
+    "Full worked example: f(x) = (x+2)/(x²-1) has vertical asymptotes at x = ±1 with opposite-sign limits at each",
+    "Full worked example: lim(x→2) sin(x)/(x-2)² = +∞ (positive finite × +∞)",
+    "Indeterminate forms involving ∞: ∞-∞, ∞/∞, 0·∞ none can be computed directly",
   ],
 };
 

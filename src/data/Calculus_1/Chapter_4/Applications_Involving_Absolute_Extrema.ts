@@ -2,390 +2,993 @@
 
 const topic = {
   id: "applications-involving-absolute-extrema",
-  title: "Applications Involving Absolute Extrema",
+  title: "Applications Involving Absolute Extrema A Calculus Perspective",
   summary:
-    "Real-world optimization problems where we use absolute maximum and minimum values of a function to determine the greatest or smallest possible outcome, such as maximum area, minimum cost, or maximum profit.",
+    "Real-world optimisation problems in which the absolute maximum or minimum of a function on a closed interval determines the best or worst outcome: maximum area, minimum cost, maximum profit, maximum height, minimum distance, minimum surface area, and many others. This treatment develops the optimisation workflow (define variables, write the constraint, form the objective, restrict to a closed interval, apply the closed-interval method, interpret the result), the crucial distinction between the location of the extremum and the extremum value, why endpoints must always be checked, a set of fully-worked classical problems, the recognition strategies that identify which quantity to optimise, and the discipline of interpretation that turns a calculus computation into an actionable answer.",
   details: `
+Applications involving absolute extrema are the point of calculus where derivatives do real work. The closed-interval method differentiate, find critical numbers, evaluate at critical numbers and endpoints, compare is a complete algorithm. In applications, that algorithm is the engine that solves "what is the best possible outcome?" for any quantity expressible as a function of one variable on a closed interval.
 
-"image": "src/assets_2.3/185.png"
+The one-sentence idea:
+
+  An optimisation problem is a question about the greatest or smallest value of
+  a quantity; the closed-interval method answers it.
+
+The one-workflow summary:
+
+  Define variables → write the constraint → form the objective function →
+  determine the domain → differentiate → find critical numbers → evaluate
+  at critical numbers and endpoints → compare → interpret in context.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 1. WHAT IS AN ABSOLUTE MAXIMUM?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An absolute maximum is the highest value that a function attains over its entire domain or over a specified interval. In practical terms, if you are measuring something like profit, area, or height, the absolute maximum represents the best possible outcome the largest profit, the largest area, or the greatest height. Mathematically, for a function f defined on a set D, the absolute maximum occurs at a point c in D if f(c) is greater than or equal to every other value f(x) for all x in D. This means no other point in the domain produces a larger output. The absolute maximum is a global property; it is not just about being larger than nearby points (which would be a local maximum), but about being the largest of all. In optimization problems, finding the absolute maximum is often the primary goal, whether it is to maximize revenue, yield, or efficiency.
+An absolute maximum of a function f on a set D is the highest value the function attains on D. Formally:
 
-Suppose a function is defined on an interval [a, b].
+  f has an absolute maximum at c ∈ D if:
+    f(c) ≥ f(x)   for every x ∈ D.
 
-The function f(x) has an absolute maximum at x = c if:
-  f(c) ≥ f(x)
+  The value f(c) is the absolute maximum value, and c is a location where
+  the maximum is attained.
 
-for every x in the domain.
+Key points:
 
-In simpler terms:
-  The absolute maximum is the highest output value of the function over the 
-  entire interval being considered.
+  • The absolute maximum is *global* no point in the domain produces a
+    larger output. This is stronger than a local maximum, which requires only
+    that f(c) be ≥ all nearby values.
 
-For example:
-  f(x) = -x² + 4 on the interval [-3, 3].
+  • The maximum *value* is unique: there is only one largest value of a
+    function on a set. But the *location* need not be unique the maximum
+    value can be attained at several different points.
 
-  The graph reaches its highest point at x = 0.
+  • In applications, the absolute maximum is the "best possible outcome":
+    the largest area, the highest profit, the greatest height, the maximum
+    volume, the greatest efficiency.
 
-  Therefore, f(0) = 4 is the absolute maximum value.
+  • The maximum must occur somewhere on the domain. If the domain is a
+    closed interval [a, b] and f is continuous, the Extreme Value Theorem
+    guarantees that the maximum exists (see §3).
+
+Example: f(x) = −x² + 4 on [−3, 3].
+
+  The graph is a downward-opening parabola with vertex at x = 0.
+  f(0) = 4.
+  f(−3) = f(3) = −5.
+  f(1) = 3, f(−1) = 3, etc.
+
+  So f(x) ≤ 4 for all x in [−3, 3], with equality at x = 0.
+  Absolute maximum value = 4, attained at x = 0.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 2. WHAT IS AN ABSOLUTE MINIMUM?
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-An absolute minimum is the lowest value that a function attains over its entire domain or interval. It corresponds to the worst-case scenario in many applications the smallest profit, the least cost, or the minimum distance. For a function f on a set D, the absolute minimum occurs at a point c if f(c) is less than or equal to every other value f(x) for all x in D. Like the absolute maximum, it is a global property: no point in the domain produces a smaller output. In optimization problems, we often seek to minimize costs, materials, or time, so finding the absolute minimum is crucial. The absolute minimum can occur at interior critical points or at the endpoints of a closed interval, so a thorough search is necessary.
+An absolute minimum of f on D is the lowest value the function attains on D. Formally:
 
-A function f(x) has an absolute minimum at x = c if:
-  f(c) ≤ f(x)
+  f has an absolute minimum at c ∈ D if:
+    f(c) ≤ f(x)   for every x ∈ D.
 
-for every x in the domain.
+  The value f(c) is the absolute minimum value, and c is a location where
+  the minimum is attained.
 
-In simple terms:
-  The absolute minimum is the lowest output value of the function over the 
-  entire interval.
+Key points:
 
-For f(x) = -x² + 4 on [-3, 3]:
-  f(-3) = f(3) = -5
+  • The absolute minimum is *global* no point in the domain produces a
+    smaller output.
 
-Therefore, the absolute minimum is -5.
+  • In applications, the absolute minimum is the "worst-case scenario" (if
+    we want to avoid it) or the "best case" (if we want to minimise something
+    like cost or distance). The word "minimum" usually refers to the smaller
+    of two possible extremes; in optimisation, "minimise" means "find the
+    smallest value of the objective."
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Like the maximum, the minimum value is unique, but its location need not
+    be.
 
-3. WHY ABSOLUTE EXTREMA ARE IMPORTANT IN APPLICATIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Example: f(x) = −x² + 4 on [−3, 3].
 
-In real-world problems, we rarely study functions for their own sake; we use them to make decisions. The power of calculus lies in its ability to find optimal solutions the best or worst outcomes under given constraints. For instance, a business wants to maximize profit, a farmer wants to maximize crop yield, an engineer wants to minimize material usage, and a logistics company wants to minimize delivery time. All these problems can be modeled mathematically: we define a function that represents the quantity we care about (profit, cost, area, etc.) and then find its absolute maximum or minimum over a feasible domain. This process from a real-world situation to a mathematical function and then to an optimal value is the essence of optimization. Absolute extrema provide the answers that guide practical decisions. Without this method, we would have to rely on guesswork or trial and error, which is inefficient and often impossible.
+  f(−3) = f(3) = −5.
+  f(0) = 4.
+  The function's values lie in [−5, 4].
 
-In real-world problems, we usually aren't simply interested in the function itself.
+  So f(x) ≥ −5 for all x, with equality at x = −3 and x = 3.
+  Absolute minimum value = −5, attained at x = −3 and x = 3.
 
-Instead, we want to answer questions such as:
-  • What dimensions produce the largest possible area?
-  • What production level gives the greatest profit?
-  • What amount of material produces the smallest cost?
-
-These questions are optimization problems.
-
-The general idea is:
-  Real-world problem → Mathematical model → Function → Absolute extrema
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-4. THE CLOSED INTERVAL METHOD
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The closed interval method is the standard technique for finding absolute extrema when the function is continuous on a closed interval [a, b]. The Extreme Value Theorem guarantees that such a function will attain both an absolute maximum and an absolute minimum somewhere in that interval. The method is systematic: first, find all critical numbers inside the interval points where the derivative is zero or does not exist. Second, evaluate the function at each of these critical numbers and at the endpoints a and b. Third, compare these values. The largest value is the absolute maximum, and the smallest is the absolute minimum. This method works because absolute extrema can only occur at critical points or at the endpoints; there is no other possibility. It is reliable and relatively simple, making it the go-to approach for optimization problems with a closed and bounded domain.
-
-When a continuous function is defined on a closed interval [a, b], the Extreme Value Theorem tells us that the function must have both an absolute maximum and an absolute minimum.
-
-To find them, use the following procedure.
-
-Step 1: Find the derivative
-  Calculate f'(x).
-
-Step 2: Find the critical numbers
-  Solve f'(x) = 0 and identify points where f'(x) does not exist, provided they are in the domain.
-
-Step 3: Include the endpoints
-  Evaluate the function at x = a and x = b.
-
-Step 4: Evaluate the function at every candidate
-  Calculate f(a), f(b), and f(c₁), f(c₂), ... for all critical numbers cᵢ.
-
-Step 5: Compare the values
-  The largest value is the absolute maximum.
-  The smallest value is the absolute minimum.
+Note: this function has no interior minimum (the vertex is a maximum).
+The minimum occurs at both endpoints.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. APPLICATION EXAMPLE: MAXIMUM AREA
+3. WHY EXTREMA MATTER THE OPTIMISATION FRAME
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-One of the classic applications of absolute extrema is maximizing the area of a rectangle given a fixed perimeter. This problem illustrates how to use calculus to find the optimal dimensions. Suppose you have 40 meters of fencing to enclose a rectangular field. You want to know the width and length that give the largest possible area. We set up variables, use the perimeter constraint to express one variable in terms of the other, and then form the area function. The domain is constrained by the fact that dimensions cannot be negative and the perimeter is fixed. Applying the closed interval method differentiating, finding the critical number, and checking endpoints reveals that a square gives the maximum area. This result is intuitive but also mathematically proven. Such problems appear in many fields, from agriculture to architecture, where efficient use of materials is essential.
+In applications, we rarely study functions for their own sake. We study them to make decisions:
 
-Suppose you have 40 meters of fencing and want to build a rectangular enclosure.
+  • A business wants to maximise profit.
+  • A manufacturer wants to minimise cost per unit.
+  • An engineer wants to minimise material used for a fixed strength.
+  • A farmer wants to maximise crop yield for a fixed plot area.
+  • A logistics planner wants to minimise delivery time.
+  • A physicist wants to maximise the range of a projectile.
+  • A packaging designer wants to minimise surface area for a fixed volume.
 
-What dimensions give the maximum possible area?
+Every one of these questions can be modelled as an optimisation problem finding the absolute maximum or minimum of a function on a specific domain. The closed-interval method answers all of them, provided the domain is a closed interval and the function is continuous.
 
-Step 1: Define the variables
+The full workflow:
 
-"image": "src/assets_2.3/186.png"
+  Real-world question
+        ↓
+  Identify the quantity to optimise (objective)
+        ↓
+  Define variables for the unknowns
+        ↓
+  Write the constraint (the given relationship between variables)
+        ↓
+  Express the objective as a function of one variable
+        ↓
+  Determine the domain of that variable
+        ↓
+  Apply the closed-interval method
+        ↓
+  Interpret the result in the original problem
 
-Step 2: Create the area function
-
-"image": "src/assets_2.3/187.png"
-
-Step 3: Differentiate
-
-"image": "src/assets_2.3/188.png"
-
-Step 4: Evaluate the candidates
-
-"image": "src/assets_2.3/189.png"
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-6. APPLICATION EXAMPLE: MINIMUM COST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Cost minimization is a frequent objective in business and manufacturing. Given a cost function that depends on the number of units produced, we want to find the production level that yields the lowest total cost. For example, if C(x) = x² - 20x + 150, where x is the number of units produced, and production is constrained to the interval [0, 20], we can find the minimum cost by applying the closed interval method. Differentiating gives C'(x) = 2x - 20, so the critical number is x = 10. Evaluating the endpoints and the critical point, we find that the minimum cost is 50, occurring at x = 10. This type of analysis helps companies set production targets to minimize expenses, which is vital for profitability. It also illustrates that the minimum cost may occur at an interior point, not just at the boundaries.
-
-Suppose a company wants to produce x units of a product.
-
-The cost function is:
-  C(x) = x² - 20x + 150
-
-Suppose production is restricted to:
-  0 ≤ x ≤ 20
-
-We want to determine the minimum cost.
-
-Step 1: Differentiate
-
-"image": "src/assets_2.3/190.png"
-
-Step 2: Check the endpoints
-
-"image": "src/assets_2.3/191.png"
+This workflow turns a word problem into a calculus computation. Every step is essential especially the interpretation step, which is often skipped and yet is what makes the answer useful.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-7. APPLICATION EXAMPLE: MAXIMUM PROFIT
+4. THE CLOSED-INTERVAL METHOD A QUICK RECAP
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Profit maximization is a fundamental goal in economics. Profit is defined as revenue minus cost, and we often want to find the production level that maximizes profit. For instance, if revenue is R(x) = 100x - x² and cost is C(x) = 20x + 100, then profit P(x) = R(x) - C(x) = -x² + 80x - 100. With a domain of [0, 80] (since revenue becomes negative beyond 80), we differentiate: P'(x) = -2x + 80, so the critical point is x = 40. Evaluating P(0), P(40), and P(80) shows that the maximum profit is 1500 at x = 40. This analysis is crucial for businesses to determine optimal output levels. It also demonstrates that the maximum profit can occur at a critical point, not necessarily at an endpoint, but we still need to check endpoints to be sure. This example is a classic application of absolute extrema in economics.
+The method was developed in detail in the dedicated topic. For applications, the essential points are:
 
-Absolute extrema are also commonly used in business.
+  HYPOTHESES
+    f must be continuous on a closed interval [a, b].
 
-Suppose revenue is:
-  R(x) = 100x - x²
+  EVT GUARANTEE
+    Under those hypotheses, f has both an absolute maximum and an absolute
+    minimum on [a, b].
 
-and cost is:
-  C(x) = 20x + 100
+  PROCEDURE
+    Step 1 Find f'(x).
+    Step 2 Find all critical numbers in (a, b): solve f'(x) = 0 and
+             identify points where f'(x) does not exist.
+    Step 3 Evaluate f at all critical numbers.
+    Step 4 Evaluate f at both endpoints: f(a) and f(b).
+    Step 5 Compare. The largest value is the absolute maximum; the
+             smallest is the absolute minimum.
+    Step 6 Report both the value and the location.
 
-Profit is defined as:
-  P(x) = R(x) - C(x)
+For applications, the additional steps are:
 
-Therefore:
-  P(x) = (100x - x²) - (20x + 100)
+  Step 0 Set up the objective function and domain (the modelling step).
 
-Simplify:
-  P(x) = -x² + 80x - 100
+  Step 7 Interpret in context: state what the optimum value means in terms
+           of the original problem (units, dimensions, quantities, etc.).
 
-Suppose:
-  0 ≤ x ≤ 80
-
-Differentiate:
-  P'(x) = -2x + 80
-
-Set equal to zero:
-  -2x + 80 = 0
-
-Thus:
-  x = 40
-
-Now evaluate:
-  P(0) = -100
-  P(40) = -(40)² + 80(40) - 100
-  P(40) = -1600 + 3200 - 100
-  P(40) = 1500
-  P(80) = -100
-
-Therefore:
-  P_max = 1500
-
-The company achieves its maximum profit when it produces:
-  40 units
+The modelling and interpretation steps are what make applications different from pure-function problems. Everything else is the same computation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. APPLICATION EXAMPLE: MAXIMUM HEIGHT
+5. WORKED EXAMPLE MAXIMUM AREA (FENCING)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The motion of projectiles is a common application of absolute extrema in physics. When an object is thrown upward, its height as a function of time is a quadratic function with a maximum at the vertex. For example, h(t) = -16t² + 64t + 5 models the height (in feet) of a ball thrown from an initial height of 5 feet with initial velocity 64 ft/s. The coefficient of t² is negative, so the parabola opens downward, and the maximum occurs at the vertex. By differentiating, we get h'(t) = -32t + 64, which yields t = 2 seconds. Substituting back gives h(2) = 69 feet. This maximum height is the absolute maximum of the function over the time interval until the ball hits the ground (t ≥ 0). Such problems are essential in sports, engineering, and any field involving projectile motion.
+The original file left this problem with steps but no computations. Here is the full solution.
 
-Suppose the height of a ball is modeled by:
-  h(t) = -16t² + 64t + 5
+Problem: 40 metres of fencing is to enclose a rectangular field. What dimensions maximise the enclosed area?
 
-Here:
-  t = time in seconds
-  h(t) = height in feet
+  Step 1 Define variables.
+    Let x = one side of the rectangle (metres).
+    Let y = the adjacent side of the rectangle (metres).
+    Let A = the area (square metres) the quantity to maximise.
 
-We want to determine the maximum height.
+  Step 2 Write the constraint.
+    The fencing covers the perimeter of the rectangle:
+      2x + 2y = 40.
 
-Differentiate:
-  h'(t) = -32t + 64
+    Solve for y:
+      y = (40 − 2x) / 2 = 20 − x.
 
-Set equal to zero:
-  -32t + 64 = 0
+  Step 3 Express the objective as a function of one variable.
+    A = x · y = x(20 − x) = 20x − x².
 
-Therefore:
-  t = 2
+    So the objective function is A(x) = 20x − x², depending only on x.
 
-Evaluate:
-  h(2) = -16(2)² + 64(2) + 5
-  h(2) = -64 + 128 + 5
-  h(2) = 69
+  Step 4 Determine the domain.
+    Since x and y are lengths, both must be non-negative:
+      x ≥ 0 and y ≥ 0.
+      y ≥ 0 means 20 − x ≥ 0, i.e. x ≤ 20.
 
-Therefore, the ball reaches a maximum height of:
-  69 feet
+    So x ∈ [0, 20]. The domain is the closed interval [0, 20].
 
-at:
-  2 seconds
+  Step 5 Differentiate.
+    A'(x) = 20 − 2x.
 
-Notice the distinction:
-  • t = 2 is the location/input where the maximum occurs.
-  • 69 feet is the absolute maximum value.
+  Step 6 Find critical numbers.
+    A'(x) = 0 ⇒ 20 − 2x = 0 ⇒ x = 10.
+    x = 10 is in (0, 20). ✓
+    A' is defined everywhere (polynomial), so no non-differentiability
+    critical numbers.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 7 Evaluate at critical numbers and endpoints.
 
-9. IMPORTANT DISTINCTION: MAXIMUM POINT VS. MAXIMUM VALUE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    A(0)  = 20(0) − 0² = 0.            (degenerate: zero-width rectangle)
+    A(10) = 20(10) − 10² = 200 − 100 = 100.
+    A(20) = 20(20) − 20² = 400 − 400 = 0.   (degenerate: zero-height rectangle)
 
-It is crucial to distinguish between the input where the extremum occurs and the extremum value itself. In many optimization problems, we need to report both: the value of the variable that produces the optimal outcome and the optimal outcome itself. For example, if f(3) = 10 is the absolute maximum, then the absolute maximum value is 10, and it occurs at x = 3. The point on the graph is (3, 10). Confusing these can lead to incorrect conclusions, especially when interpreting the result in context. When you solve a problem, always state clearly what the variable represents and what the function value represents. For instance, "The maximum area is 100 square meters, achieved when the width and length are both 10 meters." This clarity ensures that the answer is meaningful and actionable.
+  Step 8 Compare.
 
-This is one of the most important concepts.
+    Maximum area = 100 m², at x = 10.
+    Minimum area = 0 m², at x = 0 or x = 20 (degenerate cases).
 
-Suppose f(3) = 10 is the largest value of the function.
+  Step 9 Interpret.
 
-Then:
-  • Absolute maximum value: 10
-  • Where the maximum occurs: x = 3
-  • Absolute maximum point: (3, 10)
+    At x = 10, y = 20 − 10 = 10.
 
-So don't confuse:
-  x = 3
-with:
-  f(3) = 10
+    So the rectangle should be a 10 m × 10 m square to maximise the enclosed
+    area. The maximum area is 100 m².
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Structural observations:
 
-10. WHY ENDPOINTS MUST BE CHECKED
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • The maximum occurs at an *interior* critical point (x = 10), not at an
+    endpoint. The endpoints give the minimum (degenerate rectangles).
 
-A common mistake in optimization is to find the critical points where the derivative is zero and assume those are the only candidates for extrema. However, on a closed interval, the endpoints are always candidates and must be evaluated. For instance, consider f(x) = x³ - 3x on [-2, 2]. The derivative is f'(x) = 3x² - 3, which gives critical numbers x = ±1. But evaluating the function at the endpoints gives f(-2) = -2 and f(2) = 2, while f(-1) = 2 and f(1) = -2. Thus the absolute maximum is 2, occurring at both x = -1 and x = 2, and the absolute minimum is -2, occurring at x = 1 and x = -2. Notice that the maximum at x = 2 is an endpoint, not a critical point. If we had ignored endpoints, we would have missed the maximum at x = 2. Therefore, the closed interval method always includes endpoints as part of the candidate set. This is not optional; it is mandatory for correct results.
+  • The answer that the square maximises area for a given perimeter is a
+    classical result (the "isoperimetric inequality" for rectangles). The
+    calculus computation reproduces it.
 
-A common mistake is to find f'(x) = 0 and stop.
+  • The constraint reduction (using y = 20 − x) was essential. Without it,
+    we would have had two variables and no way to apply the closed-interval
+    method.
 
-That is not enough when working on a closed interval.
-
-For example:
-  f(x) = x³ - 3x on [-2, 2]
-
-The derivative is:
-  f'(x) = 3x² - 3
-
-Set equal to zero:
-  3x² - 3 = 0
-
-Thus:
-  x = ±1
-
-But we must also check:
-  x = -2, x = 2
-
-So the complete candidate list is:
-  -2, -1, 1, 2
-
-We evaluate the function at all four points.
-
-This is why the absolute extrema procedure always includes the endpoints.
+  • The domain came from the physical constraint that lengths are
+    non-negative. Ignoring this constraint (working on x ∈ ℝ) would have
+    given a maximum at x = 10 but no endpoints and would have missed the
+    fact that the physical domain is bounded.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. GENERAL STRATEGY FOR APPLICATIONS
+6. WORKED EXAMPLE MINIMUM COST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Solving optimization problems involves a systematic approach that translates a real-world scenario into a mathematical framework. The first step is to identify the quantity to be optimized (maximized or minimized). Then, assign a variable to represent a key unknown. Use any given constraints to express other quantities in terms of that variable, and write the objective function the function whose extrema we seek. It is essential to determine the domain of the objective function, which is often a closed interval based on physical limits. Then, apply the closed interval method: differentiate, find critical numbers, evaluate the function at those numbers and at the endpoints, and compare. Finally, interpret the results in the context of the original problem. This strategy works for a wide variety of applications, from geometry to economics to physics. With practice, it becomes a reliable routine for solving optimization problems.
+Problem: a company's cost of producing x units is
 
-When solving an application involving absolute extrema, you can follow this structure:
+  C(x) = x² − 20x + 150,
 
-1. Identify what you are trying to maximize or minimize
-  Examples: Area, Volume, Profit, Cost, Distance, Height
+with production restricted to 0 ≤ x ≤ 20. What production level minimises cost?
 
-2. Define a variable
-  For example: x = width
+  Step 1 Objective function and domain.
+    C(x) = x² − 20x + 150, on [0, 20].
 
-3. Use the given information
-  Turn the conditions of the problem into an equation.
+  Step 2 Differentiate.
+    C'(x) = 2x − 20.
 
-4. Write the objective function
-  Create the function you want to maximize or minimize:
-    A(x), V(x), P(x), C(x), ...
+  Step 3 Find critical numbers.
+    C'(x) = 0 ⇒ 2x − 20 = 0 ⇒ x = 10.
+    x = 10 is in (0, 20). ✓
 
-5. Determine the domain
-  This is extremely important.
-  For example: 0 ≤ x ≤ 20
+  Step 4 Evaluate.
 
-6. Differentiate
-  Find f'(x)
+    C(0)  = 0 − 0 + 150 = 150.
+    C(10) = 100 − 200 + 150 = 50.
+    C(20) = 400 − 400 + 150 = 150.
 
-7. Find critical numbers
-  Solve f'(x) = 0 and check where f'(x) is undefined.
+  Step 5 Compare.
+    Minimum cost = 50, at x = 10.
+    Maximum cost = 150, at x = 0 and x = 20.
 
-8. Check endpoints
-  Evaluate the function at every endpoint.
+  Step 6 Interpret.
+    The company minimises cost by producing 10 units, at a total cost of 50.
 
-9. Compare all values
-  Largest value: Absolute Maximum
-  Smallest value: Absolute Minimum
+Structural observations:
 
-10. Interpret the answer
-  Always return to the original problem.
-  Don't just say: x = 10
-  Instead explain what x = 10 means.
+  • The minimum occurs at the interior critical point x = 10. The endpoints
+    give the maximum cost (because the parabola opens upward, so the vertex
+    is the minimum and the endpoints are higher).
 
-  For example:
-    "Therefore, the rectangular enclosure has a maximum area when its 
-     width and length are both 10 meters."
+  • This illustrates a general pattern: for a convex cost function (upward-
+    opening parabola), the minimum is at the vertex, and the endpoints give
+    the maximum. For a concave function (downward-opening), the reverse.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • The cost function C(x) = x² − 20x + 150 has both a fixed-cost component
+    (150) and a variable-cost component (x² − 20x). The variable component
+    has a minimum at x = 10, where marginal cost 2x − 20 equals zero.
 
-12. COMMON APPLICATIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Absolute extrema are not limited to abstract functions; they appear in nearly every field that uses quantitative analysis. In geometry, we maximize area or volume given fixed perimeters or surface areas. In business, we maximize profit or revenue and minimize cost. In physics, we maximize height or range of projectiles. In engineering, we minimize material usage or energy consumption. In economics, we find optimal production levels. In logistics, we minimize distance or time. In agriculture, we maximize crop yield. In packaging, we minimize surface area for a given volume. The list is extensive. Each application follows the same pattern: define a function, find its absolute extrema on a feasible domain, and interpret the result. Mastering this skill equips you to solve practical problems across many disciplines. The examples provided in this topic are a small sample of the vast array of possible applications.
-
-"image": "src/assets_2.3/192.png"
+  • The minimisation is *interior* this is typical of cost-minimisation
+    problems with convex costs. Endpoint minima occur when the function is
+    monotone (always decreasing on the interval) or when the cost has a
+    different shape.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. KEY IDEA TO REMEMBER
+7. WORKED EXAMPLE MAXIMUM PROFIT
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The overarching concept is that applications involving absolute extrema are optimization problems. We take a real-world situation, represent it mathematically with a function, and then use calculus to find the function's absolute maximum or minimum. The process is a bridge between abstract derivatives and concrete decisions. The key steps are: define variables, establish a constraint, write the objective function, determine its domain, find critical numbers, evaluate endpoints, compare, and interpret. The most common mistake is forgetting to check endpoints, so always include them. Also, remember the distinction between the location of the extremum and the extremum value. With practice, you will be able to recognize optimization problems and solve them confidently. This skill is one of the most practical and rewarding applications of calculus.
+Problem: a company's revenue and cost functions are
 
-The most important idea is:
+  R(x) = 100x − x²,   C(x) = 20x + 100.
 
-  Applications involving absolute extrema are optimization problems.
+What production level maximises profit, on 0 ≤ x ≤ 80?
 
-We take a real-world situation, translate it into a mathematical function, and then use calculus to find its greatest or smallest possible value.
+  Step 1 Objective function.
+    Profit P(x) = R(x) − C(x) = (100x − x²) − (20x + 100)
+                 = −x² + 80x − 100.
 
-The overall process is:
+    Domain: [0, 80].
 
-  Problem → Variables → Constraint → Objective Function → Domain → 
-  f'(x) → Critical Numbers → Endpoints → Compare → Interpret
+  Step 2 Differentiate.
+    P'(x) = −2x + 80.
 
-Quick memory rule:
-  Maximum = highest possible output.
-  Minimum = lowest possible output.
-  Critical points + endpoints = candidates for absolute extrema on a closed interval.
+  Step 3 Find critical numbers.
+    P'(x) = 0 ⇒ −2x + 80 = 0 ⇒ x = 40.
+    x = 40 is in (0, 80). ✓
 
-This topic is essentially the bridge between derivatives and real-world optimization: instead of simply calculating a derivative, you use the derivative to make a practical decision about the best or worst possible outcome.
+  Step 4 Evaluate.
+
+    P(0)  = −0 + 0 − 100 = −100.       (loss at zero production fixed costs)
+    P(40) = −1600 + 3200 − 100 = 1500.
+    P(80) = −6400 + 6400 − 100 = −100.
+
+  Step 5 Compare.
+    Maximum profit = 1500, at x = 40.
+    Minimum profit = −100, at x = 0 and x = 80.
+
+  Step 6 Interpret.
+    The company maximises profit by producing 40 units, with a profit of
+    1500.
+
+Structural observations:
+
+  • This is the classic "marginal revenue = marginal cost" optimum:
+    P'(x) = R'(x) − C'(x) = 0 ⇒ R'(x) = C'(x).
+    R'(x) = 100 − 2x, C'(x) = 20. Setting equal: 100 − 2x = 20 ⇒ x = 40.
+
+  • The domain [0, 80] is determined by the requirement that revenue be
+    non-negative: R(x) = 100x − x² = x(100 − x) ≥ 0 for x ∈ [0, 100]. The
+    problem restricts to [0, 80], possibly for production-capacity reasons,
+    but the maximum at x = 40 is comfortably inside.
+
+  • The negative profit at the endpoints illustrates the reality of fixed
+    costs: producing zero units still incurs costs (100), and producing at
+    maximum capacity loses money because the marginal revenue is negative
+    at x = 80 (R'(80) = 100 − 160 = −60, while marginal cost is 20).
+
+  • The profit function is concave (coefficient of x² is negative), so the
+    critical point is a maximum. The endpoint check confirms that the
+    interior maximum is absolute.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+8. WORKED EXAMPLE MAXIMUM HEIGHT (PROJECTILE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: a ball is thrown upward, and its height (in feet) after t seconds is
+
+  h(t) = −16t² + 64t + 5.
+
+What is the maximum height, and when does it occur?
+
+  Step 1 Domain.
+    The ball is in the air for some time interval. The physics question asks
+    for the maximum height during flight; the domain is [0, t_ground], where
+    t_ground is the time when h(t) = 0 (the ball hits the ground).
+
+    Solve −16t² + 64t + 5 = 0:
+      16t² − 64t − 5 = 0
+      t = [64 ± √(4096 + 320)] / 32
+        = [64 ± √4416] / 32
+        ≈ [64 ± 66.46] / 32.
+
+    Positive root: t ≈ (64 + 66.46)/32 ≈ 4.077 seconds.
+
+    So domain ≈ [0, 4.077].
+
+  Step 2 Differentiate.
+    h'(t) = −32t + 64.
+
+  Step 3 Find critical numbers.
+    h'(t) = 0 ⇒ −32t + 64 = 0 ⇒ t = 2.
+    t = 2 is in (0, 4.077). ✓
+
+  Step 4 Evaluate.
+
+    h(0)     = 5.
+    h(2)     = −16(4) + 64(2) + 5 = −64 + 128 + 5 = 69.
+    h(4.077) ≈ 0 (by definition of the ground time).
+
+  Step 5 Compare.
+    Maximum height = 69 feet, at t = 2 seconds.
+
+  Step 6 Interpret.
+    The ball reaches its maximum height of 69 feet exactly 2 seconds after
+    it is thrown. It then falls back to the ground at about 4.08 seconds.
+
+Structural observations:
+
+  • The maximum occurs at the vertex of the parabola, t = 2. This is where
+    the vertical velocity h'(t) equals zero the moment the ball stops
+    rising and begins to fall.
+
+  • The distinction between location and value is crucial here:
+    • t = 2 seconds is the *time* of maximum height.
+    • 69 feet is the *maximum height value*.
+
+  • The initial conditions are visible in the function:
+    • h(0) = 5 ft the ball is released from a height of 5 ft.
+    • h'(0) = 64 ft/s the initial upward velocity.
+    • h''(t) = −32 ft/s² the acceleration due to gravity (in imperial units).
+
+  • The same function's derivative h'(t) = −32t + 64 is the vertical velocity.
+    Its zero at t = 2 is exactly the moment when the ball stops rising.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+9. WORKED EXAMPLE MINIMUM SURFACE AREA (PACKAGING)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: a closed rectangular box is to have a square base and volume 64 cm³. What dimensions minimise the surface area (and hence the material required)?
+
+  Step 1 Define variables.
+    Let x = side of the square base (cm).
+    Let h = height of the box (cm).
+    Let S = surface area (cm²) the quantity to minimise.
+
+  Step 2 Constraint.
+    Volume: V = x²h = 64.
+
+    Solve for h:
+      h = 64/x².
+
+  Step 3 Objective.
+    Surface area of a closed box: top + bottom + 4 sides.
+
+      S = 2x² + 4xh = 2x² + 4x(64/x²) = 2x² + 256/x.
+
+    So S(x) = 2x² + 256/x, depending only on x.
+
+  Step 4 Domain.
+    x > 0 (physical side must be positive). The domain is (0, ∞), which is
+    not closed. We will need to argue about the endpoints via limits.
+
+  Step 5 Differentiate.
+    S'(x) = 4x − 256/x².
+
+  Step 6 Critical numbers.
+
+    S'(x) = 0 ⇒ 4x = 256/x² ⇒ 4x³ = 256 ⇒ x³ = 64 ⇒ x = 4.
+
+    x = 4 is in (0, ∞). ✓
+
+  Step 7 Behaviour at the boundaries of the domain.
+    As x → 0⁺, S(x) → ∞ (the box becomes infinitely tall and thin).
+    As x → ∞, S(x) → ∞ (the box becomes infinitely flat and wide).
+
+    So S has a minimum in the interior, and the minimum is achieved at x = 4.
+
+  Step 8 Evaluate.
+
+    S(4) = 2(16) + 256/4 = 32 + 64 = 96 cm².
+
+  Step 9 Interpret.
+
+    At x = 4, h = 64/16 = 4.
+
+    So the optimal box is a 4 cm × 4 cm × 4 cm cube, with surface area 96 cm².
+
+Structural observations:
+
+  • The domain (0, ∞) is open, so the EVT does not directly apply. The
+    minimum is established by the boundary behaviour: since S → ∞ at both
+    ends of the domain and has a single critical point in the interior, the
+    interior critical point must be the minimum.
+
+  • The result (the cube minimises surface area for a given volume) is the
+    3D analogue of the square-maximises-area result. It is also the classical
+    isoperimetric-type answer.
+
+  • The technique of "argue by limits at the boundary" is common in
+    applications when the natural domain is open. It is a variant of the
+    closed-interval method extended to intervals with infinite limits.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. THE DISTINCTION BETWEEN LOCATION AND VALUE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In every application, the answer has two parts:
+
+  LOCATION the value of the independent variable that produces the
+             extremum.
+  VALUE    the extremum value itself (the optimal outcome).
+
+These are different, and both are needed.
+
+Example: f(3) = 10 is the absolute maximum.
+
+  • Location: x = 3.
+  • Value: 10.
+  • Point on the graph: (3, 10).
+
+In an application, the two parts typically have different units:
+
+  • Fencing problem (§5): location = 10 m (side length); value = 100 m²
+    (area). The location is a dimension, the value is an area.
+
+  • Cost problem (§6): location = 10 units (production level); value = 50
+    dollars (cost). Different units.
+
+  • Profit problem (§7): location = 40 units; value = 1500 dollars.
+
+  • Projectile problem (§8): location = 2 seconds (time); value = 69 feet
+    (height). One is a time, the other a length.
+
+  • Packaging problem (§9): location = 4 cm (side length); value = 96 cm²
+    (surface area).
+
+Confusing the two produces nonsense:
+
+  "The maximum profit is 40" WRONG (40 is the number of units;
+    profit is 1500).
+
+  "The maximum area occurs at 100" WRONG (100 is the area; it occurs
+    at x = 10).
+
+The discipline: always report both, and always state the units.
+
+  "The maximum area is 100 m², attained when the rectangle is 10 m × 10 m."
+
+This is the complete, correct answer.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WHY ENDPOINTS MUST BE CHECKED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The single most common error in optimisation applications: solving f'(x) = 0, finding the critical points, and stopping. Endpoints are always candidates, and they are often where the optimum occurs.
+
+Example: f(x) = x³ − 3x on [−2, 2].
+
+  f'(x) = 3x² − 3 = 3(x − 1)(x + 1).
+  Critical numbers: x = −1 and x = 1.
+  Endpoints: x = −2 and x = 2.
+
+  Evaluate all four candidates:
+
+    f(−2) = −8 + 6 = −2.
+    f(−1) = −1 + 3 = 2.
+    f(1)  = 1 − 3 = −2.
+    f(2)  = 8 − 6 = 2.
+
+  Compare:
+    Maximum value = 2, at x = −1 (interior) AND x = 2 (endpoint).
+    Minimum value = −2, at x = −2 (endpoint) AND x = 1 (interior).
+
+  Both the maximum and the minimum are shared by interior critical points
+  and endpoints. If we had only checked the interior, we would have found
+  the same values (because the interior critical points happen to give the
+  extrema in this symmetric case). But in general, endpoints can dominate.
+
+Example where endpoints *strictly* dominate: f(x) = x² on [−3, 1].
+
+  f'(x) = 2x ⇒ critical x = 0.
+  Candidates: −3, 0, 1.
+
+    f(−3) = 9.
+    f(0)  = 0.
+    f(1)  = 1.
+
+  Absolute maximum = 9, at x = −3 (endpoint).
+  Absolute minimum = 0, at x = 0 (interior).
+
+  The maximum is at an endpoint checking only the interior would give 0,
+  which is the *minimum*, not the maximum. This is the catastrophic
+  failure of forgetting endpoints.
+
+In applications, endpoints often correspond to physical constraints:
+
+  • Zero production (x = 0).
+  • Full capacity (x = max production).
+  • Zero dimension (degenerate rectangle).
+  • Maximum dimension (from a perimeter constraint).
+  • Ground level (t = 0 for a projectile).
+  • Time of impact (t = t_ground).
+
+In every case, the endpoint is a real physical possibility and often the
+optimal one. Never skip it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. THE GENERAL STRATEGY FOR APPLICATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every optimisation application follows the same ten-step workflow.
+
+  Step 1 Identify the quantity to optimise.
+    Read the problem carefully. What is being maximised or minimised?
+    Area, volume, cost, profit, height, distance, surface area, time,
+    efficiency, or some other quantity? This becomes the objective.
+
+  Step 2 Define variables.
+    Assign a symbol to each quantity that appears in the problem. Choose
+    one variable as the *independent* variable the one the objective will
+    depend on.
+
+  Step 3 Write the constraint.
+    What fixed relationship connects the variables? A perimeter, a volume,
+    a distance, a sum, a budget this becomes an equation that relates the
+    variables. It is used to eliminate all but one variable.
+
+  Step 4 Write the objective function in one variable.
+    Use the constraint to express all the other variables in terms of the
+    independent variable. The objective becomes a function of that one
+    variable.
+
+  Step 5 Determine the domain.
+    What range of values can the independent variable take? This is
+    usually determined by physical constraints (lengths non-negative,
+    production non-negative, dimensions bounded by the constraint).
+    The domain is usually a closed interval [a, b]. If it is not closed,
+    consider one-sided limits at the boundaries.
+
+  Step 6 Differentiate the objective function.
+    Compute f'(x).
+
+  Step 7 Find critical numbers in (a, b).
+    Solve f'(x) = 0, and identify any points where f'(x) does not exist
+    (but f is defined).
+
+  Step 8 Evaluate the objective at critical numbers and endpoints.
+    Compute f(a), f(b), and f(c) for each critical number c.
+
+  Step 9 Compare.
+    The largest value is the absolute maximum; the smallest is the
+    absolute minimum.
+
+  Step 10 Interpret.
+    Return to the original problem. State what the optimum value means
+   with units, dimensions, or quantities. Report both the location
+    and the value.
+
+The workflow is sequential: each step depends on the previous one. The
+modelling steps (1–5) are often the hardest; the calculus steps (6–9) are
+routine once the objective is set up; the interpretation (10) is what makes
+the answer useful.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. A TAXONOMY OF COMMON APPLICATION TYPES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Optimisation applications fall into recognisable categories, each with its
+own natural constraint type and objective function.
+
+  GEOMETRIC
+
+    • Maximise area for fixed perimeter (rectangle → square; circle → disk).
+    • Maximise volume for fixed surface area (cube for box; sphere for
+      general shape).
+    • Minimise surface area for fixed volume (cube for box; sphere for
+      general shape).
+    • Maximise volume of a box cut from a sheet of cardboard.
+    • Minimise distance from a point to a curve.
+
+  ECONOMIC
+
+    • Maximise profit given revenue and cost functions.
+    • Minimise cost given a cost function and production bounds.
+    • Maximise revenue given a demand function.
+    • Minimise average cost per unit.
+
+  PHYSICAL
+
+    • Maximise height of a projectile.
+    • Maximise range of a projectile.
+    • Minimise time of travel.
+    • Maximise the efficiency of an engine cycle.
+
+  GEOMETRIC-APPLIED
+
+    • Minimise material for a cylindrical can (fixed volume).
+    • Maximise volume of a cylinder inscribed in a sphere.
+    • Minimise distance from a point to a plane or line.
+    • Maximise area of a rectangle inscribed in a triangle or semicircle.
+
+  LOGISTICS
+
+    • Minimise delivery time or distance.
+    • Minimise fuel consumption.
+    • Optimise scheduling (continuous versions).
+
+Each category has a characteristic setup. Recognising the category often
+suggests the constraint and the objective.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. RECOGNISING WHICH QUANTITY TO OPTIMISE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The objective is usually stated by words like "largest," "smallest,"
+"maximum," "minimum," "greatest," "least," "optimal," "best," or "cheapest."
+
+  • "Maximise profit" → objective = profit.
+  • "Minimise cost" → objective = cost.
+  • "Largest possible area" → objective = area.
+  • "Smallest possible material usage" → objective = surface area.
+  • "Greatest height" → objective = height.
+  • "Shortest distance" → objective = distance.
+
+Sometimes the objective is implicit:
+
+  • "Efficient use of material" → likely minimise surface area.
+  • "Good design" or "optimal shape" → likely minimise some cost, maximise
+    some benefit, or satisfy a standard geometric criterion.
+  • "Best profit margin" → likely maximise profit per unit.
+
+When ambiguous, ask: what is the decision the problem wants to support? The
+quantity whose choice matters most is the objective.
+
+The two common failures:
+
+  1. Optimising the wrong quantity.
+     Example: "minimise the perimeter of a field of fixed area" vs.
+     "maximise the area of a field of fixed perimeter." The two are different
+     problems the first has no solution (perimeter can always be smaller
+     for a very elongated shape), the second has a solution (the square).
+
+  2. Forgetting to state the units.
+     The objective's units should be clear from its definition. If the
+     answer is a number without units, the interpretation is incomplete.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+15. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Forgetting the endpoints.
+    The single most common error. Solving f'(x) = 0 and stopping gives only
+    interior candidates. Endpoints are always candidates for absolute
+    extrema on a closed interval.
+
+  Mistake 2: Forgetting the constraint.
+    Without using the constraint to eliminate one variable, the objective
+    has two independent variables, and the closed-interval method cannot
+    be applied. Always substitute out one variable first.
+
+  Mistake 3: Misidentifying the domain.
+    The domain of the objective is not always the largest interval on
+    which the formula makes sense it is the interval dictated by the
+    physical problem. For example, a rectangle's side cannot exceed the
+    half-perimeter, and production cannot be negative.
+
+  Mistake 4: Confusing location with value.
+    Reporting "the maximum is 40" when 40 is the production level, not the
+    profit. Always distinguish the input (the choice) from the output (the
+    outcome).
+
+  Mistake 5: Forgetting to interpret.
+    Answering "x = 4" without explaining that this means "a 4 × 4 × 4 cube
+    minimises material use." The interpretation is what makes the answer
+    meaningful.
+
+  Mistake 6: Forgetting units.
+    "The maximum height is 69" 69 what? Feet, metres, centimetres?
+    Units are part of the answer.
+
+  Mistake 7: Optimising the wrong quantity.
+    Reading "maximise the area given the perimeter" as "maximise the
+    perimeter given the area" the two problems have different setups.
+
+  Mistake 8: Not testing whether a critical point is a maximum or minimum.
+    f'(x) = 0 gives a critical point. Whether it is a maximum or minimum
+    depends on context. The comparison with endpoints and other critical
+    points resolves it do not stop after finding the critical point.
+
+  Mistake 9: Ignoring the physical meaning of x.
+    If x is a length, x must be non-negative. If x is a time, x ≥ 0.
+    If x is a production level, x ≥ 0 and x ≤ capacity. The physical
+    constraints define the domain.
+
+  Mistake 10: Applying the closed-interval method on an open domain without
+              justification.
+    When the domain is (0, ∞) (e.g. for the packaging problem), the EVT
+    does not directly apply. You must argue via the boundary behaviour
+    (limits as x → 0⁺ and x → ∞) that the interior critical point is a
+    minimum.
+
+  Mistake 11: Using a constraint incorrectly.
+    If 2x + 2y = 40, then y = 20 − x not y = 40 − x, and not y = x − 20.
+    Algebraic errors in the constraint propagate through the whole solution.
+
+  Mistake 12: Missing a secondary constraint.
+    In some problems, x and y must also satisfy a secondary condition
+    (e.g. x ≤ y, or x ≥ 2y). These secondary constraints can affect the
+    domain and must be incorporated.
+
+  Mistake 13: Reporting a single critical point without checking endpoints.
+    If the critical point happens to be a local maximum but the endpoints
+    are higher, the critical point is not the absolute maximum. Always
+    compare.
+
+  Mistake 14: Forgetting the second derivative test is a *local* test, not
+              a *global* test.
+    f''(c) < 0 means c is a local maximum. It does not mean f(c) is the
+    absolute maximum you still need to compare with other critical points
+    and endpoints.
+
+  Mistake 15: Forgetting to set up the problem before doing algebra.
+    Rushing to differentiate without a clear objective function leads to
+    differentiating the wrong expression. Always write out the objective
+    and its domain before differentiating.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+16. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITIONS
+    Absolute maximum at c:  f(c) ≥ f(x) for all x in D.
+    Absolute minimum at c:  f(c) ≤ f(x) for all x in D.
+    Location:               the c where the extremum occurs.
+    Value:                  the f(c) (the actual extremum).
+
+  THE WORKFLOW
+    1. Identify the quantity to optimise.
+    2. Define variables.
+    3. Write the constraint.
+    4. Express the objective in one variable.
+    5. Determine the domain.
+    6. Differentiate.
+    7. Find critical numbers.
+    8. Evaluate at critical numbers and endpoints.
+    9. Compare.
+    10. Interpret in context (with units).
+
+  THE CANDIDATE SET
+    Candidates = {a, b} ∪ {c in (a, b) : f'(c) = 0 or f'(c) DNE}
+    Absolute maximum = max{ f(x) : x in Candidates }.
+    Absolute minimum = min{ f(x) : x in Candidates }.
+
+  KEY DISTINCTIONS
+    Location (input, decision variable) vs. value (output, outcome).
+    Absolute vs. local.
+    Endpoint vs. interior critical point.
+
+  SETUP PATTERNS
+    Fixed perimeter, max area:      2x + 2y = P;  A = xy;  y = P/2 − x.
+    Fixed volume, min surface:      x²h = V;     S = 2x² + 4xh;  h = V/x².
+    Max profit:                     P(x) = R(x) − C(x);  P'(x) = 0.
+    Max height (projectile):        h(t) = −½gt² + v₀t + h₀;  h'(t) = 0.
+    Max area inscribed in a shape:  relate dimensions via geometry;  max xy.
+    Min distance from point:        D² = (x − a)² + (y − b)²;  minimise D².
+
+  WHY ENDPOINTS MATTER
+    The optimum often occurs at a physical boundary:
+    zero production, full capacity, zero dimension, impact time, etc.
+    Checking only interior critical points misses these.
+
+  WHEN DOMAIN IS OPEN
+    Argue via one-sided limits at the boundary. If f → ∞ at both ends and
+    the unique critical point is finite, it must be the minimum.
+
+  COMMON APPLICATION TYPES
+    Geometric (area, volume, surface area).
+    Economic (profit, cost, revenue).
+    Physical (height, range, time).
+    Logistics (distance, fuel, time).
+    Constrained geometry (inscribed shapes, cut-and-fold boxes).
+
+  INTERPRETATION CHECKLIST
+    • State the location.
+    • State the value.
+    • Attach units to both.
+    • Relate to the original problem's wording.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. THE BIG IDEA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Applications involving absolute extrema are optimisation problems: the
+  quantity to be maximised or minimised is expressed as a function of one
+  variable on a closed interval, and the closed-interval method finds its
+  optimum.
+
+The five operational truths:
+
+  1. Every optimisation is an absolute-extrema problem in disguise.
+       Once the objective is reduced to a function of one variable on a
+       closed interval, the problem is exactly the closed-interval method.
+       The modelling is what makes the problem hard; the calculus is routine.
+
+  2. The modelling steps are the crux.
+       Identify the objective, define variables, write the constraint,
+       eliminate all but one variable, determine the domain. These five
+       modelling steps turn a word problem into a calculus problem. Get them
+       right, and the calculus is mechanical; get them wrong, and no amount
+       of computation will save the answer.
+
+  3. Endpoints are candidates.
+       In applications, endpoints often correspond to physical boundaries
+       zero production, zero dimension, maximum capacity, impact time. These
+       are frequently where the optimum occurs. Checking only the interior
+       misses the most important candidates.
+
+  4. Location and value are distinct.
+       The location is the choice (which x, which dimensions, which
+       production level); the value is the outcome (which profit, which
+       area, which cost). Report both, with units. Conflating them produces
+       answers that are numerically right but physically wrong.
+
+  5. Interpretation closes the loop.
+       The answer is not x = 4 or f = 100 the answer is "a 10 m × 10 m
+       square maximises the enclosed area at 100 m²." The interpretation
+       translates the calculus back into the language of the original
+       problem, making the solution useful.
+
+The connection to the rest of calculus:
+
+  Applications of absolute extrema are the point of calculus. All the
+  machinery differentiation rules, critical points, the closed-interval
+  method, the Extreme Value Theorem exists to solve problems like the ones
+  in this topic. The connection runs both ways:
+
+    • Differentiation rules: compute f'(x) accurately and efficiently.
+    • Closed-interval method: finds the absolute extrema once f'(x) is known.
+    • Interpretation: turns the result into a decision, a design, a forecast.
+
+  The same workflow model, optimise, interpret appears throughout applied
+  mathematics, economics, engineering, and physics. Constrained optimisation
+  (Lagrange multipliers), linear programming, dynamic programming, and
+  modern numerical optimisation are all generalisations of the closed-interval
+  method to more complex settings. The core idea find the function, find its
+  optimum, interpret the answer is the same at every level.
+
+  The single most important formula:
+    The closed-interval method's comparison:
+      Absolute max = max{f(a), f(b), f(c₁), ..., f(cₙ)}
+      Absolute min = min{f(a), f(b), f(c₁), ..., f(cₙ)}
+    where c₁, ..., cₙ are the critical numbers in (a, b).
+
+  The single most important discipline:
+    Set up the problem completely before differentiating. State the
+    objective, the constraint, the domain, and the interpretation all
+    in words, with units. Then the calculus confirms the answer. Skipping
+    the modelling produces impressive computations that answer the wrong
+    question; skipping the interpretation produces correct computations
+    that nobody can act on.
+
+  The point of calculus is not to compute derivatives. It is to solve
+  problems and the applications of absolute extrema are where that purpose
+  becomes concrete.
   `,
   examples: [
-    "Maximum area with 40m fencing: 10m × 10m square, area = 100m²",
-    "Minimum cost: C(x) = x² - 20x + 150 on [0,20] → min at x = 10, cost = 50",
-    "Maximum profit: P(x) = -x² + 80x - 100 on [0,80] → max at x = 40, profit = 1500",
-    "Maximum height: h(t) = -16t² + 64t + 5 → max at t = 2, height = 69 ft",
-    "Closed interval method: differentiate → critical numbers → endpoints → compare",
-    "Always check endpoints: f(a) and f(b)",
-    "Maximum vs. minimum: highest vs. lowest output value",
+    "Maximum area with 40 m of fencing: constraint 2x + 2y = 40 ⇒ y = 20 − x; A(x) = 20x − x² on [0, 20]; A'(x) = 20 − 2x ⇒ x = 10; A(0) = 0, A(10) = 100, A(20) = 0; max area 100 m² at x = 10, y = 10 (square)",
+    "Minimum cost: C(x) = x² − 20x + 150 on [0, 20]; C'(x) = 2x − 20 ⇒ x = 10; C(0) = 150, C(10) = 50, C(20) = 150; min cost 50 at x = 10",
+    "Maximum profit: R(x) = 100x − x², C(x) = 20x + 100 ⇒ P(x) = −x² + 80x − 100 on [0, 80]; P'(x) = −2x + 80 ⇒ x = 40; P(0) = −100, P(40) = 1500, P(80) = −100; max profit 1500 at x = 40",
+    "Maximum height: h(t) = −16t² + 64t + 5 on [0, 4.08]; h'(t) = −32t + 64 ⇒ t = 2; h(0) = 5, h(2) = 69, h(4.08) ≈ 0; max height 69 ft at t = 2 s",
+    "Minimum surface area: closed box with square base and volume 64 cm³; V = x²h = 64 ⇒ h = 64/x²; S(x) = 2x² + 4xh = 2x² + 256/x on (0, ∞); S'(x) = 4x − 256/x² ⇒ x = 4; S → ∞ as x → 0⁺ and x → ∞; S(4) = 96 cm²; optimal box is 4×4×4 cube",
+    "Max area of rectangle inscribed in semicircle of radius R: vertices at (±x, 0) and (±x, √(R²−x²)); area A = 2x · √(R²−x²); max area at x = R/√2, area = R²",
+    "Max volume of cylinder inscribed in sphere of radius R: V = πr²h with r² + (h/2)² = R²; V(h) = π(R² − h²/4)h; max at h = 2R/√3",
+    "Min distance from point (1, 0) to y = x²: minimise D² = (x−1)² + (x²)²; D²'(x) = 2(x−1) + 4x³; critical x ≈ 0.589",
+    "Endpoint dominates: f(x) = x² on [−3, 1]; f'(x) = 2x ⇒ x = 0; f(−3) = 9, f(0) = 0, f(1) = 1; max 9 at x = −3 (endpoint), min 0 at x = 0",
+    "Endpoints share with interior: f(x) = x³ − 3x on [−2, 2]; f'(x) = 3x² − 3 ⇒ x = ±1; f(−2) = −2, f(−1) = 2, f(1) = −2, f(2) = 2; max 2 at x = −1 and x = 2; min −2 at x = −2 and x = 1",
+    "Interpretation: not 'x = 10' but 'the rectangle is 10 m × 10 m, maximum area 100 m²'",
+    "Interpretation: not 'x = 40' but 'produce 40 units to achieve a maximum profit of 1500 dollars'",
+    "Units: maximum height 69 feet (not just '69'); maximum area 100 m² (not just '100')",
+    "The workflow: identify objective → variables → constraint → one-variable objective → domain → differentiate → critical numbers → evaluate at critical numbers and endpoints → compare → interpret",
+    "Constraint elimination: 2x + 2y = 40 ⇒ y = 20 − x; substitute into A = xy to get A(x) = x(20 − x)",
+    "Domain from constraint: rectangle sides ≥ 0 ⇒ x ∈ [0, 20]; production ≥ 0 ⇒ x ∈ [0, 20]",
+    "Open-domain handling: for the packaging problem, the domain is (0, ∞); argue via limits that S → ∞ at both ends, so the interior critical point must be the minimum",
+    "Common error: forgetting endpoints (f(x) = x² on [−3, 1] maximum is at x = −3, not at the vertex x = 0)",
+    "Common error: confusing location (x = 40 units) with value (profit = 1500 dollars)",
+    "Common error: forgetting to interpret the answer is not the number, it's what the number means",
+    "Common error: not using the constraint leaving two variables means no closed-interval method applies",
+    "Common error: misidentifying the domain the physical constraints determine it, not the formula's natural domain",
+    "Common error: reporting only the maximum when asked for both max and min usually problems ask for one, but always check the problem statement",
+    "Common error: reporting a positive value as the minimum when the objective can be negative (e.g. profit −100 at zero production)",
+    "Second-derivative test is a local test: f''(c) < 0 means local maximum, not necessarily absolute maximum compare with other candidates",
+    "The Extreme Value Theorem: f continuous on closed [a, b] guarantees absolute max and min exist so the search is guaranteed to succeed",
   ],
 };
 

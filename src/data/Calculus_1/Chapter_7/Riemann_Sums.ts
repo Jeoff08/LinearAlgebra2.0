@@ -1,455 +1,724 @@
-// filename: riemann-sums.ts
+// filename: riemann-sums-calculus.ts
 
 const topic = {
-  id: "riemann-sums",
-  title: "Riemann Sums",
+  id: "riemann-sums-calculus",
+  title: "Riemann Sums A Calculus Perspective",
   summary:
-    "A method for approximating the area under a curve by dividing the region into many small rectangles and adding their areas together, forming the foundation for the definite integral.",
+    "A Riemann sum approximates the definite integral by summing rectangle areas over a partition of the interval. In calculus, Riemann sums are the constructive definition of the integral: the definite integral is the limit of Riemann sums as the partition becomes infinitely fine. This treatment develops the general Riemann sum, the left/right/midpoint/trapezoidal/sample-point variants, the explicit formulas in terms of a, b, n, the convergence theorem for continuous functions, the error behaviour of each variant, the connection to the Fundamental Theorem, the role of Riemann sums in numerical integration, the properties they inherit, and the standard pitfalls.",
   details: `
-A Riemann sum is a method for approximating the area under a curve by dividing the region into many small rectangles and adding their areas together.
+A Riemann sum is a finite sum of rectangle areas that approximates the definite integral of a function over an interval. It is the constructive object from which the definite integral is defined: the integral is the limit of Riemann sums as the partition becomes arbitrarily fine. This expanded treatment develops the general construction, the standard variants (left, right, midpoint, trapezoidal, upper, lower), the explicit formulas in terms of the interval and the number of subintervals, the convergence theorem, the error analysis, the role in numerical integration, and the relationship to the Fundamental Theorem of Calculus.
 
-It is one of the most important ideas leading to the definite integral.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. THE BASIC IDEA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The fundamental concept behind Riemann sums is to approximate the area of a curved region by using simple shapes rectangles whose areas are easy to compute. By dividing the interval [a, b] into smaller subintervals and constructing rectangles that approximate the curve's height at chosen points, we obtain an approximation of the total area. As we increase the number of rectangles, the approximation becomes more accurate because the rectangles better conform to the curve's shape. This approach is essential because many curves are not simple geometric shapes like rectangles or triangles, so we need a systematic way to compute their areas. The Riemann sum is precisely that: a sum of rectangle areas that approximates the area under a curve. This idea is the foundation upon which the definite integral is built, and it is one of the most important concepts in calculus because it bridges discrete sums with continuous accumulation.
-
-Suppose we want to find the area under:
-  y = f(x)
-
-from x = a to x = b.
-
-If the curve is not a simple geometric shape, we can divide the interval into smaller pieces.
-
-For example:
-  [a, b]
-
-can be divided into n equal subintervals.
-
-Each subinterval produces a rectangle.
-
-The total approximate area becomes:
-  A ≈ Σᵢ₌₁ⁿ f(xᵢ*) Δx
-
-This is called a Riemann sum.
+  • Approximation:    area under f ≈ Σ f(xᵢ*) Δx.
+  • Limit definition: ∫ from a to b f(x) dx = lim(n→∞) Σ f(xᵢ*) Δx.
+  • Width:           Δx = (b − a)/n for equal subintervals.
+  • Variants:        left, right, midpoint, trapezoidal, upper, lower.
+  • Convergence:     for continuous f, every variant converges to the integral.
+  • Error:           left/right are O(Δx); midpoint and trapezoidal are O((Δx)²);
+                     Simpson's is O((Δx)⁴).
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. THE RIEMANN SUM FORMULA
+1. THE DEFINITION OF A RIEMANN SUM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The Riemann sum formula is a concise way to express the total approximate area under a curve. It consists of the sum over n rectangles of the product of the rectangle's height and its width. The height is given by the function value at a chosen point in each subinterval, called the sample point. The width is the length of each subinterval, denoted Δx. The notation Σ indicates that we are adding together n terms. This formula is versatile because it allows us to choose any sample point within each interval, leading to left, right, or midpoint sums. The Riemann sum is not a single value but a family of approximations that depend on how we partition the interval and which points we choose. However, for a continuous function, as the number of rectangles increases and their widths shrink, all these approximations converge to the same limit the definite integral. The formula encapsulates the entire process of approximating area and is the starting point for the formal definition of the integral.
+Let f be a function defined on [a, b]. A partition of [a, b] is a finite set of points
 
-The general form is:
-  Σᵢ₌₁ⁿ f(xᵢ*) Δx
+  a = x₀ < x₁ < x₂ < … < xₙ = b.
 
-where:
-  n = number of rectangles
-  Δx = width of each rectangle
-  xᵢ* = selected point inside the i-th interval
-  f(xᵢ*) = height of the rectangle
+The partition divides [a, b] into n subintervals [xᵢ₋₁, xᵢ], each of width
 
-The area of each rectangle is:
-  Area = width × height
+  Δxᵢ = xᵢ − xᵢ₋₁.
 
-so:
-  Areaᵢ = f(xᵢ*) Δx
+A sample point xᵢ* is chosen in each subinterval [xᵢ₋₁, xᵢ]. The Riemann sum associated with this partition and these sample points is
 
-Adding all rectangles:
-  Aₙ = Σᵢ₌₁ⁿ f(xᵢ*) Δx
+  S = Σ from i=1 to n f(xᵢ*) Δxᵢ.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Geometrically, each term f(xᵢ*) Δxᵢ is the signed area of a rectangle of height f(xᵢ*) and width Δxᵢ. The sum S approximates the signed area under f over [a, b]: positive where f > 0, negative where f < 0.
 
-3. FINDING Δx
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The standard case is the equal partition, where all subintervals have the same width:
 
-When we divide the interval [a, b] into n equal subintervals, the width of each subinterval is computed by taking the total length of the interval and dividing it by the number of subintervals. This gives Δx = (b - a)/n. This uniform width simplifies the computation of Riemann sums because all rectangles have the same width. The choice of n determines the fineness of the partition: larger n means smaller Δx and a better approximation. The formula for Δx is crucial because it appears in every Riemann sum and in the definition of the definite integral as a limit. Understanding Δx helps in visualizing how the rectangles become thinner as n increases, leading to a more accurate approximation. In practice, we often start with a given n and compute Δx, then use it to find the sample points and evaluate the sum. This step is the foundation for setting up any Riemann sum problem.
+  Δx = (b − a)/n,   xᵢ = a + i Δx.
 
-If the interval is [a, b] and it is divided into n equal parts, then:
-  Δx = (b - a)/n
+In this case the sum becomes
 
-This is one of the most important formulas to remember.
+  Sₙ = Σ from i=1 to n f(xᵢ*) Δx.
 
-Example:
-  Suppose a = 0, b = 4, n = 8
+The approximation improves as n increases: the rectangles become thinner, and the sum approaches the exact signed area. The definite integral is defined as the limit of these sums:
 
-Then:
-  Δx = (4 - 0)/8
-  Δx = 1/2
+  ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx,
 
-Each rectangle has width 1/2.
+provided the limit exists and is independent of the choice of partition and sample points.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-4. LEFT RIEMANN SUM
+2. THE THREE STANDARD SAMPLE-POINT CHOICES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A left Riemann sum uses the left endpoint of each subinterval to determine the height of the rectangle. This means that for the i-th interval, we take the value of the function at the leftmost point. For a function that is increasing on the interval, the left sum will underestimate the true area because the rectangle heights are slightly below the curve. Conversely, for a decreasing function, the left sum may overestimate the area. The left sum is one of the simplest Riemann sums to compute, as the sample points are straightforward. It is often used in introductory calculus to illustrate the concept of approximating area, and it serves as a building block for understanding the more general Riemann sum. The formula Lₙ = Σᵢ₌₀ⁿ⁻¹ f(xᵢ) Δx is easy to apply once the endpoints are identified, and it provides a clear visual interpretation: the rectangles sit under the curve (for increasing functions) and leave gaps.
+The general Riemann sum allows any sample point in each subinterval. The three standard choices are:
 
-For a left Riemann sum, we use the left endpoint of every subinterval.
+  LEFT RIEMANN SUM:
+    xᵢ* = xᵢ₋₁ (left endpoint of each subinterval).
+    Lₙ = Σ from i=1 to n f(xᵢ₋₁) Δx.
 
-If xᵢ = a + iΔx, then the left endpoints are:
-  x₀, x₁, x₂, ..., xₙ₋₁
+  RIGHT RIEMANN SUM:
+    xᵢ* = xᵢ (right endpoint of each subinterval).
+    Rₙ = Σ from i=1 to n f(xᵢ) Δx.
 
-The formula is:
-  Lₙ = Σᵢ₌₀ⁿ⁻¹ f(xᵢ) Δx
+  MIDPOINT RIEMANN SUM:
+    xᵢ* = (xᵢ₋₁ + xᵢ)/2 (midpoint of each subinterval).
+    Mₙ = Σ from i=1 to n f((xᵢ₋₁ + xᵢ)/2) Δx.
 
-Example:
-  Consider f(x) = x² on [0, 4] using 4 rectangles.
+For equal partitions, the explicit forms in terms of a, b, and n are:
 
-First:
-  Δx = (4 - 0)/4 = 1
+  Δx = (b − a)/n.
 
-The left endpoints are:
-  0, 1, 2, 3
+  Left:
+    xᵢ₋₁ = a + (i − 1)Δx.
+    Lₙ = Σ from i=1 to n f(a + (i − 1)Δx) · (b − a)/n.
 
-Therefore:
-  L₄ = [f(0) + f(1) + f(2) + f(3)](1)
-  Calculate:
-    = 0² + 1² + 2² + 3²
-    = 0 + 1 + 4 + 9
-    L₄ = 14
+  Right:
+    xᵢ = a + i Δx.
+    Rₙ = Σ from i=1 to n f(a + i Δx) · (b − a)/n.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Midpoint:
+    xᵢ* = a + (i − 1/2)Δx.
+    Mₙ = Σ from i=1 to n f(a + (i − 1/2)Δx) · (b − a)/n.
 
-5. RIGHT RIEMANN SUM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The three sums give different approximations to the integral. For a continuous f, all three converge to the same limit:
 
-A right Riemann sum uses the right endpoint of each subinterval to determine the height of the rectangle. This is the mirror image of the left sum. For an increasing function, the right sum will overestimate the area because the rectangle heights extend above the curve. For a decreasing function, the right sum will underestimate the area. The right sum is often used in conjunction with the left sum to bound the true area between two approximations. As n increases, both the left and right sums converge to the same value, which is the definite integral. The formula Rₙ = Σᵢ₌₁ⁿ f(xᵢ) Δx is similar to the left sum but uses the right endpoints. This type of sum is commonly used in numerical integration methods, such as the right endpoint rule, and it provides another perspective on how to approximate areas using rectangles.
+  lim(n→∞) Lₙ = lim(n→∞) Rₙ = lim(n→∞) Mₙ = ∫ from a to b f(x) dx.
 
-For a right Riemann sum, we use the right endpoint of each subinterval.
-
-The formula is:
-  Rₙ = Σᵢ₌₁ⁿ f(xᵢ) Δx
-
-Using the same example:
-  f(x) = x² on [0, 4], with 4 rectangles:
-
-  Δx = 1
-
-The right endpoints are:
-  1, 2, 3, 4
-
-Therefore:
-  R₄ = [f(1) + f(2) + f(3) + f(4)](1)
-    = 1² + 2² + 3² + 4²
-    = 1 + 4 + 9 + 16
-    R₄ = 30
+The differences between them are the differences in the approximation error, which is analysed in §6.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-6. MIDPOINT RIEMANN SUM
+3. THE INTEGRAL AS THE LIMIT OF RIEMANN SUMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The midpoint Riemann sum is often more accurate than the left or right sums because it uses the height of the function at the midpoint of each subinterval. This choice tends to balance the overestimates and underestimates that occur at the endpoints, reducing the overall error. The midpoint sum is particularly effective for smooth functions, as it often provides a very close approximation even with a moderate number of rectangles. The formula Mₙ = Σᵢ₌₁ⁿ f((xᵢ₋₁ + xᵢ)/2) Δx uses the average of the endpoints to find the sample point. This method is widely used in numerical integration techniques, such as the midpoint rule, and it highlights the importance of choosing sample points wisely to improve approximation accuracy. The midpoint sum is a natural extension of the Riemann sum concept and demonstrates how different choices of sample points affect the approximation.
+The definite integral is defined as the limit of Riemann sums. The formal definition:
 
-Instead of using the left or right endpoint, we can use the middle of each subinterval.
+  For a function f on [a, b], the definite integral is
 
-This is called a Midpoint Riemann Sum.
+    ∫ from a to b f(x) dx = L
 
-The formula is:
-  Mₙ = Σᵢ₌₁ⁿ f((xᵢ₋₁ + xᵢ)/2) Δx
+  if, for every ε > 0, there exists δ > 0 such that for every partition of
+  [a, b] with maximum subinterval width less than δ, and for every choice of
+  sample points in each subinterval, the corresponding Riemann sum satisfies
 
-For equal intervals, the midpoint of each rectangle is:
-  xᵢ* = a + (i - 1/2)Δx
+    |Σ f(xᵢ*) Δxᵢ − L| < ε.
 
-Therefore:
-  Mₙ = Σᵢ₌₁ⁿ f(a + (i - 1/2)Δx) Δx
+The definition says: no matter how fine the partition and no matter which sample points are chosen, the Riemann sum is close to L. This is a strong existence statement: it asserts that the limit exists and is independent of the partition and the sample-point choice.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The constructive version (for continuous functions):
 
-7. EXAMPLE OF A MIDPOINT SUM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  If f is continuous on [a, b], then for every partition and every choice of
+  sample points, the Riemann sums converge to the integral:
 
-Let's compute a midpoint sum for the same function f(x) = x² on [0, 4] with 4 rectangles. The width is Δx = 1, and the midpoints are 0.5, 1.5, 2.5, and 3.5. Evaluating the function at these points gives 0.25, 2.25, 6.25, and 12.25. Summing these and multiplying by Δx gives M₄ = 21. The exact area is 64/3 ≈ 21.333, so the midpoint sum is quite accurate with only 4 rectangles. This demonstrates that the midpoint method often provides a better approximation than the left or right sums, which gave 14 and 30 respectively. The midpoint sum balances the errors on both sides of the interval, leading to a more representative average height. This example illustrates why the midpoint rule is preferred in many numerical integration scenarios, especially when the function is smooth and relatively well-behaved.
+    lim(max Δxᵢ → 0) Σ f(xᵢ*) Δxᵢ = ∫ from a to b f(x) dx.
 
-Again consider:
-  f(x) = x² on [0, 4] with 4 rectangles.
+For continuous f, the limit exists and is independent of the details of the partition. This is the version used in elementary calculus, and it is what allows us to use the convenient left, right, or midpoint sums without worrying about the general case.
 
-We have:
-  Δx = 1
+The two-step structure:
 
-The midpoints are:
-  0.5, 1.5, 2.5, 3.5
+  Step 1 Approximate the area by a Riemann sum (a finite computation).
+  Step 2 Take the limit as the partition becomes fine (the integral).
 
-Therefore:
-  M₄ = [f(0.5) + f(1.5) + f(2.5) + f(3.5)](1)
-    = (0.5)² + (1.5)² + (2.5)² + (3.5)²
-    = 0.25 + 2.25 + 6.25 + 12.25
-    M₄ = 21
-
-The actual area is:
-  ∫₀⁴ x² dx = 64/3 ≈ 21.333
-
-So the midpoint approximation 21 is quite close.
+The Riemann sum is the computational vehicle; the limit is the conceptual object.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. VISUAL MEANING
+4. SIGMA NOTATION AND THE SUM FORMULAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The three types of Riemann sums left, right, and midpoint can be visualized on a graph. In the left sum, each rectangle's height is determined by the function value at the left side of the interval, so the rectangles extend horizontally to the right from that point. In the right sum, the height is determined by the right side, and the rectangles extend to the left. In the midpoint sum, the height is taken at the center, and the rectangle is centered on the subinterval. Visually, the rectangles in the midpoint sum often straddle the curve more evenly, leading to better approximation. As the number of rectangles increases, the width of each rectangle decreases, and the rectangles more closely follow the curve, regardless of the method. The visual comparison of these sums helps to understand why increasing n improves accuracy and why the midpoint sum is often the most accurate for a given n. This geometric interpretation is crucial for building intuition about Riemann sums and definite integrals.
+Sigma notation compresses the sum:
 
-The three approaches can be thought of as:
+  Σ from i=1 to n aᵢ = a₁ + a₂ + … + aₙ.
 
-Left Sum:
-  Use the left side of each interval for the rectangle's height.
+The three sums in sigma notation:
 
-Right Sum:
-  Use the right side.
+  Lₙ = Σ from i=1 to n f(a + (i − 1)Δx) · Δx.
+  Rₙ = Σ from i=1 to n f(a + i Δx) · Δx.
+  Mₙ = Σ from i=1 to n f(a + (i − 1/2)Δx) · Δx.
 
-Midpoint Sum:
-  Use the middle.
+The sum formulas for i, i², i³ are useful for computing Riemann sums explicitly:
 
-As we increase the number of rectangles, the rectangles become thinner and usually fit the curve more closely.
+  Σ from i=1 to n i = n(n + 1)/2.
+  Σ from i=1 to n i² = n(n + 1)(2n + 1)/6.
+  Σ from i=1 to n i³ = [n(n + 1)/2]².
+  Σ from i=1 to n c = cn (for a constant c).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Worked example right sum for f(x) = x² on [0, 1] with n subintervals:
 
-9. INCREASING THE NUMBER OF RECTANGLES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Δx = 1/n,  xᵢ = i/n.
+  Rₙ = Σ from i=1 to n (i/n)² · (1/n) = (1/n³) Σ from i=1 to n i²
+     = (1/n³) · n(n + 1)(2n + 1)/6
+     = (n + 1)(2n + 1)/(6n²).
+  As n → ∞:
+    Rₙ → (2n²)/(6n²) = 1/3.
+  So ∫ from 0 to 1 x² dx = 1/3.
 
-The key insight behind Riemann sums is that as the number of rectangles n increases, the approximation becomes more accurate. With few rectangles, the approximation may be coarse, but as n grows, the rectangles become thinner and better conform to the curve's shape. In the limit as n approaches infinity, the Riemann sum becomes the exact area under the curve, which is the definite integral. This is a profound result: by taking a limit of sums of rectangle areas, we can compute the exact area of regions bounded by curves that are not simple geometric shapes. This process is the foundation of integral calculus and is one of the most important ideas in mathematics. The connection between Riemann sums and the definite integral is expressed by the equation ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx. This relationship is at the heart of the Fundamental Theorem of Calculus and is the reason why integration is so powerful for computing areas, volumes, and other accumulated quantities.
+Worked example left sum for f(x) = x on [0, 2] with n subintervals:
 
-Suppose we calculate the area using n = 4 rectangles.
+  Δx = 2/n,  xᵢ₋₁ = 2(i − 1)/n.
+  Lₙ = Σ from i=1 to n [2(i − 1)/n] · (2/n) = (4/n²) Σ from i=1 to n (i − 1)
+     = (4/n²) Σ from j=0 to n−1 j
+     = (4/n²) · (n − 1)n/2 = 2(n − 1)/n.
+  As n → ∞:
+    Lₙ → 2.
+  So ∫ from 0 to 2 x dx = 2.
 
-The approximation may not be very accurate.
-
-But if we increase it to n = 100, we get much thinner rectangles.
-
-If we use n = 1000, the approximation becomes even better.
-
-This leads to the fundamental idea:
-  lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
-
-And this limit is the definite integral:
-  ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
-
-This is the connection between Riemann sums and integration.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. RIEMANN SUM → DEFINITE INTEGRAL
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-The transition from Riemann sums to the definite integral is one of the most important steps in calculus. A Riemann sum is an approximation of the area under a curve using a finite number of rectangles. The definite integral is the exact area, defined as the limit of Riemann sums as the number of rectangles approaches infinity. This definition is the formal foundation of integration. It tells us that the definite integral is not just a symbolic expression but a well-defined number that can be approximated by Riemann sums. In practice, we use the Fundamental Theorem of Calculus to evaluate definite integrals exactly, but the underlying definition remains the limit of Riemann sums. This connection is essential for understanding why integration works and for applying it to real-world problems where the exact antiderivative may not be available. The Riemann sum definition also provides a way to numerically approximate integrals when analytical methods are difficult.
-
-This is one of the most important relationships in calculus:
-
-  Riemann Sum → Limit → Definite Integral
-
-More precisely:
-  ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
-
-The Riemann sum is an approximation.
-
-The definite integral represents the exact limiting value.
+These computations are the canonical examples of evaluating definite integrals from the definition. They demonstrate that the Riemann-sum limit gives the same answer as the FTC, but requires the sum formulas and the limit computation.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. SIGMA NOTATION
+5. OVERESTIMATE, UNDERESTIMATE, AND BOUNDEDNESS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Sigma notation is a compact way to represent sums of many terms. The Greek letter Σ (sigma) indicates that we are adding a sequence of terms. The expression below the Σ gives the starting index, and the expression above gives the ending index. For example, Σᵢ₌₁⁴ i means the sum of i from 1 to 4: 1 + 2 + 3 + 4 = 10. In Riemann sums, the index i runs from 1 to n, and the term is f(xᵢ*) Δx. Sigma notation is essential for expressing Riemann sums concisely and for working with the definition of the definite integral. It allows us to write long sums in a compact form, which is especially useful when dealing with many terms or when taking limits. Understanding sigma notation is crucial for reading and writing calculus problems involving sums, series, and integrals. It is a fundamental part of the language of calculus.
+The relationship between the Riemann sum and the exact integral depends on the monotonicity of f:
 
-Riemann sums are commonly written using summation notation:
-  Σᵢ₌₁ⁿ f(xᵢ*) Δx
+  • INCREASING f:
+      Left sum  ≤  integral  ≤  right sum.
+      (Left uses the smallest height in each subinterval; right uses the largest.)
 
-The symbol Σ means "add."
+  • DECREASING f:
+      Right sum  ≤  integral  ≤  left sum.
 
-For example:
-  Σᵢ₌₁⁴ i
+  • CONSTANT f:
+      Left sum = right sum = integral.
 
-means:
-  1 + 2 + 3 + 4
+  • NON-MONOTONE f:
+      The inequality can go either way, and the sum can be above or below the
+      integral depending on the behaviour of f on each subinterval.
 
-so:
-  10
+The midpoint sum does not satisfy a general one-sided inequality, but for convex f (f'' > 0) the midpoint sum underestimates, and for concave f (f'' < 0) the midpoint sum overestimates. This is a consequence of the second-order error analysis (§6).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The upper and lower sums give the strongest two-sided bounds:
 
-12. RIEMANN SUM USING a, b, AND n
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  LOWER SUM (using the infimum of f on each subinterval):
+    L(f) = Σ (inf over [xᵢ₋₁, xᵢ] of f) Δx.
 
-We can write Riemann sums explicitly in terms of a, b, and n. For a right sum, the sample points are xᵢ = a + iΔx, where Δx = (b - a)/n. The sum becomes Rₙ = Σᵢ₌₁ⁿ f(a + i(b - a)/n) · (b - a)/n. Similarly, a left sum uses xᵢ = a + (i-1)Δx, giving Lₙ = Σᵢ₌₀ⁿ⁻¹ f(a + i(b - a)/n) · (b - a)/n. The midpoint sum uses xᵢ* = a + (i - 1/2)Δx. These explicit forms are useful when we want to compute Riemann sums numerically or when we need to prove properties of integrals. They also show how the choice of sample points affects the sum. In calculus courses, these forms are often used to demonstrate the limit definition of the definite integral and to connect the geometric intuition with algebraic expressions.
+  UPPER SUM (using the supremum of f on each subinterval):
+    U(f) = Σ (sup over [xᵢ₋₁, xᵢ] of f) Δx.
 
-For equal subdivisions:
-  Δx = (b - a)/n
+For continuous f, the infimum and supremum are attained (by the Extreme Value Theorem), so the lower and upper sums are themselves attained by specific choices of sample points. The lower sum is always ≤ the integral ≤ the upper sum:
 
-The right endpoint is:
-  xᵢ = a + iΔx
+  L(f) ≤ ∫ from a to b f dx ≤ U(f).
 
-Therefore, a right Riemann sum can be written as:
-  Rₙ = Σᵢ₌₁ⁿ f(a + i(b - a)/n) · (b - a)/n
+The Riemann integrability of f is exactly the condition that the lower and upper sums can be made arbitrarily close:
 
-A left Riemann sum is:
-  Lₙ = Σᵢ₌₀ⁿ⁻¹ f(a + i(b - a)/n) · (b - a)/n
+  f is Riemann integrable on [a, b]  ⇔  for every ε > 0, there is a partition
+  with U(f) − L(f) < ε.
 
-And the midpoint sum is:
-  Mₙ = Σᵢ₌₁ⁿ f(a + (i - 1/2)(b - a)/n) · (b - a)/n
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-13. OVERESTIMATE VS. UNDERESTIMATE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Riemann sums can provide information about whether an approximation is an overestimate or an underestimate of the true area. This depends on the behavior of the function and the choice of sample points. For an increasing function, the left sum uses lower heights and is an underestimate, while the right sum uses higher heights and is an overestimate. For a decreasing function, the reverse is true: the left sum overestimates and the right sum underestimates. The midpoint sum typically lies between the two and is often closer to the true value. Understanding these relationships helps in interpreting results and in choosing the appropriate method for approximation. In numerical analysis, knowing whether a method overestimates or underestimates can be useful for error estimation and for refining approximations. This concept is also important in the context of the definite integral as the limit of Riemann sums, where the overestimates and underestimates converge to the same value.
-
-Riemann sums can sometimes tell us whether our answer is an overestimate or underestimate.
-
-Increasing Function:
-  If f(x) is increasing:
-    Left Sum = Underestimate
-    Right Sum = Overestimate
-
-For example:
-  f(x) = x² is increasing on x ≥ 0.
-
-Therefore, on [0, 4]:
-  Lₙ < actual area < Rₙ
-
-Decreasing Function:
-  If f(x) is decreasing:
-    Left Sum = Overestimate
-    Right Sum = Underestimate
+For continuous f, this condition holds (the gap U(f) − L(f) shrinks to zero as the partition becomes fine), so continuous functions are Riemann integrable. The upper and lower sums are the theoretical tool used to prove the convergence of Riemann sums for continuous functions.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. WHY MIDPOINT SUMS ARE USEFUL
+6. ERROR ANALYSIS HOW FAST EACH SUM CONVERGES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The midpoint method is often preferred because it provides a better approximation for a given number of rectangles compared to the left or right sums. This is because the midpoint of each subinterval tends to average the errors on both sides, resulting in a more balanced estimate. For many functions, especially those that are smooth, the midpoint sum converges to the true integral faster than the left or right sums. This property makes it a valuable tool in numerical integration, where we often want to achieve a desired accuracy with as few calculations as possible. The midpoint rule is a standard technique in numerical analysis and is the basis for more advanced methods like the trapezoidal rule and Simpson's rule. Its simplicity and accuracy make it an excellent choice for introductory calculus problems and for practical applications where a quick estimate is needed.
+The error of a Riemann sum is the difference between the sum and the integral:
 
-The midpoint method often provides a better approximation than simply using the left or right endpoint.
+  E = Sₙ − ∫ from a to b f dx.
 
-Instead of asking:
-  What is the height at the beginning?
-or:
-  What is the height at the end?
+For each of the standard sums, the error has a known order of magnitude in terms of Δx:
 
-we ask:
-  What is the height approximately in the middle?
+  • LEFT AND RIGHT SUMS: error is O(Δx).
+      For f ∈ C¹, the error of the left sum is approximately
+        E_L ≈ −(b − a) f'(c) Δx / 2   for some c in (a, b),
+      and the error of the right sum is approximately +(...) Δx / 2.
+      So the left and right errors are first-order in Δx, and they have opposite
+      signs (for monotone f, one is an overestimate and the other an underestimate).
 
-This often gives rectangles that more closely represent the curve.
+  • MIDPOINT SUM: error is O((Δx)²).
+      For f ∈ C², the error of the midpoint sum is approximately
+        E_M ≈ −(b − a) f''(c) (Δx)² / 24   for some c in (a, b).
+      The midpoint sum is second-order accurate the leading error term is
+      of order (Δx)², a full order better than the left and right sums.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • TRAPEZOIDAL RULE: error is O((Δx)²).
+      For f ∈ C², the error of the trapezoidal rule is approximately
+        E_T ≈ −(b − a) f''(c) (Δx)² / 12   for some c in (a, b).
+      The trapezoidal rule is the average of the left and right sums, and its
+      error is the average of their errors. The leading first-order terms of
+      the left and right errors cancel, leaving a second-order error.
 
-15. EXAMPLE: COMPLETE RIEMANN SUM PROBLEM
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • SIMPSON'S RULE: error is O((Δx)⁴).
+      For f ∈ C⁴, the error of Simpson's rule is approximately
+        E_S ≈ −(b − a) f⁽⁴⁾(c) (Δx)⁴ / 180   for some c in (a, b).
+      Simpson's rule uses quadratic approximations instead of linear ones,
+      and the cancellation of the lower-order terms gives fourth-order accuracy.
 
-Let's work through a complete example of a right Riemann sum. We want to approximate the area under f(x) = x² from 0 to 2 using 4 rectangles. First, compute Δx = (2 - 0)/4 = 0.5. The right endpoints are 0.5, 1.0, 1.5, and 2.0. Evaluating f at these points gives 0.25, 1, 2.25, and 4. Summing these gives 7.5, and multiplying by Δx = 0.5 gives 3.75. The exact value is ∫₀² x² dx = 8/3 ≈ 2.667, so the right sum is an overestimate because x² is increasing. This example illustrates the step-by-step process: find Δx, determine the sample points, evaluate the function, sum the heights, and multiply by Δx. It also demonstrates the relationship between the sum and the actual area and shows how the choice of sample points affects the result.
+The error hierarchy:
 
-Approximate:
-  ∫₀² x² dx
+  Left/right:       O(Δx)      (first order)
+  Midpoint:         O((Δx)²)   (second order)
+  Trapezoidal:      O((Δx)²)   (second order)
+  Simpson's:        O((Δx)⁴)   (fourth order)
 
-using a right Riemann sum with 4 rectangles.
+This is why the midpoint and trapezoidal rules are preferred over the left and right sums, and why Simpson's rule is preferred when high accuracy is needed.
 
-Step 1: Find Δx
-  Δx = (2 - 0)/4
-  Δx = 1/2
+Worked example error comparison for f(x) = e^x on [0, 1], n = 10 (Δx = 0.1):
 
-Step 2: Find the right endpoints
-  xᵢ = 0 + i(1/2)
+  Integral: e − 1 ≈ 1.71828.
+  Left sum:  ≈ 1.63396.  Error ≈ −0.0843.
+  Right sum: ≈ 1.80567.  Error ≈ +0.0874.
+  Midpoint:  ≈ 1.71929.  Error ≈ +0.0010.
+  Trapezoidal: ≈ 1.71981. Error ≈ +0.0015.
 
-Therefore:
-  1/2, 1, 3/2, 2
-
-Step 3: Evaluate the function
-  Since f(x) = x², we have:
-    f(1/2) = 1/4
-    f(1) = 1
-    f(3/2) = 9/4
-    f(2) = 4
-
-Step 4: Add the rectangle areas
-  R₄ = [1/4 + 1 + 9/4 + 4] · 1/2
-  R₄ = (15/2) · 1/2
-  R₄ = 15/4
-
-or:
-  R₄ = 3.75
-
-The exact value is:
-  ∫₀² x² dx = 8/3 ≈ 2.667
-
-So the right Riemann sum is an overestimate, which makes sense because x² is increasing on [0, 2].
+The midpoint and trapezoidal errors are two orders of magnitude smaller than the left/right errors, exactly as the error analysis predicts.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-16. RIEMANN SUMS AND AREA UNDER A CURVE
+7. TRAPEZOIDAL RULE AND SIMPSON'S RULE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The relationship between Riemann sums and the area under a curve is direct: a Riemann sum is an approximation of that area. By partitioning the interval into subintervals and constructing rectangles, we estimate the area by summing the areas of these rectangles. As the number of subintervals increases, the approximation improves, and in the limit, we obtain the exact area, which is the definite integral. This process is the foundation of integral calculus and is essential for understanding how integration works. The area under a curve is not just a geometric concept; it represents accumulated quantities in many physical, economic, and scientific contexts. Riemann sums provide a rigorous way to define and compute these quantities, making them one of the most important tools in applied mathematics.
+The trapezoidal rule and Simpson's rule are systematic refinements of the Riemann sum that use more information about the function than a single sample point per subinterval.
 
-The relationship can be summarized as:
-  Divide → Approximate → Increase n → Take the limit
+  TRAPEZOIDAL RULE:
+    Approximate f on each subinterval by a straight line (the chord through the
+    endpoints). The area under the chord is the area of a trapezoid:
 
-Mathematically:
-  Σᵢ₌₁ⁿ f(xᵢ*) Δx
+      ∫ from xᵢ₋₁ to xᵢ f ≈ (f(xᵢ₋₁) + f(xᵢ))/2 · Δx.
 
-is the approximation.
+    Summing over all subintervals:
 
-Then:
-  lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
+      Tₙ = (Δx/2) [f(x₀) + 2f(x₁) + 2f(x₂) + … + 2f(xₙ₋₁) + f(xₙ)].
 
-becomes:
-  ∫ₐᵇ f(x) dx
+    The trapezoidal rule is the average of the left and right sums:
+      Tₙ = (Lₙ + Rₙ)/2.
+
+    Its error is O((Δx)²), with the leading coefficient −(b − a) f''(c) / 12.
+
+  SIMPSON'S RULE:
+    Approximate f on each pair of subintervals by a quadratic (a parabola
+    through three consecutive points). The area under the parabola is
+
+      ∫ from xᵢ₋₁ to xᵢ₊₁ f ≈ (Δx/3) [f(xᵢ₋₁) + 4f(xᵢ) + f(xᵢ₊₁)].
+
+    Summing over all pairs (requires n even):
+
+      Sₙ = (Δx/3) [f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + 4f(xₙ₋₁) + f(xₙ)].
+
+    Simpson's rule is exact for quadratics (and for cubics), and its error is
+    O((Δx)⁴), with the leading coefficient −(b − a) f⁽⁴⁾(c) / 180.
+
+The three rules fit into a hierarchy of polynomial approximations:
+
+  • Left/right Riemann sums: piecewise constant (degree 0).
+  • Trapezoidal rule:          piecewise linear (degree 1).
+  • Simpson's rule:            piecewise quadratic (degree 2).
+
+Each refinement increases the accuracy by one or more orders in Δx:
+
+  Constant → O(Δx).     Linear → O((Δx)²).     Quadratic → O((Δx)⁴).
+
+The fourth-order accuracy of Simpson's rule is a consequence of the symmetry of the quadratic weights (1, 4, 1) the cubic error terms cancel between adjacent pairs of subintervals, leaving only the fourth-order term.
+
+Worked example Simpson's rule for ∫ from 0 to 1 e^(−x²) dx with n = 4 (Δx = 0.25):
+
+  f(0) = 1, f(0.25) ≈ 0.9394, f(0.5) ≈ 0.7788, f(0.75) ≈ 0.5698, f(1) ≈ 0.3679.
+
+  S₄ = (0.25/3) [1 + 4(0.9394) + 2(0.7788) + 4(0.5698) + 0.3679]
+     = (0.25/3) [1 + 3.7576 + 1.5576 + 2.2792 + 0.3679]
+     = (0.25/3) [8.9623]
+     ≈ 0.7469.
+
+  Actual value ≈ 0.7468. Simpson's rule with only n = 4 gives an answer accurate
+  to four decimal places a striking demonstration of the fourth-order accuracy.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. IMPORTANT FORMULAS TO REMEMBER
+8. RIEMANN SUMS AND THE FUNDAMENTAL THEOREM
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This section summarizes the key formulas for Riemann sums and the definite integral. The width of each rectangle is Δx = (b - a)/n. The left, right, and midpoint sums have distinct formulas based on the choice of sample points. The limit of these sums as n → ∞ defines the definite integral. These formulas are the foundation for all of integral calculus and should be memorized and understood. They appear in many contexts, from numerical integration to the proof of the Fundamental Theorem of Calculus. Having a firm grasp of these formulas is essential for success in calculus and its applications.
+Riemann sums are connected to the Fundamental Theorem of Calculus in two directions:
 
-  Width of each rectangle:
-    Δx = (b - a)/n
+  • The FTC converts the Riemann-sum limit into an antiderivative evaluation.
+      Without the FTC, the integral is defined as lim Σ f Δx. With the FTC,
+      the same integral is computed as F(b) − F(a). The FTC is what makes
+      Riemann sums unnecessary for computation but the Riemann-sum definition
+      is still the rigorous foundation on which the FTC rests.
 
-  Left Riemann Sum:
-    Lₙ = Σᵢ₌₀ⁿ⁻¹ f(xᵢ) Δx
+  • Riemann sums are used in the proof of the FTC.
+      The proof of FTC Part 1 uses the Mean Value Theorem for Integrals,
+      which itself relies on the comparison and boundedness properties of
+      Riemann sums. The proof of FTC Part 2 uses the additivity of Riemann
+      sums (the accumulation function A(x) = ∫ from a to x f is the limit of
+      Riemann sums, and A(b) − A(a) = (A(b) − A(c)) + (A(c) − A(a)) for any
+      c between a and b).
 
-  Right Riemann Sum:
-    Rₙ = Σᵢ₌₁ⁿ f(xᵢ) Δx
+The relationship is therefore:
 
-  Midpoint Riemann Sum:
-    Mₙ = Σᵢ₌₁ⁿ f(a + (i - 1/2)Δx) Δx
+  Riemann sums → (limit) → definite integral → (FTC) → antiderivative evaluation.
 
-  Definite Integral as a Limit:
-    ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
+The Riemann sum is the constructive definition; the FTC is the computational shortcut. Both are essential, and the FTC is proved using the Riemann-sum properties.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. THE BIG PICTURE
+9. NUMERICAL INTEGRATION RIEMANN SUMS IN PRACTICE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Riemann sums are the bridge between the discrete world of sums and the continuous world of calculus. They allow us to approximate the area under a curve using simple geometric shapes, and then, by taking a limit, define the exact area as a definite integral. This progression from rectangles to sums to limits is the core idea behind integral calculus. The Riemann sum concept is not only important for theoretical understanding but also for practical applications, such as numerical integration, where we often need to compute integrals that do not have elementary antiderivatives. The big picture is that Riemann sums provide a rigorous definition of the integral and a way to approximate it, forming the foundation for the Fundamental Theorem of Calculus and all its applications. Understanding this progression is essential for mastering calculus and for applying it to real-world problems.
+When the antiderivative of f is not available in closed form, the definite integral is approximated numerically. The Riemann-sum variants and their refinements are the standard numerical integration methods:
 
-You can think of Riemann sums as the bridge between geometry and calculus.
+  • Left/right Riemann sums: the simplest, first-order accurate.
+  • Midpoint rule: second-order accurate, often more accurate than trapezoidal.
+  • Trapezoidal rule: second-order accurate, easy to implement.
+  • Simpson's rule: fourth-order accurate, the standard for smooth integrands.
 
-  Rectangles → Riemann Sum → Limit → Definite Integral → Exact Area
+The error formulas give a priori bounds:
 
-The most important idea is:
+  |E_T| ≤ (b − a) max|f''| (Δx)² / 12.
+  |E_M| ≤ (b − a) max|f''| (Δx)² / 24.
+  |E_S| ≤ (b − a) max|f⁽⁴⁾| (Δx)⁴ / 180.
 
-  A Riemann sum approximates the area under a curve by adding the areas 
-  of many small rectangles. As the number of rectangles approaches infinity, 
-  the Riemann sum approaches the exact value of the definite integral.
+These bounds allow the number of subintervals to be chosen so that the approximation error is below a target tolerance. For example, to approximate ∫ from 0 to 1 e^(−x²) dx to within 10⁻⁴ using Simpson's rule:
 
-So whenever you see:
-  lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx
+  The fourth derivative of e^(−x²) is bounded on [0, 1] by roughly 12 (at x = 0).
+  |E_S| ≤ (1) · 12 · (Δx)⁴ / 180 ≤ 10⁻⁴  ⇒  (Δx)⁴ ≤ 1.5 × 10⁻³
+  ⇒  Δx ≤ 0.197  ⇒  n ≥ 1/0.197 ≈ 5.08.
+  So n = 6 (even, for Simpson's rule) suffices. The actual error at n = 6 is
+  far below 10⁻⁴, showing that the bound is conservative.
 
-you should immediately recognize it as the mathematical definition of:
-  ∫ₐᵇ f(x) dx
+The numerical integration methods are the practical face of Riemann sums: they are used whenever the integral cannot be computed analytically, and their error analyses are direct consequences of the Riemann-sum error terms.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+10. PROPERTIES OF RIEMANN SUMS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Riemann sums inherit the algebraic and order properties of finite sums:
+
+  • Linearity:
+      Σ (αf + βg)(xᵢ*) Δx = α Σ f(xᵢ*) Δx + β Σ g(xᵢ*) Δx.
+      The linearity of the Riemann sum is the discrete analogue of the
+      linearity of the integral.
+
+  • Additivity over subintervals:
+      A partition can be split at any point c: the sum over [a, b] is the sum
+      over [a, c] plus the sum over [c, b].
+      This is the discrete analogue of the additivity of the integral.
+
+  • Comparison:
+      If f(x) ≥ g(x) for all x, then f(xᵢ*) Δx ≥ g(xᵢ*) Δx for each term, so
+      the Riemann sum for f is at least the Riemann sum for g.
+      This is the discrete analogue of the comparison property of the integral.
+
+  • Boundedness:
+      If m ≤ f(x) ≤ M for all x, then m(b − a) ≤ Σ f(xᵢ*) Δx ≤ M(b − a).
+      This is the discrete analogue of the boundedness property.
+
+  • Absolute value:
+      |Σ f(xᵢ*) Δx| ≤ Σ |f(xᵢ*)| Δx.
+      This is the triangle inequality for finite sums.
+
+  • Even/odd symmetry:
+      For an even partition of [−a, a], the pairs x and −x contribute
+      f(x)Δx + f(−x)Δx = 2f(x)Δx (even) or 0 (odd). In the limit, these
+      give the even/odd symmetry properties of the integral.
+
+All of these properties pass to the integral in the limit. The Riemann sums are the finite-dimensional objects whose properties determine the properties of the integral.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLES FULL PIPELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem 1 Left, right, and midpoint sums for f(x) = x² on [0, 4] with n = 4:
+
+  Δx = 1.
+
+  Left endpoints: 0, 1, 2, 3.
+    L₄ = (0 + 1 + 4 + 9) · 1 = 14.
+
+  Right endpoints: 1, 2, 3, 4.
+    R₄ = (1 + 4 + 9 + 16) · 1 = 30.
+
+  Midpoints: 0.5, 1.5, 2.5, 3.5.
+    M₄ = (0.25 + 2.25 + 6.25 + 12.25) · 1 = 21.
+
+  Exact integral: ∫ from 0 to 4 x² dx = 64/3 ≈ 21.333.
+  The midpoint sum is closest, the left sum underestimates (since x² is
+  increasing), and the right sum overestimates.
+
+Problem 2 Right sum for f(x) = x² on [0, 2] with n = 4:
+
+  Δx = 0.5.
+  Right endpoints: 0.5, 1.0, 1.5, 2.0.
+  f-values: 0.25, 1, 2.25, 4.
+  R₄ = (0.25 + 1 + 2.25 + 4)(0.5) = 7.5 · 0.5 = 3.75.
+  Exact: 8/3 ≈ 2.667. Overestimate (x² is increasing).
+
+Problem 3 Left sum for f(x) = x on [0, 2] with n = 4:
+
+  Δx = 0.5.
+  Left endpoints: 0, 0.5, 1.0, 1.5.
+  L₄ = (0 + 0.5 + 1.0 + 1.5)(0.5) = 3 · 0.5 = 1.5.
+  Exact: 2. Underestimate (x is increasing).
+
+Problem 4 Right sum for f(x) = x² on [0, 1] with n subintervals, limit as n → ∞:
+
+  Δx = 1/n, xᵢ = i/n.
+  Rₙ = Σ (i/n)² (1/n) = (1/n³) Σ i² = (1/n³) n(n+1)(2n+1)/6
+     = (n+1)(2n+1)/(6n²).
+  As n → ∞: Rₙ → 2/6 = 1/3.
+  So ∫ from 0 to 1 x² dx = 1/3. (Confirmed by FTC: [x³/3] from 0 to 1 = 1/3.)
+
+Problem 5 Midpoint sum for f(x) = 1/x on [1, 2] with n = 4:
+
+  Δx = 0.25.
+  Midpoints: 1.125, 1.375, 1.625, 1.875.
+  M₄ = (1/1.125 + 1/1.375 + 1/1.625 + 1/1.875)(0.25)
+     ≈ (0.8889 + 0.7273 + 0.6154 + 0.5333)(0.25)
+     = 2.7649 · 0.25 = 0.6912.
+  Exact: ln 2 ≈ 0.6931. Midpoint is accurate to about 0.3%.
+
+Problem 6 Trapezoidal rule for f(x) = sin x on [0, π] with n = 4:
+
+  Δx = π/4.
+  f(0) = 0, f(π/4) ≈ 0.7071, f(π/2) = 1, f(3π/4) ≈ 0.7071, f(π) = 0.
+  T₄ = (π/8)[0 + 2(0.7071) + 2(1) + 2(0.7071) + 0]
+     = (π/8)(4.8284) ≈ 1.896.
+  Exact: ∫ from 0 to π sin x dx = 2. Error ≈ 0.104 (about 5%).
+
+Problem 7 Simpson's rule for f(x) = e^x on [0, 1] with n = 4:
+
+  Δx = 0.25.
+  f(0) = 1, f(0.25) ≈ 1.2840, f(0.5) ≈ 1.6487, f(0.75) ≈ 2.1170, f(1) ≈ 2.7183.
+  S₄ = (0.25/3)[1 + 4(1.2840) + 2(1.6487) + 4(2.1170) + 2.7183]
+     = (0.25/3)[1 + 5.1360 + 3.2974 + 8.4680 + 2.7183]
+     = (0.25/3)(20.6197) ≈ 1.7183.
+  Exact: e − 1 ≈ 1.7183. Simpson's rule with n = 4 gives almost exactly the
+  correct value the fourth-order accuracy at work.
+
+These examples demonstrate every standard Riemann-sum computation: the three basic variants, the limit computation in terms of n, the trapezoidal rule, and Simpson's rule. They also show the accuracy hierarchy in practice.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Using the wrong width Δx.
+    For an equal partition, Δx = (b − a)/n, not (b − a) or b/n.
+
+  Mistake 2: Using the wrong sample points.
+    Left: xᵢ₋₁ = a + (i − 1)Δx.  Right: xᵢ = a + i Δx.
+    Midpoint: xᵢ* = a + (i − 1/2)Δx.
+    Mixing these up gives the wrong sum.
+
+  Mistake 3: Forgetting to multiply by Δx.
+    The Riemann sum is Σ f(xᵢ*) Δx, not Σ f(xᵢ*). The factor Δx is the width
+    of each rectangle and is essential.
+
+  Mistake 4: Using f(a) and f(b) as the only sample points.
+    The Riemann sum uses one sample point per subinterval, not just the
+    endpoints. (The trapezoidal rule uses both endpoints, but it is a
+    different rule.)
+
+  Mistake 5: Assuming the left sum underestimates for all functions.
+    The left sum underestimates only for increasing f. For decreasing f, it
+    overestimates. For non-monotone f, the inequality can go either way.
+
+  Mistake 6: Confusing the Riemann sum with the integral.
+    The Riemann sum is an approximation; the integral is the limit. For finite
+    n, they are not equal (unless f is constant or the sum is exact for the
+    particular f and n).
+
+  Mistake 7: Using the wrong index range in sigma notation.
+    Left sum: i = 1 to n with sample point xᵢ₋₁. Right sum: i = 1 to n with
+    sample point xᵢ. The indices differ by the sample-point choice; getting
+    them wrong shifts the sum.
+
+  Mistake 8: Forgetting the factor of 1/2 in the trapezoidal rule.
+    Tₙ = (Δx/2)[f(x₀) + 2f(x₁) + … + 2f(xₙ₋₁) + f(xₙ)]. The 1/2 and the 2s
+    come from averaging adjacent rectangles.
+
+  Mistake 9: Using an odd n in Simpson's rule.
+    Simpson's rule requires n even (the subintervals are paired). Using odd n
+    is undefined.
+
+  Mistake 10: Forgetting the 1/3 in Simpson's rule.
+    Sₙ = (Δx/3)[f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + f(xₙ)].
+    The 1/3 and the 4s and 2s come from the quadratic approximation.
+
+  Mistake 11: Using the midpoint rule for an integral that needs exactness for
+  linear f.
+    The midpoint rule is exact for linear f, and the trapezoidal rule is also
+    exact for linear f. But for other functions, the two rules give different
+    approximations; do not assume they are always equal.
+
+  Mistake 12: Mixing left and right sums in the trapezoidal rule.
+    Tₙ = (Lₙ + Rₙ)/2 is the correct formula, but it requires using the same
+    partition and the same f for both Lₙ and Rₙ.
+
+  Mistake 13: Using the Riemann-sum limit for a discontinuous function without
+  checking integrability.
+    The limit of Riemann sums exists (and equals the integral) only for
+    Riemann integrable f. For functions with infinitely many discontinuities
+    (like the Dirichlet function), the Riemann sums do not converge. The
+    continuity hypothesis matters.
+
+  Mistake 14: Forgetting the error order in numerical applications.
+    Left/right sums are first-order; midpoint and trapezoidal are second-order;
+    Simpson's is fourth-order. Choosing the wrong method for the required
+    accuracy wastes computation or produces inaccurate results.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+13. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITION
+    Partition [a, b] into n subintervals.
+    Δxᵢ = xᵢ − xᵢ₋₁.
+    Sample point xᵢ* in [xᵢ₋₁, xᵢ].
+    Riemann sum:  S = Σ from i=1 to n f(xᵢ*) Δxᵢ.
+
+  EQUAL PARTITION
+    Δx = (b − a)/n.
+    xᵢ = a + i Δx.
+
+  THREE STANDARD SUMS
+    Left:     Lₙ = Σ from i=1 to n f(a + (i − 1)Δx) Δx.
+    Right:    Rₙ = Σ from i=1 to n f(a + i Δx) Δx.
+    Midpoint: Mₙ = Σ from i=1 to n f(a + (i − 1/2)Δx) Δx.
+
+  DEFINITE INTEGRAL AS A LIMIT
+    ∫ from a to b f(x) dx = lim(n→∞) Σ from i=1 to n f(xᵢ*) Δx.
+
+  SUM FORMULAS (for explicit computations)
+    Σ i = n(n + 1)/2.
+    Σ i² = n(n + 1)(2n + 1)/6.
+    Σ i³ = [n(n + 1)/2]².
+
+  OVER/UNDER ESTIMATES
+    Increasing f:  Lₙ ≤ ∫ ≤ Rₙ.
+    Decreasing f:  Rₙ ≤ ∫ ≤ Lₙ.
+    Convex f:      Mₙ ≤ ∫.
+    Concave f:     Mₙ ≥ ∫.
+
+  REFINED RULES
+    Trapezoidal:  Tₙ = (Δx/2)[f(x₀) + 2f(x₁) + … + 2f(xₙ₋₁) + f(xₙ)].
+    Simpson's:    Sₙ = (Δx/3)[f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + f(xₙ)],
+                  with n even.
+
+  ERROR ORDERS
+    Left/right:   O(Δx).
+    Midpoint:     O((Δx)²).
+    Trapezoidal:  O((Δx)²).
+    Simpson's:    O((Δx)⁴).
+
+  ERROR BOUNDS
+    |E_T| ≤ (b − a) max|f''| (Δx)² / 12.
+    |E_M| ≤ (b − a) max|f''| (Δx)² / 24.
+    |E_S| ≤ (b − a) max|f⁽⁴⁾| (Δx)⁴ / 180.
+
+  WORKED EXAMPLES
+    f(x) = x² on [0, 4], n = 4: L₄ = 14, R₄ = 30, M₄ = 21, exact = 64/3.
+    f(x) = x² on [0, 2], n = 4: R₄ = 3.75, exact = 8/3.
+    f(x) = x² on [0, 1], n → ∞: Rₙ → 1/3.
+    f(x) = 1/x on [1, 2], n = 4: M₄ ≈ 0.6912, exact = ln 2 ≈ 0.6931.
+    f(x) = sin x on [0, π], n = 4: T₄ ≈ 1.896, exact = 2.
+    f(x) = e^x on [0, 1], n = 4: S₄ ≈ 1.7183, exact = e − 1 ≈ 1.7183.
+
+  PROPERTIES INHERITED FROM FINITE SUMS
+    Linearity, additivity, comparison, boundedness, absolute value, symmetry.
+
+  CONNECTION TO THE FTC
+    FTC converts the Riemann-sum limit into an antiderivative evaluation:
+    ∫ from a to b f = F(b) − F(a). Riemann sums are the definition; the FTC
+    is the computation.
+
+  COMMON MISTAKES
+    Wrong Δx; wrong sample points; forgetting the Δx factor; assuming the
+    left sum always underestimates; confusing the sum with the integral;
+    wrong index range; forgetting the 1/2 in trapezoidal or the 1/3 in
+    Simpson's; using odd n in Simpson's; ignoring the error order; applying
+    to non-integrable f.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+14. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  A Riemann sum approximates the definite integral by summing rectangle areas.
+  The definite integral is the limit of Riemann sums as the partition becomes
+  infinitely fine. This is the constructive definition of the integral, and it
+  is the foundation on which the Fundamental Theorem of Calculus rests.
+
+The five operational truths:
+
+  1. The Riemann sum is the finite approximation; the integral is the limit.
+       Sₙ = Σ f(xᵢ*) Δx approximates; ∫ from a to b f = lim(n→∞) Sₙ is exact.
+       For finite n, the sum and the integral differ by the approximation
+       error; in the limit, they agree.
+
+  2. The width and the sample points are the two choices.
+       Δx = (b − a)/n is the width of each subinterval.
+       The sample point xᵢ* can be left, right, midpoint, or any other point
+       in the subinterval. For continuous f, all choices converge to the
+       same integral; the differences are in the error behaviour.
+
+  3. The left and right sums bound the integral for monotone f.
+       Increasing f: Lₙ ≤ ∫ ≤ Rₙ. Decreasing f: Rₙ ≤ ∫ ≤ Lₙ.
+       This gives a two-sided estimate: the true integral lies between the
+       two sums, and the gap shrinks to zero as n → ∞.
+
+  4. The midpoint, trapezoidal, and Simpson's rules are refinements.
+       Midpoint: second-order accurate, using the centre of each subinterval.
+       Trapezoidal: second-order accurate, using the average of left and right.
+       Simpson's: fourth-order accurate, using a quadratic approximation.
+       The refinements achieve higher accuracy at the same n by using more
+       information about f on each subinterval.
+
+  5. The Riemann sum definition is the bridge from finite sums to the integral.
+       It is the object that connects the discrete (sums) to the continuous
+       (integrals). The properties of the integral (linearity, additivity,
+       comparison, boundedness, symmetry) are inherited from the corresponding
+       properties of finite sums. The Fundamental Theorem of Calculus is proved
+       by using the Riemann-sum properties (particularly the Mean Value Theorem
+       for Integrals, which relies on the comparison and boundedness of sums).
+
+Riemann sums are the constructive foundation of integral calculus. They make the
+integral computable in principle (as a limit of sums), and they connect the
+properties of the integral to the properties of finite sums. The FTC makes the
+integral computable in practice (as an antiderivative evaluation), but the
+Riemann-sum definition is what makes the integral well-defined in the first place.
+Master the Riemann sums, their variants, their error behaviour, and their
+relationship to the FTC, and the entire structure of integral calculus becomes
+visible: finite approximations → limit → integral → antiderivative → computation.
   `,
   examples: [
-    "Left Riemann sum for f(x) = x² on [0,4] with n=4 → L₄ = 14",
-    "Right Riemann sum for f(x) = x² on [0,4] with n=4 → R₄ = 30",
-    "Midpoint Riemann sum for f(x) = x² on [0,4] with n=4 → M₄ = 21",
-    "Right Riemann sum for ∫₀² x² dx with n=4 → R₄ = 15/4 = 3.75",
-    "Riemann sum formula: Σᵢ₌₁ⁿ f(xᵢ*) Δx",
-    "Δx = (b - a)/n",
-    "Definite integral as limit: ∫ₐᵇ f(x) dx = lim(n→∞) Σᵢ₌₁ⁿ f(xᵢ*) Δx",
+    "Riemann sum definition: Σ from i=1 to n f(xᵢ*) Δx",
+    "Equal partition width: Δx = (b − a)/n",
+    "Left sum: Lₙ = Σ from i=1 to n f(a + (i − 1)Δx) Δx",
+    "Right sum: Rₙ = Σ from i=1 to n f(a + i Δx) Δx",
+    "Midpoint sum: Mₙ = Σ from i=1 to n f(a + (i − 1/2)Δx) Δx",
+    "Integral as limit: ∫ from a to b f(x) dx = lim(n→∞) Σ f(xᵢ*) Δx",
+    "f(x) = x² on [0, 4], n = 4: L₄ = 14, R₄ = 30, M₄ = 21, exact = 64/3 ≈ 21.333",
+    "f(x) = x² on [0, 2], n = 4: R₄ = 15/4 = 3.75, exact = 8/3 ≈ 2.667 (overestimate)",
+    "f(x) = x on [0, 2], n = 4: L₄ = 1.5, exact = 2 (underestimate)",
+    "f(x) = x² on [0, 1], n → ∞: Rₙ = (n+1)(2n+1)/(6n²) → 1/3",
+    "Sum formulas: Σ i = n(n+1)/2, Σ i² = n(n+1)(2n+1)/6, Σ i³ = [n(n+1)/2]²",
+    "Increasing f: Lₙ ≤ ∫ ≤ Rₙ (left underestimates, right overestimates)",
+    "Decreasing f: Rₙ ≤ ∫ ≤ Lₙ (right underestimates, left overestimates)",
+    "Convex f: Mₙ ≤ ∫ (midpoint underestimates); concave f: Mₙ ≥ ∫ (overestimates)",
+    "Trapezoidal rule: Tₙ = (Δx/2)[f(x₀) + 2f(x₁) + … + 2f(xₙ₋₁) + f(xₙ)] = (Lₙ + Rₙ)/2",
+    "Simpson's rule: Sₙ = (Δx/3)[f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + f(xₙ)] (n even)",
+    "Error orders: left/right O(Δx); midpoint O((Δx)²); trapezoidal O((Δx)²); Simpson's O((Δx)⁴)",
+    "Error bounds: |E_T| ≤ (b−a)max|f''|(Δx)²/12; |E_M| ≤ (b−a)max|f''|(Δx)²/24; |E_S| ≤ (b−a)max|f⁽⁴⁾|(Δx)⁴/180",
+    "f(x) = 1/x on [1, 2], n = 4: M₄ ≈ 0.6912, exact = ln 2 ≈ 0.6931",
+    "f(x) = sin x on [0, π], n = 4: T₄ ≈ 1.896, exact = 2 (error ≈ 5%)",
+    "f(x) = e^x on [0, 1], n = 4: S₄ ≈ 1.7183, exact = e − 1 ≈ 1.7183 (Simpson's is essentially exact)",
+    "f(x) = e^(−x²) on [0, 1], n = 4: S₄ ≈ 0.7469, exact ≈ 0.7468 (fourth-order accuracy)",
+    "Properties inherited from finite sums: linearity, additivity, comparison, boundedness, absolute value, symmetry",
+    "Connection to FTC: Riemann sum limit → integral → F(b) − F(a) by FTC",
+    "Numerical integration: choose n from error bounds to achieve target tolerance",
+    "Common error: forgetting to multiply by Δx in the Riemann sum",
+    "Common error: using left endpoints in a right sum, or vice versa",
+    "Common error: assuming the left sum always underestimates (only true for increasing f)",
+    "Common error: using odd n in Simpson's rule (requires n even)",
+    "Common error: forgetting the 1/2 in trapezoidal or the 1/3 in Simpson's rule",
+    "Common error: applying Riemann sums to non-integrable functions",
   ],
 };
 

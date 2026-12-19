@@ -2,500 +2,989 @@
 
 const topic = {
   id: "differentiability-and-continuity",
-  title: "Differentiability and Continuity",
+  title: "Differentiability and Continuity A Calculus Perspective",
   summary:
-    "Two closely related concepts where differentiability implies continuity, but continuity does not imply differentiability, with examples like |x| being continuous but not differentiable at 0.",
+    "Two closely related concepts. Differentiability implies continuity, but continuity does not imply differentiability. This treatment develops the definitions, the logical hierarchy, the proof that differentiability ⇒ continuity, the counterexamples (|x|, cusps, vertical tangents, oscillations), the one-sided derivative test for piecewise functions, the classification of discontinuities, the smoothness classes C^0, C^1, C^n, C^∞, and the role of these concepts in the theorems of calculus (Intermediate Value Theorem, Extreme Value Theorem, Mean Value Theorem, Taylor's theorem, L'Hôpital's rule).",
   details: `
-Differentiability and continuity are two closely related concepts in Calculus. Both describe how a function behaves at a particular point. Continuity asks whether the function has a break, hole, or jump at the point, while differentiability asks whether the function has a well-defined derivative, or slope, at that point. The most important relationship to remember is that differentiability implies continuity; however, continuity does not imply differentiability. In other words, every differentiable function is continuous, but not every continuous function is differentiable. This distinction is fundamental because it tells us that a function can be smooth enough to have no breaks but still have a sharp corner where the slope is not defined. Understanding this relationship is essential for analysing the behaviour of functions and for applying calculus concepts like optimisation and curve sketching.
+Differentiability and continuity are two of the foundational concepts of calculus. Both describe how a function behaves near a point, but they answer different questions:
 
-The most important relationship to remember is:
+  • Continuity asks:     Does the graph have a break, hole, or jump at the point?
+  • Differentiability asks: Does the graph have a well-defined tangent slope at the point?
+
+The central relationship one of the most important theorems in calculus is:
+
   Differentiability ⇒ Continuity
 
-However:
+That is, every differentiable function is continuous. However, the converse fails:
+
   Continuity ≠ Differentiability
 
-In other words, every differentiable function is continuous, but not every continuous function is differentiable.
+A function can be continuous at a point and still fail to be differentiable there. The classic counterexample is f(x) = |x| at x = 0: continuous, but with a sharp corner where the derivative does not exist.
 
-"image": "src/assets/113.png",
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. WHAT IS CONTINUITY?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Continuity is a fundamental property of functions that describes whether their graphs can be drawn without lifting the pencil. A function f(x) is continuous at x = a if the limit of the function as x approaches a equals the actual value of the function at a. This single condition requires three things: the function must be defined at a, the limit must exist, and the limit must equal the function value. If any of these fails, the function is discontinuous at that point. Continuity is important because it ensures that small changes in the input produce small changes in the output, which is essential for many calculus theorems, including the Intermediate Value Theorem and the Extreme Value Theorem. Polynomials, exponential functions, and trigonometric functions like sine and cosine are continuous everywhere on their domains, while rational functions are continuous wherever their denominators are non‑zero. Understanding continuity is the first step toward understanding differentiability.
-
-A function f(x) is continuous at x = a if:
-  lim(x→a) f(x) = f(a)
-
-This requires three conditions:
-  • f(a) exists.
-  • lim(x→a) f(x) exists.
-  • The limit equals the function value.
-
-Therefore:
-  lim(x→a) f(x) = f(a)
-
-is the main condition for continuity.
-
-Example of Continuity:
-  Consider f(x) = x².
-
-  At x = 2, we have:
-    f(2) = 4
-  and:
-    lim(x→2) x² = 4
-
-  Therefore:
-    lim(x→2) f(x) = f(2)
-
-  so the function is continuous at x = 2.
-
-  In fact, x² is continuous everywhere.
+  • Continuity:      lim(x→a) f(x) = f(a)
+  • Differentiability: f'(a) = lim(h→0) [f(a+h) - f(a)] / h exists
+  • Hierarchy:       Differentiable ⇒ Continuous ⇒ Limit exists
+  • Counterexample:  |x| is continuous at 0 but not differentiable at 0
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-2. WHAT IS DIFFERENTIABILITY?
+1. THE DEFINITIONS AND THE NOTATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Differentiability is a stronger condition than continuity. A function is differentiable at x = a if its derivative exists at that point. The derivative is defined as the limit of the difference quotient as h approaches zero: f'(a) = lim(h→0) (f(a + h) - f(a))/h. Geometrically, this means that the function has a well‑defined tangent line at that point, with a finite slope. If the function has a sharp corner, a cusp, or a vertical tangent at a, then the derivative does not exist, even if the function is continuous there. Differentiability ensures that the function is locally linear that is, it behaves like a straight line when viewed very closely. This property is essential for many calculus applications, such as finding rates of change, optimisation, and approximating functions using linearisation. While continuity is necessary for differentiability, it is not sufficient, as the classic example of |x| at x = 0 demonstrates.
+Continuity at a point:
 
-A function is differentiable at x = a if its derivative exists at that point.
+  f is continuous at x = a if   lim(x→a) f(x) = f(a).
 
-The derivative is defined as:
-  f'(a) = lim(h→0) (f(a + h) - f(a))/h
+This single equation encodes three requirements:
 
-provided this limit exists.
+  (1) f(a) exists.                       the function is defined at a.
+  (2) lim(x→a) f(x) exists.              the two-sided limit exists.
+  (3) The limit equals the function value.
 
-Geometrically, this means the function has a well-defined tangent slope at that point.
+If any one fails, f is discontinuous at a.
 
-So:
-  Differentiability means a derivative exists.
+Differentiability at a point:
+
+  f is differentiable at x = a if   f'(a) = lim(h→0) [f(a+h) - f(a)] / h
+
+exists as a finite number. Equivalently, in the x → a form:
+
+  f'(a) = lim(x→a) [f(x) - f(a)] / (x - a).
+
+The limit must exist, be finite, and be the same from both sides. The geometric interpretation: the graph has a unique, well-defined tangent line at (a, f(a)) with slope f'(a).
+
+Notation summary:
+
+  Continuity:        f is continuous at a  ⇔  lim(x→a) f(x) = f(a)
+  Differentiability: f is differentiable at a  ⇔  f'(a) exists (finite)
+  Differentiability ⇒ Continuity  (the theorem)
+  Continuity ⇏ Differentiability  (the counterexample)
+
+Continuity on an interval:
+
+  f is continuous on an open interval (a, b) if it is continuous at every point of (a, b).
+  f is continuous on a closed interval [a, b] if it is continuous on (a, b) and also
+  one-sided continuous at the endpoints:
+    lim(x→a⁺) f(x) = f(a)   and   lim(x→b⁻) f(x) = f(b).
+
+Differentiability on an interval:
+
+  f is differentiable on (a, b) if it is differentiable at every point of (a, b).
+  On a closed interval [a, b], differentiability means differentiable on (a, b)
+  with appropriate one-sided derivatives at the endpoints.
+
+The distinction: "differentiable at a point" is a local property; "differentiable on an interval" is a global property. Every theorem about differentiability on an interval is proved by applying the pointwise definition at each point.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3. THE RELATIONSHIP BETWEEN THEM
+2. THE CONCEPTUAL HIERARCHY WHAT EACH CONCEPT ASKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The relationship between differentiability and continuity is one of the most important theorems in calculus. It states that if a function is differentiable at a point, then it must be continuous at that point. This means that differentiability is a stronger condition than continuity it requires more of the function. However, the converse is not true: a function can be continuous at a point without being differentiable there. This is because continuity only requires that the function has no breaks, while differentiability requires that the function has a well‑defined slope. The classic example of |x| at x = 0 illustrates this perfectly: the function is continuous but has a sharp corner, so the derivative does not exist. This relationship is often summarised as "differentiability implies continuity, but continuity does not imply differentiability." Understanding this distinction is crucial for correctly analysing functions and for applying the theorems of calculus.
+The logical dependency of the concepts of calculus:
 
-The most important theorem is:
+  Function → Limit → Continuity → Differentiability
+
+At each level, the question becomes more demanding:
+
+  Function:           Is f defined at a?                (existence)
+  Limit:              Does f approach a single value?   (approach)
+  Continuity:         Does the limit equal f(a)?        (no break)
+  Differentiability:  Does the difference quotient have a limit? (well-defined slope)
+
+More precisely:
+
+  • A limit can exist without continuity:
+      f(x) = (x² - 1)/(x - 1) has lim(x→1) f(x) = 2, but f(1) is undefined.
+      So the limit exists but f is not continuous at 1.
+
+  • Continuity can hold without differentiability:
+      f(x) = |x| is continuous at 0, but f'(0) does not exist.
+
+  • Differentiability cannot hold without continuity:
+      f(x) = 1/x is discontinuous at 0, so it cannot be differentiable there.
+
+The hierarchy is strict: each concept is strictly stronger than the one before.
+
+  Differentiable ⇒ Continuous ⇒ Limit exists
+  (The reverse implications all fail.)
+
+This is the foundational logical structure that underlies the entire subject. Understanding this hierarchy is the first step toward understanding the theorems of calculus the Intermediate Value Theorem (needs continuity), the Extreme Value Theorem (needs continuity on a closed interval), the Mean Value Theorem (needs continuity on [a,b] and differentiability on (a,b)), Taylor's theorem (needs n-times differentiability), and L'Hôpital's rule (needs differentiability near a).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+3. CONTINUITY IN DEPTH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Continuity means the graph can be drawn without lifting the pencil at the point. More precisely:
+
+  f is continuous at a  ⇔  lim(x→a) f(x) = f(a).
+
+Worked example: f(x) = x² at x = 2.
+
+  f(2) = 4
+  lim(x→2) x² = 4
+
+  Therefore lim(x→2) f(x) = f(2), so f is continuous at x = 2.
+
+  In fact, x² is continuous everywhere on ℝ the same argument works at every point.
+
+Classification of discontinuities (when continuity fails):
+
+  Type 1 Removable discontinuity:
+    The limit exists, but either f(a) is undefined or f(a) ≠ lim(x→a) f(x).
+    The graph has a "hole" at a that could be filled by redefining f(a).
+
+    Example: f(x) = (x² - 1)/(x - 1).
+    lim(x→1) f(x) = 2, but f(1) is undefined. Removable.
+
+  Type 2 Jump discontinuity:
+    The left-hand and right-hand limits both exist but are unequal.
+    The graph has a vertical jump at a.
+
+    Example: f(x) = { 0 if x < 0; 1 if x ≥ 0 } at x = 0.
+    lim(x→0⁻) f(x) = 0, lim(x→0⁺) f(x) = 1. Jump.
+
+  Type 3 Infinite discontinuity:
+    At least one of the one-sided limits is ±∞.
+    The graph has a vertical asymptote at a.
+
+    Example: f(x) = 1/x at x = 0.
+    lim(x→0⁻) f(x) = -∞, lim(x→0⁺) f(x) = +∞. Infinite.
+
+  Type 4 Oscillatory discontinuity:
+    The limit does not exist because the function oscillates infinitely often near a.
+
+    Example: f(x) = sin(1/x) at x = 0.
+    As x → 0, 1/x → ±∞, so sin(1/x) oscillates between -1 and +1 without settling.
+    The limit does not exist. (But note: f is continuous at every point x ≠ 0.)
+
+Continuity of standard families:
+
+  • Polynomials:            continuous everywhere.
+  • Rational functions:     continuous wherever the denominator is nonzero.
+  • Exponential functions:  continuous everywhere.
+  • Sine and cosine:        continuous everywhere.
+  • Logarithmic functions:  continuous on their domains (x > 0 for ln x).
+  • Square root:            continuous on [0, ∞) (one-sided at 0).
+
+The continuity of these families is the foundation of limit computation: for a continuous function, the limit is just the function value, so the theorems of calculus apply.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+4. DIFFERENTIABILITY IN DEPTH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Differentiability means the graph has a well-defined tangent slope at the point:
+
+  f'(a) = lim(h→0) [f(a+h) - f(a)] / h
+
+exists as a finite number. Equivalently:
+
+  f'(a) = lim(x→a) [f(x) - f(a)] / (x - a).
+
+Geometrically: the difference quotient
+
+  [f(x) - f(a)] / (x - a)
+
+is the slope of the secant line through (a, f(a)) and (x, f(x)). As x → a, the secant line approaches a limiting line the tangent line provided this limit exists. The slope of the tangent line is f'(a).
+
+Worked example: f(x) = x² at x = 2.
+
+  f'(2) = lim(h→0) [(2 + h)² - 2²] / h
+        = lim(h→0) [4 + 4h + h² - 4] / h
+        = lim(h→0) (4h + h²) / h
+        = lim(h→0) (4 + h)
+        = 4.
+
+So f'(2) = 4. The tangent line at (2, 4) has slope 4:
+  y - 4 = 4(x - 2).
+
+Worked example: f(x) = x³ at x = 1.
+
+  f'(1) = lim(h→0) [(1 + h)³ - 1³] / h
+        = lim(h→0) [1 + 3h + 3h² + h³ - 1] / h
+        = lim(h→0) (3h + 3h² + h³) / h
+        = lim(h→0) (3 + 3h + h²)
+        = 3.
+
+So f'(1) = 3. Compare with the power rule: f'(x) = 3x², so f'(1) = 3. ✓
+
+Note on the importance of the limit being finite:
+
+  If the limit is +∞ or -∞, then the derivative does not exist in the finite sense.
+  The function has a "vertical tangent" see §8.
+
+  If the left- and right-hand limits differ, the derivative does not exist.
+  The function has a "corner" see §6.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+5. THE RELATIONSHIP BETWEEN THEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The fundamental theorem:
+
   If f is differentiable at a, then f is continuous at a.
 
-This means differentiability is a stronger condition than continuity.
+In symbolic form:
 
-Think of the relationship as:
-  Differentiable ⟶ Continuous
+  Differentiable(a) ⇒ Continuous(a).
 
-But the reverse does not always work:
-  Continuous ≠ Differentiable
+The converse is NOT a theorem:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Continuous(a) ⇏ Differentiable(a).
 
-4. WHY DOES DIFFERENTIABILITY IMPLY CONTINUITY?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+That is, continuity is a necessary condition for differentiability, but not a sufficient condition.
 
-The proof that differentiability implies continuity is a beautiful application of limit laws. Suppose f is differentiable at x = a, so the derivative f'(a) exists as a finite number. We can rewrite the difference f(x) - f(a) as the product of the difference quotient and (x - a). As x approaches a, the difference quotient approaches f'(a), and (x - a) approaches zero. Therefore, the product approaches zero, meaning f(x) - f(a) → 0, so f(x) → f(a). This shows that the limit of f(x) as x approaches a is exactly f(a), which is the definition of continuity. This proof is elegant and demonstrates why differentiability is a stronger condition: the existence of the derivative forces the function to be well‑behaved enough to be continuous. This is a foundational result in calculus and is used in many subsequent theorems.
+  Continuity is necessary for differentiability.
+  Continuity is not sufficient for differentiability.
 
-Suppose f is differentiable at x = a.
+Every differentiable function is continuous, but not every continuous function is differentiable.
 
-Then:
-  f'(a) = lim(x→a) (f(x) - f(a))/(x - a)
+The classic counterexample: f(x) = |x| is continuous at x = 0 but not differentiable at x = 0.
 
-exists.
+  At x = 0:
+    f(0) = 0 ✓
+    lim(x→0) |x| = 0 ✓
+    lim(x→0) f(x) = f(0) ✓
+    So f is continuous at 0.
+  But:
+    f'_-(0) = -1 ≠ +1 = f'_+(0)
+    So f'(0) does not exist.
 
-We can rewrite:
-  f(x) - f(a) = [(f(x) - f(a))/(x - a)](x - a)
-
-Now take the limit as x → a.
-
-The first factor approaches f'(a), while (x - a) → 0.
-
-Therefore:
-  f(x) - f(a) → f'(a)(0)
-  f(x) - f(a) → 0
-
-so:
-  f(x) → f(a)
-
-Therefore:
-  lim(x→a) f(x) = f(a)
-
-which means f is continuous at a.
+This single example is the standard illustration of the insufficiency of continuity, and it appears in every calculus textbook as the canonical counterexample.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5. A FUNCTION CAN BE CONTINUOUS BUT NOT DIFFERENTIABLE
+6. WHY DIFFERENTIABILITY IMPLIES CONTINUITY (THE PROOF)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This is one of the most important ideas in the topic: a function can be continuous everywhere but fail to be differentiable at one or more points. The absolute value function f(x) = |x| is the classic example. Its graph is a V‑shape with a sharp corner at the origin. At x = 0, the function is continuous because the left‑hand and right‑hand limits both equal 0, and f(0) = 0. However, the derivative does not exist at x = 0 because the slope from the left is -1 and the slope from the right is +1; these are not equal, so there is no single tangent slope. This example is crucial because it shows that continuity alone does not guarantee a well‑defined derivative. Many other functions, such as |x - 2|, also have corners where they are continuous but not differentiable. Recognising these cases is important for understanding the limitations of calculus and for correctly applying differentiation rules.
+The proof is a clean application of limit laws. It is worth knowing in detail because it shows exactly where the assumption of differentiability is used.
 
-Consider:
-  f(x) = |x|
+Suppose f is differentiable at x = a. Then:
 
-The graph looks like a V-shape.
+  f'(a) = lim(x→a) [f(x) - f(a)] / (x - a)
 
-At x = 0, there is no hole or break.
+exists as a finite number.
 
-Therefore, the function is continuous at x = 0.
+We want to show: lim(x→a) f(x) = f(a).
 
-However, the graph has a sharp corner at the origin.
+Step 1 Rewrite the difference:
 
-Because of that corner, there is no single tangent slope.
+  f(x) - f(a) = [ (f(x) - f(a)) / (x - a) ] · (x - a)
 
-Therefore:
-  f(x) = |x| is continuous at x = 0
-but:
-  f(x) = |x| is not differentiable at x = 0
+for x ≠ a. This is an algebraic identity (multiply and divide by the same nonzero quantity).
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Step 2 Take the limit as x → a:
 
-6. WHY IS |x| NOT DIFFERENTIABLE AT 0?
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  lim(x→a) [f(x) - f(a)] = lim(x→a) { [ (f(x) - f(a)) / (x - a) ] · (x - a) }
 
-The absolute value function is defined piecewise: |x| = -x for x < 0 and |x| = x for x ≥ 0. To determine differentiability at x = 0, we compute the left‑hand and right‑hand derivatives. The left‑hand derivative uses the definition of the derivative with h approaching 0 from the negative side. For x < 0, |x| = -x, so the left‑hand derivative is -1. The right‑hand derivative uses h approaching 0 from the positive side. For x > 0, |x| = x, so the right‑hand derivative is +1. Since these two values are not equal, the derivative does not exist at x = 0. This lack of equality corresponds to the sharp corner in the graph, where the slope changes abruptly from -1 to +1. This example illustrates that differentiability requires the function to be smooth enough that the left and right slopes agree.
+Step 3 Apply the product law for limits (both factors have limits):
 
-The absolute value function can be written as:
-  |x| = { -x, x < 0; x, x ≥ 0 }
+  = [ lim(x→a) (f(x) - f(a))/(x - a) ] · [ lim(x→a) (x - a) ]
+  = f'(a) · 0
+  = 0.
 
-For the left side:
-  f(x) = -x
-  so the left-hand derivative is:
-    f'_-(0) = -1
+Step 4 Conclude:
 
-For the right side:
-  f(x) = x
-  so the right-hand derivative is:
-    f'_+(0) = 1
+  lim(x→a) [f(x) - f(a)] = 0
+  ⇒  lim(x→a) f(x) = f(a).
 
-For a derivative to exist, the two must be equal:
-  f'_-(0) = f'_+(0)
+This is exactly the definition of continuity at a. Therefore f is continuous at a.
 
-But:
-  -1 ≠ 1
+Where differentiability is used:
 
-Therefore:
-  f'(0) does not exist
+  The first factor's limit is f'(a) this is the differentiability assumption. Without differentiability, the first limit might not exist, and the product law would not apply.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Where continuity of f is used:
 
-7. CONTINUITY IS NECESSARY FOR DIFFERENTIABILITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Nowhere is it assumed. The proof shows that differentiability forces continuity it is a one-way implication.
 
-Because differentiability implies continuity, it follows that if a function is not continuous at a point, it cannot be differentiable there. This is a necessary condition: continuity is required for differentiability, but it is not sufficient. For example, the function f(x) = 1/x is discontinuous at x = 0 because it is undefined there (the denominator is zero). Since it is not continuous at x = 0, it cannot have a derivative at x = 0. This makes intuitive sense: if there is a break or asymptote in the graph, there cannot be a well‑defined tangent slope at that point. This relationship is often used as a quick check: if a function is discontinuous at a point, we can immediately conclude that it is not differentiable there, saving us from having to compute the derivative.
+The contrapositive:
 
-Because:
-  Differentiability ⇒ Continuity
+  If f is not continuous at a, then f is not differentiable at a.
+  (Not continuous ⇒ Not differentiable.)
 
-a function cannot be differentiable at a point where it is discontinuous.
-
-For example:
-  f(x) = 1/x
-
-is discontinuous at x = 0 because it is undefined there.
-
-Therefore, it cannot have a derivative at x = 0.
-
-So:
-  Discontinuous ⇒ Not differentiable
-
-at that point.
+This is the form used in practice: to check differentiability, first check continuity. If continuity fails, differentiability automatically fails, and no derivative computation is needed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8. TYPES OF PROBLEMS THAT CAUSE NON-DIFFERENTIABILITY
+7. THE CLASSIC COUNTEREXAMPLE: f(x) = |x| AT x = 0
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-A function may be continuous but fail to be differentiable because of certain features in its graph. The most common are sharp corners, cusps, vertical tangents, and discontinuities. A sharp corner occurs when the left‑hand and right‑hand derivatives exist but are different, as in |x|. A cusp is a sharper point where the slopes from the two sides approach opposite infinities, such as in f(x) = x^(2/3) at x = 0. A vertical tangent occurs when the derivative becomes infinite, as in f(x) = x^(1/3) at x = 0. Discontinuities, such as holes, jumps, or asymptotes, also prevent differentiability because the function is not continuous. Recognising these features is important for understanding the limitations of differentiation and for correctly applying the derivative rules. When analysing a function, always check for these potential issues before concluding that it is differentiable.
+The absolute value function:
 
-The most common are:
+  |x| = -x, if x < 0
+  |x| =  x, if x ≥ 0
 
-1. Sharp corners:
-  Example: f(x) = |x|
+Step 1 Continuity at x = 0:
 
-2. Cusps:
-  A cusp is a sharp point where the slopes from the two sides behave differently.
+  f(0) = |0| = 0
+  lim(x→0⁻) |x| = lim(x→0⁻) (-x) = 0
+  lim(x→0⁺) |x| = lim(x→0⁺) (x)  = 0
+  Therefore lim(x→0) |x| = 0 = f(0).
 
-3. Vertical Tangents:
-  A function may have a vertical tangent where the derivative becomes infinite or undefined.
+  So f is continuous at x = 0.
 
-4. Discontinuities:
-  A function with a hole, jump, or asymptote cannot be differentiable at that point.
+Step 2 Differentiability at x = 0:
 
-"image": "src/assets/158.png",
+  Left-hand derivative:
+    f'_-(0) = lim(h→0⁻) [|0 + h| - |0|] / h
+            = lim(h→0⁻) |h| / h
+            = lim(h→0⁻) (-h) / h     (since h < 0, |h| = -h)
+            = lim(h→0⁻) (-1)
+            = -1.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Right-hand derivative:
+    f'_+(0) = lim(h→0⁺) [|0 + h| - |0|] / h
+            = lim(h→0⁺) |h| / h
+            = lim(h→0⁺) h / h        (since h > 0, |h| = h)
+            = lim(h→0⁺) 1
+            = 1.
 
-9. CORNER EXAMPLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Since f'_-(0) = -1 ≠ +1 = f'_+(0), the two-sided derivative does not exist.
 
-Consider f(x) = |x - 2|. This is a translation of the absolute value function, with the corner shifted to x = 2. The function is continuous at x = 2 because the left‑hand and right‑hand limits both equal 0, and f(2) = 0. However, the derivative does not exist at x = 2 because the left‑hand slope is -1 (since for x < 2, |x - 2| = -(x - 2) = 2 - x) and the right‑hand slope is +1 (since for x > 2, |x - 2| = x - 2). These slopes are not equal, so there is no single tangent slope at the corner. This example demonstrates that shifting the absolute value function does not remove the corner; it simply moves it to a different location. Any function of the form |x - c| will have a corner at x = c where it is continuous but not differentiable.
+  So f is NOT differentiable at x = 0.
 
-Consider:
-  f(x) = |x - 2|
+Step 3 Interpretation:
 
-The graph has a corner at x = 2.
+  The graph of |x| is a V-shape with a sharp corner at the origin.
+  Approaching the origin from the left, the slope is -1.
+  Approaching the origin from the right, the slope is +1.
+  There is no single tangent line that "fits" the corner.
+  The function is continuous (no break) but not differentiable (no unique slope).
 
-The function is continuous there because:
-  lim(x→2) |x - 2| = 0
-and:
-  f(2) = 0
-
-Therefore:
-  Continuous at x = 2
-
-However, the left-hand slope is -1, while the right-hand slope is 1.
-
-Therefore:
-  Not differentiable at x = 2
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-10. EXAMPLE OF A FUNCTION THAT IS BOTH CONTINUOUS AND DIFFERENTIABLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Consider f(x) = x³. This is a polynomial, and all polynomial functions are continuous and differentiable everywhere. The derivative is f'(x) = 3x², which exists for every real number. At x = 2, the derivative is f'(2) = 12, which is a finite number. The graph of x³ is smooth and has no corners, cusps, or vertical tangents. This example shows that many functions satisfy both continuity and differentiability. In fact, polynomials, exponential functions, and trigonometric functions are differentiable on their domains, making them ideal for calculus applications. Understanding what a differentiable function looks like helps in recognising when a function is smooth enough to apply the various differentiation rules and theorems.
-
-Consider:
-  f(x) = x³
-
-This is a polynomial.
-
-Polynomial functions are continuous and differentiable everywhere.
-
-The derivative is:
-  f'(x) = 3x²
-
-At x = 2, the derivative is:
-  f'(2) = 12
-
-Therefore, the function is:
-  Continuous and differentiable at x = 2
-
-In fact, it is continuous and differentiable for every real number.
+This is the standard example: continuous everywhere, not differentiable at x = 0.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-11. DIFFERENTIABILITY AND THE TANGENT LINE
+8. WHY |x| FAILS AT 0 ONE-SIDED DERIVATIVES AND CORNERS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Differentiability is closely connected to the concept of tangent lines. If a function is differentiable at x = a, then it has a well‑defined tangent slope given by f'(a). The equation of the tangent line is y - f(a) = f'(a)(x - a). This tangent line is the best linear approximation to the function near a. For a function like f(x) = x², the graph is smooth, so a tangent line can be drawn at every point, and the slope varies continuously. In contrast, for a function like |x| at x = 0, there is no unique tangent line because the left and right slopes disagree; any line through the origin with slope between -1 and 1 would "touch" the V‑shape, but none is a true tangent. Thus, differentiability guarantees a unique tangent line, which is essential for linearisation and many approximation techniques in calculus.
+The failure at x = 0 is not an accident it is the signature of a corner. To formalize:
 
-If a function is differentiable at x = a, then it has a well-defined tangent slope:
-  f'(a)
+  Left-hand derivative at a:
+    f'_-(a) = lim(h→0⁻) [f(a + h) - f(a)] / h
+            = lim(x→a⁻) [f(x) - f(a)] / (x - a)
 
-The tangent line is:
-  y - f(a) = f'(a)(x - a)
+  Right-hand derivative at a:
+    f'_+(a) = lim(h→0⁺) [f(a + h) - f(a)] / h
+            = lim(x→a⁺) [f(x) - f(a)] / (x - a)
 
-For a function such as f(x) = x², the graph is smooth, so a tangent line can be drawn at every point.
+  Two-sided derivative exists ⇔ f'_-(a) = f'_+(a) and both are finite.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+For f(x) = |x| at a = 0:
 
-12. SMOOTHNESS AND DIFFERENTIABILITY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f'_-(0) = -1
+  f'_+(0) = +1
 
-When we say a graph is smooth, we generally mean that it does not have sharp corners, jumps, or other irregularities that prevent a derivative from existing. A smooth function is differentiable at every point in its domain, which means its graph has a well‑defined tangent line everywhere. For example, f(x) = x² is smooth because its graph is a continuous, rounded curve. At every point, we can determine a tangent slope, and the slope changes continuously. On the other hand, f(x) = |x| has a sharp corner at x = 0, so it is not smooth there. Smoothness is important because it allows us to apply the tools of calculus, such as optimisation and curve sketching, without encountering problematic points. Functions that are smooth are also easier to analyse because their behaviour is predictable and well‑behaved.
+  Since -1 ≠ +1, the derivative does not exist.
 
-For example:
-  f(x) = x²
+The corner is the geometric picture: the two one-sided slopes are the slopes of the two branches of the V, and they disagree.
 
-has a smooth curve.
+More generally, any function of the form f(x) = |g(x)| where g(a) = 0 and g'(a) ≠ 0 has a corner at a (if g crosses zero) and is not differentiable at a.
 
-At every point, we can determine a tangent slope.
-
-Therefore:
-  x² is differentiable everywhere
-
-On the other hand:
-  f(x) = |x|
-
-has a sharp corner at x = 0.
-
-Therefore, it is not differentiable there.
-
-"image": "src/assets/159.png",
+  Example: f(x) = |x - 2| has a corner at x = 2, with f'_-(2) = -1, f'_+(2) = +1.
+  Example: f(x) = |x² - 1| has corners at x = ±1 (where x² - 1 = 0), because the sign of x² - 1 flips there.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-13. ONE-SIDED DERIVATIVES
+9. CONTINUITY IS NECESSARY FOR DIFFERENTIABILITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-For piecewise functions, we may need to compare the left-hand and right-hand derivatives to determine differentiability at a boundary point. The left‑hand derivative is defined as the limit of the difference quotient as h approaches 0 from the negative side, while the right‑hand derivative uses h approaching 0 from the positive side. For the derivative to exist, these two one‑sided derivatives must be equal. This is analogous to the requirement that the left‑hand and right‑hand limits be equal for a two‑sided limit to exist. One‑sided derivatives are particularly useful for analysing piecewise functions, where the function rule changes at a point. If the one‑sided derivatives are equal, the function is differentiable at that point; if they differ, there is a corner or cusp, and the derivative does not exist. This technique is essential for correctly applying the derivative definition to piecewise functions.
+Because differentiability ⇒ continuity, the contrapositive gives a practical shortcut:
 
-The left-hand derivative is:
-  f'_-(a) = lim(h→0⁻) (f(a + h) - f(a))/h
+  If f is not continuous at a, then f is not differentiable at a.
 
-The right-hand derivative is:
-  f'_+(a) = lim(h→0⁺) (f(a + h) - f(a))/h
+This is used as a first check. If a function has any discontinuity at a removable, jump, infinite, or oscillatory then the derivative does not exist at a, and no difference-quotient computation is needed.
 
-For the derivative to exist:
-  f'_-(a) = f'_+(a)
+Example 1: f(x) = 1/x at x = 0.
 
-If they are different, the function is not differentiable at a.
+  f is undefined at x = 0, and lim(x→0) 1/x does not exist (it diverges to ±∞).
+  Therefore f is not continuous at x = 0.
+  Therefore f is not differentiable at x = 0. (No need to compute f'(0).)
+
+Example 2: f(x) = { 0 if x < 0; 1 if x ≥ 0 } at x = 0.
+
+  lim(x→0⁻) f(x) = 0 ≠ 1 = lim(x→0⁺) f(x). Jump discontinuity.
+  Therefore f is not continuous at x = 0.
+  Therefore f is not differentiable at x = 0.
+
+Example 3: f(x) = sin(1/x) at x = 0.
+
+  Define f(0) = 0 (any value).
+  As x → 0, 1/x → ±∞, and sin(1/x) oscillates between -1 and +1.
+  lim(x→0) f(x) does not exist.
+  Therefore f is not continuous at x = 0.
+  Therefore f is not differentiable at x = 0.
+
+  Note: f IS continuous at every point x ≠ 0. The discontinuity is isolated at 0.
+
+The three-step procedure:
+
+  Step 1: Check continuity. If not continuous, not differentiable. STOP.
+  Step 2: Compute one-sided derivatives.
+  Step 3: Compare them. Equal ⇒ differentiable. Unequal ⇒ not differentiable.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-14. EXAMPLE OF A PIECEWISE FUNCTION
+10. TYPES OF NON-DIFFERENTIABILITY
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Consider f(x) = { x², if x < 1; 2x - 1, if x ≥ 1 }. This is a piecewise function where the rule changes at x = 1. To determine differentiability at x = 1, we first check continuity. The left‑hand limit as x → 1⁻ is 1² = 1, and the right‑hand limit as x → 1⁺ is 2(1) - 1 = 1. Since f(1) = 1, the function is continuous at x = 1. Next, we compute the one‑sided derivatives. For x < 1, f(x) = x², so the derivative is 2x, and the left‑hand derivative at 1 is 2. For x > 1, f(x) = 2x - 1, so the derivative is 2, and the right‑hand derivative at 1 is also 2. Since the one‑sided derivatives are equal, the derivative exists at x = 1, and f'(1) = 2. Thus, the function is both continuous and differentiable at x = 1. This example shows that a piecewise function can be differentiable if the pieces meet smoothly.
+A continuous function can fail to be differentiable at a point for several reasons:
 
-Consider:
-  f(x) = { x², x < 1; 2x - 1, x ≥ 1 }
+  (1) Sharp corner:
+      The one-sided derivatives exist but are unequal.
+      Example: f(x) = |x| at x = 0.   f'_-(0) = -1, f'_+(0) = +1.
 
-Let's investigate differentiability at x = 1.
+  (2) Cusp:
+      The one-sided derivatives are infinite, often of opposite signs.
+      The graph has a sharp point with "vertical" tangents from both sides.
+      Example: f(x) = x^(2/3) at x = 0.
+        f(x) = x^(2/3) is continuous at 0.
+        f'(x) = (2/3) x^(-1/3), which → +∞ as x → 0⁺ and → -∞ as x → 0⁻.
+        No finite derivative exists. The graph has a cusp at the origin.
 
-Step 1: Check Continuity
-  From the left:
+  (3) Vertical tangent:
+      The derivative becomes infinite at the point, with the same sign from both sides.
+      Example: f(x) = x^(1/3) at x = 0.
+        f(x) = x^(1/3) is continuous at 0.
+        f'(x) = (1/3) x^(-2/3) → +∞ as x → 0 (from both sides).
+        The graph has a vertical tangent at the origin.
+
+  (4) Discontinuity:
+      The function fails to be continuous at the point.
+      Subtypes: removable hole, jump, infinite asymptote, oscillatory.
+
+  (5) Oscillation:
+      A special case where the function oscillates infinitely often near the point.
+      Example: f(x) = x sin(1/x), with f(0) = 0.
+        f is continuous at 0 (since |x sin(1/x)| ≤ |x| → 0).
+        But the derivative at 0 does not exist:
+          [f(h) - f(0)] / h = [h sin(1/h)] / h = sin(1/h),
+          which oscillates between -1 and +1 as h → 0, with no limit.
+        So f'(0) does not exist, even though f is continuous at 0.
+
+  The first three are "geometric" failures the graph is continuous but has the wrong local shape. The fourth is a "topological" failure the graph itself is broken.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11. WORKED EXAMPLES CORNER, CUSP, VERTICAL TANGENT, OSCILLATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Example 1 Corner: f(x) = |x - 2| at x = 2.
+
+  Continuity:  lim(x→2) |x - 2| = 0 = f(2). Continuous.
+
+  Left-hand derivative:
+    For h < 0:  f(2 + h) = |h| = -h.
+    f'_-(2) = lim(h→0⁻) (-h) / h = -1.
+
+  Right-hand derivative:
+    For h > 0:  f(2 + h) = |h| = h.
+    f'_+(2) = lim(h→0⁺) h / h = +1.
+
+  Since -1 ≠ +1, f'(2) does not exist. Corner at (2, 0).
+
+Example 2 Cusp: f(x) = x^(2/3) at x = 0.
+
+  Continuity:  lim(x→0) x^(2/3) = 0 = f(0). Continuous.
+
+  Derivative:
+    f'(x) = (2/3) x^(-1/3).
+    As x → 0⁺:  f'(x) → +∞.
+    As x → 0⁻:  f'(x) → -∞.
+
+  The one-sided derivatives are infinite with opposite signs.
+  f'(0) does not exist. Cusp at the origin.
+
+Example 3 Vertical tangent: f(x) = x^(1/3) at x = 0.
+
+  Continuity:  lim(x→0) x^(1/3) = 0 = f(0). Continuous.
+
+  Derivative:
+    f'(x) = (1/3) x^(-2/3).
+    As x → 0 (from both sides):  f'(x) → +∞.
+
+  The one-sided derivatives are both infinite with the same sign.
+  f'(0) does not exist (in the finite sense). Vertical tangent at the origin.
+
+Example 4 Oscillation: f(x) = x sin(1/x) for x ≠ 0, f(0) = 0.
+
+  Continuity:
+    |x sin(1/x)| ≤ |x| → 0 as x → 0.
+    So lim(x→0) f(x) = 0 = f(0). Continuous at 0.
+
+  Derivative at 0:
+    [f(h) - f(0)] / h = [h sin(1/h)] / h = sin(1/h) for h ≠ 0.
+    As h → 0, sin(1/h) oscillates between -1 and +1; no limit.
+    So f'(0) does not exist.
+
+  This example is notable because the function is continuous at 0, the difference
+  quotient exists at every h ≠ 0, but the limit of the difference quotient does
+  not exist. There is no corner, no cusp, no vertical tangent just oscillation.
+
+These four examples exhaust the standard continuous-but-not-differentiable cases.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+12. ONE-SIDED DERIVATIVES AND PIECEWISE FUNCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For piecewise functions, the rule changes at a boundary point a. To test differentiability at a, compare the one-sided derivatives.
+
+  f'_-(a) = lim(h→0⁻) [f(a + h) - f(a)] / h
+  f'_+(a) = lim(h→0⁺) [f(a + h) - f(a)] / h
+
+  f'(a) exists ⇔ f'_-(a) = f'_+(a) and both are finite.
+
+Worked example a piecewise function that IS differentiable at the join:
+
+  f(x) = { x²,     if x < 1
+           2x - 1, if x ≥ 1 }
+
+  Step 1 Continuity at x = 1:
     lim(x→1⁻) x² = 1
-  From the right:
-    lim(x→1⁺) (2x - 1) = 1
-  And:
+    lim(x→1⁺) (2x - 1) = 2(1) - 1 = 1
     f(1) = 2(1) - 1 = 1
+    All three equal ⇒ continuous at x = 1.
 
-  Therefore:
-    The function is continuous at x = 1
+  Step 2 One-sided derivatives at x = 1:
+    Left:  f(x) = x², so f'(x) = 2x, so f'_-(1) = 2(1) = 2.
+    Right: f(x) = 2x - 1, so f'(x) = 2, so f'_+(1) = 2.
 
-Step 2: Check the Derivative
-  For the first piece:
-    f(x) = x², so f'(x) = 2x
-    Therefore: f'_-(1) = 2
+  Step 3 Compare:
+    f'_-(1) = 2 = f'_+(1) ⇒ f'(1) exists and equals 2.
 
-  For the second piece:
-    f(x) = 2x - 1, so f'(x) = 2
-    Therefore: f'_+(1) = 2
+  Conclusion: continuous and differentiable at x = 1.
 
-  Since:
-    f'_-(1) = f'_+(1)
+Worked example a piecewise function that is continuous but NOT differentiable at the join:
 
-  the derivative exists.
+  f(x) = { x,   if x < 1
+           1,   if x ≥ 1 }
 
-  Therefore:
-    The function is both continuous and differentiable at x = 1
+  Step 1 Continuity at x = 1:
+    lim(x→1⁻) x = 1
+    lim(x→1⁺) 1 = 1
+    f(1) = 1
+    Continuous at x = 1.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 2 One-sided derivatives:
+    Left:  f(x) = x, so f'(x) = 1, so f'_-(1) = 1.
+    Right: f(x) = 1, so f'(x) = 0, so f'_+(1) = 0.
 
-15. IMPORTANT COMPARISON
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 3 Compare:
+    1 ≠ 0 ⇒ f'(1) does not exist.
 
-  Continuity                                     Differentiability
-  ─────────────────────────────────────────────────────────────────────────────────
-  Concerns whether the function has breaks   Concerns whether the derivative exists
-  Uses limits                                Uses derivatives
-  Requires lim(x→a) f(x) = f(a)              Requires f'(a) to exist
-  A continuous function may have a corner    A differentiable function cannot have a corner
-  Weaker condition                           Stronger condition
+  Conclusion: continuous but not differentiable at x = 1 (corner there).
 
-The key relationship is:
-  Differentiability ⇒ Continuity
-but:
-  Continuity ≠ Differentiability
+Worked example another piecewise function:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  f(x) = { x², if x ≤ 1
+           2x, if x > 1 }
 
-16. A USEFUL WAY TO REMEMBER IT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Step 1 Continuity at x = 1:
+    lim(x→1⁻) x² = 1
+    lim(x→1⁺) 2x = 2
+    Not equal ⇒ discontinuous at x = 1.
+    Therefore not differentiable at x = 1. (No need to check the derivative.)
 
-Think of the concepts as levels of smoothness. Differentiability is a higher level than continuity. Every differentiable function is continuous, but not every continuous function is differentiable. A function can be continuous and still have a sharp corner, which prevents differentiability. The classic example is f(x) = |x| at x = 0. At this point, the function exists, the limit exists, and the limit equals the function value, so it is continuous. However, the derivative does not exist because the left and right slopes are different. This example is the standard illustration of the fact that continuity is necessary but not sufficient for differentiability. Remembering this hierarchy helps in analysing functions and in understanding the conditions required for applying calculus theorems.
+  Conclusion: not continuous, hence not differentiable. The jump discontinuity
+  at x = 1 is the obstruction.
 
-Think of the concepts as levels:
-  Differentiable ⇒ Continuous
-
-But not:
-  Continuous ⇒ Differentiable
-
-A function can be continuous and still have a sharp corner.
-
-Example:
-  f(x) = |x|
-
-At x = 0:
-  • Function exists ✅
-  • Limit exists ✅
-  • Limit equals function value ✅
-  • Continuous ✅
-  • Derivative exists ❌
-  • Differentiable ❌
+The pattern: for piecewise functions, check continuity first. If continuous, then compare one-sided derivatives. The derivative exists exactly when the pieces meet smoothly same value AND same slope at the join.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-17. HOW TO DETERMINE DIFFERENTIABILITY
+13. DIFFERENTIABILITY AND THE TANGENT LINE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-When asked whether a function is differentiable at x = a, use this systematic process. First, check continuity: determine whether lim(x→a) f(x) = f(a). If the function is not continuous, it cannot be differentiable. Next, look for a corner or cusp in the graph, which would indicate that the left and right slopes differ. Finally, compute the left‑hand and right‑hand derivatives using the definition of the derivative as a limit. If f'_-(a) = f'_+(a), then the derivative exists and the function is differentiable. If they are different, the derivative does not exist. This process is especially useful for piecewise functions, where the rule changes at the point of interest. By following these steps, you can confidently determine differentiability.
+If f is differentiable at x = a, the graph has a well-defined tangent line at (a, f(a)) with slope f'(a). The equation:
 
-Step 1: Check Continuity
-  First determine whether:
-    lim(x→a) f(x) = f(a)
-  If the function is not continuous, it cannot be differentiable.
+  y - f(a) = f'(a)(x - a).
 
-Step 2: Look for a Corner or Cusp
-  Check the graph for:
-    • Sharp corners
-    • Cusps
-    • Vertical tangents
-    • Other irregular behavior
+This tangent line is the best linear approximation to f near a:
 
-Step 3: Compare One-Sided Derivatives
-  Calculate:
-    f'_-(a)
-  and:
-    f'_+(a)
+  f(x) ≈ f(a) + f'(a)(x - a)    for x near a.
 
-  If:
-    f'_-(a) = f'_+(a)
-  then the derivative exists.
+The tangent line is unique: differentiability guarantees that there is exactly one line that "kisses" the graph at (a, f(a)) with the same local slope.
 
-  If:
-    f'_-(a) ≠ f'_+(a)
-  then the function is not differentiable.
+  • Smooth curve (e.g. x², x³, e^x, sin x): a unique tangent line exists at every point.
+  • Corner (e.g. |x| at 0): no unique tangent line exists the graph has two different slopes approaching the point.
+  • Cusp (e.g. x^(2/3) at 0): no finite tangent slope exists the graph is infinitely steep at the point.
+  • Vertical tangent (e.g. x^(1/3) at 0): the tangent line is vertical the slope is infinite, so the derivative does not exist.
+
+Tangent line and linearisation:
+
+  The function L(x) = f(a) + f'(a)(x - a) is the linearisation of f at a.
+  Near a, f(x) ≈ L(x), and the error is controlled by the second derivative
+  (via Taylor's theorem, §17).
+
+This is the geometric content of differentiability: it guarantees that the graph looks like a straight line at small scale, and that this line can be computed.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-18. THE BIG PICTURE
+14. SMOOTHNESS AND SMOOTHNESS CLASSES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Continuity and differentiability fit into Calculus in a logical sequence. First, we study how a function behaves as x approaches a point using limits. Then we use limits to determine continuity, which tells us whether the function has a break at that point. Finally, we use limits to define the derivative, which tells us whether the function has a well‑defined slope. Therefore, the derivative depends fundamentally on the concept of limits, and differentiability builds upon continuity. This progression from limits to continuity to differentiability is the foundation of calculus and explains why limits are so important. Understanding this sequence helps in grasping the structure of calculus and in recognising how each concept builds on the previous one.
+When we say a graph is "smooth," we mean it has no corners, cusps, vertical tangents, or discontinuities. Smoothness is graded by the smoothness classes:
 
-  Function → Limit → Continuity → Derivative
+  C^0:    f is continuous.
+  C^1:    f is differentiable and f' is continuous (f' exists at every point and is itself continuous).
+  C^2:    f'' exists and is continuous.
+  C^n:    all derivatives up to order n exist and are continuous.
+  C^∞:    all derivatives exist and are continuous (smooth in the strongest sense).
 
-First, we study how a function behaves as x approaches a point.
+Every elementary function is C^∞ on its domain:
 
-Then we use limits to determine continuity.
+  • Polynomials:       C^∞ on ℝ.
+  • e^x, sin x, cos x: C^∞ on ℝ.
+  • ln x:              C^∞ on (0, ∞).
+  • 1/x:               C^∞ on ℝ \\ {0}.
 
-Then, using limits, we define the derivative.
+The failure of differentiability at a point is a failure to be C^1 there.
 
-Therefore, the derivative depends fundamentally on the concept of limits.
+  Example: |x| is C^0 on ℝ but not C^1 at 0.
+  Example: x sin(1/x) (with f(0) = 0) is C^0 on ℝ but not C^1 at 0.
+  Example: x² sin(1/x) (with f(0) = 0) is C^0 and differentiable at 0, but f' is not continuous at 0 so f is C^1 only on ℝ \\ {0}, not at 0.
+
+The smoothness class governs which theorems apply:
+
+  • Intermediate Value Theorem:  f continuous on [a,b]       → needs C^0.
+  • Extreme Value Theorem:       f continuous on [a,b]       → needs C^0.
+  • Mean Value Theorem:          f continuous on [a,b] and
+                                  differentiable on (a,b)     → needs C^0 ∩ differentiable.
+  • Taylor's theorem:            f n-times differentiable     → needs C^n (or n-times differentiable).
+  • L'Hôpital's rule:            f, g differentiable near a   → needs C^1 locally.
+  • Picard-Lindelöf (ODE):       f continuous in t, Lipschitz in y.
+
+The smoothness classes are the language in which calculus theorems are stated.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-19. QUICK REFERENCE TABLE
+15. THE ROLE OF CONTINUITY AND DIFFERENTIABILITY IN CALCULUS THEOREMS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"image": "src/assets/114.png",
+The concepts of continuity and differentiability are the hypotheses of the central theorems of calculus. Understanding exactly which hypothesis each theorem requires is essential.
+
+  Intermediate Value Theorem (IVT):
+    If f is continuous on [a, b] and k is between f(a) and f(b), then there exists
+    c ∈ (a, b) with f(c) = k.
+    Requires: continuity (C^0).
+
+  Extreme Value Theorem (EVT):
+    If f is continuous on a closed interval [a, b], then f attains both a maximum
+    and a minimum on [a, b].
+    Requires: continuity on a closed, bounded interval.
+
+  Rolle's Theorem:
+    If f is continuous on [a, b], differentiable on (a, b), and f(a) = f(b),
+    then there exists c ∈ (a, b) with f'(c) = 0.
+    Requires: continuity on [a, b] and differentiability on (a, b).
+
+  Mean Value Theorem (MVT):
+    If f is continuous on [a, b] and differentiable on (a, b), then there exists
+    c ∈ (a, b) with f'(c) = [f(b) - f(a)] / (b - a).
+    Requires: continuity on [a, b] and differentiability on (a, b).
+
+  Taylor's Theorem:
+    If f is n-times differentiable on an interval containing a, then
+    f(x) = P_n(x) + R_n(x), where P_n is the Taylor polynomial of degree n
+    and R_n is the remainder.
+    Requires: n-times differentiability.
+
+  L'Hôpital's Rule:
+    If f(a) = g(a) = 0 (or both ±∞), and f, g are differentiable near a
+    with g'(x) ≠ 0 near a, and lim(x→a) f'(x)/g'(x) exists, then
+    lim(x→a) f(x)/g(x) = lim(x→a) f'(x)/g'(x).
+    Requires: differentiability near a.
+
+Each theorem uses a specific level of smoothness. Weakening the hypotheses weakens the conclusion. The hierarchy C^0 ⊂ C^1 ⊂ C^2 ⊂ ... is exactly the ladder of hypotheses of these theorems.
+
+The MVT is the bridge theorem: it connects continuity on [a, b] with differentiability on (a, b). It is the theorem behind "derivative positive ⇒ function increasing" and the Second Derivative Test.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-20. THE BIG IDEA
+16. HOW TO DETERMINE DIFFERENTIABILITY THE SYSTEMATIC PROCEDURE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Continuity means that a function has no break, hole, or jump at a particular point: lim(x→a) f(x) = f(a). Differentiability means that the derivative exists at that point: f'(a) = lim(h→0) (f(a + h) - f(a))/h. The most important theorem is that if a function is differentiable at a, then it is continuous at a. But the reverse is not necessarily true: a continuous function may not be differentiable. The classic example is f(x) = |x|, which is continuous at x = 0 but not differentiable there because of the sharp corner. The key idea to remember is that continuity means the function has no break, while differentiability means the function has a well‑defined instantaneous slope. A differentiable function must be continuous, but a continuous function does not necessarily have a derivative. This distinction is fundamental to understanding the behaviour of functions and the limits of calculus.
+Given a function f and a point a, follow this procedure:
 
-The key idea to remember:
+  Step 1 Check continuity at a.
+    Compute f(a).
+    Compute lim(x→a) f(x), or compute the two one-sided limits.
+    If lim(x→a) f(x) ≠ f(a) or if either limit does not exist, f is discontinuous
+    at a. In that case f is not differentiable at a. STOP.
 
-  Continuity means the function has no break. Differentiability means the 
-  function has a well-defined instantaneous slope. A differentiable function 
-  must be continuous, but a continuous function does not necessarily have a 
-  derivative.
+  Step 2 Identify potential obstructions.
+    Look at the graph or the formula near a. Check for:
+      • Sharp corners: |g(x)| with g(a) = 0 and g'(a) ≠ 0.
+      • Cusps: |x - a|^p with 0 < p < 1.
+      • Vertical tangents: (x - a)^p with 0 < p < 1.
+      • Oscillations: sin(1/(x - a)), x sin(1/(x - a)), etc.
+      • Piecewise definitions: check the join point.
+
+  Step 3 Compute one-sided derivatives.
+    f'_-(a) = lim(h→0⁻) [f(a + h) - f(a)] / h.
+    f'_+(a) = lim(h→0⁺) [f(a + h) - f(a)] / h.
+    If the pieces are polynomial or elementary, use the derivative rules on each piece.
+
+  Step 4 Compare.
+    If f'_-(a) = f'_+(a) = L (finite), then f'(a) = L exists and f is differentiable.
+    If f'_-(a) ≠ f'_+(a), or if either is infinite, then f'(a) does not exist.
+
+  Step 5 If differentiable, state f'(a).
+    The derivative value f'(a) = L is the slope of the tangent line at a.
+
+Worked example apply the procedure:
+
+  f(x) = { x³,     if x < 1
+           2x - 1, if x ≥ 1 }
+  Determine differentiability at x = 1.
+
+  Step 1 Continuity:
+    lim(x→1⁻) x³ = 1
+    lim(x→1⁺) (2x - 1) = 2(1) - 1 = 1
+    f(1) = 1
+    Continuous at x = 1. ✓
+
+  Step 2 No obvious obstruction; the pieces are both polynomial.
+
+  Step 3 One-sided derivatives:
+    Left:  f'(x) = 3x², so f'_-(1) = 3(1)² = 3.
+    Right: f'(x) = 2,   so f'_+(1) = 2.
+
+  Step 4 Compare: 3 ≠ 2.
+
+  Step 5 Conclusion: f'(1) does not exist. The function is continuous at x = 1
+            (a value-match), but not differentiable at x = 1 (the slopes mismatch).
+
+This example is the "corner at a join" case exactly the piecewise analogue of |x| at 0.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+17. DIFFERENTIABILITY AND TAYLOR'S THEOREM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Differentiability at a single point is the first rung on a ladder of local smoothness:
+
+  • f is continuous at a:       f(x) → f(a).                (C^0 at a)
+  • f is differentiable at a:   f(x) = f(a) + f'(a)(x - a) + o(x - a).   (C^1 at a)
+  • f is twice differentiable:  f(x) = f(a) + f'(a)(x - a) + f''(a)/2 (x - a)² + o((x - a)²).   (C^2 at a)
+  • f is n-times differentiable: f(x) = P_n(x) + o((x - a)^n), where P_n is the
+    degree-n Taylor polynomial.
+
+The linearisation f(x) ≈ f(a) + f'(a)(x - a) is the first-order approximation, and it is exactly what differentiability guarantees: the difference between f and the linearisation is o(x - a) that is,
+
+  [f(x) - f(a) - f'(a)(x - a)] / (x - a) → 0 as x → a.
+
+This is the analytical content of differentiability: it says the function is locally linear up to first order. Higher-order differentiability extends the approximation to higher-order polynomials but the first-order case is the foundation.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+18. COMMON MISTAKES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Mistake 1: Assuming continuity implies differentiability.
+    The counterexample |x| at 0 refutes this. Continuity is necessary, not sufficient.
+
+  Mistake 2: Forgetting to check continuity before computing the derivative.
+    If the function is discontinuous at a, the derivative does not exist no
+    amount of algebra on the difference quotient will produce a derivative.
+    Always check continuity first.
+
+  Mistake 3: Computing a derivative formula and plugging in a without checking
+    whether the formula is valid at a.
+    Example: f(x) = |x| has f'(x) = -1 for x < 0 and f'(x) = +1 for x > 0,
+    but neither formula applies at x = 0. Plugging x = 0 into "f'(x) = 1 for x > 0"
+    gives the right-hand derivative, not the two-sided derivative.
+
+  Mistake 4: Confusing "derivative exists" with "derivative is continuous."
+    Differentiability at a means f'(a) exists (a pointwise condition).
+    C^1 at a means f' exists at a and is continuous there. These are different.
+
+  Mistake 5: Believing that if the left-hand and right-hand derivatives are both
+    finite, then the derivative exists. They must also be equal. |x| at 0 is the
+    counterexample: both are finite, but they are unequal.
+
+  Mistake 6: Believing that a cusp or vertical tangent implies differentiability.
+    Both are cases where the derivative does not exist:
+      • Cusp: one-sided derivatives are infinite with opposite signs.
+      • Vertical tangent: one-sided derivatives are infinite with the same sign.
+
+  Mistake 7: Assuming that a piecewise function is not differentiable at a join
+    point without checking.
+    A piecewise function can be both continuous and differentiable at a join if
+    the pieces match in both value and slope (see §12, first worked example).
+
+  Mistake 8: Confusing "the graph has a sharp corner" with "the function is not
+    continuous." A corner is a differentiability failure, not a continuity failure.
+    |x| at 0 is both continuous and non-differentiable.
+
+  Mistake 9: Misreading f'(a) as "the derivative of f at x = a in the formula
+    f'(x)." The derivative at a point is a limit of a difference quotient; it is
+    not simply "substituting x = a" into a generic derivative formula unless the
+    formula is valid at a.
+
+  Mistake 10: Forgetting that differentiability is a local property.
+    f can be differentiable at a, continuous at a, but have wild behaviour elsewhere.
+    The definitions are pointwise.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+19. QUICK REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  DEFINITIONS
+    Continuity at a:        lim(x→a) f(x) = f(a)
+    Differentiability at a: f'(a) = lim(h→0) [f(a+h) - f(a)] / h exists (finite)
+
+  THE CENTRAL THEOREM
+    Differentiable at a  ⇒  Continuous at a
+    Continuous at a  ⇏  Differentiable at a
+
+  THE PROOF SKELETON
+    Suppose f'(a) exists.
+    f(x) - f(a) = [(f(x) - f(a))/(x - a)] · (x - a)
+    → f'(a) · 0 = 0 as x → a.
+    So lim(x→a) f(x) = f(a). So f is continuous.
+
+  ONE-SIDED DERIVATIVES
+    f'_-(a) = lim(h→0⁻) [f(a+h) - f(a)] / h
+    f'_+(a) = lim(h→0⁺) [f(a+h) - f(a)] / h
+    f'(a) exists  ⇔  f'_-(a) = f'_+(a) (both finite)
+
+  TYPES OF NON-DIFFERENTIABILITY
+    Corner:           One-sided derivatives finite but unequal.     Example: |x| at 0.
+    Cusp:             One-sided derivatives infinite, opposite signs. Example: x^(2/3) at 0.
+    Vertical tangent: One-sided derivatives infinite, same sign.     Example: x^(1/3) at 0.
+    Discontinuity:    Removable, jump, infinite, or oscillatory.
+    Oscillation:      Difference quotient does not converge.         Example: x sin(1/x) at 0.
+
+  THE CLASSIC COUNTEREXAMPLE
+    f(x) = |x| at x = 0:
+      Continuous:  yes  (lim(x→0) |x| = 0 = f(0))
+      Differentiable: no
+        f'_-(0) = -1
+        f'_+(0) = +1
+        -1 ≠ +1
+
+  CONTINUITY IS NECESSARY FOR DIFFERENTIABILITY
+    Not continuous at a  ⇒  Not differentiable at a
+    (Use as a quick check.)
+
+  SMOOTHNESS CLASSES
+    C^0:    continuous
+    C^1:    continuous derivative
+    C^2:    continuous second derivative
+    C^n:    continuous n-th derivative
+    C^∞:    smooth (all derivatives exist and are continuous)
+
+  THEOREMS AND THEIR HYPOTHESES
+    IVT:        continuity on [a, b]
+    EVT:        continuity on a closed, bounded interval
+    Rolle:      continuity on [a, b], differentiability on (a, b), f(a) = f(b)
+    MVT:        continuity on [a, b], differentiability on (a, b)
+    Taylor:     n-times differentiability
+    L'Hôpital:  differentiability near the point
+
+  STANDARD CONTINUOUS FUNCTIONS
+    Polynomials:          continuous everywhere
+    Rational:             continuous where denominator ≠ 0
+    e^x, sin x, cos x:    continuous everywhere
+    ln x:                 continuous on (0, ∞)
+    √x:                   continuous on [0, ∞)
+
+  STANDARD DIFFERENTIABLE FUNCTIONS
+    Polynomials:          differentiable everywhere
+    Rational:             differentiable where denominator ≠ 0
+    e^x, sin x, cos x:    differentiable everywhere
+    ln x:                 differentiable on (0, ∞)
+    √x:                   differentiable on (0, ∞) not at 0 (vertical tangent)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+20. THE BIG IDEA (RESTATED FOR CALCULUS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Continuity asks whether the function has a break at the point.
+  Differentiability asks whether the function has a well-defined slope at the point.
+
+  Continuity is the weaker condition. It requires only that the limit equal the
+  value that the graph have no hole, jump, or asymptote at the point.
+
+  Differentiability is the stronger condition. It requires that the difference
+  quotient have a limit that the graph have a unique tangent slope at the point.
+  Differentiability implies continuity, because the existence of a finite limit of
+  a quotient forces the function itself to approach a finite value (the proof in §6).
+
+  But continuity does not imply differentiability: the absolute value function |x|
+  is continuous at 0 and yet has no derivative there. The graph has a corner
+  the two one-sided slopes disagree. The same phenomenon occurs at cusps, vertical
+  tangents, and oscillations, but not at smooth points.
+
+The five operational truths:
+
+  1. Continuity is the first rung of the ladder.
+       Limit exists and equals f(a). No break. This is the minimal condition
+       under which a function can be "nice" at a point, and it is the
+       hypothesis of the IVT and EVT.
+
+  2. Differentiability is the second rung.
+       The difference quotient has a finite limit. The graph has a unique
+       tangent slope. This is the condition under which linearisation,
+       Taylor expansion, the MVT, and L'Hôpital's rule apply.
+
+  3. Differentiability is strictly stronger than continuity.
+       Differentiable ⇒ Continuous.
+       Continuous ⇏ Differentiable.
+       The counterexample |x| at 0 shows the implication is one-way.
+
+  4. Continuity is necessary but not sufficient for differentiability.
+       To check differentiability, check continuity first. If continuity fails,
+       differentiability fails immediately. If continuity holds, compare the
+       one-sided derivatives.
+
+  5. The hierarchy is the language of calculus.
+       C^0 ⊂ C^1 ⊂ C^2 ⊂ ... ⊂ C^∞.
+       Each calculus theorem is stated at a particular level of the hierarchy.
+       Differentiability and continuity are the first two rungs and the
+       distinction between them is the foundation of everything that follows.
+
+Continuity means no break. Differentiability means a well-defined slope.
+Differentiability implies continuity, but continuity does not imply differentiability.
+This one-way relationship differentiable ⇒ continuous, continuous ⇏ differentiable
+is the first and most important structural fact of calculus. Master it, and the
+theorems of calculus IVT, EVT, MVT, Rolle, Taylor, L'Hôpital become readable
+as statements about levels of smoothness.
   `,
   examples: [
-    "f(x) = x² is continuous and differentiable everywhere",
-    "f(x) = |x| is continuous at 0 but not differentiable at 0",
-    "f(x) = |x - 2| is continuous but not differentiable at 2",
-    "f(x) = x³ is continuous and differentiable everywhere",
-    "f(x) = 1/x is discontinuous and not differentiable at 0",
-    "Piecewise: f(x) = {x², x<1; 2x-1, x≥1} is continuous and differentiable at 1",
-    "Differentiability ⇒ Continuity, but Continuity ≠ Differentiability",
+    "f(x) = x² is continuous and differentiable everywhere; at x = 2, f(2) = 4 and f'(2) = 4",
+    "f(x) = |x| is continuous at x = 0 (lim(x→0) |x| = 0 = f(0)) but not differentiable at x = 0 (f'_-(0) = -1, f'_+(0) = +1, unequal)",
+    "f(x) = |x - 2| is continuous at x = 2 but not differentiable at x = 2 the corner is shifted to x = 2",
+    "f(x) = x³ is continuous and differentiable everywhere; f'(x) = 3x², so f'(1) = 3 and f'(2) = 12",
+    "f(x) = 1/x is discontinuous at x = 0 (undefined, divergent limits), so it is automatically not differentiable at x = 0",
+    "Piecewise f(x) = {x², x<1; 2x−1, x≥1}: continuous at 1 (limits and value all equal 1); f'_-(1) = 2, f'_+(1) = 2, so differentiable at 1 with f'(1) = 2",
+    "Piecewise f(x) = {x, x<1; 1, x≥1}: continuous at 1 (limits and value all equal 1); f'_-(1) = 1, f'_+(1) = 0, unequal, so not differentiable at 1 (corner at the join)",
+    "Piecewise f(x) = {x², x≤1; 2x, x>1}: discontinuous at 1 (lim left = 1, lim right = 2), so automatically not differentiable at 1",
+    "Cusp: f(x) = x^(2/3) is continuous at 0 but not differentiable at 0 (f'(x) = (2/3) x^(-1/3) → ±∞ on opposite sides)",
+    "Vertical tangent: f(x) = x^(1/3) is continuous at 0 but not differentiable at 0 (f'(x) = (1/3) x^(-2/3) → +∞ on both sides)",
+    "Oscillation: f(x) = x sin(1/x) with f(0) = 0 is continuous at 0 but not differentiable at 0 (difference quotient = sin(1/h), no limit)",
+    "Proof that differentiability ⇒ continuity: f(x) − f(a) = [(f(x) − f(a))/(x − a)] · (x − a) → f'(a) · 0 = 0, so lim f(x) = f(a)",
+    "Contrapositive: if f is not continuous at a, then f is not differentiable at a used as a first check before computing the derivative",
+    "Intermediate Value Theorem requires only continuity on [a, b]",
+    "Extreme Value Theorem requires continuity on a closed, bounded interval",
+    "Mean Value Theorem requires continuity on [a, b] and differentiability on (a, b)",
+    "Taylor's theorem requires n-times differentiability",
+    "L'Hôpital's rule requires differentiability of numerator and denominator near the point",
+    "Smoothness classes: C^0 (continuous), C^1 (continuous first derivative), C^n (continuous n-th derivative), C^∞ (all derivatives continuous)",
+    "Every polynomial is C^∞ on ℝ; e^x, sin x, cos x are C^∞ on ℝ; ln x is C^∞ on (0, ∞); 1/x is C^∞ on ℝ\\{0}",
+    "|x| is C^0 on ℝ but not C^1 at 0 continuity without differentiability at one point",
+    "x sin(1/x) with f(0) = 0 is continuous on ℝ but not differentiable at 0 a non-geometric failure of differentiability",
+    "Common error: assuming continuity implies differentiability refuted by |x| at 0",
+    "Common error: plugging x = a into a one-sided derivative formula the two-sided derivative requires f'_-(a) = f'_+(a)",
+    "Common error: forgetting that a corner is a differentiability failure, not a continuity failure |x| is continuous at 0",
+    "To determine differentiability: (1) check continuity, (2) identify potential obstructions, (3) compute one-sided derivatives, (4) compare them",
   ],
 };
 

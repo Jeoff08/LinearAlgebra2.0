@@ -1,22 +1,6 @@
 import React from "react";
-import SystemOfEquations from "../calculators/SystemOfEquations";
-import MatrixCalculator from "../calculators/MatrixCalculator";
-import MatrixOperations from "../calculators/MatrixOperations";
-import MatrixInverse from "../calculators/MatrixInverse";
-import DeterminantCalculator from "../calculators/DeterminantCalculator";
-import RankCalculator from "../calculators/RankCalculator";
-import EigenCalculator from "../calculators/EigenCalculator";
-import VectorCalculator from "../calculators/VectorCalculator";
-import DotProduct from "../calculators/DotProduct";
-import BasisCalculator from "../calculators/BasisCalculator";
-import LinearIndependence from "../calculators/LinearIndependence";
-import LUDecomposition from "../calculators/LUDecomposition";
-import QRDecomposition from "../calculators/QRDecomposition";
-import SVDCalculator from "../calculators/SVDCalculator";
-import Diagonalization from "../calculators/Diagonalization";
-import LeastSquares from "../calculators/LeastSquares";
-import LinearTransformation from "../calculators/LinearTransformation";
-import QuadraticForm from "../calculators/QuadraticForm";
+import LinearAlgebraCalculator from "../calculators/Calculator";
+import { getLinearAlgebraDefinitionById } from "../calculators/LinearAlgebraCalculatorData";
 
 export interface LinearAlgebraCalcDefinition {
   topicId: string;
@@ -27,6 +11,10 @@ export interface LinearAlgebraCalcDefinition {
   component: React.ReactNode;
 }
 
+const laComp = (id: string) => (
+  <LinearAlgebraCalculator definition={getLinearAlgebraDefinitionById(id)} />
+);
+
 export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinition> = {
   "foundations": {
     topicId: "foundations",
@@ -34,7 +22,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Algebra & Linear Algebra Basics Calculator",
     description: "Fundamental vector & matrix arithmetic, dimensions and algebraic operations",
     badge: "Basics",
-    component: <MatrixOperations />
+    component: laComp("matrixops")
   },
   "systems": {
     topicId: "systems",
@@ -42,7 +30,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Gaussian Elimination / System Solver",
     description: "Gaussian elimination, augmented matrices, and exact system solver",
     badge: "Systems",
-    component: <SystemOfEquations />
+    component: laComp("equations")
   },
   "vectors": {
     topicId: "vectors",
@@ -50,7 +38,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Vector Calculator",
     description: "Vector magnitudes, directions, unit vectors, and operations",
     badge: "Vectors",
-    component: <VectorCalculator />
+    component: laComp("vector")
   },
   "advanced-matrix-topics": {
     topicId: "advanced-matrix-topics",
@@ -58,7 +46,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Advanced Matrix Calculator",
     description: "Matrix operations, powers, traces, and advanced matrix properties",
     badge: "Matrix",
-    component: <MatrixCalculator />
+    component: laComp("matrix")
   },
   "inverses": {
     topicId: "inverses",
@@ -66,7 +54,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Matrix Inverse Calculator",
     description: "Step-by-step Gauss-Jordan elimination for matrix inverses A⁻¹",
     badge: "Inverse",
-    component: <MatrixInverse />
+    component: laComp("inverse")
   },
   "matrices": {
     topicId: "matrices",
@@ -74,7 +62,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Matrix Calculator",
     description: "Matrix arithmetic, scalar multiplication, and powers",
     badge: "Matrix",
-    component: <MatrixCalculator />
+    component: laComp("matrix")
   },
   "determinants": {
     topicId: "determinants",
@@ -82,7 +70,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Determinant Calculator",
     description: "Laplace expansion, cofactor calculation, and determinant analysis",
     badge: "Determinant",
-    component: <DeterminantCalculator />
+    component: laComp("determinant")
   },
   "change-of-basis": {
     topicId: "change-of-basis",
@@ -90,7 +78,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Change of Basis Calculator",
     description: "Transition matrices, coordinate representations, and basis transformations",
     badge: "Basis",
-    component: <BasisCalculator />
+    component: laComp("basis")
   },
   "complex-vector-spaces": {
     topicId: "complex-vector-spaces",
@@ -98,7 +86,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Complex Vector Calculator",
     description: "Vector space operations over complex and real fields",
     badge: "Complex",
-    component: <VectorCalculator />
+    component: laComp("vector")
   },
   "fundamental-subspaces": {
     topicId: "fundamental-subspaces",
@@ -106,7 +94,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Fundamental Subspaces Calculator",
     description: "Column space, row space, null space bases, and dimension theorem",
     badge: "Subspaces",
-    component: <BasisCalculator />
+    component: laComp("basis")
   },
   "independence-span": {
     topicId: "independence-span",
@@ -114,7 +102,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Linear Independence & Span Calculator",
     description: "Test vector sets for linear independence and span coverage",
     badge: "Independence",
-    component: <LinearIndependence />
+    component: laComp("independence")
   },
   "linear-transformations": {
     topicId: "linear-transformations",
@@ -122,7 +110,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Linear Transformation Calculator",
     description: "Standard matrix representations T(v) = Av, kernel, and image analysis",
     badge: "Transformations",
-    component: <LinearTransformation />
+    component: laComp("transformation")
   },
   "rank": {
     topicId: "rank",
@@ -130,7 +118,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Matrix Rank Calculator",
     description: "Row echelon reduction, rank, and nullity computations",
     badge: "Rank",
-    component: <RankCalculator />
+    component: laComp("rank")
   },
   "diagonalization": {
     topicId: "diagonalization",
@@ -138,7 +126,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Diagonalization Calculator",
     description: "Eigenbasis decomposition and PDP⁻¹ matrix diagonalization",
     badge: "Diagonalization",
-    component: <Diagonalization />
+    component: laComp("diagonalization")
   },
   "eigen": {
     topicId: "eigen",
@@ -146,7 +134,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Eigenvalue & Eigenvector Calculator",
     description: "Characteristic polynomial det(A - λI) = 0 and eigenspaces",
     badge: "Eigen",
-    component: <EigenCalculator />
+    component: laComp("eigen")
   },
   "inner-product": {
     topicId: "inner-product",
@@ -154,7 +142,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Inner Product Calculator",
     description: "Dot product, angles, norm, and inner product properties",
     badge: "Inner Product",
-    component: <DotProduct />
+    component: laComp("dot")
   },
   "least-squares": {
     topicId: "least-squares",
@@ -162,7 +150,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Least Squares Calculator",
     description: "Normal equations AᵀAx = Aᵀb and optimal least-squares approximations",
     badge: "Least Squares",
-    component: <LeastSquares />
+    component: laComp("leastsquares")
   },
   "orthogonality": {
     topicId: "orthogonality",
@@ -170,7 +158,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Orthogonality Calculator",
     description: "Orthogonal vectors, perpendicularity, and dot product verification",
     badge: "Orthogonality",
-    component: <DotProduct />
+    component: laComp("dot")
   },
   "applications": {
     topicId: "applications",
@@ -178,7 +166,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Linear Algebra Applications Calculator",
     description: "Applied systems of linear equations and modeling solutions",
     badge: "Applications",
-    component: <SystemOfEquations />
+    component: laComp("equations")
   },
   "lu": {
     topicId: "lu",
@@ -186,7 +174,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "LU Decomposition Calculator",
     description: "Lower-Upper factorization PA = LU with partial pivoting",
     badge: "LU",
-    component: <LUDecomposition />
+    component: laComp("lu")
   },
   "matrix-factorizations": {
     topicId: "matrix-factorizations",
@@ -194,7 +182,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Matrix Factorization Calculator",
     description: "LU and matrix factorization solvers for high-performance decomposition",
     badge: "Factorization",
-    component: <LUDecomposition />
+    component: laComp("lu")
   },
   "numerical-linear-algebra": {
     topicId: "numerical-linear-algebra",
@@ -202,7 +190,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Numerical Linear Algebra Calculator",
     description: "Numerical stability, matrix operations, and floating-point computations",
     badge: "Numerical",
-    component: <MatrixOperations />
+    component: laComp("matrixops")
   },
   "optimization": {
     topicId: "optimization",
@@ -210,7 +198,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Linear Algebra Optimization Calculator",
     description: "Constrained and unconstrained linear optimization via least squares",
     badge: "Optimization",
-    component: <LeastSquares />
+    component: laComp("leastsquares")
   },
   "qr": {
     topicId: "qr",
@@ -218,7 +206,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "QR Factorization Calculator",
     description: "Gram-Schmidt orthogonal matrix Q and upper-triangular R",
     badge: "QR",
-    component: <QRDecomposition />
+    component: laComp("qr")
   },
   "quadratic-forms": {
     topicId: "quadratic-forms",
@@ -226,7 +214,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "Quadratic Form Calculator",
     description: "Symmetric matrix analysis, positive definiteness, and xᵀAx forms",
     badge: "Quadratic",
-    component: <QuadraticForm />
+    component: laComp("quadratic")
   },
   "svd": {
     topicId: "svd",
@@ -234,7 +222,7 @@ export const LINEAR_ALGEBRA_CALCULATORS: Record<string, LinearAlgebraCalcDefinit
     name: "SVD Calculator",
     description: "Full Singular Value Decomposition A = U Σ Vᵀ",
     badge: "SVD",
-    component: <SVDCalculator />
+    component: laComp("svd")
   }
 };
 
