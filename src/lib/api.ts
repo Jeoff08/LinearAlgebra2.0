@@ -13,6 +13,7 @@ function mapProfile(row: {
   id: string
   email: string
   name: string
+  username?: string
   student_id?: string
   id_number?: string
   block?: string
@@ -28,6 +29,7 @@ function mapProfile(row: {
     id: row.id,
     email: row.email,
     name: row.name,
+    username: row.username || '',
     student_id: resolvedStudentId,
     id_number: resolvedStudentId,
     block: row.block || '',
@@ -245,8 +247,22 @@ export const api = {
   async login(input: { email: string; password: string }): Promise<AuthResult> {
     try {
       const client = requireClient()
+      let loginEmail = input.email.trim()
+
+      // Resolve username or profile email to the actual Supabase Auth email
+      if (loginEmail) {
+        try {
+          const { data: rpcEmail } = await client.rpc('resolve_login_email', {
+            login_identifier: loginEmail,
+          })
+          if (typeof rpcEmail === 'string' && rpcEmail.includes('@')) {
+            loginEmail = rpcEmail.trim()
+          }
+        } catch {}
+      }
+
       const { data, error } = await client.auth.signInWithPassword({
-        email: input.email.trim(),
+        email: loginEmail,
         password: input.password,
       })
       if (error) return toAuthError(error.message)

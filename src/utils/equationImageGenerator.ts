@@ -353,7 +353,13 @@ function getCustomEquationSvgBody(calc: CalculatorCardMeta): string | null {
   }
 }
 
+const equationImageCache = new Map<string, string>();
+
 export function getEquationImageDataUrl(calc: CalculatorCardMeta): string {
+  const cacheKey = `${calc.id}__${calc.calculusDefId || ''}__${calc.formula || ''}`;
+  const cached = equationImageCache.get(cacheKey);
+  if (cached) return cached;
+
   const customBody = getCustomEquationSvgBody(calc);
   let innerSvg = customBody;
 
@@ -391,5 +397,7 @@ export function getEquationImageDataUrl(calc: CalculatorCardMeta): string {
   ${innerSvg}
 </svg>`;
 
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  equationImageCache.set(cacheKey, dataUrl);
+  return dataUrl;
 }

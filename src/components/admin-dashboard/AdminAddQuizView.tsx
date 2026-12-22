@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Wand2,
@@ -36,6 +36,10 @@ import type {
   QuizQuestionType,
   QuizSection,
 } from "../../types/dashboard";
+import {
+  DeadlineDatePicker,
+  DeadlineTimePicker,
+} from "./DeadlineDateTimePickers";
 
 interface AdminAddQuizViewProps {
   generatorStep: 1 | 2;
@@ -162,7 +166,25 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
   const isCalculusSubject = activeSubjectCode.includes("101") || activeSubjectCode.includes("102");
   const isLinearAlgebraSubject = activeSubjectCode.includes("103");
   const isGec4Subject = activeSubjectCode.includes("GEC");
+  const hasKnownSubjectMatch = isCalculusSubject || isLinearAlgebraSubject || isGec4Subject;
+  const showLinearAlgebraCard = !hasKnownSubjectMatch || isLinearAlgebraSubject;
+  const showCalculusCard = !hasKnownSubjectMatch || isCalculusSubject;
+  const showGec4Card = !hasKnownSubjectMatch || isGec4Subject;
+  const [visibleTopicLimit, setVisibleTopicLimit] = useState(24);
   const quizContainerRef = useRef<HTMLDivElement | null>(null);
+  const topicStepRef = useRef<HTMLDivElement | null>(null);
+  const sectionsStepRef = useRef<HTMLDivElement | null>(null);
+  const generateButtonRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToSection = (ref: React.RefObject<HTMLDivElement | null>) => {
+    setTimeout(() => {
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  };
+
+  useEffect(() => {
+    setVisibleTopicLimit(24);
+  }, [generatorCategory, generatorTopicSearch]);
 
   useEffect(() => {
     const mainEl = quizContainerRef.current?.closest("main");
@@ -271,7 +293,17 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                       <button
                         key={subj.id}
                         type="button"
-                        onClick={() => setSelectedSubjectId && setSelectedSubjectId(subj.id)}
+                        onClick={() => {
+                          setSelectedSubjectId && setSelectedSubjectId(subj.id);
+                          const code = (subj.subjectCode || "").toUpperCase();
+                          if (code.includes("103")) {
+                            setGeneratorCategory("linear-algebra");
+                          } else if (code.includes("101") || code.includes("102")) {
+                            setGeneratorCategory("calculus-1");
+                          } else if (code.includes("GEC")) {
+                            setGeneratorCategory("gec-4");
+                          }
+                        }}
                         className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
                           isSelected
                             ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
@@ -322,7 +354,12 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                         <button
                           key={period.key}
                           type="button"
-                          onClick={() => setSelectedGradingPeriod && setSelectedGradingPeriod(period.key as any)}
+                          onClick={() => {
+                            setSelectedGradingPeriod && setSelectedGradingPeriod(period.key as any);
+                            if (selectedSubjectId || !availableSubjects || availableSubjects.length === 0) {
+                              scrollToSection(topicStepRef);
+                            }
+                          }}
                           className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-center gap-1.5 ${
                             isSelected
                               ? "bg-[#166534] text-white border-[#166534] shadow-xs"
@@ -350,116 +387,134 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 max-w-3xl gap-3.5 pt-1">
-                {/* Card 1: Linear Algebra */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGeneratorCategory("linear-algebra");
-                  }}
-                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                    generatorCategory === "linear-algebra"
-                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
-                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-                      <Layers className="w-5 h-5" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {isLinearAlgebraSubject && (
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
-                          Recommended
-                        </span>
-                      )}
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
-                        28 Topics
-                      </span>
-                    </div>
-                  </div>
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                    Linear Algebra
-                  </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
-                    Matrices, determinants, eigenvalues, vector spaces, and transformations.
-                  </p>
-                </button>
+              {availableSubjects.length > 0 && !selectedSubjectId ? (
+                <div className="p-4 rounded-2xl border border-dashed border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-800/40 text-xs font-semibold text-gray-500 dark:text-slate-400">
+                  Please select a Target Subject / Course above first to display its Math Category.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 max-w-3xl gap-3.5 pt-1">
+                  {/* Card 1: Linear Algebra */}
+                  {showLinearAlgebraCard && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGeneratorCategory("linear-algebra");
+                        scrollToSection(topicStepRef);
+                      }}
+                      className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                        generatorCategory === "linear-algebra"
+                          ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                          : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                          <Layers className="w-5 h-5" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {isLinearAlgebraSubject && (
+                            <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                              Selected Subject
+                            </span>
+                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                            28 Topics
+                          </span>
+                        </div>
+                      </div>
+                      <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                        Linear Algebra
+                      </h4>
+                      <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                        Matrices, determinants, eigenvalues, vector spaces, and transformations.
+                      </p>
+                    </button>
+                  )}
 
-                {/* Card 2: Calculus 1 & 2 */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGeneratorCategory("calculus-1");
-                  }}
-                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                    generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
-                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
-                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-                      <TrendingUp className="w-5 h-5" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {isCalculusSubject && (
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
-                          Recommended
-                        </span>
-                      )}
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
-                        60+ Topics
-                      </span>
-                    </div>
-                  </div>
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                    Calculus 1 & 2
-                  </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
-                    Limits, derivatives, integrals, series, and analytic geometry.
-                  </p>
-                </button>
+                  {/* Card 2: Calculus 1 & 2 */}
+                  {showCalculusCard && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGeneratorCategory("calculus-1");
+                        scrollToSection(topicStepRef);
+                      }}
+                      className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                        generatorCategory === "calculus-1" || generatorCategory === "calculus-2"
+                          ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                          : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                          <TrendingUp className="w-5 h-5" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {isCalculusSubject && (
+                            <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                              Selected Subject
+                            </span>
+                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                            60+ Topics
+                          </span>
+                        </div>
+                      </div>
+                      <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                        Calculus 1 & 2
+                      </h4>
+                      <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                        Limits, derivatives, integrals, series, and analytic geometry.
+                      </p>
+                    </button>
+                  )}
 
-                {/* Card 3: GEC 4 */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGeneratorCategory("gec-4");
-                  }}
-                  className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                    generatorCategory === "gec-4"
-                      ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
-                      : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
-                      <BookOpen className="w-5 h-5" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {isGec4Subject && (
-                        <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
-                          Recommended
-                        </span>
-                      )}
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
-                        104 Topics
-                      </span>
-                    </div>
-                  </div>
-                  <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
-                    GEC 4
-                  </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
-                    Sets, logic, number theory, finance, probability, statistics, geometry, and graphs.
-                  </p>
-                </button>
-              </div>
+                  {/* Card 3: GEC 4 */}
+                  {showGec4Card && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGeneratorCategory("gec-4");
+                        scrollToSection(topicStepRef);
+                      }}
+                      className={`p-4.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                        generatorCategory === "gec-4"
+                          ? "border-[#166534] bg-[#166534]/10 dark:bg-[#166534]/20 ring-2 ring-[#166534] shadow-xs"
+                          : "border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500 hover:bg-gray-50/70 dark:hover:bg-slate-700/50 bg-white dark:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="w-9 h-9 rounded-xl bg-[#166534]/10 dark:bg-[#166534]/20 text-[#166534] dark:text-emerald-400 flex items-center justify-center">
+                          <BookOpen className="w-5 h-5" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {isGec4Subject && (
+                            <span className="text-[9px] font-black uppercase tracking-wider text-[#166534] bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded">
+                              Selected Subject
+                            </span>
+                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded">
+                            104 Topics
+                          </span>
+                        </div>
+                      </div>
+                      <h4 className="text-sm font-bold text-[#111827] dark:text-slate-100">
+                        GEC 4
+                      </h4>
+                      <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-1 leading-snug">
+                        Sets, logic, number theory, finance, probability, statistics, geometry, and graphs.
+                      </p>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Topic Selection Grid */}
-            <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-3xl p-6 sm:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-4">
+            <div
+              ref={topicStepRef}
+              className="scroll-mt-6 bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-3xl p-6 sm:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-4"
+            >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-[#111827] dark:text-slate-100">
@@ -506,7 +561,7 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
 
               {/* Topics Grid with Checkboxes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
-                {availableGeneratorTopics.map((topic) => {
+                {availableGeneratorTopics.slice(0, visibleTopicLimit).map((topic) => {
                   const isChecked = selectedTopicIds.includes(topic.id);
                   return (
                     <div
@@ -547,10 +602,55 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                   );
                 })}
               </div>
+              {availableGeneratorTopics.length > visibleTopicLimit && (
+                <div className="flex items-center justify-between pt-2 text-xs">
+                  <span className="text-gray-500 dark:text-slate-400">
+                    Showing {Math.min(visibleTopicLimit, availableGeneratorTopics.length)} of {availableGeneratorTopics.length} topics
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleTopicLimit((c) => c + 24)}
+                      className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 font-bold hover:bg-gray-200 dark:hover:bg-slate-700 cursor-pointer"
+                    >
+                      Load 24 More
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleTopicLimit(availableGeneratorTopics.length)}
+                      className="px-3 py-1 rounded-lg bg-[#166534] text-white font-bold hover:bg-[#14532d] cursor-pointer"
+                    >
+                      Show All ({availableGeneratorTopics.length})
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Confirm Topics & Move to Step 3 Button */}
+              <div className="pt-3 border-t border-gray-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-gray-500 dark:text-slate-400">
+                  {selectedTopicIds.length === 0
+                    ? "Select at least 1 topic above to continue."
+                    : `${selectedTopicIds.length} topic${selectedTopicIds.length > 1 ? "s" : ""} selected for this quiz.`}
+                </p>
+                <button
+                  type="button"
+                  disabled={selectedTopicIds.length === 0}
+                  onClick={() => scrollToSection(sectionsStepRef)}
+                  className="px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Confirm Topics &amp; Continue to Step 3</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Quiz Settings: Question Type and Count */}
-            <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-3xl p-6 sm:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-5">
+            <div
+              ref={sectionsStepRef}
+              className="scroll-mt-6 bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-3xl p-6 sm:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.02)] space-y-5"
+            >
               <div>
                 <h3 className="text-base font-bold text-[#111827] dark:text-slate-100">
                   Step 3: Question Sections
@@ -752,21 +852,17 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                       Submission Deadline (Date &amp; Time)
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input
-                        type="date"
+                      <DeadlineDatePicker
                         value={quizDeadlineDate}
-                        onChange={(e) =>
-                          setQuizDeadlineDate && setQuizDeadlineDate(e.target.value)
+                        onChange={(val) =>
+                          setQuizDeadlineDate && setQuizDeadlineDate(val)
                         }
-                        className="px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl text-xs font-semibold text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]"
                       />
-                      <input
-                        type="time"
+                      <DeadlineTimePicker
                         value={quizDeadlineTime}
-                        onChange={(e) =>
-                          setQuizDeadlineTime && setQuizDeadlineTime(e.target.value)
+                        onChange={(val) =>
+                          setQuizDeadlineTime && setQuizDeadlineTime(val)
                         }
-                        className="px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-600 rounded-xl text-xs font-semibold text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#166534]"
                       />
                     </div>
                   </div>
@@ -1011,6 +1107,7 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
                   setGeneratorItemCount(5);
                   setGeneratorPointsPerItem(1);
                   setGeneratorQuestionType("multiple_choice");
+                  scrollToSection(generateButtonRef);
                 }}
                 className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl border-2 border-dashed border-[#166534]/40 hover:border-[#166534] hover:bg-green-50 dark:hover:bg-[#166534]/10 text-[#166534] dark:text-emerald-400 text-xs font-bold transition cursor-pointer"
               >
@@ -1119,7 +1216,7 @@ export const AdminAddQuizView: React.FC<AdminAddQuizViewProps> = ({
               </AnimatePresence>
 
               {/* Big Action: Generate Quiz Button */}
-              <div className="pt-2">
+              <div ref={generateButtonRef} className="scroll-mt-6 pt-2">
                 <button
                   type="button"
                   disabled={isGeneratingQuiz}

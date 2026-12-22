@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Users,
@@ -14,6 +14,9 @@ import {
   ShieldCheck,
   AlertCircle,
   Trash2,
+  CheckSquare,
+  Square,
+  CheckCircle2,
 } from "lucide-react";
 import type { StudentItem } from "../../types/dashboard";
 import { useAuth } from "../../context/AuthContext";
@@ -33,6 +36,11 @@ interface AdminViewStudentsViewProps {
   onlineStudentKeys: Set<string>;
   handleOpenMoveBlockModal: (st: StudentItem) => void;
   handleDeleteStudent?: (st: StudentItem) => Promise<void> | void;
+  handleBulkMoveStudentsBlock?: (
+    targetStudents: StudentItem[],
+    newBlock: string
+  ) => Promise<void>;
+  handleBulkDeleteStudents?: (targetStudents: StudentItem[]) => Promise<void>;
 }
 
 export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
@@ -49,8 +57,101 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
   onlineStudentKeys,
   handleOpenMoveBlockModal,
   handleDeleteStudent,
+  handleBulkMoveStudentsBlock,
+  handleBulkDeleteStudents,
 }) => {
   const { user } = useAuth();
+  const [visibleStudentLimit, setVisibleStudentLimit] = useState(30);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<Set<string>>(new Set());
+  const [isBulkMoveModalOpen, setIsBulkMoveModalOpen] = useState(false);
+  const [bulkTargetBlock, setBulkTargetBlock] = useState("");
+  const [isProcessingBulkMove, setIsProcessingBulkMove] = useState(false);
+  const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
+  const [isProcessingBulkDelete, setIsProcessingBulkDelete] = useState(false);
+  const [bulkStatusMsg, setBulkStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setVisibleStudentLimit(30);
+    setSelectedStudentIds(new Set());
+  }, [studentSearchQuery, selectedStudentBlockFilter]);
+
+  const visibleStudents = useMemo(
+    () => filteredStudents.slice(0, visibleStudentLimit),
+    [filteredStudents, visibleStudentLimit]
+  );
+
+  const selectedStudentsList = useMemo(
+    () => filteredStudents.filter((s) => selectedStudentIds.has(s.id)),
+    [filteredStudents, selectedStudentIds]
+  );
+  const selectedAccountsCount = useMemo(
+    () => selectedStudentsList.filter((s) => s.hasAccount).length,
+    [selectedStudentsList]
+  );
+  const allVisibleSelected =
+    visibleStudents.length > 0 &&
+    visibleStudents.every((s) => selectedStudentIds.has(s.id));
+
+  const toggleSelectAllVisible = () => {
+    setSelectedStudentIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        visibleStudents.forEach((s) => next.delete(s.id));
+      } else {
+        visibleStudents.forEach((s) => next.add(s.id));
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectStudent = (id: string) => {
+    setSelectedStudentIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const executeBulkMoveBlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!handleBulkMoveStudentsBlock || selectedStudentsList.length === 0) return;
+    setIsProcessingBulkMove(true);
+    try {
+      await handleBulkMoveStudentsBlock(selectedStudentsList, bulkTargetBlock);
+      const cleanBlock = bulkTargetBlock.trim().toUpperCase();
+      setBulkStatusMsg(
+        cleanBlock
+          ? `Moved ${selectedStudentsList.length} student(s) to Block ${cleanBlock}.`
+          : `Cleared block assignment for ${selectedStudentsList.length} student(s).`
+      );
+      setIsBulkMoveModalOpen(false);
+      setBulkTargetBlock("");
+      setSelectedStudentIds(new Set());
+    } catch (err: any) {
+      alert("Failed to update blocks: " + (err?.message || "Unknown error"));
+    } finally {
+      setIsProcessingBulkMove(false);
+    }
+  };
+
+  const executeBulkDelete = async () => {
+    if (!handleBulkDeleteStudents || selectedAccountsCount === 0) return;
+    setIsProcessingBulkDelete(true);
+    try {
+      await handleBulkDeleteStudents(selectedStudentsList);
+      setBulkStatusMsg(`Deleted ${selectedAccountsCount} student account(s).`);
+      setIsBulkDeleteModalOpen(false);
+      setSelectedStudentIds(new Set());
+    } catch (err: any) {
+      alert("Failed to delete selected students: " + (err?.message || "Unknown error"));
+    } finally {
+      setIsProcessingBulkDelete(false);
+    }
+  };
   const [revealedPasswords, setRevealedPasswords] = useState<Set<string>>(new Set());
   const [authModalStudent, setAuthModalStudent] = useState<StudentItem | null>(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState("");
@@ -231,6 +332,86 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
         </div>
       )}
 
+      {/* Bulk Status Banner */}
+      {bulkStatusMsg && (
+        <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{bulkStatusMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBulkStatusMsg(null)}
+            className="p-1 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Bulk Action Bar */}
+      <AnimatePresence>
+        {selectedStudentsList.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="bg-white dark:bg-[#161F30] border-2 border-[#166534]/40 dark:border-emerald-500/40 rounded-2xl p-3.5 sm:px-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#166534] text-white text-xs font-extrabold">
+                <CheckSquare className="w-3.5 h-3.5" />
+                {selectedStudentsList.length} selected
+              </span>
+              {selectedStudentsList.length < filteredStudents.length && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedStudentIds(new Set(filteredStudents.map((s) => s.id)))
+                  }
+                  className="text-xs font-bold text-[#166534] dark:text-emerald-400 hover:underline cursor-pointer"
+                >
+                  Select all {filteredStudents.length} filtered
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedStudentIds(new Set())}
+                className="text-xs font-semibold text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200 underline cursor-pointer"
+              >
+                Clear selection
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {handleBulkMoveStudentsBlock && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBulkTargetBlock("");
+                    setIsBulkMoveModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#166534] dark:text-emerald-400 bg-[#166534]/10 dark:bg-emerald-950/50 hover:bg-[#166534] hover:text-white border border-[#166534]/25 dark:border-emerald-700/60 transition cursor-pointer"
+                >
+                  <ArrowRightLeft className="w-3.5 h-3.5" />
+                  <span>Move to Block</span>
+                </button>
+              )}
+              {handleBulkDeleteStudents && selectedAccountsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsBulkDeleteModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white border border-rose-200 dark:border-rose-800 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Selected ({selectedAccountsCount})</span>
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Students Table */}
       {isLoadingQuizzes ? (
         <div className="py-16 flex flex-col items-center justify-center text-center">
@@ -259,6 +440,20 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EAEBED] dark:border-slate-700 text-xs font-bold uppercase text-[#6B7280] dark:text-slate-400">
+                  <th className="pb-3 pl-3 pr-1 w-10">
+                    <button
+                      type="button"
+                      onClick={toggleSelectAllVisible}
+                      className="p-1 rounded-lg text-gray-500 dark:text-slate-400 hover:text-[#166534] dark:hover:text-emerald-400 cursor-pointer flex items-center justify-center"
+                      title={allVisibleSelected ? "Deselect all visible" : "Select all visible"}
+                    >
+                      {allVisibleSelected ? (
+                        <CheckSquare className="w-4 h-4 text-[#166534] dark:text-emerald-400" />
+                      ) : (
+                        <Square className="w-4 h-4" />
+                      )}
+                    </button>
+                  </th>
                   <th className="pb-3 px-4">Student Name</th>
                   <th className="pb-3 px-4">Email Address</th>
                   <th className="pb-3 px-4">Password</th>
@@ -269,16 +464,35 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F4F6] dark:divide-slate-700/60">
-                {filteredStudents.map((st) => {
+                {visibleStudents.map((st) => {
                   const isOnline =
                     onlineStudentKeys.has(st.id.toLowerCase()) ||
                     onlineStudentKeys.has(st.email.toLowerCase());
+                  const isSelected = selectedStudentIds.has(st.id);
 
                   return (
                     <tr
                       key={st.id}
-                      className="hover:bg-gray-50/80 dark:hover:bg-slate-800/40 transition-colors duration-150"
+                      className={`transition-colors duration-150 ${
+                        isSelected
+                          ? "bg-emerald-50/70 dark:bg-emerald-950/25"
+                          : "hover:bg-gray-50/80 dark:hover:bg-slate-800/40"
+                      }`}
                     >
+                      <td className="py-3.5 pl-3 pr-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectStudent(st.id)}
+                          className="p-1 rounded-lg text-gray-400 hover:text-[#166534] dark:hover:text-emerald-400 cursor-pointer flex items-center justify-center"
+                          aria-label={`Select ${st.name}`}
+                        >
+                          {isSelected ? (
+                            <CheckSquare className="w-4 h-4 text-[#166534] dark:text-emerald-400" />
+                          ) : (
+                            <Square className="w-4 h-4" />
+                          )}
+                        </button>
+                      </td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
                           <div className="relative">
@@ -422,6 +636,29 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
               </tbody>
             </table>
           </div>
+          {filteredStudents.length > visibleStudents.length && (
+            <div className="pt-4 mt-4 border-t border-gray-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-gray-500 dark:text-slate-400 font-medium">
+                Showing {visibleStudents.length} of {filteredStudents.length} students
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleStudentLimit((c) => c + 30)}
+                  className="px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  Load 30 More
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleStudentLimit(filteredStudents.length)}
+                  className="px-3 py-1.5 rounded-lg bg-[#166534] text-white font-bold hover:bg-[#14532d] cursor-pointer"
+                >
+                  Show All ({filteredStudents.length})
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -643,6 +880,186 @@ export const AdminViewStudentsView: React.FC<AdminViewStudentsViewProps> = ({
                     <>
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Confirm Delete</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Bulk Move Block Modal */}
+      <AnimatePresence>
+        {isBulkMoveModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.18 }}
+              className="w-full max-w-md bg-white dark:bg-[#1E293B] rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#EAEBED] dark:border-slate-700 flex flex-col"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#166534] text-white flex items-center justify-center font-bold text-sm shadow-md shadow-[#166534]/20">
+                    <ArrowRightLeft className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#111827] dark:text-white">
+                      Move {selectedStudentsList.length} Student{selectedStudentsList.length === 1 ? "" : "s"} to Block
+                    </h3>
+                    <p className="text-[11px] text-[#6B7280] dark:text-slate-400">
+                      Assign or change the block for all selected students
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isProcessingBulkMove}
+                  onClick={() => setIsBulkMoveModalOpen(false)}
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={executeBulkMoveBlock} className="mt-5 space-y-4">
+                {availableBlocks.length > 0 && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2">
+                      Quick Select Existing Block
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {availableBlocks.map((b) => (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => setBulkTargetBlock(b)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            bulkTargetBlock.trim().toUpperCase() === b.toUpperCase()
+                              ? "bg-[#166534] text-white border-[#166534]"
+                              : "bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-700"
+                          }`}
+                        >
+                          Block {b}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-slate-300 mb-1.5">
+                    Target Block Name
+                  </label>
+                  <input
+                    type="text"
+                    value={bulkTargetBlock}
+                    onChange={(e) => setBulkTargetBlock(e.target.value)}
+                    placeholder="e.g. A, B, C (leave blank to clear)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm font-medium text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    disabled={isProcessingBulkMove}
+                    onClick={() => setIsBulkMoveModalOpen(false)}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isProcessingBulkMove}
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#166534] hover:bg-[#14532d] transition shadow-sm cursor-pointer disabled:opacity-50"
+                  >
+                    {isProcessingBulkMove ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Updating...</span>
+                      </>
+                    ) : (
+                      <span>Apply to {selectedStudentsList.length} Students</span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Bulk Delete Confirmation Modal */}
+      <AnimatePresence>
+        {isBulkDeleteModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              transition={{ duration: 0.18 }}
+              className="w-full max-w-md bg-white dark:bg-[#1E293B] rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#EAEBED] dark:border-slate-700 flex flex-col"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-700">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-rose-600/20">
+                    <Trash2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#111827] dark:text-white">
+                      Delete {selectedAccountsCount} Student Account{selectedAccountsCount === 1 ? "" : "s"}?
+                    </h3>
+                    <p className="text-[11px] text-[#6B7280] dark:text-slate-400">
+                      This bulk action cannot be undone
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isProcessingBulkDelete}
+                  onClick={() => setIsBulkDeleteModalOpen(false)}
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="mt-5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 space-y-2">
+                <p className="text-xs font-semibold text-rose-800 dark:text-rose-300">
+                  Are you sure you want to permanently delete <strong>{selectedAccountsCount}</strong> selected student account{selectedAccountsCount === 1 ? "" : "s"}?
+                </p>
+                <p className="text-[11px] text-rose-700 dark:text-rose-400">
+                  ⚠️ All quiz submissions, attendance logs, and account records for these students will be permanently removed.
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={isProcessingBulkDelete}
+                  onClick={() => setIsBulkDeleteModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isProcessingBulkDelete}
+                  onClick={executeBulkDelete}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] transition shadow-sm shadow-rose-600/20 cursor-pointer disabled:opacity-50"
+                >
+                  {isProcessingBulkDelete ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Deleting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Yes, Delete {selectedAccountsCount}</span>
                     </>
                   )}
                 </button>

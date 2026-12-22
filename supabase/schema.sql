@@ -678,5 +678,101 @@ create trigger on_profile_deleted
   after delete on public.profiles
   for each row execute function public.on_profile_deleted_cascade();
 
+-- Add username column to profiles for admin/user username updates & login
+alter table public.profiles add column if not exists username text not null default '';
+create unique index if not exists idx_profiles_username_unique
+  on public.profiles (lower(username))
+  where username <> '';
+
+-- Resolve username or email to auth email for login
+create or replace function public.resolve_login_email(login_identifier text)
+returns text
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  matched_email text;
+begin
+  select coalesce(u.email, p.email) into matched_email
+  from public.profiles p
+  left join auth.users u on u.id = p.id
+  where lower(p.username) = lower(trim(login_identifier))
+     or lower(p.email) = lower(trim(login_identifier))
+     or lower(u.email) = lower(trim(login_identifier))
+  limit 1;
+  return matched_email;
+end;
+$$;
+
+grant execute on function public.resolve_login_email(text) to anon, authenticated;
+
+-- Ensure the default admin account has role = 'admin' in profiles
+update public.profiles
+set role = 'admin'
+where lower(trim(email)) = 'admin@gmail.com' and role <> 'admin';
+
+-- Admin-only RPC to change the administrator's login email immediately
+create or replace function public.update_admin_email(new_email text)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  caller_id uuid := auth.uid();
+  cleaned_email text := lower(trim(new_email));
+  is_caller_admin boolean := false;
+begin
+  if caller_id is null then
+    raise exception 'Not authenticated.';
+  end if;
+
+  select (role = 'admin' or lower(trim(email)) = 'admin@gmail.com') into is_caller_admin
+  from public.profiles
+  where id = caller_id;
+
+  if not coalesce(is_caller_admin, false) then
+    raise exception 'Only administrators can change their email address.';
+  end if;
+
+  if cleaned_email = '' or cleaned_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'Please enter a valid email address.';
+  end if;
+
+  if exists (
+    select 1 from public.profiles
+    where lower(email) = cleaned_email and id <> caller_id
+  ) or exists (
+    select 1 from auth.users
+    where lower(email) = cleaned_email and id <> caller_id
+  ) then
+    raise exception 'That email address is already in use.';
+  end if;
+
+  update auth.users
+  set
+    email = cleaned_email,
+    email_confirmed_at = coalesce(email_confirmed_at, now()),
+    raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('email', cleaned_email),
+    updated_at = now()
+  where id = caller_id;
+
+  update auth.identities
+  set
+    identity_data = coalesce(identity_data, '{}'::jsonb) || jsonb_build_object('email', cleaned_email),
+    updated_at = now()
+  where user_id = caller_id and provider = 'email';
+
+  update public.profiles
+  set
+    email = cleaned_email,
+    role = 'admin'
+  where id = caller_id;
+end;
+$$;
+
+grant execute on function public.update_admin_email(text) to authenticated;
+
 -- Notify PostgREST to reload schema cache
 notify pgrst, 'reload schema';

@@ -43,7 +43,13 @@ function wrapLines(text: string, maxCharsPerLine: number, maxLines: number): str
   return lines;
 }
 
+const topicFrontpageCache = new Map<string, string>();
+
 export function getTopicFrontpageDataUrl(topic: UnifiedTopicItem): string {
+  const cacheKey = `${topic.id}__${topic.title}__${topic.summary || ''}`;
+  const cached = topicFrontpageCache.get(cacheKey);
+  if (cached) return cached;
+
   const titleText = (topic.title || 'Mathematics Topic').trim();
   const aboutText = (topic.summary || topic.title || '').trim();
 
@@ -80,5 +86,7 @@ export function getTopicFrontpageDataUrl(topic: UnifiedTopicItem): string {
   ${aboutSvg}
 </svg>`;
 
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  topicFrontpageCache.set(cacheKey, dataUrl);
+  return dataUrl;
 }

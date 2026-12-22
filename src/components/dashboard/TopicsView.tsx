@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
@@ -19,7 +19,10 @@ import {
   Trash2,
   AlertTriangle,
   FolderOpen,
+  Download,
+  Loader2,
 } from "lucide-react";
+import { exportTopicToPdf, type TopicPaperSize } from "../../utils/topicPdfExport";
 import type { UnifiedTopicItem } from "../../types/dashboard";
 import { getLatestUnifiedTopics } from "../../data/unifiedTopicsRegistry";
 import TopicContentRenderer from "../TopicContentRenderer";
@@ -90,7 +93,15 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   const [fileToDelete, setFileToDelete] = useState<{ sourceFile: string; topicCount: number } | null>(null);
   const [topicToDelete, setTopicToDelete] = useState<UnifiedTopicItem | null>(null);
   const [isClearingAllFiles, setIsClearingAllFiles] = useState(false);
+  const [pdfPaperSize, setPdfPaperSize] = useState<TopicPaperSize>("a4");
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [visibleTopicLimit, setVisibleTopicLimit] = useState(24);
+  const deferredTopicSearch = useDeferredValue(topicSearchQuery);
   const topicsContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setVisibleTopicLimit(24);
+  }, [topicCategoryFilter, selectedChapterFilter, deferredTopicSearch, globalSearchQuery]);
 
   useEffect(() => {
     const mainEl = topicsContainerRef.current?.closest("main");
@@ -179,7 +190,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
       const matchesChapter =
         selectedChapterFilter === "all" || top.chapter === selectedChapterFilter;
 
-      const query = (topicSearchQuery || globalSearchQuery).toLowerCase().trim();
+      const query = (deferredTopicSearch || globalSearchQuery).toLowerCase().trim();
       if (!query) return matchesCategory && matchesChapter;
 
       return (
@@ -196,9 +207,14 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
     topicsList,
     topicCategoryFilter,
     selectedChapterFilter,
-    topicSearchQuery,
+    deferredTopicSearch,
     globalSearchQuery,
   ]);
+
+  const visibleTopics = useMemo(
+    () => filteredTopics.slice(0, visibleTopicLimit),
+    [filteredTopics, visibleTopicLimit]
+  );
 
   return (
     <div ref={topicsContainerRef} className="flex flex-col gap-6">
@@ -233,7 +249,43 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
               </div>
             </div>
 
-            {/* Interactive Calculator Button inside banner */}
+            {/* Download PDF (A4, Short, Long) + Interactive Calculator Button inside banner */}
+            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+              <div className="flex items-center gap-1.5 bg-[#F9FAFB] dark:bg-slate-800 border border-[#E2E4E8] dark:border-slate-700 rounded-xl p-1">
+                <select
+                  value={pdfPaperSize}
+                  onChange={(e) => setPdfPaperSize(e.target.value as TopicPaperSize)}
+                  aria-label="PDF Paper Size"
+                  className="bg-transparent text-xs font-bold text-gray-700 dark:text-slate-200 px-2 py-1 focus:outline-none cursor-pointer"
+                >
+                  <option value="a4" className="bg-white dark:bg-slate-800">A4</option>
+                  <option value="short" className="bg-white dark:bg-slate-800">Short (8.5×11)</option>
+                  <option value="long" className="bg-white dark:bg-slate-800">Long (8.5×13)</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={isExportingPdf}
+                  onClick={async () => {
+                    if (!activeTopic) return;
+                    setIsExportingPdf(true);
+                    try {
+                      await exportTopicToPdf(activeTopic, pdfPaperSize);
+                    } finally {
+                      setIsExportingPdf(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#800018] hover:bg-[#660013] text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-60"
+                  title="Download this topic as PDF with tables, graphs, and page numbers"
+                >
+                  {isExportingPdf ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isExportingPdf ? "Exporting..." : "Download PDF"}</span>
+                </button>
+              </div>
+
             {!isTopicCalculatorOpen &&
               (() => {
                 const isLinear = activeTopic.category === "linear-algebra";
@@ -269,6 +321,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                   </div>
                 );
               })()}
+            </div>
           </div>
 
           {/* Reader Content Area */}
@@ -822,14 +875,9 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredTopics.map((top) => (
-                <motion.div
+              {visibleTopics.map((top) => (
+                <div
                   key={top.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.2 }}
                   className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-[#166534]/40 hover:shadow-md transition-all duration-200 group"
                 >
                   <div>
@@ -919,8 +967,31 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                       <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
                     </button>
                   </div>
-                </motion.div>
+                </div>
               ))}
+            </div>
+          )}
+          {filteredTopics.length > visibleTopics.length && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Showing {visibleTopics.length} of {filteredTopics.length} topics
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleTopicLimit((c) => c + 24)}
+                  className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  Load 24 More
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleTopicLimit(filteredTopics.length)}
+                  className="px-4 py-2 rounded-xl bg-[#166534] text-white text-xs font-bold hover:bg-[#14532d] cursor-pointer"
+                >
+                  Show All ({filteredTopics.length})
+                </button>
+              </div>
             </div>
           )}
         </div>

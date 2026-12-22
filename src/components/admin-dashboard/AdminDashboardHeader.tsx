@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   CheckCircle2,
   Unlock,
+  Settings,
 } from "lucide-react";
 import type { ActivityItem } from "../../types/dashboard";
 import {
@@ -440,12 +441,20 @@ export const AdminDashboardHeader: React.FC<AdminDashboardHeaderProps> = ({
                 {isStudentViewMode ? "Learner View (Preview)" : "Administrator"}
               </span>
             </div>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#166534] to-[#14532d] flex items-center justify-center text-white font-bold text-sm shadow-md shadow-[#166534]/25 border border-white/20 dark:border-slate-700 shrink-0">
-              {isStudentViewMode
-                ? "S"
-                : user?.name
-                ? user.name.charAt(0).toUpperCase()
-                : "U"}
+            <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#166534] to-[#14532d] flex items-center justify-center text-white font-bold text-sm shadow-md shadow-[#166534]/25 border border-white/20 dark:border-slate-700 shrink-0 overflow-hidden">
+              {!isStudentViewMode && user?.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user?.name || "Admin"}
+                  className="w-full h-full object-cover"
+                />
+              ) : isStudentViewMode ? (
+                "S"
+              ) : user?.name ? (
+                user.name.charAt(0).toUpperCase()
+              ) : (
+                "U"
+              )}
             </div>
             <ChevronDown className="w-4 h-4 text-[#717A8A] dark:text-slate-400 group-hover:text-[#1F242D] dark:group-hover:text-slate-200 transition-colors" />
           </button>
@@ -470,6 +479,8 @@ export const AdminDashboardHeader: React.FC<AdminDashboardHeaderProps> = ({
                     <p className="text-[0.72rem] text-[#8C93A0] dark:text-slate-400 truncate">
                       {isStudentViewMode
                         ? "learner.preview@workspace.local"
+                        : user?.username
+                        ? `@${user.username}`
                         : user?.email || "admin@gmail.com"}
                     </p>
                     {user?.block && (
@@ -552,6 +563,19 @@ export const AdminDashboardHeader: React.FC<AdminDashboardHeaderProps> = ({
                   </span>
                 </button>
                 <div className="my-1 border-t border-[#F0F1F3] dark:border-slate-700/80" />
+                {!isStudentViewMode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAdminDropdownOpen(false);
+                      handleNavClick("account-settings");
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#4B5565] dark:text-slate-300 hover:bg-[#F6F7F9] dark:hover:bg-slate-800/60 text-left cursor-pointer transition-colors"
+                  >
+                    <Settings className="w-4 h-4 text-[#166534] dark:text-emerald-400" />
+                    <span>Account Settings</span>
+                  </button>
+                )}
                 <button
                   onClick={async () => {
                     setIsAdminDropdownOpen(false);

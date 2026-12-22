@@ -44,15 +44,25 @@ import type {
 // Extracted Modular Components
 import { AdminDashboardSidebar } from "../components/admin-dashboard/AdminDashboardSidebar";
 import { AdminDashboardHeader } from "../components/admin-dashboard/AdminDashboardHeader";
-import { AdminOverviewView } from "../components/admin-dashboard/AdminOverviewView";
 import { AdminStudentOverviewView } from "../components/admin-dashboard/AdminStudentOverviewView";
 import { AdminStudentQuizzesView } from "../components/admin-dashboard/AdminStudentQuizzesView";
-import { AdminPublishedQuizzesView } from "../components/admin-dashboard/AdminPublishedQuizzesView";
-import { AdminQuizResultsView } from "../components/admin-dashboard/AdminQuizResultsView";
 import { AdminQuizPreviewModal } from "../components/admin-dashboard/AdminQuizPreviewModal";
 import { AdminMoveBlockModal } from "../components/admin-dashboard/AdminMoveBlockModal";
 import { AdminReviewSubmissionModal } from "../components/admin-dashboard/AdminReviewSubmissionModal";
+import {
+  OverviewDashboardSkeleton,
+  CardsGridSkeleton,
+  PublishedQuizzesSkeleton,
+  AddQuizSkeleton,
+  TableRosterSkeleton,
+  AttendanceSkeleton,
+  GradingSheetSkeleton,
+  AccountSettingsSkeleton,
+} from "../components/dashboard/DashboardViewSkeletons";
 
+const AdminOverviewView = lazy(() =>
+  import("../components/admin-dashboard/AdminOverviewView").then((m) => ({ default: m.AdminOverviewView }))
+);
 const CalculatorsView = lazy(() =>
   import("../components/dashboard/CalculatorsView").then((m) => ({ default: m.CalculatorsView }))
 );
@@ -61,6 +71,12 @@ const TopicsView = lazy(() =>
 );
 const AdminAddQuizView = lazy(() =>
   import("../components/admin-dashboard/AdminAddQuizView").then((m) => ({ default: m.AdminAddQuizView }))
+);
+const AdminPublishedQuizzesView = lazy(() =>
+  import("../components/admin-dashboard/AdminPublishedQuizzesView").then((m) => ({ default: m.AdminPublishedQuizzesView }))
+);
+const AdminQuizResultsView = lazy(() =>
+  import("../components/admin-dashboard/AdminQuizResultsView").then((m) => ({ default: m.AdminQuizResultsView }))
 );
 const AdminViewStudentsView = lazy(() =>
   import("../components/admin-dashboard/AdminViewStudentsView").then((m) => ({ default: m.AdminViewStudentsView }))
@@ -71,14 +87,8 @@ const GradingManagementView = lazy(() =>
 const AdminAttendanceView = lazy(() =>
   import("../components/admin-dashboard/AdminAttendanceView").then((m) => ({ default: m.AdminAttendanceView }))
 );
-
-const LazyViewFallback = () => (
-  <div className="p-8 flex items-center justify-center min-h-[320px]">
-    <div className="flex items-center gap-3 text-xs font-bold text-[#166534] dark:text-emerald-400">
-      <div className="w-5 h-5 rounded-full border-2 border-[#166534] dark:border-emerald-400 border-t-transparent animate-spin" />
-      <span>Loading view...</span>
-    </div>
-  </div>
+const AdminAccountSettingsView = lazy(() =>
+  import("../components/admin-dashboard/AdminAccountSettingsView").then((m) => ({ default: m.AdminAccountSettingsView }))
 );
 // useGradingData is only used inside GradingManagementView - NOT here
 
@@ -375,6 +385,7 @@ export default function AdminDashboardPage() {
     | "view-students"
     | "attendance"
     | "grading"
+    | "account-settings"
   >("dashboard");
 
   // Live students list
@@ -444,14 +455,10 @@ export default function AdminDashboardPage() {
     }
   }, [subjectListVersion]);
 
-  // Keep selectedSubjectId aligned with availableSubjects
+  // Clear selectedSubjectId only if the previously selected subject no longer exists
   useEffect(() => {
-    if (availableSubjects.length > 0) {
-      if (!selectedSubjectId || !availableSubjects.some((s) => s.id === selectedSubjectId)) {
-        // Prefer MATH 101 by default if present
-        const math101 = availableSubjects.find((s) => (s.subjectCode || "").toUpperCase().includes("101"));
-        setSelectedSubjectId(math101 ? math101.id : availableSubjects[0].id);
-      }
+    if (selectedSubjectId && !availableSubjects.some((s) => s.id === selectedSubjectId)) {
+      setSelectedSubjectId("");
     }
   }, [availableSubjects, selectedSubjectId]);
 
@@ -1835,6 +1842,15 @@ export default function AdminDashboardPage() {
     };
   }, []);
 
+  const [isNavSwitching, setIsNavSwitching] = useState(false);
+  const navSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navSwitchTimerRef.current) clearTimeout(navSwitchTimerRef.current);
+    };
+  }, []);
+
   const handleNavClick = (navKey: typeof activeNav) => {
     document.documentElement.classList.add("no-transitions");
     requestAnimationFrame(() => {
@@ -1843,6 +1859,12 @@ export default function AdminDashboardPage() {
       });
     });
 
+    if (navSwitchTimerRef.current) clearTimeout(navSwitchTimerRef.current);
+    setIsNavSwitching(true);
+    navSwitchTimerRef.current = setTimeout(() => {
+      setIsNavSwitching(false);
+    }, 200);
+
     if (navKey === "student-overview" || navKey === "student-quizzes") {
       setIsStudentViewMode(true);
     } else if (
@@ -1850,7 +1872,8 @@ export default function AdminDashboardPage() {
       navKey === "add-quiz" ||
       navKey === "published-quizzes" ||
       navKey === "view-students" ||
-      navKey === "grading"
+      navKey === "grading" ||
+      navKey === "account-settings"
     ) {
       setIsStudentViewMode(false);
     }
@@ -2116,6 +2139,11 @@ export default function AdminDashboardPage() {
     );
     if (validDrafts.length === 0) {
       alert("Please fill in at least one question prompt.");
+      return;
+    }
+
+    if (availableSubjects.length > 0 && !selectedSubjectId) {
+      alert("Please select a Target Subject / Course before publishing.");
       return;
     }
 
@@ -2494,28 +2522,89 @@ export default function AdminDashboardPage() {
     }
     try {
       if (supabase) {
-        // Delete all quiz attempts first or delete all quizzes (foreign key cascading)
-        await supabase.from("quiz_attempts").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-        const { error } = await supabase.from("quizzes").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-        if (error) {
-          // Fallback: delete row by row if neq filter isn't supported
-          for (const q of quizzes) {
-            await supabase.from("quizzes").delete().eq("id", q.id);
+        const quizIds = quizzes.map((q) => q.id).filter(Boolean);
+
+        // 1. Delete dependent child records first so foreign keys never block quiz deletion
+        const { error: attemptsErr } = await supabase
+          .from("quiz_attempts")
+          .delete()
+          .not("id", "is", null);
+        if (attemptsErr && quizIds.length > 0) {
+          await supabase.from("quiz_attempts").delete().in("quiz_id", quizIds);
+        }
+
+        const { error: questionsErr } = await supabase
+          .from("quiz_questions")
+          .delete()
+          .not("id", "is", null);
+        if (questionsErr && quizIds.length > 0) {
+          await supabase.from("quiz_questions").delete().in("quiz_id", quizIds);
+        }
+
+        // 2. Delete all quizzes
+        const { error: deleteAllErr } = await supabase
+          .from("quizzes")
+          .delete()
+          .not("id", "is", null);
+
+        if (deleteAllErr) {
+          if (quizIds.length > 0) {
+            const { error: deleteInErr } = await supabase
+              .from("quizzes")
+              .delete()
+              .in("id", quizIds);
+            if (deleteInErr) throw deleteInErr;
+          } else {
+            throw deleteAllErr;
+          }
+        }
+
+        // 3. Verify no quizzes remain in Supabase
+        const { data: remainingRows, error: checkErr } = await supabase
+          .from("quizzes")
+          .select("id");
+        if (!checkErr && remainingRows && remainingRows.length > 0) {
+          const remainingIds = remainingRows.map((r: any) => r.id).filter(Boolean);
+          const { error: retryErr } = await supabase
+            .from("quizzes")
+            .delete()
+            .in("id", remainingIds);
+          if (retryErr) throw retryErr;
+
+          const { data: stillRemaining } = await supabase
+            .from("quizzes")
+            .select("id");
+          if (stillRemaining && stillRemaining.length > 0) {
+            throw new Error(
+              "Unable to delete quizzes in Supabase. Please check your admin permissions or RLS policies."
+            );
           }
         }
       }
+
       setQuizzes([]);
       setStudentSubmissions([]);
-      // Clear localStorage quiz slots & numbers
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (key.startsWith("quiz_number_") || key.startsWith("quiz_slot_") || key.startsWith("quiz_subject_"))) {
-          localStorage.removeItem(key);
-        }
-      }
+
+      // Clear all quiz-related localStorage entries safely (collect keys first before removing)
+      const keysToRemove = Object.keys(localStorage).filter(
+        (key) =>
+          key === "mathworkspace_quizzes" ||
+          key.startsWith("quiz_number_") ||
+          key.startsWith("quiz_slot_") ||
+          key.startsWith("quiz_subject_") ||
+          key.startsWith("quiz_allow_review_") ||
+          key.startsWith("quiz_topics_") ||
+          key.startsWith("quiz_sections_") ||
+          key.startsWith("quiz_deadline_") ||
+          key.startsWith("quiz_duration_")
+      );
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
     } catch (err: any) {
       console.error("Error clearing all quizzes:", err);
-      alert("Failed to clear quizzes: " + (err.message || "Unknown error"));
+      if (!skipConfirm) {
+        alert("Failed to clear quizzes: " + (err.message || "Unknown error"));
+      }
+      throw err;
     }
   };
 
@@ -2693,6 +2782,39 @@ export default function AdminDashboardPage() {
       alert("An unexpected error occurred while updating block.");
     } finally {
       setIsUpdatingStudentBlock(false);
+    }
+  };
+
+  // Bulk move / change students to another block
+  const handleBulkMoveStudentsBlock = async (
+    targetStudents: StudentItem[],
+    newBlock: string
+  ) => {
+    const newBlockClean = newBlock.trim().toUpperCase();
+    const ids = targetStudents.map((s) => s.id).filter(Boolean);
+    if (ids.length === 0) return;
+
+    if (supabase) {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ block: newBlockClean })
+        .in("id", ids);
+      if (error) {
+        throw error;
+      }
+    }
+
+    const idSet = new Set(ids);
+    setStudents((prev) =>
+      prev.map((s) => (idSet.has(s.id) ? { ...s, block: newBlockClean } : s))
+    );
+  };
+
+  // Bulk delete student accounts handler
+  const handleBulkDeleteStudents = async (targetStudents: StudentItem[]) => {
+    const accountStudents = targetStudents.filter((s) => s.hasAccount && s.id);
+    for (const st of accountStudents) {
+      await handleDeleteStudentAccount(st);
     }
   };
 
@@ -2920,61 +3042,82 @@ export default function AdminDashboardPage() {
 
             {/* VIEW A: ADMIN DASHBOARD OVERVIEW */}
             {activeNav === "dashboard" && (
-              <AdminOverviewView
-                totalQuizzes={totalQuizzes}
-                totalStudents={totalStudents}
-                totalAttempts={totalAttempts}
-                activities={activities}
-                timeRange={timeRange}
-                setTimeRange={setTimeRange}
-                isTimeDropdownOpen={isTimeDropdownOpen}
-                setIsTimeDropdownOpen={setIsTimeDropdownOpen}
-                chartLabels={chartLabels}
-                handleNavClick={handleNavClick}
-              />
+              isNavSwitching ? (
+                <OverviewDashboardSkeleton />
+              ) : (
+                <Suspense fallback={<OverviewDashboardSkeleton />}>
+                  <AdminOverviewView
+                    totalQuizzes={totalQuizzes}
+                    totalStudents={totalStudents}
+                    totalAttempts={totalAttempts}
+                    activities={activities}
+                    timeRange={timeRange}
+                    setTimeRange={setTimeRange}
+                    isTimeDropdownOpen={isTimeDropdownOpen}
+                    setIsTimeDropdownOpen={setIsTimeDropdownOpen}
+                    chartLabels={chartLabels}
+                    handleNavClick={handleNavClick}
+                  />
+                </Suspense>
+              )
             )}
 
             {/* VIEW B: CALCULATORS HUB */}
             {activeNav === "calculators" && (
-              <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
-                <Suspense fallback={<LazyViewFallback />}>
-                  <CalculatorsView
-                    activeCalculator={activeCalculator}
-                    setActiveCalculator={setActiveCalculator}
-                    calcCategoryFilter={calcCategoryFilter}
-                    setCalcCategoryFilter={setCalcCategoryFilter}
-                    calcSearchQuery={calcSearchQuery}
-                    setCalcSearchQuery={setCalcSearchQuery}
-                  />
-                </Suspense>
-              </div>
+              isNavSwitching ? (
+                <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
+                  <CardsGridSkeleton label="Loading Calculators..." />
+                </div>
+              ) : (
+                <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
+                  <Suspense fallback={<CardsGridSkeleton label="Loading Calculators..." />}>
+                    <CalculatorsView
+                      activeCalculator={activeCalculator}
+                      setActiveCalculator={setActiveCalculator}
+                      calcCategoryFilter={calcCategoryFilter}
+                      setCalcCategoryFilter={setCalcCategoryFilter}
+                      calcSearchQuery={calcSearchQuery}
+                      setCalcSearchQuery={setCalcSearchQuery}
+                    />
+                  </Suspense>
+                </div>
+              )
             )}
 
             {/* VIEW C: TOPICS CURRICULUM */}
             {activeNav === "topics" && (
-              <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
-                <Suspense fallback={<LazyViewFallback />}>
-                  <TopicsView
-                    activeTopic={activeTopic}
-                    setActiveTopic={setActiveTopic}
-                    topicCategoryFilter={topicCategoryFilter}
-                    setTopicCategoryFilter={setTopicCategoryFilter}
-                    selectedChapterFilter={selectedChapterFilter}
-                    setSelectedChapterFilter={setSelectedChapterFilter}
-                    topicSearchQuery={topicSearchQuery}
-                    setTopicSearchQuery={setTopicSearchQuery}
-                    isTopicCalculatorOpen={isTopicCalculatorOpen}
-                    setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
-                    isAdmin={true}
-                  />
-                </Suspense>
-              </div>
+              isNavSwitching ? (
+                <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
+                  <CardsGridSkeleton label="Loading Curriculum Topics..." showUploadBtn />
+                </div>
+              ) : (
+                <div className="p-6 sm:p-7 max-w-[1440px] w-full mx-auto pb-16">
+                  <Suspense fallback={<CardsGridSkeleton label="Loading Curriculum Topics..." showUploadBtn />}>
+                    <TopicsView
+                      activeTopic={activeTopic}
+                      setActiveTopic={setActiveTopic}
+                      topicCategoryFilter={topicCategoryFilter}
+                      setTopicCategoryFilter={setTopicCategoryFilter}
+                      selectedChapterFilter={selectedChapterFilter}
+                      setSelectedChapterFilter={setSelectedChapterFilter}
+                      topicSearchQuery={topicSearchQuery}
+                      setTopicSearchQuery={setTopicSearchQuery}
+                      isTopicCalculatorOpen={isTopicCalculatorOpen}
+                      setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+                      isAdmin={true}
+                    />
+                  </Suspense>
+                </div>
+              )
             )}
 
             {/* VIEW D: ADD QUIZ GENERATOR & MANAGEMENT */}
             {activeNav === "add-quiz" && (
-              <Suspense fallback={<LazyViewFallback />}>
-                <AdminAddQuizView
+              isNavSwitching ? (
+                <AddQuizSkeleton />
+              ) : (
+                <Suspense fallback={<AddQuizSkeleton />}>
+                  <AdminAddQuizView
                 generatorStep={generatorStep}
                 setGeneratorStep={setGeneratorStep}
                 newQuizQuestionDrafts={newQuizQuestionDrafts}
@@ -3032,82 +3175,120 @@ export default function AdminDashboardPage() {
                 setQuizDurationMinutes={setQuizDurationMinutes}
               />
               </Suspense>
+              )
             )}
 
             {/* VIEW: PUBLISHED QUIZZES MANAGEMENT */}
             {activeNav === "published-quizzes" && (
-              <AdminPublishedQuizzesView
-                quizzes={quizzes}
-                isLoadingQuizzes={isLoadingQuizzes}
-                fetchQuizzesAndStats={fetchQuizzesAndStats}
-                handleNavClick={handleNavClick}
-                setAdminReviewQuizModal={setAdminReviewQuizModal}
-                handleDeleteQuiz={handleDeleteQuiz}
-                handleClearAllQuizzes={handleClearAllQuizzes}
-                handleStartStudentPreviewQuiz={handleStartStudentPreviewQuiz}
-                onToggleQuizReview={handleToggleQuizReview}
-                onBulkToggleQuizReview={handleBulkToggleQuizReview}
-              />
+              isNavSwitching ? (
+                <PublishedQuizzesSkeleton />
+              ) : (
+                <Suspense fallback={<PublishedQuizzesSkeleton />}>
+                  <AdminPublishedQuizzesView
+                    quizzes={quizzes}
+                    isLoadingQuizzes={isLoadingQuizzes}
+                    fetchQuizzesAndStats={fetchQuizzesAndStats}
+                    handleNavClick={handleNavClick}
+                    setAdminReviewQuizModal={setAdminReviewQuizModal}
+                    handleDeleteQuiz={handleDeleteQuiz}
+                    handleClearAllQuizzes={handleClearAllQuizzes}
+                    handleStartStudentPreviewQuiz={handleStartStudentPreviewQuiz}
+                    onToggleQuizReview={handleToggleQuizReview}
+                    onBulkToggleQuizReview={handleBulkToggleQuizReview}
+                  />
+                </Suspense>
+              )
             )}
 
             {/* VIEW E: QUIZ RESULTS VIEW */}
             {activeNav === "quiz-results" && (
-              <AdminQuizResultsView
-                fetchQuizzesAndStats={fetchQuizzesAndStats}
-                isLoadingQuizzes={isLoadingQuizzes}
-                handleNavClick={handleNavClick}
-                resultsViewMode={resultsViewMode}
-                setResultsViewMode={setResultsViewMode}
-                studentSubmissions={studentSubmissions}
-                quizzes={quizzes}
-                resultsSearchQuery={resultsSearchQuery}
-                setResultsSearchQuery={setResultsSearchQuery}
-                resultsTopicFilter={resultsTopicFilter}
-                setResultsTopicFilter={setResultsTopicFilter}
-                filteredSubmissions={filteredSubmissions}
-                setSelectedSubmissionForReview={setSelectedSubmissionForReview}
-                handleDeleteQuiz={handleDeleteQuiz}
-                onToggleQuizReview={handleToggleQuizReview}
-                onBulkToggleQuizReview={handleBulkToggleQuizReview}
-              />
+              isNavSwitching ? (
+                <TableRosterSkeleton label="Loading Quiz Results..." />
+              ) : (
+                <Suspense fallback={<TableRosterSkeleton label="Loading Quiz Results..." />}>
+                  <AdminQuizResultsView
+                    fetchQuizzesAndStats={fetchQuizzesAndStats}
+                    isLoadingQuizzes={isLoadingQuizzes}
+                    handleNavClick={handleNavClick}
+                    resultsViewMode={resultsViewMode}
+                    setResultsViewMode={setResultsViewMode}
+                    studentSubmissions={studentSubmissions}
+                    quizzes={quizzes}
+                    resultsSearchQuery={resultsSearchQuery}
+                    setResultsSearchQuery={setResultsSearchQuery}
+                    resultsTopicFilter={resultsTopicFilter}
+                    setResultsTopicFilter={setResultsTopicFilter}
+                    filteredSubmissions={filteredSubmissions}
+                    setSelectedSubmissionForReview={setSelectedSubmissionForReview}
+                    handleDeleteQuiz={handleDeleteQuiz}
+                    onToggleQuizReview={handleToggleQuizReview}
+                    onBulkToggleQuizReview={handleBulkToggleQuizReview}
+                  />
+                </Suspense>
+              )
             )}
 
             {/* VIEW G: VIEW STUDENTS DIRECTORY */}
             {activeNav === "view-students" && (
-              <Suspense fallback={<LazyViewFallback />}>
-                <AdminViewStudentsView
-                  students={students}
-                  isBlockCustomizationMode={isBlockCustomizationMode}
-                  setIsBlockCustomizationMode={setIsBlockCustomizationMode}
-                  studentSearchQuery={studentSearchQuery}
-                  setStudentSearchQuery={setStudentSearchQuery}
-                  availableBlocks={availableBlocks}
-                  selectedStudentBlockFilter={selectedStudentBlockFilter}
-                  setSelectedStudentBlockFilter={setSelectedStudentBlockFilter}
-                  isLoadingQuizzes={isLoadingQuizzes}
-                  filteredStudents={filteredStudents}
-                  onlineStudentKeys={onlineStudentKeys}
-                  handleOpenMoveBlockModal={handleOpenMoveBlockModal}
-                  handleDeleteStudent={handleDeleteStudentAccount}
-                />
-              </Suspense>
+              isNavSwitching ? (
+                <TableRosterSkeleton label="Loading Students Directory..." />
+              ) : (
+                <Suspense fallback={<TableRosterSkeleton label="Loading Students Directory..." />}>
+                  <AdminViewStudentsView
+                    students={students}
+                    isBlockCustomizationMode={isBlockCustomizationMode}
+                    setIsBlockCustomizationMode={setIsBlockCustomizationMode}
+                    studentSearchQuery={studentSearchQuery}
+                    setStudentSearchQuery={setStudentSearchQuery}
+                    availableBlocks={availableBlocks}
+                    selectedStudentBlockFilter={selectedStudentBlockFilter}
+                    setSelectedStudentBlockFilter={setSelectedStudentBlockFilter}
+                    isLoadingQuizzes={isLoadingQuizzes}
+                    filteredStudents={filteredStudents}
+                    onlineStudentKeys={onlineStudentKeys}
+                    handleOpenMoveBlockModal={handleOpenMoveBlockModal}
+                    handleDeleteStudent={handleDeleteStudentAccount}
+                    handleBulkMoveStudentsBlock={handleBulkMoveStudentsBlock}
+                    handleBulkDeleteStudents={handleBulkDeleteStudents}
+                  />
+                </Suspense>
+              )
             )}
 
             {/* VIEW H: STUDENT GRADING MANAGEMENT SYSTEM */}
             {activeNav === "grading" && (
-              <Suspense fallback={<LazyViewFallback />}>
-                <GradingManagementView />
-              </Suspense>
+              isNavSwitching ? (
+                <GradingSheetSkeleton />
+              ) : (
+                <Suspense fallback={<GradingSheetSkeleton />}>
+                  <GradingManagementView />
+                </Suspense>
+              )
             )}
 
             {/* VIEW I: STUDENT ATTENDANCE MANAGEMENT SYSTEM */}
             {activeNav === "attendance" && (
-              <Suspense fallback={<LazyViewFallback />}>
-                <AdminAttendanceView
-                  students={students}
-                  availableSubjects={availableSubjects}
-                />
-              </Suspense>
+              isNavSwitching ? (
+                <AttendanceSkeleton />
+              ) : (
+                <Suspense fallback={<AttendanceSkeleton />}>
+                  <AdminAttendanceView
+                    students={students}
+                    availableSubjects={availableSubjects}
+                  />
+                </Suspense>
+              )
+            )}
+
+            {/* VIEW J: ADMIN ACCOUNT SETTINGS */}
+            {activeNav === "account-settings" && (
+              isNavSwitching ? (
+                <AccountSettingsSkeleton />
+              ) : (
+                <Suspense fallback={<AccountSettingsSkeleton />}>
+                  <AdminAccountSettingsView />
+                </Suspense>
+              )
             )}
           </AnimatePresence>
         </main>

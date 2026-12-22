@@ -30,8 +30,10 @@ export default function LoginPage() {
   const [errorKey, setErrorKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
-  // Live email validation for instant interactive feedback
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  // Live email/username validation for instant interactive feedback
+  const isEmailValid =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    /^[a-zA-Z0-9_.-]{3,}$/.test(email.trim());
 
   useEffect(() => {
     if (!loading && isAuthenticated) {
@@ -51,17 +53,18 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
 
-    const trimmedEmail = email.trim();
+    const trimmedIdentifier = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!trimmedEmail || !emailPattern.test(trimmedEmail)) {
+    const usernamePattern = /^[a-zA-Z0-9_.-]{3,}$/;
+    if (!trimmedIdentifier || (!emailPattern.test(trimmedIdentifier) && !usernamePattern.test(trimmedIdentifier))) {
       setSubmitting(false);
       setErrorType("email");
-      setError("Please enter a valid academic email address.");
+      setError("Please enter a valid email address or username.");
       setErrorKey((prev) => prev + 1);
       return;
     }
 
-    const err = await login(trimmedEmail, password);
+    const err = await login(trimmedIdentifier, password);
     setSubmitting(false);
     if (err) {
       const lower = err.toLowerCase();
@@ -80,7 +83,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (trimmedEmail.toLowerCase() === "admin@gmail.com") {
+    if (trimmedIdentifier.toLowerCase() === "admin@gmail.com") {
       navigate("/admin", { replace: true });
     } else {
       navigate("/dashboard", { replace: true });

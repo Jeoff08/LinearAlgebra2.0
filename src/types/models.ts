@@ -4,6 +4,7 @@ export type PublicUser = {
   id: string
   email: string
   name: string
+  username?: string
   student_id?: string
   id_number?: string
   block?: string

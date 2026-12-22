@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   HelpCircle,
   FileSpreadsheet,
+  Settings,
 } from "lucide-react";
 
 interface AdminDashboardSidebarProps {
@@ -52,19 +53,10 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
         <SidebarMovingBackground />
         <div className="relative z-10 flex flex-col gap-3">
           {/* Brand Logo Header */}
-          <div
-            className={`flex items-center gap-3 px-1 py-1 ${
-              isTopicCalculatorOpen ? "justify-center" : ""
-            }`}
-          >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#166534] to-[#14532d] flex items-center justify-center shadow-md shadow-[#166534]/30 border border-white/20 shrink-0">
-              <span className="font-serif text-2xl font-bold text-white leading-none select-none">
-                Σ
-              </span>
-            </div>
+          <div className="flex items-center justify-center px-1 py-1.5 text-center">
             {!isTopicCalculatorOpen && (
-              <div className="flex flex-col leading-tight">
-                <span className="text-[1.05rem] font-black tracking-tight text-[#1F242D] dark:text-white">
+              <div className="flex flex-col items-center leading-tight">
+                <span className="text-[1.35rem] font-black tracking-tight text-[#1F242D] dark:text-white">
                   Math<span className="text-[#166534] dark:text-emerald-400">Workspace</span>
                 </span>
                 <AnimatePresence mode="wait" initial={false}>
@@ -451,6 +443,30 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
                     <FileSpreadsheet className="w-4 h-4 shrink-0" />
                     {!isTopicCalculatorOpen && <span>Grading Sheet</span>}
                   </button>
+
+                  {/* Account Settings */}
+                  {!isTopicCalculatorOpen && (
+                    <div className="pt-2.5 pb-0.5">
+                      <span className="text-[0.68rem] font-extrabold tracking-wider text-gray-700 dark:text-slate-300 uppercase px-3.5">
+                        Account
+                      </span>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick("account-settings")}
+                    className={`nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm text-left cursor-pointer ${
+                      isTopicCalculatorOpen ? "justify-center !px-0" : ""
+                    } ${
+                      activeNav === "account-settings"
+                        ? "bg-gradient-to-b from-[#15803d] via-[#166534] to-[#14532d] text-white shadow-[0_8px_20px_rgba(22,101,52,0.35),inset_0_1px_1px_rgba(255,255,255,0.45)] border border-white/10 font-bold"
+                        : "text-gray-900 dark:text-slate-100 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white"
+                    }`}
+                    title="Account Settings"
+                  >
+                    <Settings className="w-4 h-4 shrink-0" />
+                    {!isTopicCalculatorOpen && <span>Account Settings</span>}
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -504,14 +520,9 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
               <SidebarMovingBackground />
               <div className="relative z-10 flex flex-col gap-6">
                 <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#166534] to-[#14532d] flex items-center justify-center shadow-md shadow-[#166534]/30 border border-white/20 shrink-0">
-                      <span className="font-serif text-2xl font-bold text-white leading-none">
-                        Σ
-                      </span>
-                    </div>
-                    <div className="flex flex-col leading-tight">
-                      <span className="text-[1.05rem] font-black tracking-tight text-[#1F242D] dark:text-slate-100">
+                  <div className="flex-1 flex items-center justify-center text-center">
+                    <div className="flex flex-col items-center leading-tight">
+                      <span className="text-[1.35rem] font-black tracking-tight text-[#1F242D] dark:text-slate-100">
                         Math<span className="text-[#166534] dark:text-emerald-400">Workspace</span>
                       </span>
                       <span className="text-[0.72rem] font-semibold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -805,6 +816,23 @@ export const AdminDashboardSidebar: React.FC<AdminDashboardSidebarProps> = ({
                         >
                           <FileSpreadsheet className="w-4 h-4 shrink-0" />
                           <span>Grading Sheet</span>
+                        </button>
+                        <div className="pt-2.5 pb-0.5">
+                          <span className="text-[0.68rem] font-extrabold tracking-wider text-gray-700 dark:text-slate-300 uppercase px-3.5">
+                            Account
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick("account-settings")}
+                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-all text-left ${
+                            activeNav === "account-settings"
+                              ? "bg-gradient-to-b from-[#15803d] via-[#166534] to-[#14532d] text-white font-bold"
+                              : "text-gray-900 dark:text-slate-100 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white"
+                          }`}
+                        >
+                          <Settings className="w-4 h-4 shrink-0" />
+                          <span>Account Settings</span>
                         </button>
                       </motion.div>
                     )}

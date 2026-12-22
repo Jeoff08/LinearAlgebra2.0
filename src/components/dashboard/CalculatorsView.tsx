@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useDeferredValue, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   Calculator,
@@ -45,6 +45,12 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
   globalSearchQuery = "",
 }) => {
   const [modalImage, setModalImage] = useState<{ src: string; alt: string } | null>(null);
+  const [visibleCalcLimit, setVisibleCalcLimit] = useState(24);
+  const deferredCalcSearch = useDeferredValue(calcSearchQuery);
+
+  useEffect(() => {
+    setVisibleCalcLimit(24);
+  }, [calcCategoryFilter, deferredCalcSearch, globalSearchQuery]);
   const calculatorsList = useMemo(() => {
     return allCalculators || buildAllCombinedCalculators();
   }, [allCalculators]);
@@ -70,7 +76,7 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
     return calculatorsList.filter((calc) => {
       const matchesCategory =
         calcCategoryFilter === "all" || calc.category === calcCategoryFilter;
-      const query = (calcSearchQuery || globalSearchQuery).toLowerCase().trim();
+      const query = (deferredCalcSearch || globalSearchQuery).toLowerCase().trim();
       if (!query) return matchesCategory;
       return (
         matchesCategory &&
@@ -81,7 +87,12 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
           calc.categoryLabel.toLowerCase().includes(query))
       );
     });
-  }, [calculatorsList, calcCategoryFilter, calcSearchQuery, globalSearchQuery]);
+  }, [calculatorsList, calcCategoryFilter, deferredCalcSearch, globalSearchQuery]);
+
+  const visibleCalculators = useMemo(
+    () => filteredCalculators.slice(0, visibleCalcLimit),
+    [filteredCalculators, visibleCalcLimit]
+  );
 
   return (
     <>
@@ -246,14 +257,9 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
 
           {/* Calculators Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredCalculators.map((calc) => (
-              <motion.div
+            {visibleCalculators.map((calc) => (
+              <div
                 key={calc.id}
-                layout
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.2 }}
                 className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-[#166534]/40 hover:shadow-md transition-all duration-200 group"
               >
                 <div>
@@ -326,9 +332,33 @@ export const CalculatorsView: React.FC<CalculatorsViewProps> = ({
                     <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
                   </button>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
+
+          {filteredCalculators.length > visibleCalculators.length && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-xs font-medium text-gray-500 dark:text-slate-400">
+                Showing {visibleCalculators.length} of {filteredCalculators.length} calculators
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCalcLimit((c) => c + 24)}
+                  className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-xs font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  Load 24 More
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCalcLimit(filteredCalculators.length)}
+                  className="px-4 py-2 rounded-xl bg-[#166534] text-white text-xs font-bold hover:bg-[#14532d] cursor-pointer"
+                >
+                  Show All ({filteredCalculators.length})
+                </button>
+              </div>
+            </div>
+          )}
 
           {filteredCalculators.length === 0 && (
             <div className="bg-white dark:bg-[#161F30] border border-[#EAEBED] dark:border-slate-700 rounded-2xl p-12 text-center flex flex-col items-center justify-center">

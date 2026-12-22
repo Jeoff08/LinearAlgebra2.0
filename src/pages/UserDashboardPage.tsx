@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from "react";
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -18,31 +18,39 @@ import type {
   UnifiedTopicItem,
 } from "../types/dashboard";
 
+import {
+  StudentOverviewSkeleton,
+  CardsGridSkeleton,
+  StudentQuizzesSkeleton,
+  StudentQuizHistorySkeleton,
+  StudentProfileSkeleton,
+  StudentAttendanceSkeleton,
+} from "../components/dashboard/DashboardViewSkeletons";
+
+const UserOverviewView = lazy(() =>
+  import("../components/user-dashboard/UserOverviewView").then((m) => ({ default: m.UserOverviewView }))
+);
 const CalculatorsView = lazy(() =>
   import("../components/dashboard/CalculatorsView").then((m) => ({ default: m.CalculatorsView }))
 );
 const TopicsView = lazy(() =>
   import("../components/dashboard/TopicsView").then((m) => ({ default: m.TopicsView }))
 );
+const UserQuizzesView = lazy(() =>
+  import("../components/user-dashboard/UserQuizzesView").then((m) => ({ default: m.UserQuizzesView }))
+);
+const UserQuizHistoryView = lazy(() =>
+  import("../components/user-dashboard/UserQuizHistoryView").then((m) => ({ default: m.UserQuizHistoryView }))
+);
+const UserProfileView = lazy(() =>
+  import("../components/user-dashboard/UserProfileView").then((m) => ({ default: m.UserProfileView }))
+);
 const UserAttendanceView = lazy(() =>
   import("../components/user-dashboard/UserAttendanceView").then((m) => ({ default: m.UserAttendanceView }))
 );
 
-const LazyStudentViewFallback = () => (
-  <div className="p-8 flex items-center justify-center min-h-[280px]">
-    <div className="flex items-center gap-3 text-xs font-bold text-[#166534] dark:text-emerald-400">
-      <div className="w-5 h-5 rounded-full border-2 border-[#166534] dark:border-emerald-400 border-t-transparent animate-spin" />
-      <span>Loading view...</span>
-    </div>
-  </div>
-);
-
-import { UserOverviewView } from "../components/user-dashboard/UserOverviewView";
-import { UserQuizzesView } from "../components/user-dashboard/UserQuizzesView";
 import { UserQuizTakingView } from "../components/user-dashboard/UserQuizTakingView";
 import { UserQuizResultView } from "../components/user-dashboard/UserQuizResultView";
-import { UserQuizHistoryView } from "../components/user-dashboard/UserQuizHistoryView";
-import { UserProfileView } from "../components/user-dashboard/UserProfileView";
 import { UserExitQuizModal } from "../components/user-dashboard/UserExitQuizModal";
 import { UserReviewAttemptModal } from "../components/user-dashboard/UserReviewAttemptModal";
 import { UserDashboardSidebar } from "../components/user-dashboard/UserDashboardSidebar";
@@ -212,6 +220,15 @@ export default function UserDashboardPage() {
   const [quizFilterTopic, setQuizFilterTopic] = useState<string>("all");
   const [quizSearchTerm, setQuizSearchTerm] = useState<string>("");
 
+  const [isNavSwitching, setIsNavSwitching] = useState(false);
+  const navSwitchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navSwitchTimerRef.current) clearTimeout(navSwitchTimerRef.current);
+    };
+  }, []);
+
   // Global transitions prevention on navigation change
   const handleNavClick = (navKey: any) => {
     document.documentElement.classList.add("no-transitions");
@@ -220,6 +237,12 @@ export default function UserDashboardPage() {
         document.documentElement.classList.remove("no-transitions");
       });
     });
+
+    if (navSwitchTimerRef.current) clearTimeout(navSwitchTimerRef.current);
+    setIsNavSwitching(true);
+    navSwitchTimerRef.current = setTimeout(() => {
+      setIsNavSwitching(false);
+    }, 200);
 
     setActiveNav(navKey);
     setActiveCalculator(null);
@@ -1736,59 +1759,73 @@ export default function UserDashboardPage() {
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-7 flex flex-col gap-6">
           {/* VIEW A: DASHBOARD OVERVIEW */}
           {activeNav === "dashboard" && (
-            <UserOverviewView
-              greeting={greeting}
-              displayName={displayName}
-              user={user}
-              onNavigate={handleNavClick}
-              timeRange={timeRange}
-              setTimeRange={setTimeRange}
-              isTimeDropdownOpen={isTimeDropdownOpen}
-              setIsTimeDropdownOpen={setIsTimeDropdownOpen}
-              studentAverageScore={studentAverageScore}
-              studentHighestScore={studentHighestScore}
-              totalQuizzesTaken={totalQuizzesTaken}
-              totalTimeSpentSeconds={totalTimeSpentSeconds}
-              pendingAvailableQuizzes={pendingAvailableQuizzes}
-              myAttempts={myAttempts}
-              onStartQuiz={handleStartQuiz}
-              onReviewAttempt={setReviewingAttempt}
-              formatSeconds={formatSeconds}
-              userEnrolledSubject={userEnrolledSubject}
-            />
+            isNavSwitching ? (
+              <StudentOverviewSkeleton />
+            ) : (
+              <Suspense fallback={<StudentOverviewSkeleton />}>
+                <UserOverviewView
+                  greeting={greeting}
+                  displayName={displayName}
+                  user={user}
+                  onNavigate={handleNavClick}
+                  timeRange={timeRange}
+                  setTimeRange={setTimeRange}
+                  isTimeDropdownOpen={isTimeDropdownOpen}
+                  setIsTimeDropdownOpen={setIsTimeDropdownOpen}
+                  studentAverageScore={studentAverageScore}
+                  studentHighestScore={studentHighestScore}
+                  totalQuizzesTaken={totalQuizzesTaken}
+                  totalTimeSpentSeconds={totalTimeSpentSeconds}
+                  pendingAvailableQuizzes={pendingAvailableQuizzes}
+                  myAttempts={myAttempts}
+                  onStartQuiz={handleStartQuiz}
+                  onReviewAttempt={setReviewingAttempt}
+                  formatSeconds={formatSeconds}
+                  userEnrolledSubject={userEnrolledSubject}
+                />
+              </Suspense>
+            )
           )}
 
           {/* VIEW B: CALCULATORS HUB */}
           {activeNav === "calculators" && (
-            <Suspense fallback={<LazyStudentViewFallback />}>
-              <CalculatorsView
-                activeCalculator={activeCalculator}
-                setActiveCalculator={setActiveCalculator}
-                calcCategoryFilter={calcCategoryFilter}
-                setCalcCategoryFilter={setCalcCategoryFilter}
-                calcSearchQuery={calcSearchQuery}
-                setCalcSearchQuery={setCalcSearchQuery}
-              />
-            </Suspense>
+            isNavSwitching ? (
+              <CardsGridSkeleton label="Loading Calculators..." />
+            ) : (
+              <Suspense fallback={<CardsGridSkeleton label="Loading Calculators..." />}>
+                <CalculatorsView
+                  activeCalculator={activeCalculator}
+                  setActiveCalculator={setActiveCalculator}
+                  calcCategoryFilter={calcCategoryFilter}
+                  setCalcCategoryFilter={setCalcCategoryFilter}
+                  calcSearchQuery={calcSearchQuery}
+                  setCalcSearchQuery={setCalcSearchQuery}
+                />
+              </Suspense>
+            )
           )}
 
           {/* VIEW C: TOPICS CURRICULUM */}
           {activeNav === "topics" && (
-            <Suspense fallback={<LazyStudentViewFallback />}>
-              <TopicsView
-                activeTopic={activeTopic}
-                setActiveTopic={setActiveTopic}
-                topicCategoryFilter={topicCategoryFilter}
-                setTopicCategoryFilter={setTopicCategoryFilter}
-                selectedChapterFilter={selectedChapterFilter}
-                setSelectedChapterFilter={setSelectedChapterFilter}
-                topicSearchQuery={topicSearchQuery}
-                setTopicSearchQuery={setTopicSearchQuery}
-                isTopicCalculatorOpen={isTopicCalculatorOpen}
-                setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
-                isAdmin={false}
-              />
-            </Suspense>
+            isNavSwitching ? (
+              <CardsGridSkeleton label="Loading Curriculum Topics..." />
+            ) : (
+              <Suspense fallback={<CardsGridSkeleton label="Loading Curriculum Topics..." />}>
+                <TopicsView
+                  activeTopic={activeTopic}
+                  setActiveTopic={setActiveTopic}
+                  topicCategoryFilter={topicCategoryFilter}
+                  setTopicCategoryFilter={setTopicCategoryFilter}
+                  selectedChapterFilter={selectedChapterFilter}
+                  setSelectedChapterFilter={setSelectedChapterFilter}
+                  topicSearchQuery={topicSearchQuery}
+                  setTopicSearchQuery={setTopicSearchQuery}
+                  isTopicCalculatorOpen={isTopicCalculatorOpen}
+                  setIsTopicCalculatorOpen={setIsTopicCalculatorOpen}
+                  isAdmin={false}
+                />
+              </Suspense>
+            )
           )}
 
           {/* VIEW D: ACTIVE QUIZ TAKING */}
@@ -1842,64 +1879,86 @@ export default function UserDashboardPage() {
           {!activeTakingQuiz &&
             !submittedResult &&
             activeNav === "quizzes" && (
-              <UserQuizzesView
-                availableQuizzes={availableQuizzes}
-                myAttempts={myAttempts}
-                isLoadingQuizzes={isLoadingQuizzes}
-                quizFilterTopic={quizFilterTopic}
-                setQuizFilterTopic={setQuizFilterTopic}
-                quizSearchTerm={quizSearchTerm}
-                setQuizSearchTerm={setQuizSearchTerm}
-                onStartQuiz={handleStartQuiz}
-                onReviewAttempt={setReviewingAttempt}
-                userEnrolledSubject={userEnrolledSubject}
-                studentKey={
-                  user?.student_id ||
-                  user?.id_number ||
-                  user?.id ||
-                  user?.email ||
-                  user?.name ||
-                  "student"
-                }
-                studentName={user?.name || user?.email || "Student"}
-              />
+              isNavSwitching ? (
+                <StudentQuizzesSkeleton />
+              ) : (
+                <Suspense fallback={<StudentQuizzesSkeleton />}>
+                  <UserQuizzesView
+                    availableQuizzes={availableQuizzes}
+                    myAttempts={myAttempts}
+                    isLoadingQuizzes={isLoadingQuizzes}
+                    quizFilterTopic={quizFilterTopic}
+                    setQuizFilterTopic={setQuizFilterTopic}
+                    quizSearchTerm={quizSearchTerm}
+                    setQuizSearchTerm={setQuizSearchTerm}
+                    onStartQuiz={handleStartQuiz}
+                    onReviewAttempt={setReviewingAttempt}
+                    userEnrolledSubject={userEnrolledSubject}
+                    studentKey={
+                      user?.student_id ||
+                      user?.id_number ||
+                      user?.id ||
+                      user?.email ||
+                      user?.name ||
+                      "student"
+                    }
+                    studentName={user?.name || user?.email || "Student"}
+                  />
+                </Suspense>
+              )
             )}
 
           {/* VIEW G: QUIZZES HISTORY */}
           {!activeTakingQuiz &&
             !submittedResult &&
             activeNav === "quizzes-history" && (
-              <UserQuizHistoryView
-                myAttempts={myAttempts}
-                totalQuizzesTaken={totalQuizzesTaken}
-                passedQuizzesCount={passedQuizzesCount}
-                studentAverageScore={studentAverageScore}
-                totalTimeSpentSeconds={totalTimeSpentSeconds}
-                onNavigate={handleNavClick}
-                onReviewAttempt={setReviewingAttempt}
-                formatSeconds={formatSeconds}
-              />
+              isNavSwitching ? (
+                <StudentQuizHistorySkeleton />
+              ) : (
+                <Suspense fallback={<StudentQuizHistorySkeleton />}>
+                  <UserQuizHistoryView
+                    myAttempts={myAttempts}
+                    totalQuizzesTaken={totalQuizzesTaken}
+                    passedQuizzesCount={passedQuizzesCount}
+                    studentAverageScore={studentAverageScore}
+                    totalTimeSpentSeconds={totalTimeSpentSeconds}
+                    onNavigate={handleNavClick}
+                    onReviewAttempt={setReviewingAttempt}
+                    formatSeconds={formatSeconds}
+                  />
+                </Suspense>
+              )
             )}
 
           {/* VIEW H: MY PROFILE */}
           {activeNav === "profile" && (
-            <UserProfileView
-              user={user}
-              refreshUser={refreshUser}
-              onNavigate={handleNavClick}
-              userInitial={userInitial}
-            />
+            isNavSwitching ? (
+              <StudentProfileSkeleton />
+            ) : (
+              <Suspense fallback={<StudentProfileSkeleton />}>
+                <UserProfileView
+                  user={user}
+                  refreshUser={refreshUser}
+                  onNavigate={handleNavClick}
+                  userInitial={userInitial}
+                />
+              </Suspense>
+            )
           )}
 
           {/* VIEW I: STUDENT ATTENDANCE */}
           {!activeTakingQuiz && !submittedResult && activeNav === "attendance" && (
-            <Suspense fallback={<LazyStudentViewFallback />}>
-              <UserAttendanceView
-                user={user}
-                onNavigate={handleNavClick}
-                userEnrolledSubject={userEnrolledSubject}
-              />
-            </Suspense>
+            isNavSwitching ? (
+              <StudentAttendanceSkeleton />
+            ) : (
+              <Suspense fallback={<StudentAttendanceSkeleton />}>
+                <UserAttendanceView
+                  user={user}
+                  onNavigate={handleNavClick}
+                  userEnrolledSubject={userEnrolledSubject}
+                />
+              </Suspense>
+            )
           )}
 
           {/* EXIT QUIZ CONFIRMATION MODAL */}

@@ -547,7 +547,7 @@ function MaroonWhiteTable({
  * arrow mappings => / ->, or 3+ space aligned columns) and converts them into a
  * Maroon & White table with descriptive column headers.
  */
-function tryParseStructuredTableBlock(
+export function tryParseStructuredTableBlock(
   para: string
 ): { caption?: string; headers: string[]; rows: string[][] } | null {
   const rawLines = para
